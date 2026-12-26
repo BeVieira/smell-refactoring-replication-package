@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-07",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 3,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "a05eb73360bd6f6d",
+  "tokens_entrada": 646,
+  "tokens_saida": 480,
+  "total_duration": 9542572964,
+  "load_duration": 951408,
+  "prompt_eval_duration": 594323000,
+  "eval_duration": 8848306000,
+  "tempo_parede_s": 9.549,
+  "estado_proxima": {
+    "codigo": "    LONG_PROPERTY_ID = olefile.constants.PT_LONG\n    PROPERTY_ENTRY_SIZE = 12\n    PROPERTIES_HEADER_SIZE = 32\n    PROPERTIES_STREAM = b'Properties'\n\n    PROPERTIES_ENTRY_TAG_OFFSET = 0\n    PROPERTIES_ENTRY_FLAGS_OFFSET = 1\n    PROPERTIES_ENTRY_VALUE_OFFSET = 8\n\n    def _get_long_properties(self, msg: Any) -> Dict[int, int]:\n        assert olefile is not None\n        assert isinstance(msg, olefile.OleFileIO)\n\n        properties: Dict[int, int] = {}\n        try:\n            if not msg.exists(PROPERTIES_STREAM):\n                return properties\n            data = msg.openstream(PROPERTIES_STREAM).read()\n        except Exception:\n            return properties\n\n        offset = PROPERTIES_HEADER_SIZE\n        while offset + PROPERTY_ENTRY_SIZE <= len(data):\n            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]\n            offset += PROPERTY_ENTRY_SIZE\n            tag = struct.unpack(\"<I\", entry[PROPERTIES_ENTRY_TAG_OFFSET : PROPERTIES_ENTRY_TAG_OFFSET + 4])[0]\n            flags = struct.unpack(\"<I\", entry[PROPERTIES_ENTRY_FLAGS_OFFSET : PROPERTIES_ENTRY_FLAGS_OFFSET + 4])[0]\n            value = struct.unpack(\"<I\", entry[PROPERTIES_ENTRY_VALUE_OFFSET : PROPERTIES_ENTRY_VALUE_OFFSET + 4])[0]\n            if (tag & 0xFFFF0000) == (LONG_PROPERTY_ID << 16):\n                properties[tag >> 16] = value\n        return properties\n",
+    "relatorio": "Smell: Magic number (line 227)\n- Finding: Magic number 4294901760 used in _get_long_properties.\n- LOC: 20\n- CC: 3\n- PC: 1\n\nSmell: Magic number (line 227)\n- Finding: Magic number 16 used in _get_long_properties.\n- LOC: 20\n- CC: 3\n- PC: 1\n\nSmell: Magic number (line 228)\n- Finding: Magic number 16 used in _get_long_properties.\n- LOC: 20\n- CC: 3\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

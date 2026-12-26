@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-10",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 4,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d2976db8748fa7b7",
+  "tokens_entrada": 403,
+  "tokens_saida": 222,
+  "total_duration": 14214765678,
+  "load_duration": 715734,
+  "prompt_eval_duration": 689770000,
+  "eval_duration": 13448908000,
+  "tempo_parede_s": 14.217,
+  "estado_proxima": {
+    "codigo": "def _decompress(body: bytes, content_type: Optional[str]) -> bytes:\n    \"\"\"Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs.\"\"\"\n    GZIP_MAGIC = b'\\x1f\\x8b'\n    GUNZIP_MAX_SIZE = 100 * 1024 * 1024  # 100 MB\n\n    if (content_type and (\"gzip\" in content_type.lower())) or (body[:2] == GZIP_MAGIC):\n        out = bytearray()\n        try:\n            with GzipFile(fileobj=BytesIO(body)) as f:\n                while chunk := f.read1(8192):\n                    out.extend(chunk)\n                    if len(out) > GUNZIP_MAX_SIZE:\n                        raise OSError(f\"gzip output exceeds {GUNZIP_MAX_SIZE} bytes\")\n        except (EOFError, ZlibError) as e:\n            raise BadGzipFile(str(e)) from e\n        return bytes(out)\n    return body\n",
+    "relatorio": "Smell: Magic number (line 18)\n- Finding: Magic number 1024 used in _decompress.\n- LOC: 15\n- CC: 6\n- PC: 2\n\nSmell: Magic number (line 18)\n- Finding: Magic number 100 used in _decompress.\n- LOC: 15\n- CC: 6\n- PC: 2\n\nSmell: Magic number (line 18)\n- Finding: Magic number 1024 used in _decompress.\n- LOC: 15\n- CC: 6\n- PC: 2\n\nSmell: Magic number (line 20)\n- Finding: Magic number 2 used in _decompress.\n- LOC: 15\n- CC: 6\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

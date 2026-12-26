@@ -1,0 +1,32 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 339)
+- Finding: A line with 375 chars in settle_pending exceeds the maximum length of 120 characters.
+- LOC: 4
+- CC: 1
+- PC: 1
+
+Code:
+```python
+    def settle_pending(self, company_name) -> settlement.Settlement:
+        """Settle this ticker's decisions whose holding window has now traded.
+
+        A run settles every due decision alongside its analysts, so its own
+        decision stays pending until a later run. A caller that is done
+        analyzing a ticker (a backtest sweep, a scheduled job) calls this to
+        settle it now. Returns what was settled and what failed.
+        """
+        with run_config(self.config):
+            return self._settle_pending(company_name)
+
+    def _settle_pending(self, company_name):
+        return settlement.settle_pending(company_name, self.memory_log, self.reflector, self.config)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

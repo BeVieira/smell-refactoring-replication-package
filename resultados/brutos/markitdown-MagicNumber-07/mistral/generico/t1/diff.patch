@@ -1,0 +1,67 @@
+--- a/packages/markitdown/src/markitdown/converters/_outlook_msg_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_outlook_msg_converter.py
+@@ -196,32 +196,38 @@
+             title=headers.get("Subject"),
+         )
+ 
+-    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+-        """Helper to read the message's PT_LONG properties, keyed by property id.
+-
+-        Fixed-width properties carry no stream of their own: they sit in the
+-        message's property stream, whose entries are 16 bytes of tag, flags and
+-        value, following a 32-byte header for a top-level message.
+-        """
+-        assert olefile is not None
+-        assert isinstance(msg, olefile.OleFileIO)
+-
+-        properties: Dict[int, int] = {}
+-        try:
+-            if not msg.exists(PROPERTIES_STREAM):
+-                return properties
+-            data = msg.openstream(PROPERTIES_STREAM).read()
+-        except Exception:
+-            return properties
+-
+-        offset = PROPERTIES_HEADER_SIZE
+-        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+-            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+-            offset += PROPERTY_ENTRY_SIZE
+-            tag, _flags, value = struct.unpack("<III", entry[:12])
+-            if tag & 0xFFFF == PT_LONG:
+-                properties[tag >> 16] = value
+-        return properties
++    from typing import Dict
++    import struct
++    from olefile.olefile import OleFileIO, PROPERTIES_STREAM, PROPERTIES_HEADER_SIZE, PROPERTY_ENTRY_SIZE
++
++    class MessageProperties:
++        def __init__(self, msg: OleFileIO):
++            self.msg = msg
++            self.properties = {}
++
++        def _read_properties(self):
++            if not self.msg.exists(PROPERTIES_STREAM):
++                return
++
++            try:
++                data = self.msg.openstream(PROPERTIES_STREAM).read()
++            except Exception:
++                return
++
++            self._parse_properties(data)
++
++        def _parse_properties(self, data: bytes):
++            offset = PROPERTIES_HEADER_SIZE
++            while offset + PROPERTY_ENTRY_SIZE <= len(data):
++                entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
++                offset += PROPERTY_ENTRY_SIZE
++                tag, _, value = struct.unpack("<III", entry[:12])
++                if tag & 0xFFFF == PT_LONG:
++                    self.properties[tag >> 16] = value
++
++        def _get_long_properties(self, msg: OleFileIO) -> Dict[int, int]:
++            self._read_properties()
++            return self.properties
+ 
+     def _get_codec_name(self, codepage: Union[int, None]) -> Union[str, None]:
+         """Helper to map a Windows code page identifier to a Python codec.

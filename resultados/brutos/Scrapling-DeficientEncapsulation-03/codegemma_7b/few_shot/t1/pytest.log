@@ -1,0 +1,523 @@
+[2026-12-18 21:58:52,828] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:58:53,583] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:58:53,654] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:58:53,711] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:58:53,755] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:58:53,800] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:58:53,862] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:58:53,924] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:58:53,960] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+.......................................................................127.0.0.1 - - [18/Dec/2026 21:59:03] "GET /status/200 HTTP/1.1" 200 0
+. [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+......................F................................................. [ 57%]
+........................................................................ [ 60%]
+...............F.........................F...F.................F...F..F. [ 64%]
+.F..............................F....................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_______________ TestSaveRetrieveRoundTrip.test_save_and_retrieve _______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_storage_core.TestSaveRetrieveRoundTrip object at 0x74401694c1a0>
+
+    def test_save_and_retrieve(self):
+        storage = self._make_storage()
+        element = self._make_element()
+>       storage.save(element, "test-element")
+
+core/test_storage_core.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.storage.SQLiteStorageSystem object at 0x744014f72b40>
+element = <Element p at 0x7440151ca7b0>, identifier = 'test-element'
+
+    def save(self, element: HtmlElement, identifier: str) -> None:
+        """Saves the elements unique properties to the storage for retrieval and relocation later
+    
+        :param element: The element itself which we want to save to storage.
+        :param identifier: This is the identifier that will be used to retrieve the element later from the storage. See
+            the docs for more info.
+        """
+        url = self._get_base_url()
+>       element_data = StorageTools.element_to_dict(element)
+                       ^^^^^^^^^^^^
+E       NameError: name 'StorageTools' is not defined
+
+../scrapling/core/storage.py:117: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:59:03] DEBUG: Storage system loaded with arguments (storage_file=":memory:", url="https://example.com")
+------------------------------ Captured log call -------------------------------
+DEBUG    scrapling:storage.py:95 Storage system loaded with arguments (storage_file=":memory:", url="https://example.com")
+__________________ TestParserAdaptive.test_element_relocation __________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.parser.test_adaptive.TestParserAdaptive object at 0x7263fdcce450>
+
+    def test_element_relocation(self):
+        """Test relocating element after structure change"""
+        original_html = """
+                <div class="container">
+                    <section class="products">
+                        <article class="product" id="p1">
+                            <h3>Product 1</h3>
+                            <p class="description">Description 1</p>
+                        </article>
+                        <article class="product" id="p2">
+                            <h3>Product 2</h3>
+                            <p class="description">Description 2</p>
+                        </article>
+                    </section>
+                </div>
+                """
+        changed_html = """
+                <div class="new-container">
+                    <div class="product-wrapper">
+                        <section class="products">
+                            <article class="product new-class" data-id="p1">
+                                <div class="product-info">
+                                    <h3>Product 1</h3>
+                                    <p class="new-description">Description 1</p>
+                                </div>
+                            </article>
+                            <article class="product new-class" data-id="p2">
+                                <div class="product-info">
+                                    <h3>Product 2</h3>
+                                    <p class="new-description">Description 2</p>
+                                </div>
+                            </article>
+                        </section>
+                    </div>
+                </div>
+                """
+    
+        old_page = Selector(original_html, url="example.com", adaptive=True)
+        new_page = Selector(changed_html, url="example.com", adaptive=True)
+    
+        # 'p1' was used as ID and now it's not and all the path elements have changes
+        # Also at the same time testing `adaptive` vs combined selectors
+>       _ = old_page.css("#p1, #p2", auto_save=True)[0]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+parser/test_adaptive.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/parser.py:619: in css
+    results += self.xpath(
+../scrapling/parser.py:678: in xpath
+    self.save(elements[0], identifier or selector)
+../scrapling/parser.py:912: in save
+    self._storage.save(target_element, identifier)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.storage.SQLiteStorageSystem object at 0x7263fc9f0b30>
+element = <Element article at 0x7263fcfbdef0>, identifier = '#p1'
+
+    def save(self, element: HtmlElement, identifier: str) -> None:
+        """Saves the elements unique properties to the storage for retrieval and relocation later
+    
+        :param element: The element itself which we want to save to storage.
+        :param identifier: This is the identifier that will be used to retrieve the element later from the storage. See
+            the docs for more info.
+        """
+        url = self._get_base_url()
+>       element_data = StorageTools.element_to_dict(element)
+                       ^^^^^^^^^^^^
+E       NameError: name 'StorageTools' is not defined
+
+../scrapling/core/storage.py:117: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:59:03] DEBUG: Storage system loaded with arguments (storage_file="/home/bernardo/tcc_work/proj/Scrapling/scrapling/elements_storage.db", url="example.com")
+------------------------------ Captured log call -------------------------------
+DEBUG    scrapling:storage.py:95 Storage system loaded with arguments (storage_file="/home/bernardo/tcc_work/proj/Scrapling/scrapling/elements_storage.db", url="example.com")
+____ TestParserAdaptive.test_relocation_auto_save_no_match_above_threshold _____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.parser.test_adaptive.TestParserAdaptive object at 0x7263fdcced80>
+
+    def test_relocation_auto_save_no_match_above_threshold(self):
+        """Adaptive relocation with `auto_save=True` must not crash when no element
+        clears the `percentage` threshold (relocate() returns an empty list)."""
+        original_html = """
+                <div class="container">
+                    <article class="product" id="target">
+                        <h3>Widget</h3>
+                        <p class="desc">A widget</p>
+                    </article>
+                </div>
+                """
+        # Unrelated structure so nothing can match a high threshold
+        changed_html = "<html><body><span>totally unrelated content</span></body></html>"
+    
+        old_page = Selector(original_html, url="example.com", adaptive=True)
+        new_page = Selector(changed_html, url="example.com", adaptive=True)
+    
+>       old_page.css("#target", identifier="target", auto_save=True)
+
+parser/test_adaptive.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/parser.py:606: in css
+    return self.xpath(
+../scrapling/parser.py:678: in xpath
+    self.save(elements[0], identifier or selector)
+../scrapling/parser.py:912: in save
+    self._storage.save(target_element, identifier)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.storage.SQLiteStorageSystem object at 0x7263fc9f0b30>
+element = <Element article at 0x7263fd4377a0>, identifier = 'target'
+
+    def save(self, element: HtmlElement, identifier: str) -> None:
+        """Saves the elements unique properties to the storage for retrieval and relocation later
+    
+        :param element: The element itself which we want to save to storage.
+        :param identifier: This is the identifier that will be used to retrieve the element later from the storage. See
+            the docs for more info.
+        """
+        url = self._get_base_url()
+>       element_data = StorageTools.element_to_dict(element)
+                       ^^^^^^^^^^^^
+E       NameError: name 'StorageTools' is not defined
+
+../scrapling/core/storage.py:117: NameError
+___________ TestSaveRetrieveRoundTrip.test_save_overwrites_existing ____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_storage_core.TestSaveRetrieveRoundTrip object at 0x74401694f800>
+
+    def test_save_overwrites_existing(self):
+        storage = self._make_storage()
+        elem1 = self._make_element("<div><p id='v1'>First</p></div>")
+        elem2 = self._make_element("<div><p id='v2'>Second</p></div>")
+    
+>       storage.save(elem1, "my-element")
+
+core/test_storage_core.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.storage.SQLiteStorageSystem object at 0x744014f6c9b0>
+element = <Element p at 0x74401500ed00>, identifier = 'my-element'
+
+    def save(self, element: HtmlElement, identifier: str) -> None:
+        """Saves the elements unique properties to the storage for retrieval and relocation later
+    
+        :param element: The element itself which we want to save to storage.
+        :param identifier: This is the identifier that will be used to retrieve the element later from the storage. See
+            the docs for more info.
+        """
+        url = self._get_base_url()
+>       element_data = StorageTools.element_to_dict(element)
+                       ^^^^^^^^^^^^
+E       NameError: name 'StorageTools' is not defined
+
+../scrapling/core/storage.py:117: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:59:03] DEBUG: Storage system loaded with arguments (storage_file=":memory:", url="https://example.com")
+------------------------------ Captured log call -------------------------------
+DEBUG    scrapling:storage.py:95 Storage system loaded with arguments (storage_file=":memory:", url="https://example.com")
+_________________ TestSaveRetrieveRoundTrip.test_url_isolation _________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_storage_core.TestSaveRetrieveRoundTrip object at 0x74401694cc50>
+
+    def test_url_isolation(self):
+        """Elements saved under one URL should not be retrievable under another."""
+        SQLiteStorageSystem.cache_clear()
+        StorageSystemMixin._get_base_url.cache_clear()
+    
+        # Use file-based storage so both instances share the same DB
+        with tempfile.NamedTemporaryFile(suffix='.db', delete=False) as tmp:
+            db_path = tmp.name
+    
+        try:
+            storage_a = SQLiteStorageSystem(storage_file=db_path, url="https://site-a.com")
+            element = self._make_element()
+>           storage_a.save(element, "shared-id")
+
+core/test_storage_core.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.storage.SQLiteStorageSystem object at 0x744015099ca0>
+element = <Element p at 0x744015094b90>, identifier = 'shared-id'
+
+    def save(self, element: HtmlElement, identifier: str) -> None:
+        """Saves the elements unique properties to the storage for retrieval and relocation later
+    
+        :param element: The element itself which we want to save to storage.
+        :param identifier: This is the identifier that will be used to retrieve the element later from the storage. See
+            the docs for more info.
+        """
+        url = self._get_base_url()
+>       element_data = StorageTools.element_to_dict(element)
+                       ^^^^^^^^^^^^
+E       NameError: name 'StorageTools' is not defined
+
+../scrapling/core/storage.py:117: NameError
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.core.test_storage_core.TestSaveRetrieveRoundTrip object at 0x74401694cc50>
+
+    def test_url_isolation(self):
+        """Elements saved under one URL should not be retrievable under another."""
+        SQLiteStorageSystem.cache_clear()
+        StorageSystemMixin._get_base_url.cache_clear()
+    
+        # Use file-based storage so both instances share the same DB
+        with tempfile.NamedTemporaryFile(suffix='.db', delete=False) as tmp:
+            db_path = tmp.name
+    
+        try:
+            storage_a = SQLiteStorageSystem(storage_file=db_path, url="https://site-a.com")
+            element = self._make_element()
+            storage_a.save(element, "shared-id")
+    
+            SQLiteStorageSystem.cache_clear()
+            StorageSystemMixin._get_base_url.cache_clear()
+    
+            storage_b = SQLiteStorageSystem(storage_file=db_path, url="https://site-b.com")
+            assert storage_b.retrieve("shared-id") is None
+        finally:
+            storage_a.close()
+>           storage_b.close()
+            ^^^^^^^^^
+E           UnboundLocalError: cannot access local variable 'storage_b' where it is not associated with a value
+
+core/test_storage_core.py:163: UnboundLocalError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:59:03] DEBUG: Storage system loaded with arguments (storage_file="/tmp/tmp_e6_y43f.db", url="https://site-a.com")
+------------------------------ Captured log call -------------------------------
+DEBUG    scrapling:storage.py:95 Storage system loaded with arguments (storage_file="/tmp/tmp_e6_y43f.db", url="https://site-a.com")
+____________ TestSaveRetrieveRoundTrip.test_element_path_is_stored _____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_storage_core.TestSaveRetrieveRoundTrip object at 0x74401694ddf0>
+
+    def test_element_path_is_stored(self):
+        storage = self._make_storage()
+        element = self._make_element("<html><body><div><p>Text</p></div></body></html>")
+>       storage.save(element, "path-test")
+
+core/test_storage_core.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.storage.SQLiteStorageSystem object at 0x74401501d790>
+element = <Element p at 0x744015096df0>, identifier = 'path-test'
+
+    def save(self, element: HtmlElement, identifier: str) -> None:
+        """Saves the elements unique properties to the storage for retrieval and relocation later
+    
+        :param element: The element itself which we want to save to storage.
+        :param identifier: This is the identifier that will be used to retrieve the element later from the storage. See
+            the docs for more info.
+        """
+        url = self._get_base_url()
+>       element_data = StorageTools.element_to_dict(element)
+                       ^^^^^^^^^^^^
+E       NameError: name 'StorageTools' is not defined
+
+../scrapling/core/storage.py:117: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:59:03] DEBUG: Storage system loaded with arguments (storage_file=":memory:", url="https://example.com")
+------------------------------ Captured log call -------------------------------
+DEBUG    scrapling:storage.py:95 Storage system loaded with arguments (storage_file=":memory:", url="https://example.com")
+______ TestSaveRetrieveRoundTrip.test_element_with_children_and_siblings _______
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_storage_core.TestSaveRetrieveRoundTrip object at 0x74401694e8d0>
+
+    def test_element_with_children_and_siblings(self):
+        storage = self._make_storage()
+        html_str = "<div><p>Sibling</p><span id='target'><b>Child</b><i>Child2</i></span></div>"
+        tree = fromstring(html_str)
+        element = tree.cssselect("#target")[0]
+>       storage.save(element, "with-children")
+
+core/test_storage_core.py:183: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.storage.SQLiteStorageSystem object at 0x74401501c7a0>
+element = <Element span at 0x744015095d10>, identifier = 'with-children'
+
+    def save(self, element: HtmlElement, identifier: str) -> None:
+        """Saves the elements unique properties to the storage for retrieval and relocation later
+    
+        :param element: The element itself which we want to save to storage.
+        :param identifier: This is the identifier that will be used to retrieve the element later from the storage. See
+            the docs for more info.
+        """
+        url = self._get_base_url()
+>       element_data = StorageTools.element_to_dict(element)
+                       ^^^^^^^^^^^^
+E       NameError: name 'StorageTools' is not defined
+
+../scrapling/core/storage.py:117: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:59:03] DEBUG: Storage system loaded with arguments (storage_file=":memory:", url="https://example.com")
+------------------------------ Captured log call -------------------------------
+DEBUG    scrapling:storage.py:95 Storage system loaded with arguments (storage_file=":memory:", url="https://example.com")
+________________ TestStorageThreadSafety.test_concurrent_saves _________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_storage_core.TestStorageThreadSafety object at 0x74401694eb40>
+
+    def test_concurrent_saves(self):
+        SQLiteStorageSystem.cache_clear()
+        StorageSystemMixin._get_base_url.cache_clear()
+    
+        with tempfile.NamedTemporaryFile(suffix='.db', delete=False) as tmp:
+            db_path = tmp.name
+    
+        storage = SQLiteStorageSystem(storage_file=db_path, url="https://example.com")
+        errors = []
+    
+        def save_element(idx):
+            try:
+                html_str = f"<div><p id='elem-{idx}'>Text {idx}</p></div>"
+                tree = fromstring(html_str)
+                element = tree.cssselect("p")[0]
+                storage.save(element, f"element-{idx}")
+            except Exception as e:
+                errors.append(e)
+    
+        threads = [threading.Thread(target=save_element, args=(i,)) for i in range(20)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    
+>       assert len(errors) == 0, f"Thread safety errors: {errors}"
+E       AssertionError: Thread safety errors: [NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined")]
+E       assert 20 == 0
+E        +  where 20 = len([NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'St...s not defined"), NameError("name 'StorageTools' is not defined"), NameError("name 'StorageTools' is not defined"), ...])
+
+core/test_storage_core.py:222: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:59:03] DEBUG: Storage system loaded with arguments (storage_file="/tmp/tmpm7885vee.db", url="https://example.com")
+------------------------------ Captured log call -------------------------------
+DEBUG    scrapling:storage.py:95 Storage system loaded with arguments (storage_file="/tmp/tmpm7885vee.db", url="https://example.com")
+_______________ TestParserAdaptive.test_element_relocation_async _______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.parser.test_adaptive.TestParserAdaptive object at 0x7263fdcce870>
+
+    @pytest.mark.asyncio
+    async def test_element_relocation_async(self):
+        """Test relocating element after structure change in async mode"""
+        original_html = """
+                <div class="container">
+                    <section class="products">
+                        <article class="product" id="p1">
+                            <h3>Product 1</h3>
+                            <p class="description">Description 1</p>
+                        </article>
+                        <article class="product" id="p2">
+                            <h3>Product 2</h3>
+                            <p class="description">Description 2</p>
+                        </article>
+                    </section>
+                </div>
+                """
+        changed_html = """
+                <div class="new-container">
+                    <div class="product-wrapper">
+                        <section class="products">
+                            <article class="product new-class" data-id="p1">
+                                <div class="product-info">
+                                    <h3>Product 1</h3>
+                                    <p class="new-description">Description 1</p>
+                                </div>
+                            </article>
+                            <article class="product new-class" data-id="p2">
+                                <div class="product-info">
+                                    <h3>Product 2</h3>
+                                    <p class="new-description">Description 2</p>
+                                </div>
+                            </article>
+                        </section>
+                    </div>
+                </div>
+                """
+    
+        # Simulate async operation
+        await asyncio.sleep(0.1)  # Minimal async operation
+    
+        old_page = Selector(original_html, url="example.com", adaptive=True)
+        new_page = Selector(changed_html, url="example.com", adaptive=True)
+    
+        # 'p1' was used as ID and now it's not and all the path elements have changes
+        # Also at the same time testing `adaptive` vs combined selectors
+>       _ = old_page.css("#p1, #p2", auto_save=True)[0]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+parser/test_adaptive.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/parser.py:619: in css
+    results += self.xpath(
+../scrapling/parser.py:678: in xpath
+    self.save(elements[0], identifier or selector)
+../scrapling/parser.py:912: in save
+    self._storage.save(target_element, identifier)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.storage.SQLiteStorageSystem object at 0x7263fc9f0b30>
+element = <Element article at 0x7263fd4500f0>, identifier = '#p1'
+
+    def save(self, element: HtmlElement, identifier: str) -> None:
+        """Saves the elements unique properties to the storage for retrieval and relocation later
+    
+        :param element: The element itself which we want to save to storage.
+        :param identifier: This is the identifier that will be used to retrieve the element later from the storage. See
+            the docs for more info.
+        """
+        url = self._get_base_url()
+>       element_data = StorageTools.element_to_dict(element)
+                       ^^^^^^^^^^^^
+E       NameError: name 'StorageTools' is not defined
+
+../scrapling/core/storage.py:117: NameError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-DeficientEncapsulation-03/codegemma_7b/few_shot/t1/junit.xml -
+=========================== short test summary info ============================
+FAILED core/test_storage_core.py::TestSaveRetrieveRoundTrip::test_save_and_retrieve
+FAILED parser/test_adaptive.py::TestParserAdaptive::test_element_relocation
+FAILED parser/test_adaptive.py::TestParserAdaptive::test_relocation_auto_save_no_match_above_threshold
+FAILED core/test_storage_core.py::TestSaveRetrieveRoundTrip::test_save_overwrites_existing
+FAILED core/test_storage_core.py::TestSaveRetrieveRoundTrip::test_url_isolation
+FAILED core/test_storage_core.py::TestSaveRetrieveRoundTrip::test_element_path_is_stored
+FAILED core/test_storage_core.py::TestSaveRetrieveRoundTrip::test_element_with_children_and_siblings
+FAILED core/test_storage_core.py::TestStorageThreadSafety::test_concurrent_saves
+FAILED parser/test_adaptive.py::TestParserAdaptive::test_element_relocation_async
+======================= 9 failed, 2238 passed in 17.09s ========================

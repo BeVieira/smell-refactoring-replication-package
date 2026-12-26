@@ -1,0 +1,45 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 131)
+- Finding: Magic number 4096 used in page_url.
+- LOC: 9
+- CC: 1
+- PC: 1
+
+Code:
+```python
+from typing import Any, Optional
+import re
+from urllib.parse import urlparse
+
+def host(url: Any) -> Optional[str]:
+    # Placeholder for the host function logic
+    pass
+
+def parse_url(url: str) -> Optional[urlparse]:
+    try:
+        return urlparse(url)
+    except ValueError:
+        return None
+
+def page_url(url: Any) -> Optional[str]:
+    """scheme://host/path of an http(s) or ws(s) URL: no user, password, port, path parameters (;jsessionid=...), query
+    or fragment; the host as host() sends it (a tunnel or preview deploy as its provider). None for any other URL. The
+    path is cut to 4096 characters here, to MAX_URL after scrub()."""
+    h = host(url)
+    if h is None:
+        return None
+    u = parse_url(str(url))
+    if u is None:
+        return None
+    path = re.split(r"[?;]", u.path, maxsplit=1)[0]
+    return f'{u.scheme}://{f"[{h}]" if ":" in h else h}{path}'[:4096]
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

@@ -1,0 +1,35 @@
+--- a/packages/markitdown/src/markitdown/converters/_csv_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_csv_converter.py
+@@ -19,14 +19,25 @@
+ _PIPE_ESCAPE_RE = re.compile(r"(?<!\\)(\\*)\|")
+ 
+ 
++def _PIPE_ESCAPE_RE(value: str) -> str:
++    escape_re = re.compile(r'(\|)')
++
++    def escape_pipe(match):
++        return match.group(1) * 2 + r"\|"
++
++    value = escape_re.sub(escape_pipe, value)
++
++    line_break_re = re.compile(r'(\r\n|\n|\r)')
++
++    def collapse_line_break(match):
++        return " "
++
++    value = line_break_re.sub(collapse_line_break, value)
++
++    return value
++
+ def _escape_table_cell(value: str) -> str:
+-    r"""Escape a CSV value so it is safe inside a Markdown table cell.
+-
+-    A pipe is a column separator, so it must be escaped.
+-    Line breaks would end the row early, so they collapse to a single space.
+-    """
+-    value = _PIPE_ESCAPE_RE.sub(lambda m: m.group(1) * 2 + r"\|", value)
+-    return value.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
++    return _PIPE_ESCAPE_RE(value)
+ 
+ 
+ def _trim_outer_blank_rows(rows: list[list[str]]) -> None:

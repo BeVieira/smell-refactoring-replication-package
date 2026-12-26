@@ -1,0 +1,52 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -696,24 +696,31 @@
+             await _stop_screencast(page)
+             if not frames:
+                 raise RuntimeError("No frames were captured. Try browser_screenshot or a longer observation window.")
+-            return [
+-                content
+-                for frame in frames.values()
+-                for content in (
+-                    TextContent(
+-                        type="text",
+-                        text=dumps(
+-                            {
+-                                "timestamp_ms": frame["timestamp"],
+-                                "viewport_width": frame["viewportWidth"],
+-                                "viewport_height": frame["viewportHeight"],
+-                            },
+-                            separators=(",", ":"),
+-                        ),
+-                    ),
+-                    Image(data=frame["data"], format="jpeg").to_image_content(),
+-                )
+-            ]
++            return self._process_frames(frames)
++
++    def _process_frames(self, frames: Dict[int, Dict[str, Any]]) -> List[ImageContent | TextContent]:
++        return [
++            content
++            for frame in frames.values()
++            for content in (
++                self._create_text_content(frame),
++                self._create_image_content(frame),
++            )
++        ]
++
++    def _create_text_content(self, frame: Dict[str, Any]) -> TextContent:
++        frame_data = {
++            "timestamp_ms": frame["timestamp"],
++            "viewport_width": frame["viewportWidth"],
++            "viewport_height": frame["viewportHeight"],
++        }
++        return TextContent(
++            type="text",
++            text=dumps(frame_data, separators=(",", ":")),
++        )
++
++    def _create_image_content(self, frame: Dict[str, Any]) -> ImageContent:
++        return Image(data=frame["data"], format="jpeg").to_image_content()
+ 
+     @staticmethod
+     async def make_request(

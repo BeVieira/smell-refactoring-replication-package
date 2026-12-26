@@ -1,0 +1,827 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+.......s................................................................ [ 30%]
+........................................................................ [ 36%]
+......................................ssssssssssssss.................... [ 42%]
+.........s............F.........F....................................... [ 48%]
+...........F............................................................ [ 54%]
+....F..FFFFF..FFFFFF.F.F..FFFFFFF....................................F.. [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+....................................................................F... [ 91%]
+........................................................................ [ 97%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+________________________________ test_data_uris ________________________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_data_uris() -> None:
+        # Test basic parsing of data URIs
+        data_uri = "data:text/plain;base64,SGVsbG8sIFdvcmxkIQ=="
+        mime_type, attributes, data = parse_data_uri(data_uri)
+>       assert mime_type == "text/plain"
+E       AssertionError: assert None == 'text/plain'
+
+tests/test_module_misc.py:150: AssertionError
+__________________ test_convert_case_insensitive_uri_schemes ___________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-105/popen-gw7/test_convert_case_insensitive_0')
+
+    def test_convert_case_insensitive_uri_schemes(tmp_path) -> None:
+        markitdown = MarkItDown()
+        expected_path = os.path.abspath("/path/to/file.txt")
+    
+>       data_result = markitdown.convert("DATA:text/plain;base64,SGVsbG8sIFdvcmxkIQ==")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:511: in convert_uri
+    mimetype, attributes, data = parse_data_uri(uri)
+                                 ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+uri = 'DATA:text/plain;base64,SGVsbG8sIFdvcmxkIQ=='
+
+    def parse_data_uri(uri: str) -> Tuple[str | None, Dict[str, str], bytes]:
+        if uri[:len(DATA_URI_PREFIX)] != DATA_URI_PREFIX:
+>           raise ValueError("Not a data URI")
+E           ValueError: Not a data URI
+
+src/markitdown/_uri_utils.py:49: ValueError
+__________________________ test_speech_transcription ___________________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+>           result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x74351e646240>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3'>
+stream_info_guesses = [StreamInfo(mimetype='audio/mpeg', extension='.mp3', charset=None, filename='test.mp3', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - AudioConverter threw FileNotFoundError with message: [Errno 2] No such file or directory: 'ffprobe'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_____________________ test_convert_data_uri[test_vector1] ______________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '## 09060124-b5e7-4717-9d07-3c046eb' in 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,UEsDBBQABgAIAAAAIQBMyoOglQEAAP4FAAATAAgCW0Nv...UueG1sUEsBAi0AFAAGAAgAAAAhACaSZoWmAQAARQMAABAAAAAAAAAAAAAAAAAAhSYAAGRvY1Byb3BzL2FwcC54bWxQSwUGAAAAAA4ADgCzAwAAYSkAAAAA'
+E            +  where 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,UEsDBBQABgAIAAAAIQBMyoOglQEAAP4FAAATAAgCW0Nv...UueG1sUEsBAi0AFAAGAAgAAAAhACaSZoWmAQAARQMAABAAAAAAAAAAAAAAAAAAhSYAAGRvY1Byb3BzL2FwcC54bWxQSwUGAAAAAA4ADgCzAwAAYSkAAAAA' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec215d00>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector2] ______________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.xls', mimetype='application/vnd.ms-excel', charset=None, url=None, must_include=['## 090...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '## 09060124-b5e7-4717-9d07-3c046eb' in 'application/vnd.ms-excel;base64,0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABAAAANAAAAAAAAAAAEAAA/v///...ByAG0AYQB0AGkAbwBuAAAAAAAAAAAAAAA4AAIB////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKwAAAAAQAAAAAAAA'
+E            +  where 'application/vnd.ms-excel;base64,0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAPgADAP7/CQAGAAAAAAAAAAAAAAABAAAANAAAAAAAAAAAEAAA/v///...ByAG0AYQB0AGkAbwBuAAAAAAAAAAAAAAA4AAIB////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKwAAAAAQAAAAAAAA' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec222d50>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector3] ______________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentationml.presentati...ase of the caption is Human-written.](Picture4.jpg)'], must_not_include=['data:image/jpeg;base64,/9j/4AAQSkZJRgABAQE'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '2cdda5c8-e50e-4db4-b5f0-9722a649f455' in 'application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDBBQABgAIAAAAIQC8NNqNNAIAAKYRAAAT...xQSwECLQAUAAYACAAAACEAaVZhuxgBAACsAQAAFAAAAAAAAAAAAAAAAAAiKgQAcHB0L3JldmlzaW9uSW5mby54bWxQSwUGAAAAADgAOACJEAAAbCsEAAAA'
+E            +  where 'application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDBBQABgAIAAAAIQC8NNqNNAIAAKYRAAAT...xQSwECLQAUAAYACAAAACEAaVZhuxgBAACsAQAAFAAAAAAAAAAAAAAAAAAiKgQAcHB0L3JldmlzaW9uSW5mby54bWxQSwUGAAAAADgAOACJEAAAbCsEAAAA' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec4eb620>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector4] ______________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pptx_empty_title_run.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentat...pe', 'Preserved body text', '### Notes:\nPreserved speaker notes'], must_not_include=['Preserved slide title', 'None'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert 'AutoGen: Enabling Next-Gen LLM Applications' in 'application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDBBQAAAAIAAdsQ127mnY1VAIAAL4TAAAT...htbFBLAQIUAxQAAAAIAAdsQ11AdoGkqAIAAIEGAAAQAAAAAAAAAAAAAACAASWxAwBkb2NQcm9wcy9hcHAueG1sUEsFBgAAAAA/AD8AqhIAAPuzAwAAAA=='
+E            +  where 'application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDBBQAAAAIAAdsQ127mnY1VAIAAL4TAAAT...htbFBLAQIUAxQAAAAIAAdsQ11AdoGkqAIAAIEGAAAQAAAAAAAAAAAAAACAASWxAwBkb2NQcm9wcy9hcHAueG1sUEsFBgAAAAA/AD8AqhIAAPuzAwAAAA==' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec4b8950>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector5] ______________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pptx_empty_body_run.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentati...', '# Preserved slide title', '### Notes:\nPreserved speaker notes'], must_not_include=['Preserved body text', 'None'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert 'AutoGen: Enabling Next-Gen LLM Applications' in 'application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDBBQAAAAIAAdsQ127mnY1VAIAAL4TAAAT...54bWxQSwECFAMUAAAACAAHbENdQHaBpKgCAACBBgAAEAAAAAAAAAAAAAAAgAEpsQMAZG9jUHJvcHMvYXBwLnhtbFBLBQYAAAAAPwA/AKoSAAD/swMAAAA='
+E            +  where 'application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDBBQAAAAIAAdsQ127mnY1VAIAAL4TAAAT...54bWxQSwECFAMUAAAACAAHbENdQHaBpKgCAACBBgAAEAAAAAAAAAAAAAAAgAEpsQMAZG9jUHJvcHMvYXBwLnhtbFBLBQYAAAAAPwA/AKoSAAD/swMAAAA=' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec471ca0>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector6] ______________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pptx_notes_empty_run.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentat... empty shape', '# Preserved slide title', 'Preserved body text'], must_not_include=['Preserved speaker notes', 'None'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert 'AutoGen: Enabling Next-Gen LLM Applications' in 'application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDBBQAAAAIAAdsQ127mnY1VAIAAL4TAAAT...0ueG1sUEsBAhQDFAAAAAgAB2xDXUB2gaSoAgAAgQYAABAAAAAAAAAAAAAAAIABHrEDAGRvY1Byb3BzL2FwcC54bWxQSwUGAAAAAD8APwCqEgAA9LMDAAAA'
+E            +  where 'application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDBBQAAAAIAAdsQ127mnY1VAIAAL4TAAAT...0ueG1sUEsBAhQDFAAAAAgAB2xDXUB2gaSoAgAAgQYAABAAAAAAAAAAAAAAAIABHrEDAGRvY1Byb3BzL2FwcC54bWxQSwUGAAAAAD8APwCqEgAA9LMDAAAA' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec24ee70>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector7] ______________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pptx_notes_missing_body_frame.pptx', mimetype='application/vnd.openxmlformats-officedocument.... empty shape', '# Preserved slide title', 'Preserved body text'], must_not_include=['Preserved speaker notes', 'None'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert 'AutoGen: Enabling Next-Gen LLM Applications' in 'application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDBBQAAAAIAAdsQ127mnY1VAIAAL4TAAAT...0ueG1sUEsBAhQDFAAAAAgAB2xDXUB2gaSoAgAAgQYAABAAAAAAAAAAAAAAAIAB37ADAGRvY1Byb3BzL2FwcC54bWxQSwUGAAAAAD8APwCqEgAAtbMDAAAA'
+E            +  where 'application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDBBQAAAAIAAdsQ127mnY1VAIAAL4TAAAT...0ueG1sUEsBAhQDFAAAAAgAB2xDXUB2gaSoAgAAgQYAABAAAAAAAAAAAAAAAIAB37ADAGRvY1Byb3BzL2FwcC54bWxQSwUGAAAAAD8APwCqEgAAtbMDAAAA' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec275d30>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector8] ______________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '# Email Message' in 'application/vnd.ms-outlook;base64,0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAIQADAP7/CQAGAAAAAAAAAAAAAAABAAAACwAAAAAAAAAAEAAACgA...///////////////////////////////////////////////////////////////////////////////////////////////////////////////////w=='
+E            +  where 'application/vnd.ms-outlook;base64,0M8R4KGxGuEAAAAAAAAAAAAAAAAAAAAAIQADAP7/CQAGAAAAAAAAAAAAAAABAAAACwAAAAAAAAAAEAAACgA...///////////////////////////////////////////////////////////////////////////////////////////////////////////////////w==' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec472db0>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector9] ______________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert 'While there is contemporaneous exploration of multi-agent approaches' in 'application/pdf;base64,JVBERi0xLjQKJeLjz9MKNCAwIG9iagoKPDwKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL0xlbmd0aCA0Mjc5Cj4+CnN0cmVhbQ...FkMT48MWQ4Y2E5MmIxNjY1NzUzYTdjMjYxNTljNjRiNTMxZmY+XQovUm9vdCA1NSAwIFIKL1NpemUgNTcKPj4Kc3RhcnR4cmVmCjkxNjc0CiUlRU9GCg=='
+E            +  where 'application/pdf;base64,JVBERi0xLjQKJeLjz9MKNCAwIG9iagoKPDwKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL0xlbmd0aCA0Mjc5Cj4+CnN0cmVhbQ...FkMT48MWQ4Y2E5MmIxNjY1NzUzYTdjMjYxNTljNjRiNTMxZmY+XQovUm9vdCA1NSAwIFIKL1NpemUgNTcKPj4Kc3RhcnR4cmVmCjkxNjc0CiUlRU9GCg==' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec4b8b00>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector10] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_plain.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['Wh...emporaneous exploration of multi-agent approaches'], must_not_include=['ZAVA AUTO REPAIR', '| Customer Information |'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert 'While there is contemporaneous exploration of multi-agent approaches' in 'application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGVuIGJ5IE11UERGIDEuMjguMgoKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZX...gxMDFDMjg1QzNBQjNCNDg2QkMzQkQwNEMyPjw5NjYxNUYyOTBDMjJBODVBMURFRTQxRjlFRDIyNTkwQj5dPj4Kc3RhcnR4cmVmCjI3MDIyNAolJUVPRgo='
+E            +  where 'application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGVuIGJ5IE11UERGIDEuMjguMgoKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZX...gxMDFDMjg1QzNBQjNCNDg2QkMzQkQwNEMyPjw5NjYxNUYyOTBDMjJBODVBMURFRTQxRjlFRDIyNTkwQj5dPj4Kc3RhcnR4cmVmCjI3MDIyNAolJUVPRgo=' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec4e5eb0>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector11] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert 'ZAVA AUTO REPAIR' in 'application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGVuIGJ5IE11UERGIDEuMjguMgoKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZX...Q1OTYyQzI5NUMyQUJDMjgwMEVDMzk0MTQyNj48NkQ4NDA1QUREQjIzMjQ3RTI2OEQ4NEVGRTI4ODA4MTc+XT4+CnN0YXJ0eHJlZgo0OTk4ODkKJSVFT0YK'
+E            +  where 'application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGVuIGJ5IE11UERGIDEuMjguMgoKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZX...Q1OTYyQzI5NUMyQUJDMjgwMEVDMzk0MTQyNj48NkQ4NDA1QUREQjIzMjQ3RTI2OEQ4NEVGRTI4ODA4MTc+XT4+CnN0YXJ0eHJlZgo0OTk4ODkKJSVFT0YK' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec46e5d0>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector12] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert 'ZAVA AUTO REPAIR' in 'application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGVuIGJ5IE11UERGIDEuMjguMgoKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZX...MzOUUwNTc2QzI4NjE0NUQwQ0MyQTlDMjlFPjwyMEU3MUVDNDBGNUNFMjIyNDg2NTNGOUE0QUFGNEVEMz5dPj4Kc3RhcnR4cmVmCjQyMzMwMgolJUVPRgo='
+E            +  where 'application/pdf;base64,JVBERi0xLjcKJcK1wrYKJSBXcml0dGVuIGJ5IE11UERGIDEuMjguMgoKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZX...MzOUUwNTc2QzI4NjE0NUQwQ0MyQTlDMjlFPjwyMEU3MUVDNDBGNUNFMjIyNDg2NTNGOUE0QUFGNEVEMz5dPj4Kc3RhcnR4cmVmCjQyMzMwMgolJUVPRgo=' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec26c530>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector13] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_blog.html', mimetype='text/html', charset='utf-8', url='https://microsoft.github.io/auto... about inference parameters?', 'an example where high cost can easily prevent a generic complex'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert 'Large language models (LLMs) are powerful tools that can generate natural language texts for various applications, su...-4 is currently the state of the art LLM in the world. Is model selection irrelevant? What about inference parameters?' in 'text/html;base64,PCFkb2N0eXBlIGh0bWw+CjxodG1sIGxhbmc9ImVuIiBkaXI9Imx0ciIgY2xhc3M9ImJsb2ctd3JhcHBlciBibG9nLXBvc3QtcGFn...9MaW5rSWQ9NTIxODM5Ij5Qcml2YWN5IGFuZCBDb29raWVzPC9hPjwvZGl2PjwvZGl2PjwvZGl2PjwvZm9vdGVyPjwvZGl2Pgo8L2JvZHk+CjwvaHRtbD4K'
+E            +  where 'text/html;base64,PCFkb2N0eXBlIGh0bWw+CjxodG1sIGxhbmc9ImVuIiBkaXI9Imx0ciIgY2xhc3M9ImJsb2ctd3JhcHBlciBibG9nLXBvc3QtcGFn...9MaW5rSWQ9NTIxODM5Ij5Qcml2YWN5IGFuZCBDb29raWVzPC9hPjwvZGl2PjwvZGl2PjwvZGl2PjwvZm9vdGVyPjwvZGl2Pgo8L2JvZHk+CjwvaHRtbD4K' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec29de50>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector14] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_wikipedia.html', mimetype='text/html', charset='utf-8', url='https://en.wikipedia.org/wi...Gates")'], must_not_include=['You are encouraged to create an account and log in', '154 languages', 'move to sidebar'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert 'Microsoft entered the operating system (OS) business in 1980 with its own version of [Unix]' in 'text/html;base64,PCFET0NUWVBFIGh0bWw+CjxodG1sIGNsYXNzPSJjbGllbnQtbm9qcyB2ZWN0b3ItZmVhdHVyZS1sYW5ndWFnZS1pbi1oZWFkZXIt...IsImhlYWRsaW5lIjoiQW1lcmljYW4gbXVsdGluYXRpb25hbCB0ZWNobm9sb2d5IGNvcnBvcmF0aW9uIn08L3NjcmlwdD4KPC9ib2R5Pgo8L2h0bWw+Cg=='
+E            +  where 'text/html;base64,PCFET0NUWVBFIGh0bWw+CjxodG1sIGNsYXNzPSJjbGllbnQtbm9qcyB2ZWN0b3ItZmVhdHVyZS1sYW5ndWFnZS1pbi1oZWFkZXIt...IsImhlYWRsaW5lIjoiQW1lcmljYW4gbXVsdGluYXRpb25hbCB0ZWNobm9sb2d5IGNvcnBvcmF0aW9uIn08L3NjcmlwdD4KPC9ib2R5Pgo8L2h0bWw+Cg==' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec4f0890>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector15] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_serp.html', mimetype='text/html', charset='utf-8', url='https://www.bing.com/search?q=mi..., Windows XP, and Xbox'], must_not_include=['https://www.bing.com/ck/a?!&&p=', 'data:image/svg+xml,%3Csvg%20width%3D'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '](https://en.wikipedia.org/wiki/Microsoft' in 'text/html;base64,PCFET0NUWVBFIGh0bWw+PGh0bWwgZGlyPSJsdHIiIGxhbmc9ImVuIiB4bWw6bGFuZz0iZW4iIHhtbG5zPSJodHRwOi8vd3d3Lncz...53aWtpcGVkaWEub3JnL3dpa2kvTWljcm9zb2Z0IiwgMzUwLCA1NzAsICI1NTk5IiwgdHJ1ZSk7IH07Ci8vXV0+PC9zY3JpcHQ+PC9ib2R5PjwvaHRtbD4K'
+E            +  where 'text/html;base64,PCFET0NUWVBFIGh0bWw+PGh0bWwgZGlyPSJsdHIiIGxhbmc9ImVuIiB4bWw6bGFuZz0iZW4iIHhtbG5zPSJodHRwOi8vd3d3Lncz...53aWtpcGVkaWEub3JnL3dpa2kvTWljcm9zb2Z0IiwgMzUwLCA1NzAsICI1NTk5IiwgdHJ1ZSk7IH07Ci8vXV0+PC9zY3JpcHQ+PC9ib2R5PjwvaHRtbD4K' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec223b60>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector16] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '| 名前 | 年齢 | 住所 |' in 'text/csv;base64,lryRTyyUTpfuLI9aj4oNCo2yk6GRvphZLDMwLJOMi54NCo5PltiJcI5xLDI1LJHljeMNCu7gi7SPfiwzNSyWvIzDia4NCg=='
+E            +  where 'text/csv;base64,lryRTyyUTpfuLI9aj4oNCo2yk6GRvphZLDMwLJOMi54NCo5PltiJcI5xLDI1LJHljeMNCu7gi7SPfiwzNSyWvIzDia4NCg==' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec4bae10>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector17] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.json', mimetype='application/json', charset='ascii', url=None, must_include=['5b64c88c-b3c3-4510-bcb8-da0b200602d8', '9700dc99-6685-40b4-9a3a-5e406dcb37f3'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '5b64c88c-b3c3-4510-bcb8-da0b200602d8' in 'application/json;base64,ewogICAgImtleTEiOiAic3RyaW5nX3ZhbHVlIiwKICAgICJrZXkyIjogMTIzNCwKICAgICJrZXkzIjogWwogICAgICAgI...1kYTBiMjAwNjAyZDgiOiAidXVpZF9rZXkiLAogICAgInV1aWRfdmFsdWUiOiAiOTcwMGRjOTktNjY4NS00MGI0LTlhM2EtNWU0MDZkY2IzN2YzIgp9Cg=='
+E            +  where 'application/json;base64,ewogICAgImtleTEiOiAic3RyaW5nX3ZhbHVlIiwKICAgICJrZXkyIjogMTIzNCwKICAgICJrZXkzIjogWwogICAgICAgI...1kYTBiMjAwNjAyZDgiOiAidXVpZF9rZXkiLAogICAgInV1aWRfdmFsdWUiOiAiOTcwMGRjOTktNjY4NS00MGI0LTlhM2EtNWU0MDZkY2IzN2YzIgp9Cg==' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec483440>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector18] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='json_late_non_ascii.json', mimetype='application/json', charset='utf-8', url=None, must_inclu...d8', '9700dc99-6685-40b4-9a3a-5e406dcb37f3', '"notes": "Late Unicode: café, 日本語, 😀"'], must_not_include=['�', 'cafÃ©'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '5b64c88c-b3c3-4510-bcb8-da0b200602d8' in 'application/json;base64,ewogICAgImtleTEiOiAic3RyaW5nX3ZhbHVlIiwKICAgICJrZXkyIjogMTIzNCwKICAgICJrZXkzIjogWwogICAgICAgI...BsZSB0ZXh0LiBUaGlzIGlzIHNhbXBsZSB0ZXh0LiAiLAogICAgIm5vdGVzIjogIkxhdGUgVW5pY29kZTogY2Fmw6ksIOaXpeacrOiqniwg8J+YgCIKfQo='
+E            +  where 'application/json;base64,ewogICAgImtleTEiOiAic3RyaW5nX3ZhbHVlIiwKICAgICJrZXkyIjogMTIzNCwKICAgICJrZXkzIjogWwogICAgICAgI...BsZSB0ZXh0LiBUaGlzIGlzIHNhbXBsZSB0ZXh0LiAiLAogICAgIm5vdGVzIjogIkxhdGUgVW5pY29kZTogY2Fmw6ksIOaXpeacrOiqniwg8J+YgCIKfQo=' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec2327b0>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector19] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_rss.xml', mimetype='text/xml', charset='utf-8', url=None, must_include=['# The Official ...he case of AI, it is absolutely true that the industry is moving incredibly fast'], must_not_include=['<rss', '<feed'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '# The Official Microsoft Blog' in 'text/xml;base64,PHJzcyB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOm5zMD0iaHR0cDovL3d3dy53My5vc...lhbCBNaWNyb3NvZnQgQmxvZyZsdDsvYSZndDsuJmx0Oy9wJmd0OzwvbnMzOmVuY29kZWQ+CQkJCQkJCQkJCQkJPC9pdGVtPgk8L2NoYW5uZWw+PC9yc3M+'
+E            +  where 'text/xml;base64,PHJzcyB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOm5zMD0iaHR0cDovL3d3dy53My5vc...lhbCBNaWNyb3NvZnQgQmxvZyZsdDsvYSZndDsuJmx0Oy9wJmd0OzwvbnMzOmVuY29kZWQ+CQkJCQkJCQkJCQkJPC9pdGVtPgk8L2NoYW5uZWw+PC9yc3M+' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec2d5b50>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector20] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_notebook.ipynb', mimetype='application/json', charset='ascii', url=None, must_include=['...ok', '```python', 'print("markitdown")', '```', '## Code Cell Below'], must_not_include=['nbformat', 'nbformat_minor'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '# Test Notebook' in 'application/json;base64,ewogImNlbGxzIjogWwogIHsKICAgImNlbGxfdHlwZSI6ICJtYXJrZG93biIsCiAgICJpZCI6ICIwZjYxZGI4MCIsCiAgI...EyLjgiCiAgfSwKICAidGl0bGUiOiAiVGVzdCBOb3RlYm9vayBUaXRsZSIKIH0sCiAibmJmb3JtYXQiOiA0LAogIm5iZm9ybWF0X21pbm9yIjogNQp9Cg=='
+E            +  where 'application/json;base64,ewogImNlbGxzIjogWwogIHsKICAgImNlbGxfdHlwZSI6ICJtYXJrZG93biIsCiAgICJpZCI6ICIwZjYxZGI4MCIsCiAgI...EyLjgiCiAgfSwKICAidGl0bGUiOiAiVGVzdCBOb3RlYm9vayBUaXRsZSIKIH0sCiAibmJmb3JtYXQiOiA0LAogIm5iZm9ybWF0X21pbm9yIjogNQp9Cg==' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec4819a0>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector21] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '314b0a30-5b04-470b-b9f7-eed2c2bec74a' in 'application/zip;base64,UEsDBBQACAAIAG4zjlkAAAAAAAAAALZDAAAJACAAdGVzdC5kb2N4VVQNAAeha11noWtdZ6FrXWd1eAsAAQToAwAABOgDAA...AAAAAAAAAAALSBJgwKAHRlc3Rfd2lraXBlZGlhLmh0bWxVVA0AB6FrXWeha11noWtdZ3V4CwABBOgDAAAE6AMAAFBLBQYAAAAABwAHAHQCAAAvWQsAAAA='
+E            +  where 'application/zip;base64,UEsDBBQACAAIAG4zjlkAAAAAAAAAALZDAAAJACAAdGVzdC5kb2N4VVQNAAeha11noWtdZ6FrXWd1eAsAAQToAwAABOgDAA...AAAAAAAAAAALSBJgwKAHRlc3Rfd2lraXBlZGlhLmh0bWxVVA0AB6FrXWeha11noWtdZ3V4CwABBOgDAAAE6AMAAFBLBQYAAAAABwAHAHQCAAAvWQsAAAA=' = <markitdown._base_converter.DocumentConverterResult object at 0x7434ec4976b0>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector22] _____________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.epub', mimetype='application/epub+zip', charset=None, url=None, must_include=['**Authors...r point', '# Chapter 2: More Content', '*different* style', '> This is a blockquote for testing'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '**Authors:** Test Author' in 'application/epub+zip;base64,UEsDBBQAAAAAAKdWkllvYassFAAAABQAAAAIAAAAbWltZXR5cGVhcHBsaWNhdGlvbi9lcHViK3ppcFBLAwQUAAAAC...MubmN4UEsBAhQDFAAAAAgAp1aSWcJqIu8SAQAAAgIAAA4AAAAAAAAAAAAAAIABdQcAAEVQVUIvbmF2LnhodG1sUEsFBgAAAAAHAAcArAEAALMIAAAAAA=='
+E            +  where 'application/epub+zip;base64,UEsDBBQAAAAAAKdWkllvYassFAAAABQAAAAIAAAAbWltZXR5cGVhcHBsaWNhdGlvbi9lcHViK3ppcFBLAwQUAAAAC...MubmN4UEsBAhQDFAAAAAgAp1aSWcJqIu8SAQAAAgIAAA4AAAAAAAAAAAAAAIABdQcAAEVQVUIvbmF2LnhodG1sUEsFBgAAAAAHAAcArAEAALMIAAAAAA==' = <markitdown._base_converter.DocumentConverterResult object at 0x7b109cdaae10>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector0] ______________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.docx', mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document... Multi-Agent Conversation', 'data:image/png;base64...'], must_not_include=['data:image/png;base64,iVBORw0KGgoAAAANSU'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '314b0a30-5b04-470b-b9f7-eed2c2bec74a' in 'application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,UEsDBBQABgAIAAAAIQA6xNVbgwEAAMQFAAATAA...AUAAYACAAAACEAtPOKZfUAAABDAQAAGQAAAAAAAAAAAAAAAAADDgIAZG9jTWV0YWRhdGEvTGFiZWxJbmZvLnhtbFBLBQYAAAAADQANAEsDAAAvDwIAAAA='
+E            +  where 'application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,UEsDBBQABgAIAAAAIQA6xNVbgwEAAMQFAAATAA...AUAAYACAAAACEAtPOKZfUAAABDAQAAGQAAAAAAAAAAAAAAAAADDgIAZG9jTWV0YWRhdGEvTGFiZWxJbmZvLnhtbFBLBQYAAAAADQANAEsDAAAvDwIAAAA=' = <markitdown._base_converter.DocumentConverterResult object at 0x7cd4cc27d640>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+=============================== warnings summary ===============================
+tests/test_module_misc.py::test_speech_transcription
+  /home/bernardo/tcc_work/venvs/markitdown/lib/python3.12/site-packages/pydub/utils.py:198: RuntimeWarning: Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work
+    warn("Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work", RuntimeWarning)
+
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_http_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_file_uri[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_module_misc.py::test_data_uris - AssertionError: assert Non...
+FAILED tests/test_module_misc.py::test_convert_case_insensitive_uri_schemes
+FAILED tests/test_module_misc.py::test_speech_transcription - markitdown._exc...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector1] - As...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector2] - As...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector3] - As...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector4] - As...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector5] - As...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector6] - As...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector7] - As...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector8] - As...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector9] - As...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector10] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector11] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector12] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector13] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector14] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector15] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector16] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector17] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector18] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector19] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector20] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector21] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector22] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector0] - As...
+26 failed, 1143 passed, 16 skipped, 8 warnings in 108.55s (0:01:48)

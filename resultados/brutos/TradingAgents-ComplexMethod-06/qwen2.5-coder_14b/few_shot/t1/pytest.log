@@ -1,0 +1,397 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+.uuu.................................................................u.u [ 25%]
+uuuuuu.......................F.....F.......................s............ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+.........................uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 41%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uu......................F.....F [ 43%]
+.......F.......F.F.......F........F..................................... [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_a_resumed_sweep_reports_only_the_cells_it_runs ______________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw3/test_a_resumed_sweep_reports_o0')
+
+    @pytest.mark.unit
+    def test_a_resumed_sweep_reports_only_the_cells_it_runs(tmp_path):
+        first = run_backtest(["NVDA"], ["2026-01-05"], _config(tmp_path))
+        seen = []
+    
+        run_backtest(["NVDA"], ["2026-01-05", "2026-01-12"], _config(tmp_path), run_id=first.run_id,
+                     progress=lambda done, total, ticker, date: seen.append((done, total, date)))
+    
+>       assert seen == [(1, 1, "2026-01-12")]
+E       AssertionError: assert [(1, 2, '2026...'2026-01-12')] == [(1, 1, '2026-01-12')]
+E         
+E         At index 0 diff: (1, 2, '2026-01-05') != (1, 1, '2026-01-12')
+E         Left contains one more item: (2, 2, '2026-01-12')
+E         Use -v to get more diff
+
+tests/test_backtest.py:358: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-05 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-05 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-12 failed: name 'asset_type' is not defined
+___________ test_a_ticker_or_date_given_twice_runs_and_settles_once ____________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw3/test_a_ticker_or_date_given_tw0')
+
+    @pytest.mark.unit
+    def test_a_ticker_or_date_given_twice_runs_and_settles_once(tmp_path):
+        run_backtest(["NVDA", "NVDA"], ["2026-01-05", "2026-01-05"], _config(tmp_path))
+        graph = _FakeGraph.instances[-1]
+>       assert graph.calls == [("NVDA", "2026-01-05")]
+E       AssertionError: assert [] == [('NVDA', '2026-01-05')]
+E         
+E         Right contains one more item: ('NVDA', '2026-01-05')
+E         Use -v to get more diff
+
+tests/test_backtest.py:365: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-05 failed: name 'asset_type' is not defined
+__________________ test_the_live_memory_log_is_never_written ___________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_the_live_memory_log_is_ne0')
+
+    @pytest.mark.unit
+    def test_the_live_memory_log_is_never_written(tmp_path):
+        config = _config(tmp_path)
+        result = run_backtest(["NVDA"], ["2026-01-05", "2026-01-12"], config)
+    
+        assert not (tmp_path / "live_trading_memory.md").exists()
+>       assert result.log_path.exists() and result.cells_run == 2
+E       assert (False)
+E        +  where False = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_the_live_memory_log_is_ne0/results/backtest/20261218_161229/trading_memory.md').exists
+E        +      where PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_the_live_memory_log_is_ne0/results/backtest/20261218_161229/trading_memory.md') = BacktestResult(run_id='20261218_161229', log_path=PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_the_liv...ame 'asset_type' is not defined"), ('NVDA', '2026-01-12', "name 'asset_type' is not defined")], settlement_failures=[]).log_path
+
+tests/test_backtest.py:86: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-05 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-12 failed: name 'asset_type' is not defined
+_______________ test_a_cell_already_in_the_log_is_not_run_again ________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_a_cell_already_in_the_log0')
+
+    @pytest.mark.unit
+    def test_a_cell_already_in_the_log_is_not_run_again(tmp_path):
+        config = _config(tmp_path)
+        first = run_backtest(["NVDA"], ["2026-01-05"], config)
+    
+        again = run_backtest(["NVDA"], ["2026-01-05", "2026-01-12"], config, run_id=first.run_id)
+    
+>       assert again.cells_run == 1 and again.skipped == 1
+E       assert (0 == 1)
+E        +  where 0 = BacktestResult(run_id='20261218_161230', log_path=PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_a_cell_...ame 'asset_type' is not defined"), ('NVDA', '2026-01-12', "name 'asset_type' is not defined")], settlement_failures=[]).cells_run
+
+tests/test_backtest.py:96: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-05 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-05 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-12 failed: name 'asset_type' is not defined
+_________________ test_a_failed_cell_does_not_abort_the_sweep __________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_a_failed_cell_does_not_ab0')
+
+    @pytest.mark.unit
+    def test_a_failed_cell_does_not_abort_the_sweep(tmp_path):
+        _FakeGraph.fail_on = {("NVDA", "2026-01-05")}
+        result = run_backtest(["NVDA"], ["2026-01-05", "2026-01-12"], _config(tmp_path))
+    
+>       assert result.cells_run == 1
+E       assert 0 == 1
+E        +  where 0 = BacktestResult(run_id='20261218_161230', log_path=PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_a_faile...ame 'asset_type' is not defined"), ('NVDA', '2026-01-12', "name 'asset_type' is not defined")], settlement_failures=[]).cells_run
+
+tests/test_backtest.py:113: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-05 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-12 failed: name 'asset_type' is not defined
+__________ test_sweeps_started_in_the_same_second_get_their_own_runs ___________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_sweeps_started_in_the_sam0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e39df47cf80>
+
+    @pytest.mark.unit
+    def test_sweeps_started_in_the_same_second_get_their_own_runs(tmp_path, monkeypatch):
+        import tradingagents.backtest as backtest
+    
+        class _Frozen(backtest.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 1, 20, 9, 30, 0)
+    
+        monkeypatch.setattr(backtest, "datetime", _Frozen)
+        first = run_backtest(["NVDA"], ["2026-01-05"], _config(tmp_path))
+        second = run_backtest(["NVDA"], ["2026-01-05"], _config(tmp_path))
+    
+        assert first.run_id == "20260120_093000" and second.run_id == "20260120_093000_2"
+>       assert first.cells_run == second.cells_run == 1
+E       assert 0 == 1
+E        +  where 0 = BacktestResult(run_id='20260120_093000_2', log_path=PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_sweep... cells_run=0, skipped=0, failures=[('NVDA', '2026-01-05', "name 'asset_type' is not defined")], settlement_failures=[]).cells_run
+
+tests/test_backtest.py:172: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-05 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-05 failed: name 'asset_type' is not defined
+_________ test_a_failed_settlement_does_not_lose_the_remaining_tickers _________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_a_failed_settlement_does_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e39df430c50>
+
+    @pytest.mark.unit
+    def test_a_failed_settlement_does_not_lose_the_remaining_tickers(tmp_path, monkeypatch):
+        """Settlement reflects with an LLM, so it can fail; the sweep still returns
+        its result and every other ticker still gets settled."""
+        settled = []
+    
+        def _settle(self, ticker):
+            if ticker == "NVDA":
+                raise RuntimeError("reflector timed out")
+            settled.append(ticker)
+            return Settlement()
+    
+        monkeypatch.setattr(_FakeGraph, "settle_pending", _settle, raising=False)
+        result = run_backtest(["NVDA", "AAPL"], ["2026-01-05"], _config(tmp_path))
+    
+>       assert result.cells_run == 2
+E       assert 0 == 2
+E        +  where 0 = BacktestResult(run_id='20261218_161230', log_path=PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_a_faile..."), ('AAPL', '2026-01-05', "name 'asset_type' is not defined")], settlement_failures=[('NVDA', 'reflector timed out')]).cells_run
+
+tests/test_backtest.py:199: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-05 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell AAPL 2026-01-05 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:210 Settling NVDA failed: reflector timed out
+______ test_handled_settlement_failures_reach_the_backtest_result[prices] ______
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_handled_settlement_failur0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e39df44e060>
+failure = 'prices'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("failure", ["prices", "reflection"])
+    def test_handled_settlement_failures_reach_the_backtest_result(tmp_path, monkeypatch, failure):
+        from types import SimpleNamespace
+    
+        from tradingagents.memory import settlement
+    
+        def returns(ticker, *args, **kwargs):
+            if ticker == "AAPL":
+                return None, None, None, None  # an incomplete window is not a failure
+            if failure == "prices":
+                raise RuntimeError("vendor unavailable")
+            return 0.1, 0.02, 5, "2026-02-01"
+    
+        def reflect(**kwargs):
+            raise RuntimeError("reflector timed out")
+    
+        def settle(self, ticker):
+            self.settled.append(ticker)
+            return settlement.settle_pending(
+                ticker, self.memory_log, SimpleNamespace(reflect_on_final_decision=reflect), self.config,
+            )
+    
+        monkeypatch.setattr(settlement, "fetch_returns", returns)
+        monkeypatch.setattr(_FakeGraph, "settle_pending", settle)
+        result = run_backtest(
+            ["NVDA", "AAPL"], ["2026-01-05", "2026-01-12"], _config(tmp_path),
+        )
+    
+        reason = ("prices unavailable: vendor unavailable" if failure == "prices"
+                  else "reflection failed: reflector timed out")
+>       assert result.settlement_failures == [
+            ("NVDA", f"2026-01-05: {reason}"),
+            ("NVDA", f"2026-01-12: {reason}"),
+        ]
+E       AssertionError: assert [] == [('NVDA', '20...unavailable')]
+E         
+E         Right contains 2 more items, first extra item: ('NVDA', '2026-01-05: prices unavailable: vendor unavailable')
+E         Use -v to get more diff
+
+tests/test_backtest.py:235: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-05 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-12 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell AAPL 2026-01-05 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell AAPL 2026-01-12 failed: name 'asset_type' is not defined
+____ test_handled_settlement_failures_reach_the_backtest_result[reflection] ____
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-249/popen-gw1/test_handled_settlement_failur1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e39df430c20>
+failure = 'reflection'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("failure", ["prices", "reflection"])
+    def test_handled_settlement_failures_reach_the_backtest_result(tmp_path, monkeypatch, failure):
+        from types import SimpleNamespace
+    
+        from tradingagents.memory import settlement
+    
+        def returns(ticker, *args, **kwargs):
+            if ticker == "AAPL":
+                return None, None, None, None  # an incomplete window is not a failure
+            if failure == "prices":
+                raise RuntimeError("vendor unavailable")
+            return 0.1, 0.02, 5, "2026-02-01"
+    
+        def reflect(**kwargs):
+            raise RuntimeError("reflector timed out")
+    
+        def settle(self, ticker):
+            self.settled.append(ticker)
+            return settlement.settle_pending(
+                ticker, self.memory_log, SimpleNamespace(reflect_on_final_decision=reflect), self.config,
+            )
+    
+        monkeypatch.setattr(settlement, "fetch_returns", returns)
+        monkeypatch.setattr(_FakeGraph, "settle_pending", settle)
+        result = run_backtest(
+            ["NVDA", "AAPL"], ["2026-01-05", "2026-01-12"], _config(tmp_path),
+        )
+    
+        reason = ("prices unavailable: vendor unavailable" if failure == "prices"
+                  else "reflection failed: reflector timed out")
+>       assert result.settlement_failures == [
+            ("NVDA", f"2026-01-05: {reason}"),
+            ("NVDA", f"2026-01-12: {reason}"),
+        ]
+E       AssertionError: assert [] == [('NVDA', '20...r timed out')]
+E         
+E         Right contains 2 more items, first extra item: ('NVDA', '2026-01-05: reflection failed: reflector timed out')
+E         Use -v to get more diff
+
+tests/test_backtest.py:235: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-05 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell NVDA 2026-01-12 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell AAPL 2026-01-05 failed: name 'asset_type' is not defined
+WARNING  tradingagents.backtest:backtest.py:197 Backtest cell AAPL 2026-01-12 failed: name 'asset_type' is not defined
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_backtest.py::test_a_resumed_sweep_reports_only_the_cells_it_runs
+FAILED tests/test_backtest.py::test_a_ticker_or_date_given_twice_runs_and_settles_once
+FAILED tests/test_backtest.py::test_the_live_memory_log_is_never_written - as...
+FAILED tests/test_backtest.py::test_a_cell_already_in_the_log_is_not_run_again
+FAILED tests/test_backtest.py::test_a_failed_cell_does_not_abort_the_sweep - ...
+FAILED tests/test_backtest.py::test_sweeps_started_in_the_same_second_get_their_own_runs
+FAILED tests/test_backtest.py::test_a_failed_settlement_does_not_lose_the_remaining_tickers
+FAILED tests/test_backtest.py::test_handled_settlement_failures_reach_the_backtest_result[prices]
+FAILED tests/test_backtest.py::test_handled_settlement_failures_reach_the_backtest_result[reflection]
+9 failed, 1403 passed, 1 skipped, 24 warnings, 100 subtests passed in 25.46s

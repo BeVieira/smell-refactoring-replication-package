@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-01",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e24b5262cc1ba120",
+  "tokens_entrada": 557,
+  "tokens_saida": 594,
+  "total_duration": 56443169610,
+  "load_duration": 705960,
+  "prompt_eval_duration": 873196000,
+  "eval_duration": 55393587000,
+  "tempo_parede_s": 56.446,
+  "estado_proxima": {
+    "codigo": "    import base64\n    from typing import Any, BinaryIO, Optional\n\n    class OCRResult:\n        def __init__(self, text: str, backend_used: str, error: Optional[str] = None):\n            self.text = text\n            self.backend_used = backend_used\n            self.error = error\n\n    class StreamInfo:\n        def __init__(self, mimetype: str):\n            self.mimetype = mimetype\n\n    class ImageProcessor:\n        @staticmethod\n        def determine_content_type(image_stream: BinaryIO, stream_info: Optional[StreamInfo]) -> str:\n            content_type = stream_info.mimetype if stream_info else None\n            if not content_type:\n                try:\n                    from PIL import Image\n\n                    image_stream.seek(0)\n                    img = Image.open(image_stream)\n                    fmt = img.format.lower() if img.format else \"png\"\n                    content_type = f\"image/{fmt}\"\n                except Exception:\n                    content_type = \"image/png\"\n            return content_type\n\n        @staticmethod\n        def convert_to_base64(image_stream: BinaryIO, content_type: str) -> str:\n            image_stream.seek(0)\n            base64_image = base64.b64encode(image_stream.read()).decode(\"utf-8\")\n            return f\"data:{content_type};base64,{base64_image}\"\n\n    class LLMVisionExtractor:\n        def __init__(self, client, model, default_prompt):\n            self.client = client\n            self.model = model\n            self.default_prompt = default_prompt\n\n        def extract_text(\n            self,\n            image_stream: BinaryIO,\n            prompt: Optional[str] = None,\n            stream_info: Optional[StreamInfo] = None,\n            **kwargs: Any,\n        ) -> OCRResult:\n            if self.client is None:\n                return OCRResult(\n                    text=\"\",\n                    backend_used=\"llm_vision\",\n                    error=\"LLM client not configured\",\n                )\n\n            try:\n                content_type = ImageProcessor.determine_content_type(image_stream, stream_info)\n                data_uri = ImageProcessor.convert_to_base64(image_stream, content_type)\n\n                actual_prompt = prompt or self.default_prompt\n                response = self.client.chat.completions.create(\n                    model=self.model,\n                    messages=[\n                        {\n                            \"role\": \"user\",\n                            \"content\": [\n                                {\"type\": \"text\", \"text\": actual_prompt},\n                                {\n                                    \"type\": \"image_url\",\n                                    \"image_url\": {\"url\": data_uri},\n                                },\n                            ],\n                        }\n                    ],\n                )\n\n                text = response.choices[0].message.content\n                return OCRResult(\n                    text=text.strip() if text else \"\",\n                    backend_used=\"llm_vision\",\n                )\n            except Exception as e:\n                return OCRResult(text=\"\", backend_used=\"llm_vision\", error=str(e))\n            finally:\n                image_stream.seek(0)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

@@ -1,0 +1,151 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+.....................s.................................................. [ 10%]
+........................................................................ [ 15%]
+.....................................u..uu.............................. [ 20%]
+........................................................................ [ 25%]
+.......................................................uuuuuuuu......... [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 45%]
+........................................................................ [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 60%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........F............................................................... [ 90%]
+........................................................................ [ 96%]
+........................................uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 98%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uu.............. [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_______ TestMainstreamFilter.test_dropdown_prefers_mainstream_over_niche _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_openrouter_model_select.TestMainstreamFilter object at 0x7ea34fa77230>
+
+    def test_dropdown_prefers_mainstream_over_niche(self):
+        # _fetch returns newest-first; the shortlist should drop niche namespaces.
+        models = [
+            ("Fusion", "openrouter/fusion"),
+            ("Niche", "nex-agi/nex-n2-pro:free"),
+            ("Claude", "anthropic/claude-x"),
+            ("GPT", "openai/gpt-x"),
+        ]
+        captured = {}
+    
+        def fake_select(message, **kwargs):
+            captured["values"] = [c.value for c in kwargs["choices"]]
+            return _asks("anthropic/claude-x")
+    
+        with mock.patch.object(prompts, "_fetch_openrouter_models", return_value=models), \
+             mock.patch.object(prompts.questionary, "select", side_effect=fake_select):
+            prompts.select_openrouter_model("quick")
+    
+        assert "anthropic/claude-x" in captured["values"]
+        assert "openai/gpt-x" in captured["values"]
+>       assert "openrouter/fusion" not in captured["values"]
+E       AssertionError: assert 'openrouter/fusion' not in ['openrouter/fusion', 'nex-agi/nex-n2-pro:free', 'anthropic/claude-x', 'openai/gpt-x', 'custom']
+
+tests/test_openrouter_model_select.py:73: AssertionError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_openrouter_model_select.py::TestMainstreamFilter::test_dropdown_prefers_mainstream_over_niche
+1 failed, 1411 passed, 1 skipped, 24 warnings, 100 subtests passed in 17.36s

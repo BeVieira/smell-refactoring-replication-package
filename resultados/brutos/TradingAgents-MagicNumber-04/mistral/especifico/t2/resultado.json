@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-04",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "63ed5a3bb55d0bb7",
+  "tokens_entrada": 631,
+  "tokens_saida": 341,
+  "total_duration": 6082557221,
+  "load_duration": 663942,
+  "prompt_eval_duration": 404218000,
+  "eval_duration": 5595782000,
+  "tempo_parede_s": 6.085,
+  "estado_proxima": {
+    "codigo": "@tool\ndef get_indicators(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    indicator: Annotated[str, \"technical indicator to get the analysis and report of\"],\n    curr_date: Annotated[str, \"The current trading date you are trading on, YYYY-mm-dd\"],\n    look_back_days: Annotated[int, \"how many days to look back\"] = 30,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    curr_date = as_of(curr_date, trade_date)\n    indicators = set(indicator.split(\",\")) if indicator else set()\n    results = set()\n\n    def process_indicator(indicator):\n        try:\n            results.add(route_to_vendor(\"get_indicators\", symbol, str(indicator), curr_date, look_back_days))\n        except ValueError as e:\n            results.add(str(e))\n\n    for ind in indicators:\n        process_indicator(ind)\n\n    return \"\\n\\n\".join(results)\n",
+    "relatorio": "Smell: Magic number (line 46)\n- Finding: Magic number 30 used in get_indicators.\n- LOC: 12\n- CC: 3\n- PC: 5"
+  },
+  "dpy_modo": "arquivo_unico"
+}

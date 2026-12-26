@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-03",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "5b250da612710889",
+  "tokens_entrada": 477,
+  "tokens_saida": 497,
+  "total_duration": 9246947248,
+  "load_duration": 10365849,
+  "prompt_eval_duration": 479844000,
+  "eval_duration": 8698653000,
+  "tempo_parede_s": 9.25,
+  "estado_proxima": {
+    "codigo": "\tfrom typing import Any, Callable, List\n\timport asyncio\n\n\tclass Agent:\n\t    def __init__(self):\n\t        self._runner = None\n\t        self._sync = False\n\t        self._repl = None\n\n\t    async def _run(self, max_steps: int = 100, timeout: float = 1700, **kwargs: Any) -> List[Any]:\n\t        if kwargs:\n\t            raise RuntimeError(f'Unsupported kwargs: {kwargs}', 'Agent.run_sync')\n\t        return self.run(max_steps=max_steps, timeout=timeout)\n\n\t    def _ensure_loop_not_running(self):\n\t        try:\n\t            asyncio.get_running_loop()\n\t        except RuntimeError:\n\t            pass\n\t        else:\n\t            raise RuntimeError(\n\t                'run_sync() cannot run inside a running event loop (async code, Jupyter): use `await agent.run()` there.'\n\t            )\n\n\t    def run_sync(self, max_steps: int = 100, timeout: float = 1700, **kwargs: Any) -> List[Any]:\n\t        self._ensure_loop_not_running()\n\t        self._sync = True\n\t        self._runner = self._runner or asyncio.Runner()\n\t        try:\n\t            result = self._runner.run(self._run(max_steps, timeout))\n\t        finally:\n\t            self._sync = False\n\t            if self._repl is None:\n\t                self._runner.close()\n\t                self._runner = None\n\t        return list(result)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

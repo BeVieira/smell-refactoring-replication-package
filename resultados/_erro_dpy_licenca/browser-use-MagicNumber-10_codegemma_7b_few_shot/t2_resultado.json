@@ -1,0 +1,30 @@
+{
+  "case_id": "browser-use-MagicNumber-10",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "erro_dpy",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "TrialExcedido('DPy trial recusou /mnt/c/Users/Bernardo/tcc_dpy/espelho/browser-use')",
+  "arquivo_valido": true,
+  "hash_prompt": "3169782afee4e6d6",
+  "tokens_entrada": 630,
+  "tokens_saida": 471,
+  "total_duration": 11169441533,
+  "load_duration": 826466,
+  "prompt_eval_duration": 531735000,
+  "eval_duration": 10077141000,
+  "tempo_parede_s": 11.173,
+  "estado_proxima": {
+    "codigo": "DEFAULT_PACKAGE_OUTPUT_PATH = Path(str(importlib.resources.files('browser_use').joinpath('skills/browser-use/SKILL.md')))\nDEFAULT_REPO_OUTPUT_PATH = Path('repo_output.txt')\n\ndef main(argv: list[str] | None = None) -> int:\n\targs = _build_parser().parse_args(argv)\n\ttry:\n\t\texpected = _to_browser_use_skill(_read_source(args.source))\n\texcept HarnessMismatch as exc:\n\t\tprint(exc, file=sys.stderr)\n\t\treturn 2\n\toutput_paths = args.output or [DEFAULT_REPO_OUTPUT_PATH, DEFAULT_PACKAGE_OUTPUT_PATH]\n\n\tif args.check:\n\t\tstale = False\n\t\tfor output_path in output_paths:\n\t\t\tactual = output_path.read_text(encoding='utf-8') if output_path.exists() else ''\n\t\t\tif actual == expected:\n\t\t\t\tcontinue\n\t\t\tstale = True\n\t\t\tdiff = ''.join(\n\t\t\t\tdifflib.unified_diff(\n\t\t\t\t\tactual.splitlines(keepends=True),\n\t\t\t\t\texpected.splitlines(keepends=True),\n\t\t\t\t\tfromfile=str(output_path),\n\t\t\t\t\ttofile=f'{output_path} (expected)',\n\t\t\t\t)\n\t\t\t)\n\t\t\tprint(diff, file=sys.stderr)\n\t\treturn 1 if stale else 0\n\n\tfor output_path in output_paths:\n\t\toutput_path.parent.mkdir(parents=True, exist_ok=True)\n\t\toutput_path.write_text(expected, encoding='utf-8')\n\t\tprint(f'Synced {output_path} from {args.source or \"the pinned browser-harness\"}')\n\treturn 0\n",
+    "relatorio": "Smell: Magic number (line 90)\n- Finding: Magic number 2 used in main.\n- LOC: 30\n- CC: 6\n- PC: 1"
+  }
+}

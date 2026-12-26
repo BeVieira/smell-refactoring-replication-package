@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-01",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "ffcf946f16e6c1e2",
+  "tokens_entrada": 2010,
+  "tokens_saida": 1005,
+  "total_duration": 20229436513,
+  "load_duration": 840675,
+  "prompt_eval_duration": 1414819000,
+  "eval_duration": 18591342000,
+  "tempo_parede_s": 20.238,
+  "estado_proxima": {
+    "codigo": "def display_complete_report(final_state):\n    console.print(Rule(\"Complete Analysis Report\", style=\"bold green\"))\n\n    analyst_reports = _get_analyst_reports(final_state)\n    if analyst_reports:\n        console.print(Panel(\"[bold]I. Analyst Team Reports[/bold]\", border_style=\"cyan\"))\n        for title, content in analyst_reports:\n            console.print(Panel(Markdown(content), title=title, border_style=\"blue\", padding=(1, 2)))\n\n    research_reports = _get_research_reports(final_state)\n    if research_reports:\n        console.print(Panel(\"[bold]II. Research Team Decision[/bold]\", border_style=\"magenta\"))\n        for title, content in research_reports:\n            console.print(Panel(Markdown(content), title=title, border_style=\"blue\", padding=(1, 2)))\n\n    trader_plan = _get_trader_plan(final_state)\n    if trader_plan:\n        console.print(Panel(\"[bold]III. Trading Team Plan[/bold]\", border_style=\"yellow\"))\n        console.print(Panel(Markdown(trader_plan), title=\"Trader\", border_style=\"blue\", padding=(1, 2)))\n\n    risk_reports = _get_risk_reports(final_state)\n    if risk_reports:\n        console.print(Panel(\"[bold]IV. Risk Management Team Decision[/bold]\", border_style=\"red\"))\n        for title, content in risk_reports:\n            console.print(Panel(Markdown(content), title=title, border_style=\"blue\", padding=(1, 2)))\n\n    final_decision = _get_final_decision(final_state)\n    if final_decision:\n        console.print(Panel(\"[bold]V. Portfolio Manager Decision[/bold]\", border_style=\"green\"))\n        console.print(Panel(Markdown(final_decision), title=\"Portfolio Manager\", border_style=\"blue\", padding=(1, 2)))\n\ndef _get_analyst_reports(final_state):\n    reports = []\n    for report_type in [\"market\", \"sentiment\", \"news\", \"fundamentals\"]:\n        if final_state.get(report_type):\n            reports.append((report_type.capitalize(), final_state[report_type]))\n    return reports\n\ndef _get_research_reports(final_state):\n    debate = final_state.get(\"investment_debate_state\")\n    research = []\n    if debate and debate.get(\"bull_history\"):\n        research.append((\"Bull Researcher\", debate[\"bull_history\"]))\n    if debate and debate.get(\"bear_history\"):\n        research.append((\"Bear Researcher\", debate[\"bear_history\"]))\n    if final_state.get(\"investment_plan\"):\n        research.append((\"Research Manager\", final_state[\"investment_plan\"]))\n    return research\n\ndef _get_trader_plan(final_state):\n    return final_state.get(\"trader_investment_plan\")\n\ndef _get_risk_reports(final_state):\n    risk = final_state[\"risk_debate_state\"]\n    risk_reports = []\n    if risk and risk.get(\"aggressive_history\"):\n        risk_reports.append((\"Aggressive Analyst\", risk[\"aggressive_history\"]))\n    if risk and risk.get(\"conservative_history\"):\n        risk_reports.append((\"Conservative Analyst\", risk[\"conservative_history\"]))\n    if risk and risk.get(\"neutral_history\"):\n        risk_reports.append((\"Neutral Analyst\", risk[\"neutral_history\"]))\n    return risk_reports\n\ndef _get_final_decision(final_state):\n    return final_state.get(\"final_trade_decision\")\n",
+    "relatorio": "Smell: Complex method (line 379)\n- Finding: Method 'display_complete_report' has a cyclomatic complexity of 9, exceeding the max of 6.\n- LOC: 25\n- CC: 9\n- PC: 1\n\nSmell: Complex method (line 431)\n- Finding: Method '_get_risk_reports' has a cyclomatic complexity of 7, exceeding the max of 6.\n- LOC: 10\n- CC: 7\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

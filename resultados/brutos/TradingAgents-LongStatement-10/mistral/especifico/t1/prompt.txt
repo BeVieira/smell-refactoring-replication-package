@@ -1,0 +1,30 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Long statement
+Smell description: A statement (line) exceeds the recommended maximum length (120 characters), which hurts readability. It is usually fixed by splitting the expression into parts, introducing well-named local variables, or extracting pieces into helper functions.
+
+Metrics reported by the tool:
+- Finding: A line with 342 chars in settle_all_pending exceeds the maximum length of 120 characters.
+- LOC: 4
+- CC: 1
+- PC: 1
+
+Code:
+```python
+    def settle_all_pending(self, wait: bool = True) -> settlement.Settlement:
+        """Settle every ticker's decisions whose holding window has now traded (#1445).
+
+        For a scheduler whose tickers rotate: a ticker it stops analysing would
+        otherwise keep its decisions pending, and their lessons out of later runs.
+        With ``wait=False`` a pass already running on the same log is not waited for.
+        """
+        with run_config(self.config):
+            return settlement.settle_all_pending(self.memory_log, self.reflector, self.config, wait=wait)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

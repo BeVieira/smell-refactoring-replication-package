@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-03",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "2e6816c41e1b7e6d",
+  "tokens_entrada": 1174,
+  "tokens_saida": 1032,
+  "total_duration": 85367782946,
+  "load_duration": 819959,
+  "prompt_eval_duration": 3057704000,
+  "eval_duration": 80891457000,
+  "tempo_parede_s": 85.372,
+  "estado_proxima": {
+    "codigo": "    from typing import Annotated, Optional, Dict, Sequence\n    from pydantic import Field\n    from playwright.async_api import AsyncStealthySession, SetCookieParam, SelectorWaitStates\n    from .response_model import ResponseModel\n    from .utils import _translate_response, _resolve_executable_path\n\n    class BrowserFetcher:\n        async def browser_fetch_once(\n            self,\n            url: Annotated[str, Field(description=\"URL to fetch.\")],\n            extraction_type: Annotated[str, Field(description=\"Content output format.\")] = \"markdown\",\n            css_selector: Annotated[Optional[str], Field(description=\"Select matching elements after `main_content_only` filtering.\")] = None,\n            main_content_only: Annotated[bool, Field(description=\"Sanitize <body> content before selection; False uses the full document.\")] = True,\n            headless: Annotated[bool, Field(description=\"Hide the browser window.\")] = True,\n            google_search: Annotated[bool, Field(description=\"Set a Google referer, overriding any supplied referer.\")] = True,\n            real_chrome: Annotated[bool, Field(description=\"Use locally installed Chrome.\")] = False,\n            wait: Annotated[int | float, Field(description=\"Extra milliseconds after the page is ready, before returning.\")] = 0,\n            proxy: Annotated[Optional[str | Dict[str, str]], Field(description=\"Proxy URL, or dictionary with server and optional username/password.\")] = None,\n            timezone_id: Annotated[str | None, Field(description=\"Browser timezone; uses the system timezone if omitted.\")] = None,\n            locale: Annotated[str | None, Field(description=\"Browser language, Accept-Language, and formatting locale; system default if omitted.\")] = None,\n            extra_headers: Annotated[Optional[Dict[str, str]], Field(description=\"Additional request headers.\")] = None,\n            useragent: Annotated[Optional[str], Field(description=\"User-Agent override; otherwise generated in headless mode, native in headful mode.\")] = None,\n            hide_canvas: Annotated[bool, Field(description=\"Add noise to canvas operations.\")] = False,\n            executable_path: Annotated[Optional[str], Field(description=\"Absolute Chromium-compatible executable path; overrides the server default.\")] = None,\n            timeout: Annotated[int | float, Field(description=\"Navigation and page-operation timeout in milliseconds.\")] = 30000,\n            disable_resources: Annotated[bool, Field(description=\"Block font, image, media, beacon, object, imageset, texttrack, websocket, csp_report, and stylesheet requests.\")] = False,\n            wait_selector: Annotated[Optional[str], Field(description=\"Wait for the first CSS match; continue if the wait fails.\")] = None,\n            cookies: Annotated[Sequence[SetCookieParam] | None, Field(description=\"Initial cookies as Playwright cookie dictionaries.\")] = None,\n            network_idle: Annotated[bool, Field(description=\"Try to wait for 500 ms without network activity; continue if the wait fails.\")] = False,\n            wait_selector_state: Annotated[SelectorWaitStates, Field(description=\"Target state of `wait_selector`.\")] = \"attached\",\n            block_webrtc: Annotated[bool, Field(description=\"Disable non-proxied WebRTC UDP to reduce IP leaks.\")] = False,\n            allow_webgl: Annotated[bool, Field(description=\"Enable WebGL; disabling it can trigger bot detection.\")] = True,\n            solve_cloudflare: Annotated[bool, Field(description=\"Attempt to solve Cloudflare Turnstile/interstitial challenges before returning.\")] = False,\n            additional_args: Annotated[Optional[Dict], Field(description=\"Browser context options that override Scrapling settings.\")] = None,\n            pierce_shadow: Annotated[bool, Field(description=\"Include open Shadow DOM content.\")] = False,\n        ) -> ResponseModel:\n            \"\"\"Fetch a page with a stealth browser and JavaScript rendering.\"\"\"\n            async with AsyncStealthySession(\n                wait=wait,\n                proxy=proxy,\n                locale=locale,\n                timeout=timeout,\n                cookies=cookies,\n                headless=headless,\n                block_ads=True,\n                max_pages=1,\n                useragent=useragent,\n                timezone_id=timezone_id,\n                real_chrome=real_chrome,\n                hide_canvas=hide_canvas,\n                allow_webgl=allow_webgl,\n                network_idle=network_idle,\n                pierce_shadow=pierce_shadow,\n                block_webrtc=block_webrtc,\n                wait_selector=wait_selector,\n                google_search=google_search,\n                extra_headers=extra_headers,\n                executable_path=_resolve_executable_path(executable_path),\n                additional_args=additional_args,\n                solve_cloudflare=solve_cloudflare,\n                disable_resources=disable_resources,\n                wait_selector_state=wait_selector_state,\n            ) as session:\n                page = await session.fetch(url)\n\n            return _translate_response(page, extraction_type, css_selector, main_content_only)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

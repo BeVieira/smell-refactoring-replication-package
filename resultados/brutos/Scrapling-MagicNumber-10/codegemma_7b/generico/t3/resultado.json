@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-10",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "c1d0a5487d37804b",
+  "tokens_entrada": 474,
+  "tokens_saida": 258,
+  "total_duration": 6509093342,
+  "load_duration": 809417,
+  "prompt_eval_duration": 378219000,
+  "eval_duration": 5780134000,
+  "tempo_parede_s": 6.513,
+  "estado_proxima": {
+    "codigo": "from io import BytesIO\nfrom gzip import GzipFile\nfrom zlib import ZlibError\n\n_GZIP_MAGIC = b\"\\x1f\\x8b\"\n_GUNZIP_MAX_SIZE = 1024 * 1024 * 10\n\nclass BadGzipFile(Exception):\n    pass\n\ndef _decompress(body: bytes, content_type: Optional[str]) -> bytes:\n    if _is_gzip_content(content_type, body):\n        try:\n            with GzipFile(fileobj=BytesIO(body)) as f:\n                return b\"\".join(iter(lambda: f.read(8192), b\"\"))\n        except (EOFError, ZlibError) as e:\n            raise BadGzipFile(str(e)) from e\n    return body\n\ndef _is_gzip_content(content_type: Optional[str], body: bytes) -> bool:\n    if content_type and (\"gzip\" in content_type.lower()):\n        return True\n    if body[:2] == _GZIP_MAGIC:\n        return True\n    return False\n",
+    "relatorio": "Smell: Magic number (line 37)\n- Finding: Magic number 2 used in _is_gzip_content.\n- LOC: 6\n- CC: 2\n- PC: 2"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

@@ -1,0 +1,42 @@
+--- a/packages/markitdown/src/markitdown/converters/_csv_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_csv_converter.py
+@@ -30,10 +30,15 @@
+ 
+ 
+ def _trim_outer_blank_rows(rows: list[list[str]]) -> None:
+-    """Remove empty rows from the beginning and end, and immediately after the header. This operation is performed in-place."""
+-    start = 0
+-    while start < len(rows) and not rows[start]:
+-        start += 1
++    start, end = 0, len(rows)
++
++    def find_next_nonempty(index: int) -> int:
++        for i in range(index, len(rows)):
++            if rows[i]:
++                return i
++        return len(rows)
++
++    start = find_next_nonempty(start)
+ 
+     if start == len(rows):
+         rows.clear()
+@@ -41,17 +46,9 @@
+ 
+     header_index = start
+     start += 1
+-    while start < len(rows) and not rows[start]:
+-        start += 1
++    end = find_next_nonempty(end)
+ 
+-    end = len(rows)
+-    while end > start and not rows[end - 1]:
+-        end -= 1
+-
+-    # Remove each blank run at once, rather than shifting the list per row.
+-    del rows[end:]
+-    del rows[header_index + 1 : start]
+-    del rows[:header_index]
++    rows = rows[end:] + rows[:header_index] + rows[header_index + 1:end]
+ 
+ 
+ class CsvConverter(DocumentConverter):

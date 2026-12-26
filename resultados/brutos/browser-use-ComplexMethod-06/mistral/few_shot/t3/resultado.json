@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-06",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f208f46e53652133",
+  "tokens_entrada": 648,
+  "tokens_saida": 459,
+  "total_duration": 8556323219,
+  "load_duration": 684842,
+  "prompt_eval_duration": 550159000,
+  "eval_duration": 7875503000,
+  "tempo_parede_s": 8.56,
+  "estado_proxima": {
+    "codigo": "\tasync def _start_locked(self, replace_gone_cloud: bool = False) -> dict[str, str]:\n\t    await self._stopped()\n\n\t    if self._env is None or not self.name:\n\t        env = await self._start()\n\t        if self.domains:\n\t            self._user_tabs = await asyncio.to_thread(self._disallowed_tabs) if self._user_tabs is None else self._user_tabs\n\t            env['BU_DOMAINS'] = self.domains.to_json()\n\t            self._tabs_file = await _create_temp_file(prefix='browser-use-tabs-') if self._tabs_file is None else self._tabs_files\n\t            env['BU_TABS_FILE'] = self._tabs_file\n\t        self._env = env\n\t    elif self._local is not None and self._local.proc is not None and self._local.proc.poll() is not None:\n\t        await self._stop()\n\t        await self._start_locked()\n\t    else:\n\t        if not (replace_gone_cloud and self.use_cloud):\n\t            raise RuntimeError\n\t        logger.warning(f'The cloud browser {(self.id or \"\")[:8]} ended since the last run; starting a new one')\n\t        await self._stop()\n\t        await self._start_locked()\n\n\t    async def _create_temp_file(prefix: str) -> str:\n\t        fd, self._tabs_file = tempfile.mkstemp(prefix=prefix)\n\t        os.close(fd)\n\t        return self._tabs_file\n\n\t    if self._local is not None and self._downloads_dir:\n\t        await asyncio.to_thread(self._send_downloads, self._downloads_dir)\n\n\t    return self._env\n",
+    "relatorio": "Smell: Complex method (line 701)\n- Finding: Method '_start_locked' has a cyclomatic complexity of 10, exceeding the max of 6.\n- LOC: 26\n- CC: 10\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

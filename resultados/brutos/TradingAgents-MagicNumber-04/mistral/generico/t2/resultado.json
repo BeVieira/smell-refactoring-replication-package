@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-04",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "3b951fb8db92428b",
+  "tokens_entrada": 655,
+  "tokens_saida": 615,
+  "total_duration": 12034005336,
+  "load_duration": 799150,
+  "prompt_eval_duration": 625561000,
+  "eval_duration": 11223608000,
+  "tempo_parede_s": 12.037,
+  "estado_proxima": {
+    "codigo": "from typing import Annotated, List, Dict\nfrom collections import defaultdict\nfrom dataclasses import asdict\nfrom functools import reduce\nfrom datetime import datetime\nfrom dateutil.relativedelta import relativedelta\n\nclass LookBackDays:\n    def __init__(self, value=30):\n        self.value = value\n\nclass TechnicalIndicator:\n    def __init__(self, symbol: str, look_back_days: LookBackDays):\n        self.symbol = symbol\n        self.look_back_days = look_back_days\n\n    def get_indicators(self, indicators: List[str]):\n        curr_date = as_of(datetime.now().strftime(\"%Y-%m-%d\"), self.trade_date)\n        results = defaultdict(list)\n\n        for ind in indicators:\n            try:\n                results[ind] = route_to_vendor(\"get_indicators\", self.symbol, ind, curr_date, self.look_back_days.value)\n            except ValueError as e:\n                results[ind] = str(e)\n\n        return {k: \"\\n\\n\".join(v) for k, v in results.items()}\n\n@tool\ndef get_indicators(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    indicator: Annotated[str, \"technical indicator to get the analysis and report of\"],\n    curr_date: Annotated[str, \"The current trading date you are trading on, YYYY-mm-dd\"],\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n    look_back_days: Annotated[LookBackDays, \"Number of days to look back for the technical indicators.\"] = LookBackDays()\n) -> Annotated[Dict[str, str], \"A formatted dataframe containing the technical indicators for the instrument and indicator.\"]:\n    return TechnicalIndicator(symbol, look_back_days).get_indicators([indicator])\n",
+    "relatorio": "Smell: Magic number (line 49)\n- Finding: Magic number 30 used in __init__.\n- LOC: 2\n- CC: 1\n- PC: 1"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "a9c9f950bcf8bda5",
+  "tokens_entrada": 516,
+  "tokens_saida": 451,
+  "total_duration": 11141239140,
+  "load_duration": 793375,
+  "prompt_eval_duration": 446204000,
+  "eval_duration": 10426596000,
+  "tempo_parede_s": 11.145,
+  "estado_proxima": {
+    "codigo": "from datetime import datetime\n\ndef get_stock(symbol: str, start_date: str, end_date: str) -> str:\n    \"\"\"\n    Returns raw daily OHLCV values, adjusted close values, and historical split/dividend events\n    filtered to the specified date range.\n\n    Args:\n        symbol: The name of the equity. For example: symbol=IBM\n        start_date: Start date in yyyy-mm-dd format\n        end_date: End date in yyyy-mm-dd format\n\n    Returns:\n        CSV string containing the daily adjusted time series data filtered to the date range.\n    \"\"\"\n\n    start_dt = datetime.strptime(start_date, \"%Y-%m-%d\")\n    end_dt = datetime.strptime(end_date, \"%Y-%m-%d\")\n\n    outputsize = \"compact\" if (datetime.now() - start_dt).days < 30 else \"full\"\n\n    params = {\n        \"symbol\": symbol,\n        \"outputsize\": outputsize,\n        \"datatype\": \"csv\",\n    }\n\n    response = _make_api_request(\"TIME_SERIES_DAILY_ADJUSTED\", params)\n\n    return _filter_csv_by_date_range(response, start_dt, end_dt)\n\ndef _filter_csv_by_date_range(csv_string: str, start_dt: datetime, end_dt: datetime) -> str:\n    \"\"\"\n    Filters a CSV string by date range.\n\n    Args:\n        csv_string: The CSV string to filter.\n        start_dt: The start date.\n        end_dt: The end date.\n\n    Returns:\n        The filtered CSV string.\n    \"\"\"\n\n    lines = csv_string.splitlines()\n    filtered_lines = [line for line in lines[1:] if start_dt <= datetime.strptime(line.split(\",\")[0], \"%Y-%m-%d\") <= end_dt]\n    return \"\\n\".join(filtered_lines)\n",
+    "relatorio": "Smell: Magic number (line 28)\n- Finding: Magic number 30 used in get_stock.\n- LOC: 13\n- CC: 1\n- PC: 3"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,34 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Complex method
+Smell description: The method has a cyclomatic complexity above the recommended limit (6), i.e., it has too many execution paths (conditionals, loops, exception handling). It is usually fixed by extracting pieces into helper methods, simplifying conditionals, or using guard clauses.
+
+Metrics reported by the tool:
+- Finding: Method 'described' has a cyclomatic complexity of 7, exceeding the max of 6.
+- LOC: 10
+- CC: 7
+- PC: 1
+
+Code:
+```python
+def described(e: BaseException) -> str:
+	"""The run's error line. A connection failure names its transport cause: the OpenAI SDK says only 'Connection
+	error.' for a refused connect, a DNS failure and running out of file descriptors alike (gwscale F1: 100 Agents
+	on macOS's 256 open files read 'ModelConnectionError: Connection error.')."""
+	text = f'{type(e).__name__}: {e}'
+	if isinstance(e, ModelConnectionError):
+		root, seen = e, {id(e)}
+		while (cause := root.__cause__ or root.__context__) is not None and id(cause) not in seen:
+			root = cause
+			seen.add(id(root))
+		if root is not e and str(root) and str(root) not in text:
+			text += f' ({type(root).__name__}: {root})'
+	return text
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

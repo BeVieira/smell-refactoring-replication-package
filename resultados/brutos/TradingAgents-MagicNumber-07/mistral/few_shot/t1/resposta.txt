@@ -1,0 +1,23 @@
+ Here's the refactored code:
+
+```python
+MAX_ALLOWED_LENGTH = 30
+ALLOWED_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789_")
+
+def _is_valid_series_id(indicator: str) -> bool:
+    return not (indicator or len(indicator) > MAX_ALLOWED_LENGTH or any(c not in ALLOWED_CHARS for c in indicator))
+
+def _resolve_series_id(indicator: str) -> str:
+    key = indicator.strip().lower().replace(" ", "_").replace("-", "_")
+    if key in MACRO_SERIES:
+        return MACRO_SERIES[key]
+    if _is_valid_series_id(indicator):
+        return indicator
+    raise ValueError(
+        f"'{indicator}' is not a known macro alias or a valid FRED series ID. "
+        f"Use an alias (e.g. 'cpi', 'unemployment', '10y_treasury') or a raw "
+        f"FRED series ID (e.g. 'CPIAUCSL')."
+    )
+```
+
+In this refactored code, I've created a helper function `_is_valid_series_id` to check if the input is a valid series ID. This function checks if the input is not empty, its length is less than or equal to the maximum allowed length, and all its characters are in the allowed character set. If the input is valid, it returns the input itself, otherwise, it raises a ValueError with the same error message as before.

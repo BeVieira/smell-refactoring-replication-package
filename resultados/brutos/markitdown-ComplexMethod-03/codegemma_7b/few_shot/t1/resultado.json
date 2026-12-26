@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-03",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "420c7676becd879d",
+  "tokens_entrada": 1954,
+  "tokens_saida": 387,
+  "total_duration": 11497359202,
+  "load_duration": 791542,
+  "prompt_eval_duration": 1446192000,
+  "eval_duration": 9345884000,
+  "tempo_parede_s": 11.51,
+  "estado_proxima": {
+    "codigo": "    def _convert(\n        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs\n    ) -> DocumentConverterResult:\n        res: Union[None, DocumentConverterResult] = None\n\n        # Create a copy of the page_converters list, sorted by priority.\n        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)\n\n        # Remember the initial stream position so that we can return to it\n        cur_pos = file_stream.tell()\n\n        for stream_info in stream_info_guesses + [StreamInfo()]:\n            for converter_registration in sorted_registrations:\n                converter = converter_registration.converter\n\n                # Check if the converter will accept the file, and if so, try to convert it\n                if converter.accepts(file_stream, stream_info, **kwargs):\n                    try:\n                        res = converter.convert(file_stream, stream_info, **kwargs)\n                    except Exception:\n                        pass\n                    finally:\n                        file_stream.seek(cur_pos)\n\n                if res is not None:\n                    # Normalize the content\n                    res.text_content = \"\\n\".join(\n                        [line.rstrip() for line in re.split(r\"\\r?\\n\", res.text_content)]\n                    )\n                    res.text_content = re.sub(r\"\\n{3,}\", \"\\n\\n\", res.text_content)\n                    return res\n\n        # If we got this far without success, report any exceptions\n        raise UnsupportedFormatException(\n            \"Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.\"\n        )\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

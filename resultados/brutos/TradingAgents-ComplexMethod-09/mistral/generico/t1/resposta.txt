@@ -1,0 +1,40 @@
+ ```python
+from typing import Dict, Union
+
+REASONING_EFFORT_PROVIDERS = {"google", "anthropic"}
+
+def _coerce_max_retries(max_retries: Union[int, str]) -> int:
+    return int(max_retries) if max_retries.isdigit() else 2
+
+def _coerce_max_tokens(max_tokens: Union[int, str]) -> int:
+    return int(max_tokens) if max_tokens.isdigit() else 1024
+
+def build_llm_kwargs(config: Dict[str, Union[str, int]]) -> Dict[str, Any]:
+    kwargs = {}
+    provider = config.get("llm_provider", "").lower()
+
+    if provider == "google":
+        thinking_level = config.get("google_thinking_level")
+        kwargs = {**kwargs, **{"thinking_level": thinking_level} if thinking_level else {}}
+
+    elif provider in REASONING_EFFORT_PROVIDERS:
+        reasoning_effort = config.get("openai_reasoning_effort")
+        kwargs = {**kwargs, **{"reasoning_effort": reasoning_effort} if reasoning_effort else {}}
+
+    elif provider == "anthropic":
+        effort = config.get("anthropic_effort")
+        kwargs = {**kwargs, **{"effort": effort} if effort else {}}
+
+    temperature = config.get("temperature")
+    kwargs = {**kwargs, **{"temperature": float(temperature) if temperature is not None and temperature != "" else {}}}
+
+    max_retries = config.get("llm_max_retries")
+    kwargs = {**kwargs, **{"max_retries": _coerce_max_retries(max_retries) if max_retries is not None and max_retries != "" else {}}}
+
+    max_tokens = config.get("max_tokens")
+    kwargs = {**kwargs, **{"max_output_tokens": _coerce_max_tokens(max_tokens) if max_tokens is not None and max_tokens != "" else {"max_tokens": 1024}}}
+
+    return kwargs
+```
+
+This refactored code uses helper functions `_coerce_max_retries` and `_coerce_max_tokens` to handle the conversion of max retries and max tokens from strings to integers. It also uses the `**` operator to merge dictionaries, making the code more concise and easier to read.

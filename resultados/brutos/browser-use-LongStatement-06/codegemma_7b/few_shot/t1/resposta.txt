@@ -1,0 +1,55 @@
+```python
+def find_binary(executable_path: str | None = None, *, chrome_only: bool = False) -> str:
+	"""executable_path, then BH_CHROME_PATH / CHROME_PATH (browser-harness's names), then the platform's Chrome,
+	Chromium and Edge. chrome_only: Google Chrome only (a copied Chrome profile's cookies decrypt only in Chrome)."""
+
+	def find_executable(paths: list[str]) -> str | None:
+		for path in paths:
+			if Path(path).expanduser().is_file():
+				return str(Path(path).expanduser())
+		return None
+
+	if executable_path:
+		if not Path(executable_path).expanduser().is_file():
+			raise FileNotFoundError(f'executable_path={executable_path!r} is not a file')
+		if is_snap(str(Path(executable_path).expanduser())):
+			raise RuntimeError(_snap_error(executable_path))
+		return executable_path
+
+	paths = [p for k in ('BH_CHROME_PATH', 'CHROME_PATH') if (p := (os.environ.get(k) or '').strip())]
+	if not paths:
+		paths = [
+			str(root / f'{a}.app/Contents/MacOS/{a}')
+			for a in ['Google Chrome'] if chrome_only else ['Google Chrome', 'Chromium', 'Microsoft Edge', 'Google Chrome Canary']
+			for root in (Path('/Applications'), Path.home() / 'Applications')
+		]
+	if not paths:
+		paths = [
+			str(Path(root) / rel)
+			for rel in [r'Google\Chrome\Application\chrome.exe']
+			if chrome_only else [r'Chromium\Application\chrome.exe', r'Microsoft\Edge\Application\msedge.exe']
+			for root in [r for k in ('PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA') if (r := os.environ.get(k))]
+		]
+	if not paths:
+		paths = [p for n in ['google-chrome-stable', 'google-chrome'] if (p := shutil.which(n))]
+	if not paths:
+		paths += [p for n in ['chromium', 'chromium-browser', 'microsoft-edge-stable', 'microsoft-edge'] if (p := shutil.which(n))]
+	paths += playwright_chromium()
+
+	executable = find_executable(paths)
+	if executable:
+		return executable
+
+	snaps = [path for path in paths if is_snap(str(Path(path).expanduser()))]
+	if snaps:
+		raise RuntimeError(_snap_error(snaps[0]))
+
+	if chrome_only:
+		raise RuntimeError(
+			f'No Google Chrome found (tried {", ".join(paths)}). Install it, or pass executable_path=... or set BH_CHROME_PATH.'
+		)
+	raise RuntimeError(
+		f'No Chrome, Chromium or Edge found (tried {", ".join(paths)}). Install one or run `browser-use install` '
+		"(Playwright's Chromium), or pass executable_path=... or set BH_CHROME_PATH."
+	)
+```

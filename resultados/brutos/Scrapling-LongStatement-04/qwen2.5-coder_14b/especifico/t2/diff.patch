@@ -1,0 +1,50 @@
+--- a/scrapling/core/custom_types.py
++++ b/scrapling/core/custom_types.py
+@@ -163,23 +163,36 @@
+ 
+         """
+         if isinstance(regex, str):
+-            if case_sensitive:
+-                regex = re_compile(regex, UNICODE)
+-            else:
+-                regex = re_compile(regex, flags=UNICODE | IGNORECASE)
+-
+-        input_text = self.clean() if clean_match else self
++            regex = self._compile_regex(regex, case_sensitive)
++
++        input_text = self._get_input_text(clean_match)
+         results = regex.findall(input_text)
+         if check_match:
+             return bool(results)
+ 
++        results = self._flatten_results(results)
++        results = self._replace_entities_in_results(results, replace_entities)
++
++        return TextHandlers([TextHandler(s) for s in results])
++
++    def _compile_regex(self, regex: str, case_sensitive: bool) -> Pattern:
++        flags = UNICODE
++        if not case_sensitive:
++            flags |= IGNORECASE
++        return re_compile(regex, flags)
++
++    def _get_input_text(self, clean_match: bool) -> str:
++        return self.clean() if clean_match else self
++
++    def _flatten_results(self, results: List[Any]) -> List[Any]:
+         if all(_is_iterable(res) for res in results):
+-            results = flatten(results)
+-
++            return flatten(results)
++        return results
++
++    def _replace_entities_in_results(self, results: List[str], replace_entities: bool) -> List[str]:
+         if not replace_entities:
+-            return TextHandlers([TextHandler(string) for string in results])
+-
+-        return TextHandlers([TextHandler(_replace_entities(s)) for s in results])
++            return results
++        return [_replace_entities(s) for s in results]
+ 
+     def re_first(
+         self,

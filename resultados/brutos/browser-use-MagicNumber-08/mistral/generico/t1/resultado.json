@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-08",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b8a57c10b24e98ac",
+  "tokens_entrada": 580,
+  "tokens_saida": 706,
+  "total_duration": 12832825354,
+  "load_duration": 728658,
+  "prompt_eval_duration": 531940000,
+  "eval_duration": 12164515000,
+  "tempo_parede_s": 12.836,
+  "estado_proxima": {
+    "codigo": "\tfrom typing import Dict, Any, List, Tuple\n\timport json\n\timport time\n\timport uuid\n\timport os\n\tfrom browser_use.utils import get_browser_use_version, get_or_create_device_id\n\n\tMAX_BYTES = 1024 * 1024  # 1 MB\n\n\tLEVELS = [\n\t    ([1], ['name']),\n\t    ([2], ['os', 'browser', 'device_model', 'device_brand']),\n\t    ([3], ['screen_resolution', 'screen_dpi', 'screen_width', 'screen_height']),\n\t    ([4], ['timezone', 'language', 'country', 'city']),\n\t    ([5], ['ip', 'latitude', 'longitude', 'carrier']),\n\t]\n\n\tdef _event(self, job: Job) -> Dict[str, Any]:\n\t    event = job.event\n\t    if event is not None:\n\t        return event\n\n\t    started = time.perf_counter_ns()\n\t    props: Dict[str, Any] = {}\n\t    size = 0\n\n\t    for steps, keys in LEVELS:\n\t        props = job.build(steps, keys)\n\t        size = len(json.dumps(props, separators=(',', ':')))\n\t        if size <= MAX_BYTES:\n\t            break\n\n\t    if 'tel_build_us' not in props:\n\t        props['tel_build_us'] = (time.perf_counter_ns() - started) // 1000\n\t        props['tel_bytes'] = size\n\t        props['tel_prev_send_fail'] = self.send_failures\n\n\t    props.update({'$lib': 'browser-use', '$lib_version': get_browser_use_version()})\n\n\t    device_id = get_or_create_device_id() if self.enabled else os.environ.get('BROWSER_USE_DEVICE_ID') or _PROCESS_ID\n\t    uuid_str = str(uuid.UUID(job.run_id)) if len(job.run_id) == 32 else job.run_id\n\t    event = {\n\t        'event': job.name,\n\t        'distinct_id': device_id,\n\t        'uuid': uuid_str,\n\t        'timestamp': job.timestamp,\n\t        'properties': props,\n\t    }\n\n\t    job.event = event\n\t    return event\n",
+    "relatorio": "Smell: Magic number (line 384)\n- Finding: Magic number 1000 used in _event.\n- LOC: 28\n- CC: 5\n- PC: 1\n\nSmell: Magic number (line 391)\n- Finding: Magic number 32 used in _event.\n- LOC: 28\n- CC: 5\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

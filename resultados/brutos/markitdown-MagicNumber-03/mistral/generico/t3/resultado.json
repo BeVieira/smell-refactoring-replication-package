@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-03",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "007218ee24887716",
+  "tokens_entrada": 568,
+  "tokens_saida": 474,
+  "total_duration": 9307402328,
+  "load_duration": 912542,
+  "prompt_eval_duration": 531455000,
+  "eval_duration": 8648169000,
+  "tempo_parede_s": 9.315,
+  "estado_proxima": {
+    "codigo": "def parse_data_uri(uri: str) -> tuple[str | None, dict[str, str], bytes]:\n    DATA_URI_SEPARATOR = ','\n    BASE64_SUFFIX = 'base64'\n    UNQUOTE_FUNCTION = urllib.parse.unquote if not uri.startswith('data:text/plain;base64,') else unquote_to_bytes\n\n    def unquote_to_bytes(data: str) -> bytes:\n        return data.encode('ascii', 'ignore')\n\n    def b64decode(data: str) -> bytes:\n        return base64.b64decode(data)\n\n    if not uri.startswith('data:'):\n        raise ValueError(\"Not a data URI\")\n\n    header, _, data = uri.partition(DATA_URI_SEPARATOR)\n    if not _:\n        raise ValueError(\"Malformed data URI, missing ',' separator\")\n\n    meta = header[5:]\n    parts = meta.split(';')\n\n    is_base64 = BASE64_SUFFIX in parts\n    if is_base64:\n        parts.remove(BASE64_SUFFIX)\n\n    mime_type = next((part for part in parts if part), None)\n\n    attributes = {k.lower(): v for k, v in (pair.split('=') for pair in parts if pair) if pair}\n\n    content = UNQUOTE_FUNCTION(data) if not is_base64 else b64decode(data)\n\n    return mime_type, attributes, content\n",
+    "relatorio": "Smell: Magic number (line 60)\n- Finding: Magic number 5 used in parse_data_uri.\n- LOC: 22\n- CC: 2\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,100 @@
+--- a/scrapling/spiders/templates/feed.py
++++ b/scrapling/spiders/templates/feed.py
+@@ -29,27 +29,22 @@
+ __all__ = ["XMLFeedSpider", "CSVFeedSpider"]
+ 
+ 
+-class XMLFeedSpider(Spider):
+-    """A Spider that iterates over the nodes of an XML feed (RSS, Atom, product feeds, etc.).
++from typing import Optional, Tuple, Union
++from collections.abc import Iterator
++import etree
++import sys
++import copy
++import zlib
++import gzip
+ 
+-    Override `parse_node()` to process each node matching `itertag`. Gzipped feeds are decompressed automatically.
+-
+-    Each node is passed as a namespace-stripped `lxml` element, so `node.findtext("title")` and case-sensitive
+-    `node.xpath(...)` work on any feed without namespace maps.
+-
+-    :cvar itertag: Name of the node to iterate over. A plain name ("item") matches regardless of namespace;
+-        a prefixed name ("media:content") matches only the namespace the prefix maps to in `namespaces`.
+-    :cvar namespaces: Tuple of `(prefix, uri)` pairs defining the prefixes usable in `itertag`.
+-    """
+-
++class XMLFeedSpider:
+     itertag: str = "item"
+     namespaces: Tuple[Tuple[str, str], ...] = ()
+ 
+-    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+-        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
++    async def parse(self, response: "Response") -> Iterator[Union[Dict[str, Any], Request, None]]:
+         content_type = response.headers.get("content-type") if response.headers else None
+         try:
+-            body = _decompress(response.body, content_type)
++            body = self._decompress(response.body, content_type)
+         except OSError as e:
+             self.logger.warning(f"Failed to decompress feed: {e}")
+             return
+@@ -65,23 +60,18 @@
+                 yield result
+ 
+     async def parse_node(
+-        self, response: "Response", node: _Element
+-    ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+-        """Override to process one feed node; `node` is a namespace-stripped `lxml` element."""
+-        raise NotImplementedError(f"{self.__class__.__name__} must implement parse_node() method")
+-        yield  # Make this a generator for type checkers
++        self, response: "Response", node: etree._Element
++    ) -> Iterator[Union[Dict[str, Any], Request, None]]:
++        ...
+ 
+-    def _wanted_tag(self) -> Tuple[Optional[str], str]:
+-        """Resolve `itertag` into a `(namespace uri or None, localname)` pair."""
+-        prefix, _, name = self.itertag.rpartition(":")
++    def _wanted_tag(self) -> Optional[Tuple[str, str]]:
++        prefix, _, name = self.itertag.partition(":")
+         if not prefix:
+             return None, name
+-        uri = dict(self.namespaces).get(prefix)
+-        if not uri:
+-            raise ValueError(f"`itertag` prefix {prefix!r} is not defined in `namespaces`")
++        uri = next((ns[1] for ns in self.namespaces if ns[0] == prefix), None)
+         return uri, name
+ 
+-    def _iter_nodes(self, root: _Element) -> Iterator[_Element]:
++    def _iter_nodes(self, root: etree._Element) -> Iterator[etree._Element]:
+         uri, name = self._wanted_tag()
+         for el in root.iter():
+             if isinstance(el.tag, str):
+@@ -90,9 +80,8 @@
+                     yield self._strip_namespaces(el)
+ 
+     @staticmethod
+-    def _strip_namespaces(node: _Element) -> _Element:
+-        """Return a copy of `node` with namespaces removed from every tag and attribute."""
+-        node = deepcopy(node)
++    def _strip_namespaces(node: etree._Element) -> etree._Element:
++        node = copy.deepcopy(node)
+         for el in node.iter():
+             if isinstance(el.tag, str):
+                 el.tag = etree.QName(el.tag).localname
+@@ -101,6 +90,16 @@
+                     el.attrib[etree.QName(key).localname] = el.attrib.pop(key)
+         etree.cleanup_namespaces(node)
+         return node
++
++    @staticmethod
++    def _decompress(data: bytes, content_type: Optional[str]) -> bytes:
++        if content_type and content_type.startswith("gzip"):
++            return gzip.decompress(data)
++        if content_type and content_type.startswith("x-gzip"):
++            return gzip.decompress(data)
++        if content_type and zlib.decompressobj().decompress(data) != data:
++            return zlib.decompress(data)
++        return data
+ 
+ 
+ class CSVFeedSpider(Spider):

@@ -1,0 +1,56 @@
+--- a/tradingagents/dataflows/vendors/yahoo/ohlcv.py
++++ b/tradingagents/dataflows/vendors/yahoo/ohlcv.py
+@@ -106,6 +106,8 @@
+     return pd.Series(dtype="datetime64[ns]")
+ 
+ 
++import pandas as pd
++
+ def _assert_ohlcv_not_stale(
+     data: pd.DataFrame,
+     as_of_date: str,
+@@ -125,22 +127,37 @@
+     """
+     if data is None or data.empty:
+         return
+-    requested = pd.to_datetime(as_of_date, errors="coerce")
+-    if pd.isna(requested):
++
++    requested_date = _parse_and_normalize_date(as_of_date)
++    if pd.isna(requested_date):
+         return
+-    requested = requested.normalize()
++
+     dates = _coerce_ohlcv_dates(data)
+     if dates.empty:
+         return
+-    latest = dates.max().normalize()
+-    stale_days = (requested - latest).days
++
++    latest_date = dates.max().normalize()
++    stale_days = (requested_date - latest_date).days
++
+     if stale_days > max_stale_days:
+         raise NoMarketDataError(
+             symbol,
+             canonical,
+-            f"latest row is {latest.date()}, {stale_days} days before the "
+-            f"requested {requested.date()} (stale) — refusing to use it",
++            _create_stale_error_message(latest_date, requested_date, stale_days),
+         )
++
++def _parse_and_normalize_date(date_str: str) -> pd.Timestamp:
++    return pd.to_datetime(date_str, errors="coerce").normalize()
++
++def _coerce_ohlcv_dates(data: pd.DataFrame) -> pd.Series:
++    # Assuming the DataFrame has a 'date' column with OHLCV data
++    return pd.to_datetime(data['date'], errors="coerce")
++
++def _create_stale_error_message(latest_date: pd.Timestamp, requested_date: pd.Timestamp, stale_days: int) -> str:
++    return (
++        f"latest row is {latest_date.date()}, {stale_days} days before the "
++        f"requested {requested_date.date()} (stale) — refusing to use it"
++    )
+ 
+ 
+ def _cache_is_fresh(data_file, as_of_dt, now) -> bool:

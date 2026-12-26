@@ -1,0 +1,39 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 326)
+- Finding: Magic number 600 used in sign_in.
+- LOC: 14
+- CC: 5
+- PC: 4
+
+Code:
+```python
+def sign_in(say: Callable[[str], None] = print,
+           read_line: Callable[[], str] = input,
+           timeout: float = 600, port: int = DEFAULT_PORT) -> str:
+
+    def _read_pasted():
+        try:
+            while not callback.received.is_set():
+                if not callback.accept(read_line()) and not callback.received.is_set():
+                    say("That is not the address this sign-in ends on; paste the whole address.")
+        except (EOFError, OSError):
+            return
+
+    def function_body():
+        data = _read()
+        # ... (rest of the original function body)
+
+        threading.Thread(target=_read_pasted, daemon=True).start()
+        # ... (rest of the original function body)
+
+    function_body()
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

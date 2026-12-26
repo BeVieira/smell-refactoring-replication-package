@@ -1,0 +1,55 @@
+```python
+import os
+import shutil
+import sys
+from pathlib import Path
+
+def find_binary(executable_path: str | None = None, *, chrome_only: bool = False) -> str:
+    """Finds the path to the browser executable."""
+
+    if executable_path:
+        path = Path(executable_path).expanduser()
+        if not path.is_file():
+            raise FileNotFoundError(f'executable_path={executable_path!r} is not a file')
+        if is_snap(str(path)):
+            raise RuntimeError(_snap_error(executable_path))
+        return str(path)
+
+    paths = []
+
+    # Check environment variables
+    paths.extend([Path(p).expanduser() for p in os.environ.get('BH_CHROME_PATH', '').strip().split(':', 1)])
+    paths.extend([Path(p).expanduser() for p in os.environ.get('CHROME_PATH', '').strip().split(':', 1)])
+
+    # Check application directories
+    if sys.platform == 'darwin':
+        paths.extend([
+            Path(root) / f'{a}.app/Contents/MacOS/{a}'
+            for a in ['Google Chrome'] if chrome_only else ['Google Chrome', 'Chromium', 'Microsoft Edge', 'Google Chrome Canary']
+            for root in (Path('/Applications'), Path.home() / 'Applications')
+        ])
+    elif sys.platform == 'win32':
+        paths.extend([Path(root) / rel for rel in [r'Google\Chrome\Application\chrome.exe'] if chrome_only else [r'Chromium\Application\chrome.exe', r'Microsoft\Edge\Application\msedge.exe'] for root in [Path(r) for r in os.environ.get('PROGRAMFILES', '').split(';') + os.environ.get('PROGRAMFILES(X86)', '').split(';') + os.environ.get('LOCALAPPDATA', '').split(';')]])
+    else:
+        paths.extend([Path(p) for p in shutil.which('google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser', 'microsoft-edge-stable', 'microsoft-edge', 'google-chrome-unstable')])
+
+    # Check Playwright's Chromium
+    paths.extend(playwright_chromium())
+
+    # Find the first valid executable
+    for path in paths:
+        if path.is_file():
+            if is_snap(str(path)):
+                raise RuntimeError(_snap_error(str(path)))
+            return str(path)
+
+    # Raise an error if no browser is found
+    if chrome_only:
+        raise RuntimeError(
+            f'No Google Chrome found (tried {", ".join(paths)}). Install it, or pass executable_path=... or set BH_CHROME_PATH.'
+        )
+    raise RuntimeError(
+        f'No Chrome, Chromium or Edge found (tried {", ".join(paths)}). Install one or run `browser-use install` '
+        "(Playwright's Chromium), or pass executable_path=... or set BH_CHROME_PATH."
+    )
+```

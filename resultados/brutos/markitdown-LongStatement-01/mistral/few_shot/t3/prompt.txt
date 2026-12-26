@@ -1,0 +1,39 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 51)
+- Finding: A line with 202 chars in _get_response exceeds the maximum length of 120 characters.
+- LOC: 20
+- CC: 2
+- PC: 2
+
+Code:
+```python
+    def _get_response(self, data_uri, actual_prompt):
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=[
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": actual_prompt},
+                            {
+                                "type": "image_url",
+                                "image_url": {"url": data_uri},
+                            },
+                        ],
+                    }
+                ],
+            )
+            return response
+        except Exception as e:
+            raise e
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

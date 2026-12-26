@@ -1,0 +1,42 @@
+--- a/scrapling/engines/_browsers/_base.py
++++ b/scrapling/engines/_browsers/_base.py
+@@ -528,7 +528,7 @@
+             self._context_options["user_agent"] = config.useragent
+         elif not config.useragent and config.headless:
+             self._context_options["user_agent"] = (
+-                __default_chrome_useragent__ if config.real_chrome else __default_useragent__
++                self._get_default_chrome_useragent() if config.real_chrome else self._get_default_useragent()
+             )
+ 
+         if config.additional_args:
+@@ -569,6 +569,30 @@
+ 
+         return context_options
+ 
++    def _get_default_chrome_useragent(self) -> str:
++        return self._get_default_useragent("chrome")
++
++    def _get_default_useragent(self) -> str:
++        return self._get_default_useragent("default")
++
++    def _get_default_useragent(self, useragent_type: str) -> str:
++        if useragent_type == "chrome":
++            return self.__default_chrome_useragent
++        elif useragent_type == "default":
++            return self.__default_useragent
++        else:
++            raise ValueError("Invalid useragent type")
++
++    @property
++    def __default_chrome_useragent(self) -> str:
++        # This should be defined somewhere in the class or passed as a parameter
++        return "Chrome/91.0.4472.124"
++
++    @property
++    def __default_useragent(self) -> str:
++        # This should be defined somewhere in the class or passed as a parameter
++        return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
++
+ 
+ class StealthySessionMixin(BaseSessionMixin):
+     _config_class: type[StealthConfig] = StealthConfig

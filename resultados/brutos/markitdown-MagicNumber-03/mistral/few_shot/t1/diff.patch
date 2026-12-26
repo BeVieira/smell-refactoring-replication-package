@@ -1,0 +1,49 @@
+--- a/packages/markitdown/src/markitdown/_uri_utils.py
++++ b/packages/markitdown/src/markitdown/_uri_utils.py
+@@ -39,31 +39,31 @@
+     return netloc, path
+ 
+ 
++DATA_URI_PREFIX = "data:"
++MIME_TYPE_DEFAULT = None
++EMPTY_SEPARATOR_ERROR = "Malformed data URI, missing ',' separator"
++BASE64_SUFFIX = "base64"
++
+ def parse_data_uri(uri: str) -> Tuple[str | None, Dict[str, str], bytes]:
+-    if uri[:5].lower() != "data:":
++    if uri[:len(DATA_URI_PREFIX)] != DATA_URI_PREFIX:
+         raise ValueError("Not a data URI")
+ 
+-    header, _, data = uri.partition(",")
++    header, _, data = uri.partition(DATA_URI_PREFIX)
+     if not _:
+-        raise ValueError("Malformed data URI, missing ',' separator")
++        raise ValueError(EMPTY_SEPARATOR_ERROR)
+ 
+-    meta = header[5:]  # Strip 'data:'
+-    parts = meta.split(";")
+-
++    meta = header[1:]
+     is_base64 = False
+-    # Ends with base64?
+-    if parts[-1].lower() == "base64":
+-        parts.pop()
++    if meta.endswith(BASE64_SUFFIX):
++        meta = meta[:-len(BASE64_SUFFIX)]
+         is_base64 = True
+ 
+-    mime_type = None  # Normally this would default to text/plain but we won't assume
+-    if len(parts) and len(parts[0]) > 0:
+-        # First part is the mime type
+-        mime_type = parts.pop(0)
++    mime_type = MIME_TYPE_DEFAULT
++    if meta:
++        mime_type = meta[0]
+ 
+     attributes: Dict[str, str] = {}
+-    for part in parts:
+-        # Handle key=value pairs in the middle
++    for part in meta[1:]:
+         if "=" in part:
+             key, value = part.split("=", 1)
+             attributes[key.lower()] = value

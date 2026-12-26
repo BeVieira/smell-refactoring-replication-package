@@ -1,0 +1,377 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+............s........................................................... [ 10%]
+.......................................................................u [ 15%]
+uu...................................................................... [ 20%]
+........................................................................ [ 25%]
+...........................F............................................ [ 30%]
+..F.......F.F....F...........................................F.......... [ 35%]
+........................................................................ [ 40%]
+..........................................................uuuuuuuuuuuuuu [ 44%]
+uuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 44%]
+u.u.uu.................................................................. [ 49%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+...................F.................................................... [ 90%]
+.......................................................................u [ 95%]
+uuuuuuu................................................................. [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_save_and_show_answer_the_questions_after_the_run _____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c08d2b3ff50>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_save_and_show_answer_the_0')
+
+    @pytest.mark.unit
+    def test_save_and_show_answer_the_questions_after_the_run(monkeypatch, tmp_path):
+        def no_prompt(*a, **k):
+            raise AssertionError("prompted although --save/--show answered")
+    
+        monkeypatch.setattr(run.typer, "prompt", no_prompt)
+        monkeypatch.setattr(run, "_graphical_browser", lambda: _Browser())   # even at a desktop
+        shown = []
+        monkeypatch.setattr(run, "display_complete_report", lambda state: shown.append(state))
+        from tradingagents.graph.trading_graph import TradingAgentsGraph
+    
+        graph = object.__new__(TradingAgentsGraph)
+        graph.config = {"results_dir": str(tmp_path)}
+        graph.run_settings = lambda: {}
+        state = {"market_report": "M", "final_trade_decision": "**Rating**: Hold"}
+    
+        run._offer_reports(state, graph, "NVDA", save=True, show=False)
+    
+>       assert list(tmp_path.glob("reports/NVDA_*/complete_report.md"))
+E       AssertionError: assert []
+E        +  where [] = list(<generator object Path.glob at 0x7c08da45d250>)
+E        +    where <generator object Path.glob at 0x7c08da45d250> = glob('reports/NVDA_*/complete_report.md')
+E        +      where glob = PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_save_and_show_answer_the_0').glob
+
+tests/test_cli_headless.py:116: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Error saving report: ticker must be a non-empty string, got 
+PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_save_and_show_answe
+r_the_0/reports/NVDA_20261218_144348')
+__________ test_a_saved_report_includes_the_html_page_unless_declined __________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c08d2543d70>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_a_saved_report_includes_t0')
+
+    @pytest.mark.unit
+    def test_a_saved_report_includes_the_html_page_unless_declined(monkeypatch, tmp_path):
+        monkeypatch.setattr(run, "display_complete_report", lambda state: None)
+    
+        run._offer_reports(STATE, _report_graph(tmp_path / "a"), "NVDA", save=True, show=False)
+        run._offer_reports(STATE, _report_graph(tmp_path / "b"), "NVDA", save=True, show=False, html=False)
+    
+>       assert list((tmp_path / "a").glob("reports/NVDA_*/complete_report.html"))
+E       AssertionError: assert []
+E        +  where [] = list(<generator object Path.glob at 0x7c08d2890040>)
+E        +    where <generator object Path.glob at 0x7c08d2890040> = glob('reports/NVDA_*/complete_report.html')
+E        +      where glob = (PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_a_saved_report_includes_t0') / 'a').glob
+
+tests/test_cli_headless.py:237: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Error saving report: ticker must be a non-empty string, got 
+PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_a_saved_report_incl
+udes_t0/a/reports/NVDA_20261218_144348')
+Error saving report: ticker must be a non-empty string, got 
+PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_a_saved_report_incl
+udes_t0/b/reports/NVDA_20261218_144348')
+_________ test_an_interactive_run_asks_for_the_html_page_and_opens_it __________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c08d2543b60>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_an_interactive_run_asks_f0')
+
+    @pytest.mark.unit
+    def test_an_interactive_run_asks_for_the_html_page_and_opens_it(monkeypatch, tmp_path):
+        asked = _answer(monkeypatch, {"Save report": "Y", "Save path": "rel/out", "HTML": "Y",
+                                      "browser": "Y", "Display full report": "N"})
+        browser = _Browser()
+        monkeypatch.setattr(run, "_graphical_browser", lambda: browser)
+        monkeypatch.chdir(tmp_path)
+    
+        run._offer_reports(STATE, _report_graph(tmp_path), "NVDA")
+    
+        page = tmp_path / "rel" / "out" / "complete_report.html"
+>       assert page.exists() and browser.opened == [page.resolve().as_uri()]
+E       AssertionError: assert (False)
+E        +  where False = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_an_interactive_run_asks_f0/rel/out/complete_report.html').exists
+
+/home/bernardo/tcc_work/proj/TradingAgents/tests/test_cli_headless.py:268: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Error saving report: ticker must be a non-empty string, got PosixPath('rel/out')
+______ test_without_a_browser_window_the_page_is_not_offered_for_opening _______
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c08d265f3e0>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_without_a_browser_window_0')
+
+    @pytest.mark.unit
+    def test_without_a_browser_window_the_page_is_not_offered_for_opening(monkeypatch, tmp_path):
+        asked = _answer(monkeypatch, {"Save report": "Y", "Save path": None, "HTML": "Y",
+                                      "Display full report": "N"})
+        monkeypatch.setattr(run, "_graphical_browser", lambda: None)
+    
+        run._offer_reports(STATE, _report_graph(tmp_path), "NVDA")
+    
+        assert not [q for q in asked if "browser" in q]
+>       assert list(tmp_path.glob("reports/NVDA_*/complete_report.html"))
+E       AssertionError: assert []
+E        +  where [] = list(<generator object Path.glob at 0x7c08da45d250>)
+E        +    where <generator object Path.glob at 0x7c08da45d250> = glob('reports/NVDA_*/complete_report.html')
+E        +      where glob = PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_without_a_browser_window_0').glob
+
+tests/test_cli_headless.py:281: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Error saving report: ticker must be a non-empty string, got 
+PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_without_a_browser_w
+indow_0/reports/NVDA_20261218_144348')
+_______________ test_a_half_set_round_count_says_which_value_won _______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+capsys = <_pytest.capture.CaptureFixture object at 0x744b9b506f90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x744b9b64fb60>
+
+    @pytest.mark.unit
+    def test_a_half_set_round_count_says_which_value_won(capsys, monkeypatch):
+        """With only one of the two round-count variables set, the depth prompt is
+        still shown but half the answer is discarded; the user was never told."""
+    
+        monkeypatch.setenv("TRADINGAGENTS_MAX_DEBATE_ROUNDS", "1")
+        monkeypatch.delenv("TRADINGAGENTS_MAX_RISK_ROUNDS", raising=False)
+        printed = []
+        monkeypatch.setattr(m.console, "print", lambda *a, **k: printed.append(str(a[0]) if a else ""))
+    
+        config = cli_run._build_run_config({
+            "ticker": "NVDA", "analysis_date": "2026-09-01", "asset_type": "stock",
+            "analysts": [], "research_depth": 5, "llm_provider": "openai",
+            "quick_think_llm": "gpt-5.6-luna", "deep_think_llm": "gpt-5.6",
+            "backend_url": None, "output_language": "English",
+        }, None)
+    
+        assert config["max_risk_discuss_rounds"] == 5
+>       assert any("TRADINGAGENTS_MAX_DEBATE_ROUNDS" in line for line in printed), printed
+E       AssertionError: []
+E       assert False
+E        +  where False = any(<generator object test_a_half_set_round_count_says_which_value_won.<locals>.<genexpr> at 0x744b9bc96e90>)
+
+tests/test_cli_config_precedence.py:107: AssertionError
+----------------------------- Captured stdout call -----------------------------
+✓ max_debate_rounds from environment: 1 (set by TRADINGAGENTS_MAX_DEBATE_ROUNDS,
+so the research depth you chose does not apply to it)
+______________ test_a_page_the_browser_cannot_open_is_pointed_to _______________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c08d265f140>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_a_page_the_browser_cannot0')
+capsys = <_pytest.capture.CaptureFixture object at 0x7c08d2540c50>
+
+    @pytest.mark.unit
+    def test_a_page_the_browser_cannot_open_is_pointed_to(monkeypatch, tmp_path, capsys):
+        class Failing(_Browser):
+            def open(self, url):
+                return False
+    
+        _answer(monkeypatch, {"Save report": "Y", "Save path": None, "HTML": "Y", "browser": "Y",
+                              "Display full report": "N"})
+        monkeypatch.setattr(run, "_graphical_browser", lambda: Failing())
+        monkeypatch.setattr(run.console, "print", lambda *a, **k: print(*a))
+    
+        run._offer_reports(STATE, _report_graph(tmp_path), "NVDA")
+    
+>       assert "complete_report.html" in capsys.readouterr().out.split("the page is at:")[-1]
+E       assert 'complete_report.html' in "[red]Error saving report: ticker must be a non-empty string, got PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw7/test_a_page_the_browser_cannot0/reports/NVDA_20261218_144349')[/red]\n"
+
+tests/test_cli_headless.py:364: AssertionError
+____________ test_the_cli_says_when_a_run_produced_no_usable_rating ____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x761cf0378680>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-192/popen-gw2/test_the_cli_says_when_a_run_p0')
+capsys = <_pytest.capture.CaptureFixture object at 0x761cf03795b0>
+
+    @pytest.mark.unit
+    def test_the_cli_says_when_a_run_produced_no_usable_rating(monkeypatch, tmp_path, capsys):
+        """The CLI is the primary entry point; an unreadable decision must be
+        visible there, not only in the log."""
+        import cli.main as m
+        from cli.models import AnalystType
+    
+        printed = []
+    
+        class _Graph:
+            graph = propagator = None
+    
+            def create_run_state(self, *a, **k):
+                return {"messages": []}
+    
+            def record_decision(self, *a, **k):
+                pass
+    
+            def get_graph_args(self, callbacks=None):
+                return {}
+    
+            def begin_checkpoint(self, *a, **k):
+                return None
+    
+            def checkpoint_input(self, state):
+                return state
+    
+            def clear_checkpoint_on_success(self, *a, **k):
+                pass
+    
+            def end_checkpoint(self):
+                pass
+    
+            def stream_run(self, *a, **k):
+                yield [], {"messages": [], "final_trade_decision": REFUSAL, "final_rating": RATING_REVIEW}
+    
+        fake = _Graph()
+        fake.graph = fake
+        fake.propagator = fake
+        monkeypatch.setattr(cli_run, "TradingAgentsGraph", lambda *a, **k: fake)
+        monkeypatch.setattr(cli_run, "create_layout", lambda: None)
+        monkeypatch.setattr(cli_run, "update_display", lambda *a, **k: None)
+        monkeypatch.setattr(cli_run, "Live", type("L", (), {"__init__": lambda s, *a, **k: None,
+                                                      "__enter__": lambda s: s,
+                                                      "__exit__": lambda s, *a: False}))
+        monkeypatch.setattr(m.console, "print", lambda *a, **k: printed.append(" ".join(str(x) for x in a)))
+        monkeypatch.setattr(cli_run, "display_complete_report", lambda *a, **k: None)
+        monkeypatch.setattr(m.typer, "prompt", lambda *a, **k: "N")
+        monkeypatch.setattr(cli_run, "get_user_selections", lambda flags=None: {
+            "ticker": "NVDA", "analysis_date": "2026-01-10",
+            "analysts": [AnalystType.MARKET], "asset_type": "stock",
+        })
+        monkeypatch.setattr(cli_run, "_build_run_config", lambda s, c: {
+            "data_cache_dir": str(tmp_path / "c"), "results_dir": str(tmp_path / "r")})
+    
+        cli_run.run_analysis()
+    
+>       assert any("review" in line.lower() for line in printed), printed[-5:]
+E       AssertionError: []
+E       assert False
+E        +  where False = any(<generator object test_the_cli_says_when_a_run_produced_no_usable_rating.<locals>.<genexpr> at 0x761cf072cee0>)
+
+tests/test_rating_integrity.py:170: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+Analysis Complete!
+
+No rating could be read from the final decision, so this run is recorded for 
+review rather than as a position. Re-run, or read the decision text below and 
+judge it yourself.
+
+Analyst wall time: pending
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_cli_headless.py::test_save_and_show_answer_the_questions_after_the_run
+FAILED tests/test_cli_headless.py::test_a_saved_report_includes_the_html_page_unless_declined
+FAILED tests/test_cli_headless.py::test_an_interactive_run_asks_for_the_html_page_and_opens_it
+FAILED tests/test_cli_headless.py::test_without_a_browser_window_the_page_is_not_offered_for_opening
+FAILED tests/test_cli_config_precedence.py::test_a_half_set_round_count_says_which_value_won
+FAILED tests/test_cli_headless.py::test_a_page_the_browser_cannot_open_is_pointed_to
+FAILED tests/test_rating_integrity.py::test_the_cli_says_when_a_run_produced_no_usable_rating
+7 failed, 1405 passed, 1 skipped, 24 warnings, 100 subtests passed in 26.52s

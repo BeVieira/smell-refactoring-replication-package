@@ -1,0 +1,416 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+....................s................................................... [ 10%]
+......................................................................uu [ 15%]
+u....................................................................... [ 20%]
+....................uuuuuuuu............................................ [ 24%]
+.....................................................................F.. [ 29%]
+.............F...........F........F......F..........F......F...........F [ 34%]
+............F........................................................... [ 39%]
+..........................................................uuuuuuuuuuuuu. [ 44%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 44%]
+uu...uu................................................................. [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_rounds_from_the_environment_do_not_claim_a_depth_was_chosen _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7082d10eaa20>
+capsys = <_pytest.capture.CaptureFixture object at 0x7082d1393410>
+
+    @pytest.mark.unit
+    def test_rounds_from_the_environment_do_not_claim_a_depth_was_chosen(monkeypatch, capsys):
+        """With both round counts set, the depth question never appeared."""
+        monkeypatch.setenv("TRADINGAGENTS_MAX_DEBATE_ROUNDS", "1")
+        monkeypatch.setenv("TRADINGAGENTS_MAX_RISK_ROUNDS", "1")
+        selections = {"research_depth": 3, "quick_think_llm": "q", "deep_think_llm": "d", "backend_url": None,
+                      "llm_provider": "openai", "google_thinking_level": None, "openai_reasoning_effort": None,
+                      "anthropic_effort": None, "output_language": "English"}
+    
+>       run._build_run_config(selections, None)
+
+tests/test_cli_headless.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/run.py:79: in _build_run_config
+    _set_config_value("quick_think_llm", selections["quick_think_llm"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'quick_think_llm', value = 'q'
+
+    def _set_config_value(key, value):
+        console.print(f"[green]✓ {key}:[/green] {value}")
+>       config[key] = value
+        ^^^^^^
+E       NameError: name 'config' is not defined
+
+cli/run.py:104: NameError
+----------------------------- Captured stdout call -----------------------------
+✓ max_debate_rounds from environment: 1 (set by TRADINGAGENTS_MAX_DEBATE_ROUNDS,
+so the research depth you chose does not apply to it)
+✓ max_risk_discuss_rounds from environment: 1 (set by 
+TRADINGAGENTS_MAX_RISK_ROUNDS, so the research depth you chose does not apply to
+it)
+✓ quick_think_llm: q
+_______________ test_research_depth_sets_both_rounds_without_env _______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x764286b01670>
+
+    def test_research_depth_sets_both_rounds_without_env(monkeypatch):
+        for var in ("TRADINGAGENTS_MAX_DEBATE_ROUNDS", "TRADINGAGENTS_MAX_RISK_ROUNDS"):
+            monkeypatch.delenv(var, raising=False)
+>       cfg = cli_run._build_run_config(SELECTIONS, checkpoint=None)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli_config_precedence.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/run.py:79: in _build_run_config
+    _set_config_value("quick_think_llm", selections["quick_think_llm"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'quick_think_llm', value = 'gpt-5.4-mini'
+
+    def _set_config_value(key, value):
+        console.print(f"[green]✓ {key}:[/green] {value}")
+>       config[key] = value
+        ^^^^^^
+E       NameError: name 'config' is not defined
+
+cli/run.py:104: NameError
+----------------------------- Captured stdout call -----------------------------
+✓ quick_think_llm: gpt-5.4-mini
+___________________ test_env_round_counts_win_over_selection ___________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x764286cefb90>
+
+    def test_env_round_counts_win_over_selection(monkeypatch):
+        monkeypatch.setenv("TRADINGAGENTS_MAX_DEBATE_ROUNDS", "2")
+        monkeypatch.setenv("TRADINGAGENTS_MAX_RISK_ROUNDS", "4")
+        # DEFAULT_CONFIG already reflects the env (applied at import); emulate that.
+        patched = dict(cli_run.DEFAULT_CONFIG, max_debate_rounds=2, max_risk_discuss_rounds=4)
+        with mock.patch.object(cli_run, "DEFAULT_CONFIG", patched):
+>           cfg = cli_run._build_run_config(SELECTIONS, checkpoint=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli_config_precedence.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/run.py:79: in _build_run_config
+    _set_config_value("quick_think_llm", selections["quick_think_llm"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'quick_think_llm', value = 'gpt-5.4-mini'
+
+    def _set_config_value(key, value):
+        console.print(f"[green]✓ {key}:[/green] {value}")
+>       config[key] = value
+        ^^^^^^
+E       NameError: name 'config' is not defined
+
+cli/run.py:104: NameError
+----------------------------- Captured stdout call -----------------------------
+✓ max_debate_rounds from environment: 2 (set by TRADINGAGENTS_MAX_DEBATE_ROUNDS,
+so the research depth you chose does not apply to it)
+✓ max_risk_discuss_rounds from environment: 4 (set by 
+TRADINGAGENTS_MAX_RISK_ROUNDS, so the research depth you chose does not apply to
+it)
+✓ quick_think_llm: gpt-5.4-mini
+__________________ test_partial_env_only_overrides_that_count __________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x764286cc7c20>
+
+    def test_partial_env_only_overrides_that_count(monkeypatch):
+        monkeypatch.setenv("TRADINGAGENTS_MAX_DEBATE_ROUNDS", "2")
+        monkeypatch.delenv("TRADINGAGENTS_MAX_RISK_ROUNDS", raising=False)
+        patched = dict(cli_run.DEFAULT_CONFIG, max_debate_rounds=2)
+        with mock.patch.object(cli_run, "DEFAULT_CONFIG", patched):
+>           cfg = cli_run._build_run_config(SELECTIONS, checkpoint=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli_config_precedence.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/run.py:79: in _build_run_config
+    _set_config_value("quick_think_llm", selections["quick_think_llm"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'quick_think_llm', value = 'gpt-5.4-mini'
+
+    def _set_config_value(key, value):
+        console.print(f"[green]✓ {key}:[/green] {value}")
+>       config[key] = value
+        ^^^^^^
+E       NameError: name 'config' is not defined
+
+cli/run.py:104: NameError
+----------------------------- Captured stdout call -----------------------------
+✓ quick_think_llm: gpt-5.4-mini
+__________________ test_checkpoint_none_preserves_env_default __________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    def test_checkpoint_none_preserves_env_default():
+        patched = dict(cli_run.DEFAULT_CONFIG, checkpoint_enabled=True)  # e.g. env-enabled
+        with mock.patch.object(cli_run, "DEFAULT_CONFIG", patched):
+>           cfg = cli_run._build_run_config(SELECTIONS, checkpoint=None)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli_config_precedence.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/run.py:79: in _build_run_config
+    _set_config_value("quick_think_llm", selections["quick_think_llm"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'quick_think_llm', value = 'gpt-5.4-mini'
+
+    def _set_config_value(key, value):
+        console.print(f"[green]✓ {key}:[/green] {value}")
+>       config[key] = value
+        ^^^^^^
+E       NameError: name 'config' is not defined
+
+cli/run.py:104: NameError
+----------------------------- Captured stdout call -----------------------------
+✓ quick_think_llm: gpt-5.4-mini
+___________________ test_checkpoint_flag_overrides_env[True] ___________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+flag = True
+
+    @pytest.mark.parametrize("flag", [True, False])
+    def test_checkpoint_flag_overrides_env(flag):
+        patched = dict(cli_run.DEFAULT_CONFIG, checkpoint_enabled=not flag)
+        with mock.patch.object(cli_run, "DEFAULT_CONFIG", patched):
+>           cfg = cli_run._build_run_config(SELECTIONS, checkpoint=flag)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli_config_precedence.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/run.py:79: in _build_run_config
+    _set_config_value("quick_think_llm", selections["quick_think_llm"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'quick_think_llm', value = 'gpt-5.4-mini'
+
+    def _set_config_value(key, value):
+        console.print(f"[green]✓ {key}:[/green] {value}")
+>       config[key] = value
+        ^^^^^^
+E       NameError: name 'config' is not defined
+
+cli/run.py:104: NameError
+----------------------------- Captured stdout call -----------------------------
+✓ quick_think_llm: gpt-5.4-mini
+__________________ test_checkpoint_flag_overrides_env[False] ___________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+flag = False
+
+    @pytest.mark.parametrize("flag", [True, False])
+    def test_checkpoint_flag_overrides_env(flag):
+        patched = dict(cli_run.DEFAULT_CONFIG, checkpoint_enabled=not flag)
+        with mock.patch.object(cli_run, "DEFAULT_CONFIG", patched):
+>           cfg = cli_run._build_run_config(SELECTIONS, checkpoint=flag)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli_config_precedence.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/run.py:79: in _build_run_config
+    _set_config_value("quick_think_llm", selections["quick_think_llm"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'quick_think_llm', value = 'gpt-5.4-mini'
+
+    def _set_config_value(key, value):
+        console.print(f"[green]✓ {key}:[/green] {value}")
+>       config[key] = value
+        ^^^^^^
+E       NameError: name 'config' is not defined
+
+cli/run.py:104: NameError
+----------------------------- Captured stdout call -----------------------------
+✓ quick_think_llm: gpt-5.4-mini
+_______________ test_a_half_set_round_count_says_which_value_won _______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+capsys = <_pytest.capture.CaptureFixture object at 0x764286b02870>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7642873cb6e0>
+
+    @pytest.mark.unit
+    def test_a_half_set_round_count_says_which_value_won(capsys, monkeypatch):
+        """With only one of the two round-count variables set, the depth prompt is
+        still shown but half the answer is discarded; the user was never told."""
+    
+        monkeypatch.setenv("TRADINGAGENTS_MAX_DEBATE_ROUNDS", "1")
+        monkeypatch.delenv("TRADINGAGENTS_MAX_RISK_ROUNDS", raising=False)
+        printed = []
+        monkeypatch.setattr(m.console, "print", lambda *a, **k: printed.append(str(a[0]) if a else ""))
+    
+>       config = cli_run._build_run_config({
+            "ticker": "NVDA", "analysis_date": "2026-09-01", "asset_type": "stock",
+            "analysts": [], "research_depth": 5, "llm_provider": "openai",
+            "quick_think_llm": "gpt-5.6-luna", "deep_think_llm": "gpt-5.6",
+            "backend_url": None, "output_language": "English",
+        }, None)
+
+tests/test_cli_config_precedence.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/run.py:79: in _build_run_config
+    _set_config_value("quick_think_llm", selections["quick_think_llm"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'quick_think_llm', value = 'gpt-5.6-luna'
+
+    def _set_config_value(key, value):
+        console.print(f"[green]✓ {key}:[/green] {value}")
+>       config[key] = value
+        ^^^^^^
+E       NameError: name 'config' is not defined
+
+cli/run.py:104: NameError
+____ test_a_tier_s_thinking_setting_survives_a_main_provider_that_has_none _____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7642873cb2c0>
+
+    @pytest.mark.unit
+    def test_a_tier_s_thinking_setting_survives_a_main_provider_that_has_none(monkeypatch):
+        """A run on Google with an OpenAI tier (#1440): the run's selections carry no
+        OpenAI reasoning effort, so the configured one must reach that tier."""
+        monkeypatch.setitem(cli_run.DEFAULT_CONFIG, "openai_reasoning_effort", "high")
+        monkeypatch.setitem(cli_run.DEFAULT_CONFIG, "anthropic_effort", "low")
+>       cfg = cli_run._build_run_config({**SELECTIONS, "llm_provider": "google", "google_thinking_level": "high"},
+                                        checkpoint=None)
+
+tests/test_cli_config_precedence.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/run.py:79: in _build_run_config
+    _set_config_value("quick_think_llm", selections["quick_think_llm"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'quick_think_llm', value = 'gpt-5.4-mini'
+
+    def _set_config_value(key, value):
+        console.print(f"[green]✓ {key}:[/green] {value}")
+>       config[key] = value
+        ^^^^^^
+E       NameError: name 'config' is not defined
+
+cli/run.py:104: NameError
+----------------------------- Captured stdout call -----------------------------
+✓ quick_think_llm: gpt-5.4-mini
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_cli_headless.py::test_rounds_from_the_environment_do_not_claim_a_depth_was_chosen
+FAILED tests/test_cli_config_precedence.py::test_research_depth_sets_both_rounds_without_env
+FAILED tests/test_cli_config_precedence.py::test_env_round_counts_win_over_selection
+FAILED tests/test_cli_config_precedence.py::test_partial_env_only_overrides_that_count
+FAILED tests/test_cli_config_precedence.py::test_checkpoint_none_preserves_env_default
+FAILED tests/test_cli_config_precedence.py::test_checkpoint_flag_overrides_env[True]
+FAILED tests/test_cli_config_precedence.py::test_checkpoint_flag_overrides_env[False]
+FAILED tests/test_cli_config_precedence.py::test_a_half_set_round_count_says_which_value_won
+FAILED tests/test_cli_config_precedence.py::test_a_tier_s_thinking_setting_survives_a_main_provider_that_has_none
+9 failed, 1403 passed, 1 skipped, 24 warnings, 100 subtests passed in 15.89s

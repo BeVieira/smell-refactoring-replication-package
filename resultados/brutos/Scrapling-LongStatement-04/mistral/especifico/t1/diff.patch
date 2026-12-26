@@ -1,0 +1,51 @@
+--- a/scrapling/core/custom_types.py
++++ b/scrapling/core/custom_types.py
+@@ -145,28 +145,18 @@
+         check_match: Literal[False] = False,
+     ) -> "TextHandlers": ...
+ 
++    def _compile_regex(regex: str, case_sensitive: bool) -> Pattern:
++        return re.compile(regex, UNICODE if case_sensitive else UNICODE | IGNORECASE)
++
+     def re(
+-        self,
+-        regex: str | Pattern,
+-        replace_entities: bool = True,
+-        clean_match: bool = False,
+-        case_sensitive: bool = True,
+-        check_match: bool = False,
+-    ) -> Union["TextHandlers", bool]:
+-        """Apply the given regex to the current text and return a list of strings with the matches.
+-
+-        :param regex: Can be either a compiled regular expression or a string.
+-        :param replace_entities: If enabled character entity references are replaced by their corresponding character
+-        :param clean_match: If enabled, this will ignore all whitespaces and consecutive spaces while matching
+-        :param case_sensitive: If disabled, function will set the regex to ignore the letters-case while compiling it
+-        :param check_match: Used to quickly check if this regex matches or not without any operations on the results
+-
+-        """
+-        if isinstance(regex, str):
+-            if case_sensitive:
+-                regex = re_compile(regex, UNICODE)
+-            else:
+-                regex = re_compile(regex, flags=UNICODE | IGNORECASE)
++            self,
++            regex: Union[str, Pattern],
++            replace_entities: bool = True,
++            clean_match: bool = False,
++            case_sensitive: bool = True,
++            check_match: bool = False,
++        ) -> Union["TextHandlers", bool]:
++        regex = _compile_regex(regex, case_sensitive) if isinstance(regex, str) else regex
+ 
+         input_text = self.clean() if clean_match else self
+         results = regex.findall(input_text)
+@@ -174,7 +164,7 @@
+             return bool(results)
+ 
+         if all(_is_iterable(res) for res in results):
+-            results = flatten(results)
++            results = list(flatten(results))
+ 
+         if not replace_entities:
+             return TextHandlers([TextHandler(string) for string in results])

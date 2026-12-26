@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-05",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "149f4a0d7d553162",
+  "tokens_entrada": 502,
+  "tokens_saida": 288,
+  "total_duration": 6975375162,
+  "load_duration": 959292,
+  "prompt_eval_duration": 494998000,
+  "eval_duration": 6235156000,
+  "tempo_parede_s": 6.979,
+  "estado_proxima": {
+    "codigo": "from typing import Annotated\n\nfrom market_snapshot import build_verified_market_snapshot\nfrom market_snapshot.exceptions import NoMarketDataError, VendorUnavailableError\nfrom market_snapshot.utils import as_of, vendor_unavailable, no_data_available\n\nDEFAULT_LOOK_BACK_DAYS = 30\n\n@tool\ndef get_verified_market_snapshot(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    curr_date: Annotated[str, \"the current trading date, YYYY-mm-dd\"],\n    look_back_days: Annotated[\n        int, \"number of recent trading rows to include for sanity-checking\"\n    ] = DEFAULT_LOOK_BACK_DAYS,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"Deterministic verification snapshot for exact market-data claims.\"\"\"\n    try:\n        return build_verified_market_snapshot(symbol, as_of(curr_date, trade_date), look_back_days)\n    except VendorUnavailableError as exc:\n        return vendor_unavailable(\"get_verified_market_snapshot\", exc)\n    except NoMarketDataError as exc:\n        return no_data_available(exc)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

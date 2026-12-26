@@ -1,0 +1,42 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 14)
+- Finding: Magic number 100 used in _get_outputsize.
+- LOC: 3
+- CC: 1
+- PC: 2
+
+Code:
+```python
+from datetime import datetime, timedelta
+from typing import Dict
+
+def _get_outputsize(start_date: datetime, today: datetime) -> str:
+    days_from_today_to_start = (today - start_date).days
+    return "compact" if days_from_today_to_start < 100 else "full"
+
+def get_stock(
+    symbol: str,
+    start_date: str,
+    end_date: str
+) -> str:
+    start_dt = datetime.strptime(start_date, "%Y-%m-%d")
+    today = datetime.now()
+
+    params = {
+        "symbol": symbol,
+        "outputsize": _get_outputsize(start_dt, today),
+        "datatype": "csv",
+    }
+
+    response = _make_api_request("TIME_SERIES_DAILY_ADJUSTED", params)
+    return _filter_csv_by_date_range(response, start_date, end_date)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

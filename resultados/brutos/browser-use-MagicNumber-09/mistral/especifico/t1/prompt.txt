@@ -1,0 +1,32 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Magic number
+Smell description: An unexplained numeric literal is used directly in the code. The value should be replaced by a named constant that explains its meaning.
+
+Metrics reported by the tool:
+- Finding: Magic number 4096 used in page_url.
+- LOC: 8
+- CC: 1
+- PC: 1
+
+Code:
+```python
+def page_url(url: Any) -> str | None:
+	"""scheme://host/path of an http(s) or ws(s) URL: no user, password, port, path parameters (;jsessionid=...), query
+	or fragment; the host as host() sends it (a tunnel or preview deploy as its provider). None for any other URL. The
+	path is cut to 4096 characters here, to MAX_URL after scrub()."""
+	h = host(url)
+	if h is None:
+		return None
+	u = parse_url(str(url))
+	if u is None:
+		return None
+	return f'{u.scheme}://{f"[{h}]" if ":" in h else h}{re.split(r"[?;]", u.path, maxsplit=1)[0]}'[:4096]
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

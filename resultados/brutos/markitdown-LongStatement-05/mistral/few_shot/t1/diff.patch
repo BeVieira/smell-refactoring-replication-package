@@ -1,0 +1,60 @@
+--- a/packages/markitdown/src/markitdown/_markitdown.py
++++ b/packages/markitdown/src/markitdown/_markitdown.py
+@@ -483,16 +483,13 @@
+         uri: str,
+         *,
+         stream_info: Optional[StreamInfo] = None,
+-        file_extension: Optional[str] = None,  # Deprecated -- use stream_info
+-        mock_url: Optional[
+-            str
+-        ] = None,  # Mock the request as if it came from a different URL
++        file_extension: Optional[str] = None,
++        mock_url: Optional[str] = None,
+         **kwargs: Any,
+     ) -> DocumentConverterResult:
+         uri = uri.strip()
+-        scheme = urlparse(uri).scheme.lower()
+-
+-        # File URIs
++        scheme = uri.lower().split(':')[0]
++
+         if scheme == "file":
+             netloc, path = file_uri_to_path(uri)
+             if netloc and netloc != "localhost":
+@@ -506,8 +503,8 @@
+                 url=mock_url,
+                 **kwargs,
+             )
+-        # Data URIs
+-        elif scheme == "data":
++
++        if scheme == "data":
+             mimetype, attributes, data = parse_data_uri(uri)
+ 
+             base_guess = StreamInfo(
+@@ -524,8 +521,8 @@
+                 url=mock_url,
+                 **kwargs,
+             )
+-        # HTTP/HTTPS URIs
+-        elif scheme in ("http", "https"):
++
++        if scheme in ("http", "https"):
+             response = self._requests_session.get(uri, stream=True)
+             response.raise_for_status()
+             return self.convert_response(
+@@ -535,10 +532,10 @@
+                 url=mock_url,
+                 **kwargs,
+             )
+-        else:
+-            raise ValueError(
+-                f"Unsupported URI scheme: {uri.split(':')[0]}. Supported schemes are: file:, data:, http:, https:"
+-            )
++
++        raise ValueError(
++            f"Unsupported URI scheme: {scheme}. Supported schemes are: file:, data:, http:, https:"
++        )
+ 
+     def convert_response(
+         self,

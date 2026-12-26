@@ -1,0 +1,1189 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+...............s........................................................ [ 10%]
+........................................................................ [ 15%]
+............................................uuu......................... [ 20%]
+........................................................................ [ 25%]
+..............................................uuuuuuuu.................. [ 29%]
+........................................................................ [ 34%]
+...................................................uuuu.uuuuuuuuu..uuuuu [ 38%]
+uuuuuuu..uuuuuuuuu.uuuuuuuu....uuuuuuuuuuuuuu..uuuuuuuuuuuuuuuuu...uuuuu [ 39%]
+uuuuu..uuuu....uu....................................................... [ 43%]
+...........F...........F.....F..................F..F.................... [ 48%]
+.....F...............................F.................................. [ 54%]
+F..................................F...............................F.... [ 59%]
+.................................F..........................F........... [ 64%]
+........F.....................F......................................... [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_a_full_run_reaches_a_logged_decision[free-text] _____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_full_run_reaches_a_logg0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76edf967ca70>
+offline = set(), structured = False
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("structured", [False, True], ids=["free-text", "structured"])
+    def test_a_full_run_reaches_a_logged_decision(tmp_path, monkeypatch, offline, structured):
+>       graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=structured))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x76edf97acd70>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = False
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_full_run_reaches_a_logg0/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_full_run_reaches_a_logg0/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+____________ test_a_full_run_reaches_a_logged_decision[structured] _____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_full_run_reaches_a_logg1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76edf967cef0>
+offline = set(), structured = True
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("structured", [False, True], ids=["free-text", "structured"])
+    def test_a_full_run_reaches_a_logged_decision(tmp_path, monkeypatch, offline, structured):
+>       graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=structured))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x76edf97d2660>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = False
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_full_run_reaches_a_logg1/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_full_run_reaches_a_logg1/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+_____________ test_the_run_settles_other_tickers_due_decisions_too _____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw7/test_the_run_settles_other_tic0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c5bb9ce5f10>
+offline = set()
+
+    @pytest.mark.unit
+    def test_the_run_settles_other_tickers_due_decisions_too(tmp_path, monkeypatch, offline):
+        """A ticker a scheduler stopped analysing still gets its decisions settled (#1445)."""
+        from tradingagents.memory import settlement
+    
+>       graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=True))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x7c5bb9ce40b0>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = False
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw7/test_the_run_settles_other_tic0/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw7/test_the_run_settles_other_tic0/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+_____________ test_an_interrupted_run_resumes_from_its_checkpoint ______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_an_interrupted_run_resume0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76edf97ac2f0>
+offline = set()
+
+    @pytest.mark.unit
+    def test_an_interrupted_run_resumes_from_its_checkpoint(tmp_path, monkeypatch, offline):
+        model = ScriptedModel(fail_at=12)            # past the analysts, before the decision
+>       graph = _graph(tmp_path, monkeypatch, model, checkpoint_enabled=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x76edf97ae5d0>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = False
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_an_interrupted_run_resume0/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw6/test_an_interrupted_run_resume0/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+___ test_the_memory_step_reads_lessons_as_of_the_trade_date_and_settles_once ___
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw7/test_the_memory_step_reads_les0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c5bb9dcb020>
+offline = set()
+
+    @pytest.mark.unit
+    def test_the_memory_step_reads_lessons_as_of_the_trade_date_and_settles_once(tmp_path, monkeypatch, offline):
+        """A past-dated run reads only lessons known by its date (#1251); a resumed run
+        that re-runs the step settles nothing twice."""
+        from tradingagents.memory import settlement
+    
+>       graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=True))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:374: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x7c5bb9dc95b0>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = False
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw7/test_the_memory_step_reads_les0/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw7/test_the_memory_step_reads_les0/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+______________ test_a_graph_reused_across_runs_keeps_no_run_state ______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_graph_reused_across_run0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76edf97ac380>
+offline = set()
+
+    @pytest.mark.unit
+    def test_a_graph_reused_across_runs_keeps_no_run_state(tmp_path, monkeypatch, offline):
+        """A backtest reuses one graph over its whole grid; holding every run's full
+        state would grow without bound."""
+>       graph = _graph(tmp_path, monkeypatch, ScriptedModel())
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x76edf97d3890>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = False
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_graph_reused_across_run0/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_graph_reused_across_run0/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+____________________ test_the_analysts_run_at_the_same_time ____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_the_analysts_run_at_the_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76edf97acbf0>
+offline = set()
+
+    @pytest.mark.unit
+    def test_the_analysts_run_at_the_same_time(tmp_path, monkeypatch, offline):
+        model = ScriptedModel()
+>       graph = _graph(tmp_path, monkeypatch, model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x76edf9734ce0>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = False
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_the_analysts_run_at_the_s0/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw6/test_the_analysts_run_at_the_s0/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+___ test_a_debug_run_prints_the_analysts_work_and_reaches_the_same_decision ____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_debug_run_prints_the_an0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76edf97d1190>
+offline = set()
+capsys = <_pytest.capture.CaptureFixture object at 0x76edf97381d0>
+
+    @pytest.mark.unit
+    def test_a_debug_run_prints_the_analysts_work_and_reaches_the_same_decision(tmp_path, monkeypatch, offline, capsys):
+        """Debug mode streams the analysts' own graphs, so their tool calls still print."""
+>       graph = _graph(tmp_path, monkeypatch, ScriptedModel(), debug=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:195: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x76edf973a750>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = True
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_debug_run_prints_the_an0/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_debug_run_prints_the_an0/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+___________ test_each_report_streams_as_soon_as_its_analyst_files_it ___________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_each_report_streams_as_so0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76edf967c680>
+offline = set()
+
+    @pytest.mark.unit
+    def test_each_report_streams_as_soon_as_its_analyst_files_it(tmp_path, monkeypatch, offline):
+        """The main state takes the analysts' reports only when the slowest one is
+        done; the CLI shows each report, and stops each clock, as it lands."""
+>       graph = _graph(tmp_path, monkeypatch, ScriptedModel())
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x76edf97ae810>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = False
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_each_report_streams_as_so0/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw6/test_each_report_streams_as_so0/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+________________ test_a_streamed_run_reads_its_own_graph_config ________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_streamed_run_reads_its_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76edf97ac920>
+offline = set()
+
+    @pytest.mark.unit
+    def test_a_streamed_run_reads_its_own_graph_config(tmp_path, monkeypatch, offline):
+        """The CLI streams the run; a process-wide config set elsewhere must not reach
+        its tools, and the graph's config must not reach the caller between steps."""
+        from tradingagents.dataflows.config import get_config, set_config
+    
+>       graph = _graph(tmp_path, monkeypatch, ScriptedModel(), output_language="French")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x76edf97d11f0>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = False
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_streamed_run_reads_its_0/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_streamed_run_reads_its_0/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+___ test_an_analyst_that_keeps_calling_tools_writes_its_report_at_the_limit ____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_an_analyst_that_keeps_cal0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76edf97acbf0>
+offline = set()
+
+    @pytest.mark.unit
+    def test_an_analyst_that_keeps_calling_tools_writes_its_report_at_the_limit(tmp_path, monkeypatch, offline):
+        """A model that does not stop calling tools must not end the run (#1420)."""
+        model = LoopingModel(structured=True)
+>       graph = _graph(tmp_path, monkeypatch, model, max_tool_rounds=3)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x76edf9735c10>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = False
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_an_analyst_that_keeps_cal0/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw6/test_an_analyst_that_keeps_cal0/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+__ test_the_last_turn_is_offered_no_tools_and_reads_its_tool_results_as_text ___
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_the_last_turn_is_offered_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76edf97d0a10>
+offline = set()
+
+    @pytest.mark.unit
+    def test_the_last_turn_is_offered_no_tools_and_reads_its_tool_results_as_text(tmp_path, monkeypatch, offline):
+        """Offered tools, a model may call one whatever it is told; a history holding
+        tool calls may be refused by a provider when no tools are bound."""
+        model = LoopingModel(structured=True)
+>       graph = _graph(tmp_path, monkeypatch, model, max_tool_rounds=2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x76edf97382f0>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = False
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_the_last_turn_is_offered_0/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw6/test_the_last_turn_is_offered_0/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+______________ test_past_decisions_settle_alongside_the_analysts _______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_past_decisions_settle_alo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76edf97ae5d0>
+offline = set()
+
+    @pytest.mark.unit
+    def test_past_decisions_settle_alongside_the_analysts(tmp_path, monkeypatch, offline):
+        from tradingagents.memory import settlement
+    
+        model = TimedModel()
+>       graph = _graph(tmp_path, monkeypatch, model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:314: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x76edf9737710>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = False
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_past_decisions_settle_alo0/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw6/test_past_decisions_settle_alo0/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+____________ test_a_settlement_failure_is_noted_and_the_run_goes_on ____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_settlement_failure_is_n0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76edf973b1d0>
+offline = set()
+
+    @pytest.mark.unit
+    def test_a_settlement_failure_is_noted_and_the_run_goes_on(tmp_path, monkeypatch, offline):
+        """The analysts have spent their tokens by the time the join waits on settlement."""
+        from tradingagents.reporting import write_report_tree
+    
+>       graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=True))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_graph_end_to_end.py:128: in _graph
+    return trading_graph.TradingAgentsGraph(config=cfg, debug=debug)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x76edf9739a60>
+selected_analysts = ('market', 'social', 'news', 'fundamentals'), debug = False
+config = {'results_dir': '/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_settlement_failure_is_n0/results', 'data_cache_dir...mp/pytest-of-bernardo/pytest-49/popen-gw6/test_a_settlement_failure_is_n0/log.md', 'memory_log_max_entries': None, ...}
+callbacks = None
+
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+    
+        set_config(self.config)
+    
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm, self.quick_thinking_llm = (
+            create_tier_client(self.config, "deep", **extra).get_llm(),
+            create_tier_client(self.config, "quick", **extra).get_llm(),
+        )
+    
+        self.memory_log = TradingMemoryLog(self.config)
+    
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+    
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+    
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+    
+        self.propagator = Propagator(max_recur_limit=max_recur_limit)
+        self.reflector = Reflector(self.quick_thinking_llm)
+    
+        self.selected_analysts = tuple(selected_analysts)
+    
+>       self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)
+                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute '_setup_graph'. Did you mean: '_run_graph'?
+
+tradingagents/graph/trading_graph.py:98: AttributeError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_graph_end_to_end.py::test_a_full_run_reaches_a_logged_decision[free-text]
+FAILED tests/test_graph_end_to_end.py::test_a_full_run_reaches_a_logged_decision[structured]
+FAILED tests/test_graph_end_to_end.py::test_the_run_settles_other_tickers_due_decisions_too
+FAILED tests/test_graph_end_to_end.py::test_an_interrupted_run_resumes_from_its_checkpoint
+FAILED tests/test_graph_end_to_end.py::test_the_memory_step_reads_lessons_as_of_the_trade_date_and_settles_once
+FAILED tests/test_graph_end_to_end.py::test_a_graph_reused_across_runs_keeps_no_run_state
+FAILED tests/test_graph_end_to_end.py::test_the_analysts_run_at_the_same_time
+FAILED tests/test_graph_end_to_end.py::test_a_debug_run_prints_the_analysts_work_and_reaches_the_same_decision
+FAILED tests/test_graph_end_to_end.py::test_each_report_streams_as_soon_as_its_analyst_files_it
+FAILED tests/test_graph_end_to_end.py::test_a_streamed_run_reads_its_own_graph_config
+FAILED tests/test_graph_end_to_end.py::test_an_analyst_that_keeps_calling_tools_writes_its_report_at_the_limit
+FAILED tests/test_graph_end_to_end.py::test_the_last_turn_is_offered_no_tools_and_reads_its_tool_results_as_text
+FAILED tests/test_graph_end_to_end.py::test_past_decisions_settle_alongside_the_analysts
+FAILED tests/test_graph_end_to_end.py::test_a_settlement_failure_is_noted_and_the_run_goes_on
+14 failed, 1398 passed, 1 skipped, 24 warnings, 100 subtests passed in 16.60s

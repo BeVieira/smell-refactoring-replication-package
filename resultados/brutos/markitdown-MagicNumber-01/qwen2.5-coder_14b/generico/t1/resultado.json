@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-01",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "ebdca8e86c66d028",
+  "tokens_entrada": 349,
+  "tokens_saida": 248,
+  "total_duration": 38985787080,
+  "load_duration": 762390,
+  "prompt_eval_duration": 671117000,
+  "eval_duration": 38234089000,
+  "tempo_parede_s": 38.988,
+  "estado_proxima": {
+    "codigo": "import codecs\nfrom typing import BinaryIO\n\ndef _read_charset_sample(file_stream: BinaryIO) -> bytes:\n    \"\"\"Read a 64 KiB sample, completing a trailing split UTF-8 character.\"\"\"\n    sample = file_stream.read(65536)\n    if len(sample) < 65536:\n        return sample\n\n    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"strict\")\n    try:\n        decoder.decode(sample, final=False)\n        if not decoder.getstate()[0]:\n            return sample\n\n        suffix = _complete_trailing_utf8(file_stream, decoder)\n        if suffix:\n            return sample + suffix\n    except UnicodeDecodeError:\n        # Leave invalid UTF-8 unchanged for the existing charset detector.\n        pass\n\n    return sample\n\ndef _complete_trailing_utf8(file_stream: BinaryIO, decoder) -> bytes:\n    suffix = b\"\"\n    for _ in range(3):\n        chunk = file_stream.read(1)\n        if not chunk:\n            break\n        suffix += chunk\n        decoder.decode(chunk, final=False)\n        if not decoder.getstate()[0]:\n            return suffix\n    return b\"\"\n",
+    "relatorio": "Smell: Magic number (line 79)\n- Finding: Magic number 65536 used in _read_charset_sample.\n- LOC: 17\n- CC: 2\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

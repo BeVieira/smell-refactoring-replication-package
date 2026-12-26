@@ -1,0 +1,20 @@
+    def __init__(self, storage_file: str, url: Optional[str] = None):
+        """
+        :param storage_file: File to be used to store elements' data.
+        :param url: URL of the website we are working on to separate it from other websites data
+
+        """
+        super().__init__(url)
+        self.storage_file = storage_file
+        self.lock = RLock()  # Better than Lock for reentrancy
+
+        self._setup_database()
+
+        self._initialize_database()
+
+        log.debug(f'Storage system loaded with arguments (storage_file="{storage_file}", url="{url}")')
+
+    def _initialize_database(self):
+        self.connection = db_connect(self.storage_file, check_same_thread=False)
+        self.connection.execute("PRAGMA journal_mode=WAL")
+        self.cursor = self.connection.cursor()

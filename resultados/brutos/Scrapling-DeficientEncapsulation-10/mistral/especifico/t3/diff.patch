@@ -1,0 +1,105 @@
+--- a/scrapling/spiders/templates/sitemap.py
++++ b/scrapling/spiders/templates/sitemap.py
+@@ -41,25 +41,12 @@
+ 
+ 
+ class SitemapSpider(Spider):
+-    """A Spider that seeds a crawl from sitemap(s), and follows the rules.
+ 
+-    Override `rules()` to return a list of `CrawlRule`s.
+-
+-    If there are no rules provided, all non-sitemap urls will be redirected to `parse()`, which must be overridden or it will raise `NotImplementedError`.
+-
+-    :cvar sitemap_urls: Explicit list of sitemap (or robots.txt) URLs to fetch.
+-    :cvar sitemap_follow: `LinkExtractor` filtering which child sitemaps inside a
+-        `<sitemapindex>` to descend into. ``None`` means descend into all.
+-    :cvar sitemap_alternate_links: When enabled, alternate-language URLs are also
+-        routed through `rules()`.
+-    """
+-
+-    sitemap_urls: List[str] = []
++    sitemap_urls = []
+     sitemap_follow: Optional[LinkExtractor] = None
+     sitemap_alternate_links: bool = False
+ 
+     def rules(self) -> List[CrawlRule]:
+-        """Override to define dispatch rules for sitemap URLs."""
+         return []
+ 
+     async def start_requests(self) -> AsyncGenerator[Request, None]:
+@@ -71,15 +58,12 @@
+         raise RuntimeError("`SitemapSpider` needs `sitemap_urls` to be set.")
+ 
+     async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+-        """Default callback for processing responses"""
+         raise NotImplementedError(f"{self.__class__.__name__} must implement parse() method")
+         yield  # Make this a generator for type checkers
+ 
+     def _robots_body(self, response: "Response") -> List[str]:
+-        """Extract `Sitemap` directives from a robots.txt body via protego."""
+         try:
+             text = response.body.decode(response.encoding, errors="replace")
+-            # Left in place, a BOM hides the first directive from protego
+             parser = Protego.parse(text.removeprefix("\N{BYTE ORDER MARK}"))
+         except Exception as e:
+             self.logger.warning(f"Failed to parse robots.txt: {e}")
+@@ -109,7 +93,13 @@
+         return etree.QName(el.tag).localname
+ 
+     def _sm_body(self, body: bytes, content_type: Optional[str] = None) -> SitemapResult:
+-        """Parse a sitemap body and return its URLs and any child sitemaps."""
++        def _decompress(data: bytes, content_type: Optional[str] = None) -> bytes:
++            try:
++                return zlib.decompress(data)
++            except OSError as e:
++                self.logger.warning(f"Failed to decompress sitemap: {e}")
++                return data
++
+         try:
+             body = _decompress(body, content_type)
+         except OSError as e:
+@@ -151,29 +141,20 @@
+         content_type = response.headers.get("content-type") if response.headers else None
+         result = self._sm_body(response.body, content_type=content_type)
+ 
+-        # Descend into child sitemaps (apply sitemap_follow filter if present)
+-        for child_url in result.sitemaps:
+-            if self.sitemap_follow is not None and not self.sitemap_follow.matches(child_url):
+-                continue
+-            yield response.follow(child_url, callback=self._parse_sitemap)
++        def _follow_sitemaps(sitemap_url: str, callback: Callable[[Request], AsyncGenerator[Union[Dict[str, Any], Request, None], None]]):
++            yield response.follow(sitemap_url, callback=callback)
+ 
+-        # Dispatch each URL through rules() (first match wins; unmatched drop unless rules empty)
+-        rules = self.rules()
+-        for url in result.urls:
+-            req = self._dispatch(response, url, rules)
+-            if req is not None:
+-                yield req
++        async def _descend_sitemaps(sitemaps: List[str], follow: Optional[LinkExtractor] = None) -> AsyncGenerator[Request, None]:
++            for sitemap_url in sitemaps:
++                if follow is not None and not follow.matches(sitemap_url):
++                    continue
++                yield response.follow(sitemap_url, callback=self._parse_sitemap)
+ 
+-    def _dispatch(self, response: "Response", url: str, rules: List[CrawlRule]) -> Optional[Request]:
+-        # The callback is always set explicitly, otherwise `follow()` would inherit `_parse_sitemap` from the sitemap request
+-        if not rules:
+-            return response.follow(url, callback=self.parse)
+-        for rule in rules:
+-            if rule.link_extractor.matches(url):
+-                req = response.follow(url, callback=rule.callback or self.parse)
+-                if rule.priority is not None:
+-                    req.priority = rule.priority
+-                if rule.process_request is not None:
+-                    req = rule.process_request(req, response)
+-                return req
+-        return None
++        async def _dispatch_urls(urls: List[str], rules: List[CrawlRule]) -> AsyncGenerator[Request, None]:
++            for url in urls:
++                req = self._dispatch(response, url, rules)
++                if req is not None:
++                    yield req
++
++        await _descend_sitemaps(result.sitemaps, self.sitemap_follow)
++        await _dispatch_urls(result.urls, self.rules())

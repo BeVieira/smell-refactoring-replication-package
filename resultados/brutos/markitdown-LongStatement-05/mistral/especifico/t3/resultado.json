@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-05",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: expected an indented block after function definition on line 56 (linha 59)",
+  "arquivo_valido": false,
+  "hash_prompt": "ae07cb1babd1780a",
+  "tokens_entrada": 881,
+  "tokens_saida": 729,
+  "total_duration": 13697999916,
+  "load_duration": 797867,
+  "prompt_eval_duration": 586121000,
+  "eval_duration": 12945623000,
+  "tempo_parede_s": 13.702,
+  "estado_proxima": {
+    "codigo": "    def convert_uri(\n            self,\n            uri: str,\n            *,\n            stream_info: Optional[StreamInfo] = None,\n            file_extension: Optional[str] = None,  # Deprecated -- use stream_info\n            mock_url: Optional[str] = None,\n            **kwargs: Any,\n        ) -> DocumentConverterResult:\n            uri = uri.strip()\n            scheme = scheme_from_uri(uri)\n\n            if scheme == \"file\":\n                path = path_from_file_uri(uri)\n                self._validate_file_uri(path)\n                return self.convert_local(\n                    path,\n                    stream_info=stream_info,\n                    file_extension=file_extension,\n                    url=mock_url,\n                    **kwargs,\n                )\n            elif scheme == \"data\":\n                mimetype, attributes, data = parse_data_uri(uri)\n                base_guess = base_guess_from_data_uri(mimetype, attributes)\n                if stream_info is not None:\n                    base_guess = base_guess.update(stream_info)\n                return self.convert_stream(\n                    io.BytesIO(data),\n                    stream_info=base_guess,\n                    file_extension=file_extension,\n                    url=mock_url,\n                    **kwargs,\n                )\n            elif scheme in (\"http\", \"https\"):\n                response = self._requests_session.get(uri, stream=True)\n                response.raise_for_status()\n                return self.convert_response(\n                    response,\n                    stream_info=stream_info,\n                    file_extension=file_extension,\n                    url=mock_url,\n                    **kwargs,\n                )\n            else:\n                raise ValueError(\n                    f\"Unsupported URI scheme: {uri.split(':')[0]}. Supported schemes are: file:, data:, http:, https:\"\n                )\n\n    def scheme_from_uri(uri: str) -> str:\n        return uriparse(uri).scheme.lower()\n\n    def path_from_file_uri(uri: str) -> str:\n        return urlparse(uri).path\n\n    def base_guess_from_data_uri(mimetype: str, attributes: dict) -> StreamInfo:\n        return StreamInfo(\n            mimetype=mimetype,\n            charset=attributes.get(\"charset\"),\n        )\n\n    def _validate_file_uri(self, path: str):\n            netloc, _ = urlparse(path)\n            if netloc and netloc != \"localhost\":\n                raise ValueError(\n                    f\"Unsupported file URI: {path}. Netloc must be empty or localhost.\"\n                )\n",
+    "relatorio": "SyntaxError: expected an indented block after function definition on line 56 (linha 59)",
+    "por_sintaxe": true
+  }
+}

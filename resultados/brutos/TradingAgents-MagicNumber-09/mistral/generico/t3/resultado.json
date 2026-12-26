@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-09",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "c18fc8dbcac2f377",
+  "tokens_entrada": 997,
+  "tokens_saida": 700,
+  "total_duration": 12099048335,
+  "load_duration": 656425,
+  "prompt_eval_duration": 593819000,
+  "eval_duration": 11346991000,
+  "tempo_parede_s": 12.103,
+  "estado_proxima": {
+    "codigo": "    def __init__(\n        self,\n        selected_analysts=(\"market\", \"social\", \"news\", \"fundamentals\"),\n        debug=False,\n        config: dict[str, Any] = None,\n        callbacks: list | None = None,\n    ):\n        self.debug = debug\n        self.config = config or DEFAULT_CONFIG\n        self.callbacks = callbacks or []\n\n        set_config(self.config)\n\n        extra = {\"callbacks\": self.callbacks} if self.callbacks else {}\n        self.deep_thinking_llm, self.quick_thinking_llm = (\n            create_tier_client(self.config, \"deep\", **extra).get_llm(),\n            create_tier_client(self.config, \"quick\", **extra).get_llm(),\n        )\n\n        self.memory_log = TradingMemoryLog(self.config)\n\n        self.conditional_logic = ConditionalLogic(\n            max_debate_rounds=self.config[\"max_debate_rounds\"],\n            max_risk_discuss_rounds=self.config[\"max_risk_discuss_rounds\"],\n        )\n\n        max_tool_rounds, max_recur_limit = self.config[\"max_tool_rounds\"], self.config[\"max_recur_limit\"]\n        if 2 * max_tool_rounds + 2 >= max_recur_limit:\n            raise ValueError(\n                f\"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}\"\n            )\n\n        self.graph_setup = GraphSetup(\n            self.quick_thinking_llm,\n            self.deep_thinking_llm,\n            self.conditional_logic,\n            max_tool_rounds,\n        )\n\n        self.propagator = Propagator(max_recur_limit=max_recur_limit)\n        self.reflector = Reflector(self.quick_thinking_llm)\n\n        self.selected_analysts = tuple(selected_analysts)\n\n        self.workflow, self.graph = self._setup_graph(self.graph_setup, self.selected_analysts)\n        self._checkpointer_ctx = None\n        self._resuming = False\n\n        def _setup_graph(self, graph_setup, selected_analysts):\n            self._memory_step = TradingMemoryLog(self.config)._memory_step\n            return graph_setup.setup_graph(selected_analysts, memory_node=self._memory_step), graph_setup.compile()\n",
+    "relatorio": "Smell: Magic number (line 81)\n- Finding: Magic number 2 used in __init__.\n- LOC: 35\n- CC: 4\n- PC: 4\n\nSmell: Magic number (line 81)\n- Finding: Magic number 2 used in __init__.\n- LOC: 35\n- CC: 4\n- PC: 4"
+  },
+  "dpy_modo": "arquivo_unico"
+}

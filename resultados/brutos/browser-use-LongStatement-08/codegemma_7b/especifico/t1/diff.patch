@@ -1,0 +1,43 @@
+--- a/browser_use/cli.py
++++ b/browser_use/cli.py
+@@ -648,14 +648,9 @@
+ 
+ 	udd, installed, chromium = _own_chromium_dir(), '', local.LocalBrowser()
+ 	shutil.rmtree(udd, ignore_errors=True)
+-	try:
+-		try:
+-			ws = chromium.start(user_data_dir=udd)
+-		except RuntimeError as e:
+-			if not str(e).startswith('No Chrome, Chromium or Edge found') or local.has_display():
+-				raise
+-			installed = f" Installed Playwright's Chromium first ({_install_chromium():.0f} s)."
+-			ws = chromium.start(user_data_dir=udd)
++
++	try:
++		ws = _start_chromium(chromium, why, setup, installed)
+ 	except Exception as e:
+ 		chromium.stop()  # one that did not open its DevTools port in time is still running
+ 		if setup is not None:  # a browser find_binary cannot launch (Brave, Arc): the setup steps are the way
+@@ -666,11 +661,22 @@
+ 		except RuntimeError:  # MissingAPIKeyError, or a corrupt key store
+ 			cloud = ', or for a Browser Use Cloud browser: browser-use login, then start_remote_daemon()'
+ 		raise RuntimeError(no_browser_text(f"no Chrome to attach ({why}), and browser-use's own Chromium", e, cloud)) from None
++
+ 	print(
+ 		f"browser-use: Browser: browser-use's own Chromium on a temp profile, not your Chrome ({why}). Later calls "
+ 		f'use it too; `browser-use --reload` closes it.{installed}',
+ 		file=sys.stderr,
+ 	)
++	return ws
++
++def _start_chromium(chromium: local.LocalBrowser, why: str, setup: RuntimeError | None, installed: str) -> str:
++	try:
++		ws = chromium.start(user_data_dir=udd)
++	except RuntimeError as e:
++		if not str(e).startswith('No Chrome, Chromium or Edge found') or local.has_display():
++			raise
++		installed = f" Installed Playwright's Chromium first ({_install_chromium():.0f} s)."
++		ws = chromium.start(user_data_dir=udd)
+ 	return ws
+ 
+ 

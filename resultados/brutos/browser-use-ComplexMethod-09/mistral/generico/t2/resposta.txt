@@ -1,0 +1,24 @@
+ ```python
+def name_download(self, params: dict) -> None:
+    guid = str(params.get('guid') or '')
+    if not guid or os.environ.get('BU_REMOTE_BROWSER') == '1':
+        return
+
+    path = Path(params['filePath']) if params.get('filePath') else self.state.absolute().parent / 'downloads' / guid
+
+    if path.name != guid:
+        return
+
+    with self.lock:
+        name = self.names.get(guid)
+        if name is None:
+            try:
+                name = next((json.loads(line)['name'] for line in (self.state / 'downloads.jsonl').read_text(encoding='utf-8').splitlines() if json.loads(line).get('guid') == guid), None)
+            except (ValueError, AttributeError):
+                pass
+
+    if name:
+        path.rename(path.with_name(name))
+```
+
+This refactored code uses a generator expression to read the 'downloads.jsonl' file and extract the name for the given guid. If the name is found, it renames the file using the `path.rename()` method. The `next()` function is used to get the first matching name, or `None` if no name is found. The `suppress` context manager is removed since it's not needed anymore.

@@ -1,0 +1,72 @@
+--- a/packages/markitdown/src/markitdown/converters/_pdf_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_pdf_converter.py
+@@ -523,6 +523,11 @@
+         stream_info: StreamInfo,
+         **kwargs: Any,
+     ) -> DocumentConverterResult:
++        def handle_exception():
++            pdf_bytes.seek(0)
++            markdown = pdfminer.high_level.extract_text(pdf_bytes)
++            return markdown
++
+         if _dependency_exc_info is not None:
+             raise MissingDependencyException(
+                 MISSING_DEPENDENCY_MESSAGE.format(
+@@ -536,20 +541,11 @@
+ 
+         assert isinstance(file_stream, io.IOBase)
+ 
+-        # Read file stream into BytesIO for compatibility with pdfplumber
+         pdf_bytes = io.BytesIO(file_stream.read())
+ 
+         try:
+-            # Single pass: check every page for form-style content.
+-            # Pages with tables/forms get rich extraction; plain-text
+-            # pages are collected separately. page.close() is called
+-            # after each page to free pdfplumber's cached objects and
+-            # keep memory usage constant regardless of page count.
+-            markdown_chunks: list[str] = []
+-            form_page_count = 0
+-            plain_page_indices: list[int] = []
+-
+             with pdfplumber.open(pdf_bytes) as pdf:
++                markdown_chunks, form_page_count, plain_page_indices = [], 0, []
+                 for page_idx, page in enumerate(pdf.pages):
+                     page_content = _extract_form_content_from_words(page)
+ 
+@@ -563,27 +559,17 @@
+                         if text and text.strip():
+                             markdown_chunks.append(text.strip())
+ 
+-                    page.close()  # Free cached page data immediately
+-
+-            # If no pages had form-style content, use pdfminer for
+-            # the whole document (better text spacing for prose).
+-            if form_page_count == 0:
+-                pdf_bytes.seek(0)
+-                markdown = pdfminer.high_level.extract_text(pdf_bytes)
+-            else:
+-                markdown = "\n\n".join(markdown_chunks).strip()
++                    page.close()
++
++                if form_page_count == 0:
++                    markdown = pdfminer.high_level.extract_text(pdf_bytes)
++                else:
++                    markdown = "\n\n".join(markdown_chunks).strip()
+ 
+         except Exception:
+-            # Fallback if pdfplumber fails
+             pdf_bytes.seek(0)
+-            markdown = pdfminer.high_level.extract_text(pdf_bytes)
+-
+-        # Fallback if still empty
+-        if not markdown:
+-            pdf_bytes.seek(0)
+-            markdown = pdfminer.high_level.extract_text(pdf_bytes)
+-
+-        # Post-process to merge MasterFormat-style partial numbering with following text
++            markdown = handle_exception()
++
+         markdown = _merge_partial_numbering_lines(markdown)
+ 
+         return DocumentConverterResult(markdown=markdown)

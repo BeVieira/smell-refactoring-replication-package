@@ -1,0 +1,76 @@
+--- a/packages/markitdown/src/markitdown/converters/_audio_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_audio_converter.py
+@@ -43,6 +43,28 @@
+ 
+         return False
+ 
++    from typing import Any, BinaryIO, Dict, Optional
++
++    def extract_metadata(file_stream: BinaryIO, exiftool_path: Optional[str] = None) -> Dict[str, Any]:
++        metadata = exiftool_metadata(file_stream, exiftool_path=exiftool_path)
++        return {key: value for key, value in metadata.items() if key in [
++            "Title", "Artist", "Author", "Band", "Album", "Genre", "Track",
++            "DateTimeOriginal", "CreateDate", "NumChannels", "SampleRate",
++            "AvgBytesPerSec", "BitsPerSample"
++        ]}
++
++    def determine_audio_format(stream_info: StreamInfo) -> Optional[str]:
++        if stream_info.extension == ".wav" or stream_info.mimetype == "audio/x-wav":
++            return "wav"
++        elif stream_info.extension == ".mp3" or stream_info.mimetype == "audio/mpeg":
++            return "mp3"
++        elif stream_info.extension in [".mp4", ".m4a"] or stream_info.mimetype == "video/mp4":
++            return "mp4"
++        return None
++
++    def format_metadata(metadata: Dict[str, Any]) -> str:
++        return "\n".join(f"{key}: {value}" for key, value in metadata.items())
++
+     def convert(
+         self,
+         file_stream: BinaryIO,
+@@ -52,41 +74,12 @@
+         md_content = ""
+ 
+         # Add metadata
+-        metadata = exiftool_metadata(
+-            file_stream, exiftool_path=kwargs.get("exiftool_path")
+-        )
++        metadata = extract_metadata(file_stream, exiftool_path=kwargs.get("exiftool_path"))
+         if metadata:
+-            for f in [
+-                "Title",
+-                "Artist",
+-                "Author",
+-                "Band",
+-                "Album",
+-                "Genre",
+-                "Track",
+-                "DateTimeOriginal",
+-                "CreateDate",
+-                # "Duration", -- Wrong values when read from memory
+-                "NumChannels",
+-                "SampleRate",
+-                "AvgBytesPerSec",
+-                "BitsPerSample",
+-            ]:
+-                if f in metadata:
+-                    md_content += f"{f}: {metadata[f]}\n"
++            md_content += format_metadata(metadata)
+ 
+         # Figure out the audio format for transcription
+-        if stream_info.extension == ".wav" or stream_info.mimetype == "audio/x-wav":
+-            audio_format = "wav"
+-        elif stream_info.extension == ".mp3" or stream_info.mimetype == "audio/mpeg":
+-            audio_format = "mp3"
+-        elif (
+-            stream_info.extension in [".mp4", ".m4a"]
+-            or stream_info.mimetype == "video/mp4"
+-        ):
+-            audio_format = "mp4"
+-        else:
+-            audio_format = None
++        audio_format = determine_audio_format(stream_info)
+ 
+         # Figure out the audio language for transcription, default to "en-US"
+         language = kwargs.get("language", "en-US")

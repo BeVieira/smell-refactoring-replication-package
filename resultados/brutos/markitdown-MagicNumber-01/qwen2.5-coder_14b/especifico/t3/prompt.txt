@@ -1,0 +1,52 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 75)
+- Finding: Magic number 64 used in _read_charset_sample.
+- LOC: 24
+- CC: 4
+- PC: 1
+
+Smell: Magic number (line 75)
+- Finding: Magic number 1024 used in _read_charset_sample.
+- LOC: 24
+- CC: 4
+- PC: 1
+
+Code:
+```python
+def _read_charset_sample(file_stream: BinaryIO) -> bytes:
+    """Read a 64 KiB sample, completing a trailing split UTF-8 character."""
+    SAMPLE_SIZE = 64 * 1024
+    sample = file_stream.read(SAMPLE_SIZE)
+    if len(sample) < SAMPLE_SIZE:
+        return sample
+
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="strict")
+    try:
+        decoder.decode(sample, final=False)
+        if not decoder.getstate()[0]:
+            return sample
+
+        suffix = b""
+        for _ in range(3):
+            chunk = file_stream.read(1)
+            if not chunk:
+                break
+            suffix += chunk
+            decoder.decode(chunk, final=False)
+            if not decoder.getstate()[0]:
+                return sample + suffix
+    except UnicodeDecodeError:
+        # Leave invalid UTF-8 unchanged for the existing charset detector.
+        pass
+
+    return sample
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

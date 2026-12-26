@@ -1,0 +1,48 @@
+--- a/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
++++ b/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
+@@ -144,6 +144,10 @@
+     return str(soup).encode()
+ 
+ 
++LOCAL_FILE_HEADER_SIGNATURE = b"PK\x03\x04"
++CP437_ENCODING = "cp437"
++UTF_8_ENCODING = "utf-8"
++
+ def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:
+     """
+     Fix ZIP files where local file header filenames differ in casing
+@@ -177,17 +181,20 @@
+     patched = False
+     for offset, (cd_name, flag_bits) in cd_entries.items():
+         # Verify local file header signature
+-        if offset + 30 > len(raw) or raw[offset : offset + 4] != b"PK\x03\x04":
++        if offset + LOCAL_FILE_HEADER_SIGNATURE_LENGTH > len(raw):
+             continue
+ 
+-        local_fname_len = struct.unpack_from("<H", raw, offset + 26)[0]
+-        if offset + 30 + local_fname_len > len(raw):
++        if raw[offset : offset + LOCAL_FILE_HEADER_SIGNATURE_LENGTH] != LOCAL_FILE_HEADER_SIGNATURE:
+             continue
+ 
+-        local_name = bytes(raw[offset + 30 : offset + 30 + local_fname_len])
++        local_fname_len = struct.unpack_from("<H", raw, offset + LOCAL_FILE_HEADER_EXTENDED_LOCATOR_LENGTH)[0]
++        if offset + LOCAL_FILE_HEADER_SIGNATURE_LENGTH + local_fname_len > len(raw):
++            continue
++
++        local_name = bytes(raw[offset + LOCAL_FILE_HEADER_SIGNATURE_LENGTH + LOCAL_FILE_HEADER_EXTENDED_LOCATOR_LENGTH : offset + LOCAL_FILE_HEADER_SIGNATURE_LENGTH + local_fname_len])
+         # ZIP filenames are cp437 unless flag bit 11 marks them as UTF-8, which is
+         # how zipfile decoded orig_filename in the first place.
+-        central_name = cd_name.encode("utf-8" if flag_bits & 0x800 else "cp437")
++        central_name = cd_name.encode(UTF_8_ENCODING if flag_bits & 0x800 else CP437_ENCODING)
+ 
+         # Only patch if lengths match but content differs (casing mismatch)
+         if (
+@@ -195,7 +202,7 @@
+             and len(local_name) == len(central_name)
+             and local_name.lower() == central_name.lower()
+         ):
+-            raw[offset + 30 : offset + 30 + local_fname_len] = central_name
++            raw[offset + LOCAL_FILE_HEADER_SIGNATURE_LENGTH + LOCAL_FILE_HEADER_EXTENDED_LOCATOR_LENGTH : offset + LOCAL_FILE_HEADER_SIGNATURE_LENGTH + local_fname_len] = central_name
+             patched = True
+ 
+     if patched:

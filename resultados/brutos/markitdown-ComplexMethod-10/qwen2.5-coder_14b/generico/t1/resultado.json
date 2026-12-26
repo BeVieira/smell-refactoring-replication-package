@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-10",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Long identifier:1",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "36148d91317a2e0b",
+  "tokens_entrada": 683,
+  "tokens_saida": 506,
+  "total_duration": 34172796060,
+  "load_duration": 732060,
+  "prompt_eval_duration": 1141176000,
+  "eval_duration": 32940354000,
+  "tempo_parede_s": 34.176,
+  "estado_proxima": {
+    "codigo": "    import io\n    from typing import Any, BinaryIO, List\n\n    class DocumentConverterResult:\n        def __init__(self, markdown: str):\n            self.markdown = markdown\n\n    def _extract_form_content_from_words(page):\n        # Placeholder for the actual implementation\n        pass\n\n    def _merge_partial_numbering_lines(markdown: str) -> str:\n        # Placeholder for the actual implementation\n        pass\n\n    class MissingDependencyException(Exception):\n        pass\n\n    MISSING_DEPENDENCY_MESSAGE = \"Missing dependency for {converter} to handle {extension} files for {feature} feature.\"\n\n    _dependency_exc_info = None\n\n    class PDFConverter:\n        def convert(\n            self,\n            file_stream: BinaryIO,\n            stream_info: Any,\n            **kwargs: Any,\n        ) -> DocumentConverterResult:\n            if _dependency_exc_info is not None:\n                raise MissingDependencyException(\n                    MISSING_DEPENDENCY_MESSAGE.format(\n                        converter=type(self).__name__,\n                        extension=\".pdf\",\n                        feature=\"pdf\",\n                    )\n                ) from _dependency_exc_info[1].with_traceback(\n                    _dependency_exc_info[2]\n                )  # type: ignore[union-attr]\n\n            assert isinstance(file_stream, io.IOBase)\n\n            pdf_bytes = io.BytesIO(file_stream.read())\n\n            try:\n                markdown_chunks: List[str] = []\n                form_page_count = 0\n                plain_page_indices: List[int] = []\n\n                with pdfplumber.open(pdf_bytes) as pdf:\n                    for page_idx, page in enumerate(pdf.pages):\n                        page_content = _extract_form_content_from_words(page)\n\n                        if page_content is not None:\n                            form_page_count += 1\n                            if page_content.strip():\n                                markdown_chunks.append(page_content)\n                        else:\n                            plain_page_indices.append(page_idx)\n                            text = page.extract_text()\n                            if text and text.strip():\n                                markdown_chunks.append(text.strip())\n\n                        page.close()\n\n                if form_page_count == 0:\n                    pdf_bytes.seek(0)\n                    markdown = pdfminer.high_level.extract_text(pdf_bytes)\n                else:\n                    markdown = \"\\n\\n\".join(markdown_chunks).strip()\n\n            except Exception:\n                pdf_bytes.seek(0)\n                markdown = pdfminer.high_level.extract_text(pdf_bytes)\n\n            if not markdown:\n                pdf_bytes.seek(0)\n                markdown = pdfminer.high_level.extract_text(pdf_bytes)\n\n            markdown = _merge_partial_numbering_lines(markdown)\n\n            return DocumentConverterResult(markdown=markdown)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

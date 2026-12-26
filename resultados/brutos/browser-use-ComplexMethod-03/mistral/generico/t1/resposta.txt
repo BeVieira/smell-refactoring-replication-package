@@ -1,0 +1,32 @@
+ ```python
+from typing import Optional, Type
+
+class BaseExceptionWithCause:
+    def __init__(self, message: str, cause: Optional[BaseException] = None):
+        self.message = message
+        self.cause = cause
+
+    def __str__(self):
+        return self.message
+
+    @property
+    def __cause__(self) -> Optional[BaseException]:
+        return self.cause
+
+class ModelConnectionError(BaseExceptionWithCause):
+    pass
+
+def described(e: BaseException) -> str:
+    if isinstance(e, ModelConnectionError):
+        e = chain_causes(e)
+    return f'{type(e).__name__}: {e}'
+
+def chain_causes(e: BaseException) -> BaseExceptionWithCause:
+    root, seen = e, {id(e)}
+    while (cause := root.__cause__ or root.__context__) is not None and id(cause) not in seen:
+        root = cause
+        seen.add(id(root))
+    return BaseExceptionWithCause(root.message if root else '', root)
+```
+
+In this refactored code, I've created a new `BaseExceptionWithCause` class that stores the cause of an exception. The `ModelConnectionError` class inherits from this base class. The `described` function now checks if the exception is a `ModelConnectionError` and, if so, calls the `chain_causes` helper function to find the root cause of the exception. The `chain_causes` function returns a new `BaseExceptionWithCause` object that includes the root cause of the exception. This allows us to include the root cause in the error message if it exists and is relevant.

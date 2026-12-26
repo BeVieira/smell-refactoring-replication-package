@@ -1,0 +1,796 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+......................................................................s. [ 24%]
+...............FF.......................................s............... [ 30%]
+...................................F.........F.......F.................. [ 36%]
+....ssF................................................ssssssssssss..... [ 42%]
+........................................................................ [ 48%]
+.................................F...................................... [ 54%]
+............F....F....F................................................. [ 60%]
+................................................F....................... [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+..........................................F............................. [ 91%]
+...............F..............F..F...................................... [ 97%]
+..F....................F.........                                        [100%]
+=================================== FAILURES ===================================
+________________ test_exiftool_metadata_with_nonexistent_binary ________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_exiftool_metadata_with_nonexistent_binary():
+        """#1960: nonexistent exiftool_path raises RuntimeError, not FileNotFoundError."""
+        from markitdown.converters._exiftool import exiftool_metadata
+    
+        exiftool_path = "/this/does/not/exist/exiftool"
+>       with pytest.raises(
+            RuntimeError,
+            match=re.escape(f"Failed to invoke exiftool at {exiftool_path}"),
+        ):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Failed\\ to\\ invoke\\ exiftool\\ at\\ /this/does/not/exist/exiftool'
+E         Actual message: 'Failed to verify ExifTool version.'
+
+tests/test_image.py:218: AssertionError
+_____________________ test_exiftool_metadata_with_no_path ______________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_exiftool_metadata_with_no_path():
+        """Sanity check: exiftool_path=None still returns {} (early return)."""
+        from markitdown.converters._exiftool import exiftool_metadata
+    
+>       assert exiftool_metadata(io.BytesIO(b""), exiftool_path=None) == {}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_image.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/converters/_exiftool.py:58: in exiftool_metadata
+    exiftool_path = exiftool_path or _get_exiftool_path()
+                                     ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _get_exiftool_path() -> Union[str, None]:
+        exiftool_path = which("exiftool")
+        if not exiftool_path:
+            print("ExifTool not found in PATH. Please install it or provide the path explicitly.")
+>           sys.exit(1)
+E           SystemExit: 1
+
+src/markitdown/converters/_exiftool.py:32: SystemExit
+----------------------------- Captured stdout call -----------------------------
+ExifTool not found in PATH. Please install it or provide the path explicitly.
+_____________________ test_speech_transcription_uses_https _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x717cd6c91d00>
+
+    def test_speech_transcription_uses_https(monkeypatch: pytest.MonkeyPatch) -> None:
+        from speech_recognition.recognizers import google
+    
+        requests_sent = []
+    
+        def fake_urlopen(request, timeout=None):
+            requests_sent.append(request)
+            return io.BytesIO(
+                b'{"result":[{"alternative":[{"transcript":"one two three four five"}]}]}'
+            )
+    
+        monkeypatch.setattr(google, "urlopen", fake_urlopen)
+    
+>       result = MarkItDown().convert(os.path.join(TEST_FILES_DIR, "test.wav"))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_audio_converter.py:55: in convert
+    metadata = exiftool_metadata(
+src/markitdown/converters/_exiftool.py:58: in exiftool_metadata
+    exiftool_path = exiftool_path or _get_exiftool_path()
+                                     ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _get_exiftool_path() -> Union[str, None]:
+        exiftool_path = which("exiftool")
+        if not exiftool_path:
+            print("ExifTool not found in PATH. Please install it or provide the path explicitly.")
+>           sys.exit(1)
+E           SystemExit: 1
+
+src/markitdown/converters/_exiftool.py:32: SystemExit
+----------------------------- Captured stdout call -----------------------------
+ExifTool not found in PATH. Please install it or provide the path explicitly.
+__________________________ test_speech_transcription ___________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+>           result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_audio_converter.py:55: in convert
+    metadata = exiftool_metadata(
+src/markitdown/converters/_exiftool.py:58: in exiftool_metadata
+    exiftool_path = exiftool_path or _get_exiftool_path()
+                                     ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _get_exiftool_path() -> Union[str, None]:
+        exiftool_path = which("exiftool")
+        if not exiftool_path:
+            print("ExifTool not found in PATH. Please install it or provide the path explicitly.")
+>           sys.exit(1)
+E           SystemExit: 1
+
+src/markitdown/converters/_exiftool.py:32: SystemExit
+----------------------------- Captured stdout call -----------------------------
+ExifTool not found in PATH. Please install it or provide the path explicitly.
+________________________ test_markitdown_llm_parameters ________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_markitdown_llm_parameters() -> None:
+        """Test that LLM parameters are correctly passed to the client."""
+        mock_client = MagicMock()
+        mock_response = MagicMock()
+        mock_response.choices = [
+            MagicMock(
+                message=MagicMock(
+                    content="Test caption with red circle and blue square 5bda1dd6"
+                )
+            )
+        ]
+        mock_client.chat.completions.create.return_value = mock_response
+    
+        test_prompt = "You are a professional test prompt."
+        markitdown = MarkItDown(
+            llm_client=mock_client, llm_model="gpt-4o", llm_prompt=test_prompt
+        )
+    
+        # Test image file
+>       markitdown.convert(os.path.join(TEST_FILES_DIR, "test_llm.jpg"))
+
+tests/test_module_misc.py:411: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_image_converter.py:48: in convert
+    metadata = exiftool_metadata(
+src/markitdown/converters/_exiftool.py:58: in exiftool_metadata
+    exiftool_path = exiftool_path or _get_exiftool_path()
+                                     ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _get_exiftool_path() -> Union[str, None]:
+        exiftool_path = which("exiftool")
+        if not exiftool_path:
+            print("ExifTool not found in PATH. Please install it or provide the path explicitly.")
+>           sys.exit(1)
+E           SystemExit: 1
+
+src/markitdown/converters/_exiftool.py:32: SystemExit
+----------------------------- Captured stdout call -----------------------------
+ExifTool not found in PATH. Please install it or provide the path explicitly.
+___________________ test_image_caption_error_allows_fallback ___________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_image_caption_error_allows_fallback() -> None:
+        client = MagicMock()
+        client.chat.completions.create.side_effect = RuntimeError("Caption request failed")
+        image = IMAGE_FILE.read_bytes()
+    
+        class FallbackImageConverter(ImageConverter):
+            def convert(
+                self,
+                file_stream: BinaryIO,
+                stream_info: StreamInfo,
+                **kwargs: Any,
+            ) -> DocumentConverterResult:
+                assert client.chat.completions.create.called
+                assert file_stream.read() == image
+                return DocumentConverterResult(markdown="Fallback image description")
+    
+        md = MarkItDown(llm_client=client, llm_model="test-model", exiftool_path="")
+        md.register_converter(FallbackImageConverter(), priority=10)
+        prefix = b"ignored prefix"
+        stream = io.BytesIO(prefix + image)
+        stream.seek(len(prefix))
+    
+>       result = md.convert_stream(
+            stream, stream_info=StreamInfo(extension=".jpg", mimetype="image/jpeg")
+        )
+
+tests/test_image.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_image_converter.py:48: in convert
+    metadata = exiftool_metadata(
+src/markitdown/converters/_exiftool.py:58: in exiftool_metadata
+    exiftool_path = exiftool_path or _get_exiftool_path()
+                                     ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _get_exiftool_path() -> Union[str, None]:
+        exiftool_path = which("exiftool")
+        if not exiftool_path:
+            print("ExifTool not found in PATH. Please install it or provide the path explicitly.")
+>           sys.exit(1)
+E           SystemExit: 1
+
+src/markitdown/converters/_exiftool.py:32: SystemExit
+----------------------------- Captured stdout call -----------------------------
+ExifTool not found in PATH. Please install it or provide the path explicitly.
+______________________ test_convert_local[test_vector21] _______________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_local(test_vector):
+        """Test the conversion of a local file."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            os.path.join(TEST_FILES_DIR, test_vector.filename), url=test_vector.url
+        )
+
+tests/test_module_vectors.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_zip_converter.py:117: in convert
+    result = self._markitdown.convert_stream(
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_image_converter.py:48: in convert
+    metadata = exiftool_metadata(
+src/markitdown/converters/_exiftool.py:58: in exiftool_metadata
+    exiftool_path = exiftool_path or _get_exiftool_path()
+                                     ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _get_exiftool_path() -> Union[str, None]:
+        exiftool_path = which("exiftool")
+        if not exiftool_path:
+            print("ExifTool not found in PATH. Please install it or provide the path explicitly.")
+>           sys.exit(1)
+E           SystemExit: 1
+
+src/markitdown/converters/_exiftool.py:32: SystemExit
+----------------------------- Captured stdout call -----------------------------
+ExifTool not found in PATH. Please install it or provide the path explicitly.
+_____________________ test_convert_file_uri[test_vector21] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:502: in convert_uri
+    return self.convert_local(
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_zip_converter.py:117: in convert
+    result = self._markitdown.convert_stream(
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_image_converter.py:48: in convert
+    metadata = exiftool_metadata(
+src/markitdown/converters/_exiftool.py:58: in exiftool_metadata
+    exiftool_path = exiftool_path or _get_exiftool_path()
+                                     ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _get_exiftool_path() -> Union[str, None]:
+        exiftool_path = which("exiftool")
+        if not exiftool_path:
+            print("ExifTool not found in PATH. Please install it or provide the path explicitly.")
+>           sys.exit(1)
+E           SystemExit: 1
+
+src/markitdown/converters/_exiftool.py:32: SystemExit
+----------------------------- Captured stdout call -----------------------------
+ExifTool not found in PATH. Please install it or provide the path explicitly.
+________________ test_convert_stream_with_hints[test_vector21] _________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_with_hints(test_vector):
+        """Test the conversion of a stream with full stream info."""
+        markitdown = MarkItDown()
+    
+        stream_info = StreamInfo(
+            extension=os.path.splitext(test_vector.filename)[1],
+            mimetype=test_vector.mimetype,
+            charset=test_vector.charset,
+        )
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+>           result = markitdown.convert(
+                stream, stream_info=stream_info, url=test_vector.url
+            )
+
+tests/test_module_vectors.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:376: in convert
+    return self.convert_stream(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_zip_converter.py:117: in convert
+    result = self._markitdown.convert_stream(
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_image_converter.py:48: in convert
+    metadata = exiftool_metadata(
+src/markitdown/converters/_exiftool.py:58: in exiftool_metadata
+    exiftool_path = exiftool_path or _get_exiftool_path()
+                                     ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _get_exiftool_path() -> Union[str, None]:
+        exiftool_path = which("exiftool")
+        if not exiftool_path:
+            print("ExifTool not found in PATH. Please install it or provide the path explicitly.")
+>           sys.exit(1)
+E           SystemExit: 1
+
+src/markitdown/converters/_exiftool.py:32: SystemExit
+----------------------------- Captured stdout call -----------------------------
+ExifTool not found in PATH. Please install it or provide the path explicitly.
+_______________ test_convert_stream_without_hints[test_vector21] _______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_without_hints(test_vector):
+        """Test the conversion of a stream with no stream info."""
+        markitdown = MarkItDown()
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+>           result = markitdown.convert(stream, url=test_vector.url)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_vectors.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:376: in convert
+    return self.convert_stream(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_zip_converter.py:117: in convert
+    result = self._markitdown.convert_stream(
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_image_converter.py:48: in convert
+    metadata = exiftool_metadata(
+src/markitdown/converters/_exiftool.py:58: in exiftool_metadata
+    exiftool_path = exiftool_path or _get_exiftool_path()
+                                     ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _get_exiftool_path() -> Union[str, None]:
+        exiftool_path = which("exiftool")
+        if not exiftool_path:
+            print("ExifTool not found in PATH. Please install it or provide the path explicitly.")
+>           sys.exit(1)
+E           SystemExit: 1
+
+src/markitdown/converters/_exiftool.py:32: SystemExit
+----------------------------- Captured stdout call -----------------------------
+ExifTool not found in PATH. Please install it or provide the path explicitly.
+_____________________ test_convert_data_uri[test_vector21] _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+>       result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:520: in convert_uri
+    return self.convert_stream(
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_zip_converter.py:117: in convert
+    result = self._markitdown.convert_stream(
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_image_converter.py:48: in convert
+    metadata = exiftool_metadata(
+src/markitdown/converters/_exiftool.py:58: in exiftool_metadata
+    exiftool_path = exiftool_path or _get_exiftool_path()
+                                     ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _get_exiftool_path() -> Union[str, None]:
+        exiftool_path = which("exiftool")
+        if not exiftool_path:
+            print("ExifTool not found in PATH. Please install it or provide the path explicitly.")
+>           sys.exit(1)
+E           SystemExit: 1
+
+src/markitdown/converters/_exiftool.py:32: SystemExit
+----------------------------- Captured stdout call -----------------------------
+ExifTool not found in PATH. Please install it or provide the path explicitly.
+__________________ test_zip_member_reaches_its_own_converter ___________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_zip_member_reaches_its_own_converter() -> None:
+        """A ZIP-based member (docx) must not be unpacked as a nested archive."""
+        markitdown = MarkItDown()
+>       result = markitdown.convert(
+            os.path.join(TEST_FILES_DIR, "test_files.zip"),
+        )
+
+tests/test_zip.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_zip_converter.py:117: in convert
+    result = self._markitdown.convert_stream(
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_image_converter.py:48: in convert
+    metadata = exiftool_metadata(
+src/markitdown/converters/_exiftool.py:58: in exiftool_metadata
+    exiftool_path = exiftool_path or _get_exiftool_path()
+                                     ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _get_exiftool_path() -> Union[str, None]:
+        exiftool_path = which("exiftool")
+        if not exiftool_path:
+            print("ExifTool not found in PATH. Please install it or provide the path explicitly.")
+>           sys.exit(1)
+E           SystemExit: 1
+
+src/markitdown/converters/_exiftool.py:32: SystemExit
+----------------------------- Captured stdout call -----------------------------
+ExifTool not found in PATH. Please install it or provide the path explicitly.
+_____________________ test_output_to_stdout[test_vector18] _____________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-55/popen-gw1/pytest_tmp0')
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_stdout(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to stdout correctly."""
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: 
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', '/home/bernardo/tcc_...p'], returncode=1, stdout='ExifTool not found in PATH. Please install it or provide the path explicitly.\n', stderr='').returncode
+
+tests/test_cli_vectors.py:59: AssertionError
+______________ test_input_from_stdin_without_hints[test_vector18] ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-55/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_input_from_stdin_without_hints(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI reads from stdin correctly."""
+    
+        test_input = b""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            test_input = stream.read()
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+            ],
+            input=test_input,
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert (
+            result.returncode == 0
+        ), f"CLI exited with error: {result.stderr.decode('utf-8')}"
+E       AssertionError: CLI exited with error: 
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown'], returncode=1, stdout=b'ExifTool not found in PATH. Please install it or provide the path explicitly.\n', stderr=b'').returncode
+
+tests/test_cli_vectors.py:119: AssertionError
+_____________________ test_convert_http_uri[test_vector21] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+src/markitdown/_markitdown.py:614: in convert_response
+    return self._convert(file_stream=buffer, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_zip_converter.py:117: in convert
+    result = self._markitdown.convert_stream(
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:684: in _convert
+    res = converter.convert(file_stream, stream_info, **_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converters/_image_converter.py:48: in convert
+    metadata = exiftool_metadata(
+src/markitdown/converters/_exiftool.py:58: in exiftool_metadata
+    exiftool_path = exiftool_path or _get_exiftool_path()
+                                     ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _get_exiftool_path() -> Union[str, None]:
+        exiftool_path = which("exiftool")
+        if not exiftool_path:
+            print("ExifTool not found in PATH. Please install it or provide the path explicitly.")
+>           sys.exit(1)
+E           SystemExit: 1
+
+src/markitdown/converters/_exiftool.py:32: SystemExit
+----------------------------- Captured stdout call -----------------------------
+ExifTool not found in PATH. Please install it or provide the path explicitly.
+______________________ test_output_to_file[test_vector18] ______________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-55/popen-gw1/pytest_tmp0')
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_file(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to a file correctly."""
+    
+        output_file = os.path.join(shared_tmp_dir, test_vector.filename + ".output")
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                "-o",
+                output_file,
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: 
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', '-o', '/tmp/pytest-o...p'], returncode=1, stdout='ExifTool not found in PATH. Please install it or provide the path explicitly.\n', stderr='').returncode
+
+tests/test_cli_vectors.py:84: AssertionError
+_______________________ test_convert_url[test_vector18] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-55/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b''
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...], returncode=1, stdout=b'ExifTool not found in PATH. Please install it or provide the path explicitly.\n', stderr=b'').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+=============================== warnings summary ===============================
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_file_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_http_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_data_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_image.py::test_exiftool_metadata_with_nonexistent_binary - ...
+FAILED tests/test_image.py::test_exiftool_metadata_with_no_path - SystemExit: 1
+FAILED tests/test_module_misc.py::test_speech_transcription_uses_https - Syst...
+FAILED tests/test_module_misc.py::test_speech_transcription - SystemExit: 1
+FAILED tests/test_module_misc.py::test_markitdown_llm_parameters - SystemExit: 1
+FAILED tests/test_image.py::test_image_caption_error_allows_fallback - System...
+FAILED tests/test_module_vectors.py::test_convert_local[test_vector21] - Syst...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector21] - S...
+FAILED tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector21]
+FAILED tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector21]
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector21] - S...
+FAILED tests/test_zip.py::test_zip_member_reaches_its_own_converter - SystemE...
+FAILED tests/test_cli_vectors.py::test_output_to_stdout[test_vector18] - Asse...
+FAILED tests/test_cli_vectors.py::test_input_from_stdin_without_hints[test_vector18]
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector21] - S...
+FAILED tests/test_cli_vectors.py::test_output_to_file[test_vector18] - Assert...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector18] - Assertion...
+17 failed, 1152 passed, 16 skipped, 8 warnings in 106.62s (0:01:46)

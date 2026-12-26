@@ -1,0 +1,124 @@
+bringing up nodes...
+bringing up nodes...
+
+................................................................F....... [  7%]
+............................................................F........... [ 15%]
+.............................................................FF......... [ 22%]
+............................................................FF.......... [ 30%]
+.....ss................................................................. [ 38%]
+........................................................................ [ 45%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 84%]
+..................................................................s..... [ 91%]
+........................................................................ [ 99%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_________ test_keep_alive_cloud_downloads_land_in_each_runs_workspace __________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:176: in test_keep_alive_cloud_downloads_land_in_each_runs_workspace
+    assert results[1].downloads == [tmp_path / 'b' / 'downloads' / 'data.pdf']
+E   AssertionError: assert [PosixPath('/.../report.csv')] == [PosixPath('/...ds/data.pdf')]
+E     
+E     Left contains one more item: PosixPath('/tmp/pytest-of-bernardo/pytest-40/popen-gw1/test_keep_alive_cloud_download0/b/downloads/report.csv')
+E     Use -v to get more diff
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-40/popen-gw1/test_keep_alive_cloud_download0/a)
+INFO     [browser_use.browser.browser] Browser Use cloud browser b1 (us proxy, billed until it stops). Browser('chromium') runs a local one.
+Live view: https://live.example.test/x
+INFO     [browser_use.agent.service] completed in 1 steps, 0s
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-40/popen-gw1/test_keep_alive_cloud_download0/b)
+WARNING  [browser_use.browser.browser] The cloud browser b1 ended since the last run; starting a new one
+INFO     [browser_use.browser.browser] Browser Use cloud browser b2 (us proxy, billed until it stops). Browser('chromium') runs a local one.
+Live view: https://live.example.test/x
+INFO     [browser_use.agent.service] completed in 1 steps, 0s
+__________________ test_concurrent_starts_create_one_browser ___________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:702: in test_concurrent_starts_create_one_browser
+    assert a == b and len([c for c in cloud if c[0] == 'POST']) == 1
+E   AssertionError: assert ({'BU_NAME': '...BROWSER': '1'} == {'BU_NAME': '...BROWSER': '1'}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'BU_NAME': 'bu06fb40e1'} != {'BU_NAME': 'bu0500b4b8'}
+E     Use -v to get more diff)
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.browser.browser] Browser Use cloud browser b1 (us proxy, billed until it stops). Browser('chromium') runs a local one.
+Live view: https://live.example.test/x
+WARNING  [browser_use.browser.browser] The cloud browser b1 ended since the last run; starting a new one
+INFO     [browser_use.browser.browser] Browser Use cloud browser b2 (us proxy, billed until it stops). Browser('chromium') runs a local one.
+Live view: https://live.example.test/x
+_____ test_a_kept_alive_cloud_browser_that_ended_between_runs_is_replaced ______
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:460: in test_a_kept_alive_cloud_browser_that_ended_between_runs_is_replaced
+    await browser.reattach()
+browser_use/browser/browser.py:779: in reattach
+    return await self._start_locked()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:717: in _start_locked
+    raise RuntimeError
+E   RuntimeError
+
+During handling of the above exception, another exception occurred:
+tests/ci/test_browser.py:459: in test_a_kept_alive_cloud_browser_that_ended_between_runs_is_replaced
+    with pytest.raises(RuntimeError, match='The browser is gone'):
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'The browser is gone'
+E     Actual message: ''
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.browser.browser] Browser Use cloud browser b1 (us proxy, billed until it stops). Browser('chromium') runs a local one.
+Live view: https://live.example.test/x
+____________________ test_start_is_idempotent_while_running ____________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:469: in test_start_is_idempotent_while_running
+    assert await browser.start() == await browser.start()
+E   AssertionError: assert {'BU_NAME': '...BROWSER': '1'} == {'BU_NAME': '...BROWSER': '1'}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'BU_NAME': 'bu63328d79'} != {'BU_NAME': 'bu398d3cd2'}
+E     Use -v to get more diff
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.browser.browser] Browser Use cloud browser b1 (us proxy, billed until it stops). Browser('chromium') runs a local one.
+Live view: https://live.example.test/x
+WARNING  [browser_use.browser.browser] The cloud browser b1 ended since the last run; starting a new one
+INFO     [browser_use.browser.browser] Browser Use cloud browser b2 (us proxy, billed until it stops). Browser('chromium') runs a local one.
+Live view: https://live.example.test/x
+________________ test_the_kept_tabs_are_taken_once_per_browser _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_domains.py:429: in test_the_kept_tabs_are_taken_once_per_browser
+    await browser.start()
+browser_use/browser/browser.py:699: in start
+    return await self._start_locked(replace_gone_cloud=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:709: in _start_locked
+    self._tabs_file = await _create_temp_file(prefix='browser-use-tabs-') if self._tabs_file is None else self._tabs_files
+                            ^^^^^^^^^^^^^^^^^
+E   UnboundLocalError: cannot access local variable '_create_temp_file' where it is not associated with a value
+________ test_only_your_open_chrome_keeps_its_tabs_on_disallowed_pages _________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_domains.py:456: in test_only_your_open_chrome_keeps_its_tabs_on_disallowed_pages
+    await browser.start()
+browser_use/browser/browser.py:699: in start
+    return await self._start_locked(replace_gone_cloud=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:709: in _start_locked
+    self._tabs_file = await _create_temp_file(prefix='browser-use-tabs-') if self._tabs_file is None else self._tabs_files
+                            ^^^^^^^^^^^^^^^^^
+E   UnboundLocalError: cannot access local variable '_create_temp_file' where it is not associated with a value
+=============================== warnings summary ===============================
+tests/ci/test_llm.py::test_a_streamed_compaction_item_goes_back_as_response_completed_carries_it
+  /home/bernardo/tcc_work/venvs/browser-use/lib/python3.12/site-packages/pydantic_ai/models/openai.py:7135: UserWarning: Handling of this event type is not yet implemented. Please report on our GitHub: ResponseCompactionCompactingEvent(item_id='cmp_2', output_index=0, sequence_number=2, type='response.compaction.compacting')
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/ci/test_browser.py::test_keep_alive_cloud_downloads_land_in_each_runs_workspace
+FAILED tests/ci/test_browser.py::test_concurrent_starts_create_one_browser - ...
+FAILED tests/ci/test_browser.py::test_a_kept_alive_cloud_browser_that_ended_between_runs_is_replaced
+FAILED tests/ci/test_browser.py::test_start_is_idempotent_while_running - Ass...
+FAILED tests/ci/test_domains.py::test_the_kept_tabs_are_taken_once_per_browser
+FAILED tests/ci/test_domains.py::test_only_your_open_chrome_keeps_its_tabs_on_disallowed_pages
+6 failed, 931 passed, 3 skipped, 1 warning in 60.67s (0:01:00)

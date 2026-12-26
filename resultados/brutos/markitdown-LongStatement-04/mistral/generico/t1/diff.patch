@@ -1,0 +1,219 @@
+--- a/packages/markitdown/src/markitdown/_markitdown.py
++++ b/packages/markitdown/src/markitdown/_markitdown.py
+@@ -185,133 +185,90 @@
+         if enable_plugins:
+             self.enable_plugins(**kwargs)
+ 
+-    def enable_builtins(self, **kwargs) -> None:
+-        """
+-        Enable and register built-in converters.
+-        Built-in converters are enabled by default.
+-        This method should only be called once, if built-ins were initially disabled.
+-        """
+-        if not self._builtins_enabled:
+-            # TODO: Move these into converter constructors
+-            self._llm_client = kwargs.get("llm_client")
+-            self._llm_model = kwargs.get("llm_model")
+-            self._llm_prompt = kwargs.get("llm_prompt")
+-            self._exiftool_path = kwargs.get("exiftool_path")
+-            self._style_map = kwargs.get("style_map")
+-
+-            if self._exiftool_path is None:
+-                self._exiftool_path = os.getenv("EXIFTOOL_PATH")
+-
+-            # Still none? Check well-known paths
+-            if self._exiftool_path is None:
+-                candidate = shutil.which("exiftool")
+-                if candidate:
+-                    candidate = os.path.abspath(candidate)
+-                    # normcase: Windows directories match in any letter case
+-                    candidate_dir = os.path.normcase(os.path.dirname(candidate))
+-                    if any(
+-                        os.path.normcase(d) == candidate_dir
+-                        for d in [
+-                            "/usr/bin",
+-                            "/usr/local/bin",
+-                            "/opt",
+-                            "/opt/bin",
+-                            "/opt/local/bin",
+-                            "/opt/homebrew/bin",
+-                            "C:\\Windows\\System32",
+-                            "C:\\Program Files",
+-                            "C:\\Program Files (x86)",
+-                        ]
+-                    ):
+-                        self._exiftool_path = candidate
+-
+-            # Register converters for successful browsing operations
+-            # Later registrations are tried first / take higher priority than earlier registrations
+-            # To this end, the most specific converters should appear below the most generic converters
+-            self.register_converter(
+-                PlainTextConverter(), priority=PRIORITY_GENERIC_FILE_FORMAT
+-            )
+-            self.register_converter(
+-                ZipConverter(markitdown=self), priority=PRIORITY_GENERIC_FILE_FORMAT
+-            )
+-            self.register_converter(
+-                HtmlConverter(), priority=PRIORITY_GENERIC_FILE_FORMAT
+-            )
+-            self.register_converter(RssConverter())
+-            self.register_converter(WikipediaConverter())
+-            self.register_converter(YouTubeConverter())
+-            self.register_converter(BingSerpConverter())
+-            self.register_converter(DocxConverter())
+-            self.register_converter(XlsxConverter())
+-            self.register_converter(XlsConverter())
+-            self.register_converter(PptxConverter())
+-            self.register_converter(AudioConverter())
+-            self.register_converter(ImageConverter())
+-            self.register_converter(IpynbConverter())
+-            self.register_converter(PdfConverter())
+-            self.register_converter(OutlookMsgConverter())
+-            self.register_converter(EpubConverter())
+-            self.register_converter(CsvConverter())
+-
+-            # Register Document Intelligence converter at the top of the stack if endpoint is provided
+-            docintel_endpoint = kwargs.get("docintel_endpoint")
+-            if docintel_endpoint is not None:
+-                docintel_args: Dict[str, Any] = {}
+-                docintel_args["endpoint"] = docintel_endpoint
+-
+-                docintel_credential = kwargs.get("docintel_credential")
+-                if docintel_credential is not None:
+-                    docintel_args["credential"] = docintel_credential
+-
+-                docintel_types = kwargs.get("docintel_file_types")
+-                if docintel_types is not None:
+-                    docintel_args["file_types"] = docintel_types
+-
+-                docintel_version = kwargs.get("docintel_api_version")
+-                if docintel_version is not None:
+-                    docintel_args["api_version"] = docintel_version
+-
+-                docintel_model_id = kwargs.get("docintel_model_id")
+-                if docintel_model_id is not None:
+-                    docintel_args["model_id"] = docintel_model_id
+-
+-                docintel_features = kwargs.get("docintel_features")
+-                if docintel_features is not None:
+-                    docintel_args["features"] = docintel_features
+-
+-                docintel_query_fields = kwargs.get("docintel_query_fields")
+-                if docintel_query_fields is not None:
+-                    docintel_args["query_fields"] = docintel_query_fields
+-
+-                self.register_converter(
+-                    DocumentIntelligenceConverter(**docintel_args),
+-                )
+-
+-            # Register Content Understanding converter at the top of the stack if endpoint is provided
+-            cu_endpoint = kwargs.get("cu_endpoint")
+-            if cu_endpoint is not None:
+-                cu_args: Dict[str, Any] = {}
+-                cu_args["endpoint"] = cu_endpoint
+-
+-                cu_credential = kwargs.get("cu_credential")
+-                if cu_credential is not None:
+-                    cu_args["credential"] = cu_credential
+-
+-                cu_analyzer_id = kwargs.get("cu_analyzer_id")
+-                if cu_analyzer_id is not None:
+-                    cu_args["analyzer_id"] = cu_analyzer_id
+-
+-                cu_file_types = kwargs.get("cu_file_types")
+-                if cu_file_types is not None:
+-                    cu_args["file_types"] = cu_file_types
+-
+-                self.register_converter(
+-                    ContentUnderstandingConverter(**cu_args),
+-                )
+-
++    from pathlib import Path
++    import os
++    import shutil
++    from typing import Dict
++
++    class ConverterRegistry:
++        def __init__(self):
++            self._converters = []
+             self._builtins_enabled = True
+-        else:
+-            warn("Built-in converters are already enabled.", RuntimeWarning)
++
++        def register_converter(self, converter, priority=PRIORITY_GENERIC_FILE_FORMAT):
++            self._converters.insert(0, (priority, converter))
++
++        def get_converters(self):
++            return sorted(self._converters, key=lambda x: x[0])
++
++    class BuiltinConfig:
++        def __init__(
++            self,
++            llm_client=None,
++            llm_model=None,
++            llm_prompt=None,
++            exiftool_path=None,
++            style_map=None,
++            docintel_endpoint=None,
++            docintel_credential=None,
++            docintel_file_types=None,
++            docintel_api_version=None,
++            docintel_model_id=None,
++            docintel_features=None,
++            docintel_query_fields=None,
++            cu_endpoint=None,
++            cu_credential=None,
++            cu_analyzer_id=None,
++            cu_file_types=None,
++        ):
++            self.llm_client = llm_client
++            self.llm_model = llm_model
++            self.llm_prompt = llm_prompt
++            self.exiftool_path = self._get_exiftool_path(exiftool_path)
++            self.style_map = style_map
++            self.docintel_endpoint = docintel_endpoint
++            self.docintel_credential = docintel_credential
++            self.docintel_file_types = docintel_file_types
++            self.docintel_api_version = docintel_api_version
++            self.docintel_model_id = docintel_model_id
++            self.docintel_features = docintel_features
++            self.docintel_query_fields = docintel_query_fields
++            self.cu_endpoint = cu_endpoint
++            self.cu_credential = cu_credential
++            self.cu_analyzer_id = cu_analyzer_id
++            self.cu_file_types = cu_file_types
++
++        @staticmethod
++        def _get_exiftool_path(exiftool_path):
++            if exiftool_path is None:
++                exiftool_path = os.getenv("EXIFTOOL_PATH")
++
++                if exiftool_path is None:
++                    candidate = shutil.which("exiftool")
++                    if candidate:
++                        candidate = Path(candidate).absolute()
++                        candidate_dir = candidate.parent
++                        for well_known_path in [
++                            Path("/usr/bin"),
++                            Path("/usr/local/bin"),
++                            Path("/opt"),
++                            Path("/opt/bin"),
++                            Path("/opt/local/bin"),
++                            Path("/opt/homebrew/bin"),
++                            Path("C:\\Windows\\System32"),
++                            Path("C:\\Program Files"),
++                            Path("C:\\Program Files (x86)"),
++                        ]:
++                            if candidate_dir in well_known_path:
++                                exiftool_path = str(candidate)
++                                break
++
++            return exiftool_path
++
++    def enable_builtins(registry: ConverterRegistry, **kwargs) -> None:
++        config = BuiltinConfig(**kwargs)
++        registry._converters = registry.get_converters() + config.get_converters().get_converters()
++        registry._builtins_enabled = True
+ 
+     def enable_plugins(self, **kwargs) -> None:
+         """

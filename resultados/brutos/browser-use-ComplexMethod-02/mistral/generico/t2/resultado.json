@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-02",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e1a13348748c6e3e",
+  "tokens_entrada": 923,
+  "tokens_saida": 610,
+  "total_duration": 12618324497,
+  "load_duration": 711000,
+  "prompt_eval_duration": 700188000,
+  "eval_duration": 11767966000,
+  "tempo_parede_s": 12.622,
+  "estado_proxima": {
+    "codigo": "def usage_and_cost(messages: list[ModelMessage], model_ref: str) -> tuple[dict[str, int], float | None]:\n    total = {'input': 0, 'output': 0, 'cache_read': 0, 'cache_write': 0, 'requests': 0}\n    cost: float | None = 0.0\n    provider = _get_provider(model_ref)\n\n    for m in messages:\n        if isinstance(m, ModelResponse):\n            _update_total(total, m.usage)\n            if cost is None:\n                continue\n            if _get_charge(m) is not None:\n                cost += _get_charge(m)\n                continue\n            _set_cost_if_known(cost, provider, m)\n\n    return total, cost\n\ndef _get_provider(model_ref: str) -> str:\n    if ':' in model_ref:\n        provider, model_ref = model_ref.split(':', 1)\n        provider = provider.removesuffix('-responses').removesuffix('-chat')\n    return provider\n\ndef _update_total(total: dict[str, int], usage: ModelUsage) -> None:\n    total['input'] += usage.input_tokens\n    total['output'] += usage.output_tokens\n    total['cache_read'] += usage.cache_read_tokens\n    total['cache_write'] += usage.cache_write_tokens\n    total['requests'] += 1\n\ndef _get_charge(m: ModelResponse) -> float | None:\n    return gateway_charge(m) if m.model_name.startswith('browser-use') else None\n\ndef _set_cost_if_known(cost: float | None, provider: str, m: ModelMessage) -> None:\n    served = m.model_name\n    names = [served] if served and not served.startswith(model_ref) else [served, model_ref]\n    for name in dict.fromkeys(names):\n        try:\n            cost += float(calc_price(m.usage, model_ref=name, provider_id=provider).total_price)  # cache writes too\n            break\n        except Exception:  # - unknown price: try the next name\n            continue\n    if cost is not None and cost != 0.0:\n        cost = None\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

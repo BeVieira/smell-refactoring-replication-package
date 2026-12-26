@@ -1,0 +1,24 @@
+--- a/tradingagents/dataflows/vendors/alpha_vantage/stock.py
++++ b/tradingagents/dataflows/vendors/alpha_vantage/stock.py
+@@ -23,13 +23,15 @@
+     Returns:
+         CSV string containing the daily adjusted time series data filtered to the date range.
+     """
+-    start_dt = datetime.strptime(start_date, "%Y-%m-%d")
+-    today = datetime.now()
++    def is_within_latest_days(start_date: str, threshold_days: int) -> bool:
++        start_dt = datetime.strptime(start_date, "%Y-%m-%d")
++        today = datetime.now()
++        days_from_today_to_start = (today - start_dt).days
++        return days_from_today_to_start < threshold_days
+ 
+-    # Choose outputsize based on whether the requested range is within the latest 100 days
+-    # Compact returns latest 100 data points, so check if start_date is recent enough
+-    days_from_today_to_start = (today - start_dt).days
+-    outputsize = "compact" if days_from_today_to_start < 100 else "full"
++    LATEST_DAYS_THRESHOLD = 100
++
++    outputsize = "compact" if is_within_latest_days(start_date, LATEST_DAYS_THRESHOLD) else "full"
+ 
+     params = {
+         "symbol": symbol,

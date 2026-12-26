@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-04",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f11ddc55fe734de5",
+  "tokens_entrada": 1141,
+  "tokens_saida": 881,
+  "total_duration": 17213897904,
+  "load_duration": 1167834,
+  "prompt_eval_duration": 828977000,
+  "eval_duration": 16032277000,
+  "tempo_parede_s": 17.218,
+  "estado_proxima": {
+    "codigo": "    def _process_magika_guess_helper(\n        self, result, base_guess, enhanced_guess, guesses, cur_pos\n    ):\n        if result.status == \"ok\":\n            charset = None\n            guessed_extension = None\n            compatible = True\n\n            if result.prediction.output.is_text:\n                charset = self._normalize_charset(\n                    self._read_charset_sample(result.stream).best().encoding\n                )\n\n            guessed_extension = \".\" + result.prediction.output.extensions[0]\n\n            if (\n                base_guess.mimetype is not None\n                and base_guess.mimetype != result.prediction.output.mime_type\n            ):\n                compatible = False\n\n            if (\n                base_guess.extension is not None\n                and base_guess.extension.lstrip(\".\")\n                not in result.prediction.output.extensions\n            ):\n                compatible = False\n\n            if (\n                base_guess.charset is not None\n                and self._normalize_charset(base_guess.charset) != charset\n            ):\n                compatible = False\n\n            if compatible:\n                guesses.append(\n                    StreamInfo(\n                        mimetype=base_guess.mimetype or result.prediction.output.mime_type,\n                        extension=base_guess.extension or guessed_extension,\n                        charset=base_guess.charset or charset,\n                        filename=base_guess.filename,\n                        local_path=base_guess.local_path,\n                        url=base_guess.url,\n                    )\n                )\n            else:\n                guesses.append(enhanced_guess)\n                guesses.append(\n                    StreamInfo(\n                        mimetype=result.prediction.output.mime_type,\n                        extension=guessed_extension,\n                        charset=charset,\n                        filename=base_guess.filename,\n                        local_path=base_guess.local_path,\n                        url=base_guess.url,\n                    )\n                )\n\n        def _magika_guess_helper(\n            self, file_stream: BinaryIO, base_guess: StreamInfo, enhanced_guess: StreamInfo, guesses: List[StreamInfo]\n        ):\n            cur_pos = file_stream.tell()\n            try:\n                result = self._magika.identify_stream(file_stream)\n                if result.status == \"ok\":\n                    _process_magika_guess_helper(result, base_guess, enhanced_guess, guesses, cur_pos)\n            finally:\n                file_stream.seek(cur_pos)\n\n        def _guess_stream_info(\n            self, file_stream: BinaryIO, base_guess: StreamInfo\n        ) -> List[StreamInfo]:\n            guesses = []\n            enhanced_guess = base_guess.copy_and_update()\n\n            self._guess_mimetype(file_stream, base_guess, enhanced_guess)\n            self._guess_extension(base_guess, enhanced_guess)\n            self._guess_charset(file_stream, base_guess, enhanced_guess, guesses)\n            self._magika_guess_helper(file_stream, base_guess, enhanced_guess, guesses)\n\n            return guesses\n",
+    "relatorio": "Smell: Complex method (line 751)\n- Finding: Method '_process_magika_guess_helper' has a cyclomatic complexity of 14, exceeding the max of 6.\n- LOC: 77\n- CC: 14\n- PC: 5"
+  },
+  "dpy_modo": "arquivo_unico"
+}

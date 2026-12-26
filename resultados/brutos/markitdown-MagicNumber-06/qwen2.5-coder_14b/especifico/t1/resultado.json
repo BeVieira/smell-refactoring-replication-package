@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-06",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "8006dec2919c0439",
+  "tokens_entrada": 635,
+  "tokens_saida": 394,
+  "total_duration": 29610079560,
+  "load_duration": 749700,
+  "prompt_eval_duration": 1107067000,
+  "eval_duration": 28331633000,
+  "tempo_parede_s": 29.613,
+  "estado_proxima": {
+    "codigo": "def exiftool_metadata(\n    file_stream: BinaryIO,\n    *,\n    exiftool_path: Union[str, None],\n) -> Any:  # Need a better type for json data\n    # Nothing to do\n    if not exiftool_path:\n        return {}\n\n    # Verify exiftool version\n    try:\n        version_output = subprocess.run(\n            [exiftool_path, \"-ver\"],\n            capture_output=True,\n            text=True,\n            check=True,\n        ).stdout.strip()\n        version = _parse_version(version_output)\n        MIN_EXIFTOOL_VERSION = (12, 24)\n        if version < MIN_EXIFTOOL_VERSION:\n            raise RuntimeError(\n                f\"ExifTool version {version_output} is vulnerable to CVE-2021-22204. \"\n                \"Please upgrade to version 12.24 or later.\"\n            )\n    except OSError as e:\n        raise RuntimeError(f\"Failed to invoke exiftool at {exiftool_path}: {e}\") from e\n    except (subprocess.CalledProcessError, ValueError) as e:\n        raise RuntimeError(\"Failed to verify ExifTool version.\") from e\n\n    # Run exiftool\n    cur_pos = file_stream.tell()\n    try:\n        output = subprocess.run(\n            [exiftool_path, \"-json\", \"-\"],\n            input=file_stream.read(),\n            capture_output=True,\n            text=False,\n        ).stdout\n\n        return json.loads(\n            output.decode(\n                \"utf-8\"\n            ),  # ExifTool always outputs UTF-8 encoded JSON, even if the input file is not UTF-8 encoded\n        )[0]\n    except OSError as e:\n        raise RuntimeError(f\"Failed to invoke exiftool at {exiftool_path}: {e}\") from e\n    finally:\n        file_stream.seek(cur_pos)\n",
+    "relatorio": "Smell: Magic number (line 28)\n- Finding: Magic number 12 used in exiftool_metadata.\n- LOC: 39\n- CC: 5\n- PC: 1\n\nSmell: Magic number (line 28)\n- Finding: Magic number 24 used in exiftool_metadata.\n- LOC: 39\n- CC: 5\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

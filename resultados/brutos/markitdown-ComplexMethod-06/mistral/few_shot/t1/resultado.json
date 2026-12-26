@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-06",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: expected an indented block after function definition on line 63 (linha 64)",
+  "arquivo_valido": false,
+  "hash_prompt": "9ce882a9103d7372",
+  "tokens_entrada": 1605,
+  "tokens_saida": 609,
+  "total_duration": 12901869370,
+  "load_duration": 694925,
+  "prompt_eval_duration": 1129461000,
+  "eval_duration": 11569942000,
+  "tempo_parede_s": 12.912,
+  "estado_proxima": {
+    "codigo": "    def convert(\n        self,\n        file_stream: BinaryIO,\n        stream_info: StreamInfo,\n        **kwargs: Any,  # Options to pass to the converter\n    ) -> DocumentConverterResult:\n        md_content = \"\"\n\n        # Add metadata\n        metadata = exiftool_metadata(\n            file_stream, exiftool_path=kwargs.get(\"exiftool_path\")\n        )\n        if metadata:\n            for f in [\n                \"Title\",\n                \"Artist\",\n                \"Author\",\n                \"Band\",\n                \"Album\",\n                \"Genre\",\n                \"Track\",\n                \"DateTimeOriginal\",\n                \"CreateDate\",\n                # \"Duration\", -- Wrong values when read from memory\n                \"NumChannels\",\n                \"SampleRate\",\n                \"AvgBytesPerSec\",\n                \"BitsPerSample\",\n            ]:\n                if f in metadata:\n                    md_content += f\"{f}: {metadata[f]}\\n\"\n\n        # Figure out the audio format for transcription\n        if stream_info.extension == \".wav\" or stream_info.mimetype == \"audio/x-wav\":\n            audio_format = \"wav\"\n        elif stream_info.extension == \".mp3\" or stream_info.mimetype == \"audio/mpeg\":\n            audio_format = \"mp3\"\n        elif (\n            stream_info.extension in [\".mp4\", \".m4a\"]\n            or stream_info.mimetype == \"video/mp4\"\n        ):\n            audio_format = \"mp4\"\n        else:\n            audio_format = None\n\n        # Figure out the audio language for transcription, default to \"en-US\"\n        language = kwargs.get(\"language\", \"en-US\")\n\n        # Transcribe\n        if audio_format:\n            try:\n                transcript = transcribe_audio(\n                    file_stream, audio_format=audio_format, language=language\n                )\n                if transcript:\n                    md_content += \"\\n\\n### Audio Transcript:\\n\" + transcript\n            except MissingDependencyException:\n                pass\n\n        # Return the result\n        return DocumentConverterResult(markdown=md_content.strip())\n",
+    "relatorio": "SyntaxError: expected an indented block after function definition on line 63 (linha 64)",
+    "por_sintaxe": true
+  }
+}

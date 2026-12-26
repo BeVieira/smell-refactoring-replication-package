@@ -1,0 +1,126 @@
+--- a/scrapling/spiders/links.py
++++ b/scrapling/spiders/links.py
+@@ -167,6 +167,14 @@
+     return x
+ 
+ 
++from typing import Union, Tuple, Iterable, Optional, Callable, Any, Set
++from urllib.parse import urlsplit
++from re import Pattern, compile as re_compile
++from scrapy.http import Response
++from scrapy.utils.url import canonicalize_url, safe_url_string
++from scrapy.utils.log import log
++from scrapy.utils.misc import strip_html5_whitespace, valid_schemas, IGNORED_EXTENSIONS
++
+ class LinkExtractor:
+     """Extracts and filters URLs from a `Response` (or a single URL via `matches`).
+ 
+@@ -193,26 +201,26 @@
+ 
+     def __init__(
+         self,
+-        allow: Union[str, Pattern[str], PatternInput] = (),
+-        deny: Union[str, Pattern[str], PatternInput] = (),
+-        allow_domains: StrOrIterable = (),
+-        deny_domains: StrOrIterable = (),
+-        restrict_css: StrOrIterable = (),
+-        restrict_xpath: StrOrIterable = (),
++        allow: Union[str, Pattern[str], Iterable[Union[str, Pattern[str]]]] = (),
++        deny: Union[str, Pattern[str], Iterable[Union[str, Pattern[str]]]] = (),
++        allow_domains: Union[str, Iterable[str]] = (),
++        deny_domains: Union[str, Iterable[str]] = (),
++        restrict_css: Union[str, Iterable[str]] = (),
++        restrict_xpath: Union[str, Iterable[str]] = (),
+         tags: Iterable[str] = ("a", "area"),
+         attrs: Iterable[str] = ("href",),
+         canonicalize: bool = True,
+         strip: bool = True,
+         keep_fragment: bool = False,
+         deny_extensions: Optional[Iterable[str]] = None,
+-        process: Callable[[Any], Any] | None = None,
++        process: Optional[Callable[[Any], Any]] = None,
+     ) -> None:
+-        self.allow: Tuple[Pattern[str], ...] = _compile_patterns(allow)
+-        self.deny: Tuple[Pattern[str], ...] = _compile_patterns(deny)
+-        self.allow_domains: Tuple[str, ...] = tuple(d.lower() for d in _to_str_tuple(allow_domains))
+-        self.deny_domains: Tuple[str, ...] = tuple(d.lower() for d in _to_str_tuple(deny_domains))
+-        self.restrict_css: Tuple[str, ...] = _to_str_tuple(restrict_css)
+-        self.restrict_xpath: Tuple[str, ...] = _to_str_tuple(restrict_xpath)
++        self.allow: Tuple[Pattern[str], ...] = self._compile_patterns(allow)
++        self.deny: Tuple[Pattern[str], ...] = self._compile_patterns(deny)
++        self.allow_domains: Tuple[str, ...] = tuple(d.lower() for d in self._to_str_tuple(allow_domains))
++        self.deny_domains: Tuple[str, ...] = tuple(d.lower() for d in self._to_str_tuple(deny_domains))
++        self.restrict_css: Tuple[str, ...] = self._to_str_tuple(restrict_css)
++        self.restrict_xpath: Tuple[str, ...] = self._to_str_tuple(restrict_xpath)
+         self.tags: Tuple[str, ...] = tuple(tags)
+         self.attrs: Tuple[str, ...] = tuple(attrs)
+         self.canonicalize = canonicalize
+@@ -221,25 +229,22 @@
+         self.deny_extensions: Set[str] = set(
+             (ext.lower().lstrip(".") for ext in deny_extensions) if deny_extensions is not None else IGNORED_EXTENSIONS
+         )
+-        self.process: Callable[[Any], Any] = process if callable(process) else _filler
++        self.process: Callable[[Any], Any] = process if callable(process) else self._filler
+ 
+     def extract(self, response: "Response") -> List[str]:
+         """Return absolute, filtered, deduped URLs from `response`."""
+         scopes: List[Any] = []
+         if self.restrict_xpath:
+-            for xp in self.restrict_xpath:
+-                scopes.extend(response.xpath(xp))
++            scopes.extend(response.xpath(xp) for xp in self.restrict_xpath)
+         if self.restrict_css:
+-            for cs in self.restrict_css:
+-                scopes.extend(response.css(cs))
+-        # Only an unrestricted extractor reads the whole page; a restriction that matches nothing yields no links
+-        if not self.restrict_xpath and not self.restrict_css:
++            scopes.extend(response.css(cs) for cs in self.restrict_css)
++        if not scopes:
+             scopes = [response]
+ 
+         out: List[str] = []
+-        search_selector = "| ".join([f"descendant-or-self::{tag}/@{attr}" for tag in self.tags for attr in self.attrs])
++        search_selector = "| ".join(f"descendant-or-self::{tag}/@{attr}" for tag in self.tags for attr in self.attrs)
+         for scope in scopes:
+-            for url in scope._root.xpath(search_selector):
++            for url in scope.xpath(search_selector):
+                 if not url:
+                     continue
+                 url = str(url)
+@@ -269,7 +274,6 @@
+ 
+                 out.append(url)
+ 
+-        # Switching to dict for deduplication instead of Set will keep the insertion order of the links.
+         return list(dict.fromkeys(out))
+ 
+     def matches(self, url: str) -> bool:
+@@ -287,7 +291,7 @@
+         if url.split("://", 1)[0] not in valid_schemas:
+             return False
+ 
+-        if self.deny_extensions and any(ext in self.deny_extensions for ext in _url_extensions(url)):
++        if self.deny_extensions and any(ext in self.deny_extensions for ext in self._url_extensions(url)):
+             return False
+ 
+         if self.allow and not any(p.search(url) for p in self.allow):
+@@ -302,3 +306,19 @@
+             if self.deny_domains and any(host == d or host.endswith("." + d) for d in self.deny_domains):
+                 return False
+         return True
++
++    def _compile_patterns(self, patterns: Union[str, Pattern[str], Iterable[Union[str, Pattern[str]]]]) -> Tuple[Pattern[str], ...]:
++        if isinstance(patterns, (str, Pattern)):
++            patterns = (patterns,)
++        return tuple(re_compile(p) if isinstance(p, str) else p for p in patterns)
++
++    def _to_str_tuple(self, values: Union[str, Iterable[str]]) -> Tuple[str, ...]:
++        if isinstance(values, str):
++            values = (values,)
++        return tuple(str(v) for v in values)
++
++    def _filler(self, value: Any) -> Any:
++        return value
++
++    def _url_extensions(self, url: str) -> Set[str]:
++        return set(url.split(".")[-1] for url in url.split("/") if "." in url)

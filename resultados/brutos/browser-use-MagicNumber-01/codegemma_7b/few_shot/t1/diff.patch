@@ -1,0 +1,31 @@
+--- a/browser_use/agent/loop.py
++++ b/browser_use/agent/loop.py
+@@ -242,6 +242,9 @@
+ 	)
+ 
+ 
++DELIVERY_PLACEHOLDER_REGEX = r'[^\W_]'
++DELIVERY_MISSING_FILES_REGEX = r'^([a-z][\w+.-]*:|#|//)'
++
+ def check_delivery(ctx: RunContext[Session], value: Any) -> None:
+ 	"""One-shot repair: a placeholder or links to unwritten files. Not on the run's last request (the repair after the
+ 	delivery-only turn): nothing can follow it, and the refused result was lost (status max_steps, ''). There the
+@@ -251,16 +254,14 @@
+ 	if s.checked_delivery:
+ 		return
+ 	problem = None  # (what is wrong, the retry's stats cause)
+-	# '...', '' (a one-character answer like '7' is fine); a structured result with no value in it: Sonnet 5.5 sent
+-	# finish({"authors": []}, success=False) with 34 authors in the REPL
+-	if not re.search(r'[^\W_]', text) or (not isinstance(value, str) and _holds_nothing(json.loads(text))):
++	if not re.search(DELIVERY_PLACEHOLDER_REGEX, text) or (not isinstance(value, str) and _holds_nothing(json.loads(text))):
+ 		problem = (f'The result {text[:20]!r} is a placeholder, not the answer.', 'delivery_placeholder')
+ 	else:
+ 		missing = sorted(
+ 			{
+ 				t
+ 				for t in LINK.findall(text) + FILE.findall(text)
+-				if not re.match(r'^([a-z][\w+.-]*:|#|//)', t, re.I)
++				if not re.match(DELIVERY_MISSING_FILES_REGEX, t, re.I)
+ 				# downloads land in workspace/downloads; an answer names them by file name
+ 				and not any((d / t.split('#')[0]).exists() for d in (s.repl.workspace, s.repl.workspace / 'downloads'))
+ 			}

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-10",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b2fca2a3e74213d6",
+  "tokens_entrada": 628,
+  "tokens_saida": 436,
+  "total_duration": 27924027210,
+  "load_duration": 756630,
+  "prompt_eval_duration": 1068905000,
+  "eval_duration": 26751249000,
+  "tempo_parede_s": 27.927,
+  "estado_proxima": {
+    "codigo": "import difflib\nimport importlib.resources\nimport sys\nfrom pathlib import Path\nfrom typing import Iterable, Optional\n\ndef main(argv: Optional[list[str]] = None) -> int:\n    args = _build_parser().parse_args(argv)\n    try:\n        expected = _to_browser_use_skill(_read_source(args.source))\n    except HarnessMismatch as exc:\n        print(exc, file=sys.stderr)\n        return EXIT_CODE_ERROR\n\n    package_copy = DEFAULT_PACKAGE_OUTPUT_PATH\n    if not (ROOT / 'browser_use').is_dir():\n        package_copy = Path(str(importlib.resources.files('browser_use').joinpath('skills/browser-use/SKILL.md')))\n    output_paths = args.output or [DEFAULT_REPO_OUTPUT_PATH, package_copy]\n\n    if args.check:\n        return _check_and_report_differences(expected, output_paths)\n\n    _write_expected_to_outputs(expected, output_paths)\n    return EXIT_CODE_SUCCESS\n\ndef _check_and_report_differences(expected: str, output_paths: Iterable[Path]) -> int:\n    stale = False\n    for output_path in output_paths:\n        actual = output_path.read_text(encoding='utf-8') if output_path.exists() else ''\n        if actual == expected:\n            continue\n        stale = True\n        diff = ''.join(\n            difflib.unified_diff(\n                actual.splitlines(keepends=True),\n                expected.splitlines(keepends=True),\n                fromfile=str(output_path),\n                tofile=f'{output_path} (expected)',\n            )\n        )\n        print(diff, file=sys.stderr)\n    return EXIT_CODE_STALE if stale else EXIT_CODE_SUCCESS\n\ndef _write_expected_to_outputs(expected: str, output_paths: Iterable[Path]) -> None:\n    for output_path in output_paths:\n        output_path.parent.mkdir(parents=True, exist_ok=True)\n        output_path.write_text(expected, encoding='utf-8')\n        print(f'Synced {output_path} from {args.source or \"the pinned browser-harness\"}')\n\n# Constants\nEXIT_CODE_SUCCESS = 0\nEXIT_CODE_ERROR = 2\nEXIT_CODE_STALE = 1\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

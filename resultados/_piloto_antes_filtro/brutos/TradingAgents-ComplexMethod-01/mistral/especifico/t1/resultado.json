@@ -1,0 +1,30 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-01",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "df3cf6c1303cac0d",
+  "tokens_entrada": 2476,
+  "tokens_saida": 1459,
+  "total_duration": 145205234653,
+  "load_duration": 811525,
+  "prompt_eval_duration": 9237521000,
+  "eval_duration": 135777527000,
+  "tempo_parede_s": 145.213,
+  "estado_proxima": {
+    "codigo": "def update_display(layout, spinner_text=None, stats_handler=None, start_time=None):\n    header_panel = create_header_panel()\n    layout[\"header\"].update(header_panel)\n\n    progress_table = create_progress_table()\n    layout[\"progress\"].update(Panel(progress_table))\n\n    messages_table = create_messages_table()\n    layout[\"messages\"].update(Panel(messages_table))\n\n    analysis_panel = create_analysis_panel()\n    layout[\"analysis\"].update(analysis_panel)\n\n    footer_panel = create_footer_panel(stats_handler, start_time)\n    layout[\"footer\"].update(Panel(footer_panel))\n\ndef create_header_panel():\n    header = Panel(\n        \"[bold green]Welcome to TradingAgents CLI[/bold green]\\n\"\n        \"[dim]© [Tauric Research](https://github.com/TauricResearch)[/dim]\",\n        title=\"Welcome to TradingAgents\",\n        border_style=\"green\",\n        padding=(1, 2),\n        expand=True,\n    )\n    return header\n\ndef create_progress_table():\n    progress_table = Table(\n        show_header=True,\n        header_style=\"bold magenta\",\n        show_footer=False,\n        box=box.SIMPLE_HEAD,\n        padding=(0, 2),\n        expand=True,\n    )\n    progress_table.add_column(\"Team\", style=\"cyan\", justify=\"center\", width=20)\n    progress_table.add_column(\"Agent\", style=\"green\", justify=\"center\", width=20)\n    progress_table.add_column(\"Status\", style=\"yellow\", justify=\"center\", width=20)\n    return progress_table\n\ndef create_messages_table():\n    messages_table = Table(\n        show_header=True,\n        header_style=\"bold magenta\",\n        show_footer=False,\n        expand=True,\n        box=box.MINIMAL,\n        show_lines=True,\n        padding=(0, 1),\n    )\n    messages_table.add_column(\"Time\", style=\"cyan\", width=8, justify=\"center\")\n    messages_table.add_column(\"Type\", style=\"green\", width=10, justify=\"center\")\n    messages_table.add_column(\n        \"Content\", style=\"white\", no_wrap=False, ratio=1\n    )\n    return messages_table\n\ndef create_analysis_panel(message_buffer):\n    if message_buffer.current_report:\n        return Panel(\n            Markdown(message_buffer.current_report),\n            title=\"Current Report\",\n            border_style=\"green\",\n            padding=(1, 2),\n        )\n    return Panel(\n        \"[italic]Waiting for analysis report...[/italic]\",\n        title=\"Current Report\",\n        border_style=\"green\",\n        padding=(1, 2),\n    )\n\ndef create_footer_panel(stats_handler, start_time):\n    stats_parts = create_stats_parts(stats_handler)\n    elapsed_time = create_elapsed_time(start_time)\n    stats_table = create_stats_table(stats_parts)\n    return Panel(stats_table, border_style=\"grey50\")\n\ndef create_stats_parts(stats_handler):\n    agents_completed, agents_total = get_agent_stats()\n    reports_completed, reports_total = get_report_stats()\n\n    stats_parts = [f\"Agents: {agents_completed}/{agents_total}\"]\n\n    if stats_handler:\n        stats = stats_handler.get_stats()\n        stats_parts.append(f\"LLM: {stats['llm_calls']}\")\n        stats_parts.append(f\"Tools: {stats['tool_calls']}\")\n\n        tokens_str = create_tokens_str(stats)\n        stats_parts.append(tokens_str)\n\n    stats_parts.append(f\"Reports: {reports_completed}/{reports_total}\")\n    return stats_parts\n\ndef create_elapsed_time(start_time):\n    if start_time:\n        elapsed = time.time() - start_time\n        elapsed_str = f\"\\u23f1 {int(elapsed // 60):02d}:{int(elapsed % 60):02d}\"\n        return elapsed_str\n    return \"\"\n\ndef create_stats_table(stats_parts):\n    stats_table = Table(show_header=False, box=None, padding=(0, 2), expand=True)\n    stats_table.add_column(\"Stats\", justify=\"center\")\n    stats_table.add_row(\" | \".join(stats_parts))\n    return stats_table\n\ndef get_agent_stats():\n    agents_completed = sum(\n        1 for status in message_buffer.agent_status.values() if status == \"completed\"\n    )\n    agents_total = len(message_buffer.agent_status)\n    return agents_completed, agents_total\n\ndef get_report_stats():\n    reports_completed = message_buffer.get_completed_reports_count()\n    reports_total = len(message_buffer.report_sections)\n    return reports_completed, reports_total\n\ndef create_tokens_str(stats):\n    if stats[\"tokens_in\"] > 0 or stats[\"tokens_out\"] > 0:\n        tokens_str = f\"Tokens: {format_tokens(stats['tokens_in'])}\\u2191 {format_tokens(stats['tokens_out'])}\\u2193\"\n    else:\n        tokens_str = \"Tokens: --\"\n    return tokens_str\n\ndef format_tokens(tokens):\n    return f\"[bold magenta]{tokens:,}[/bold magenta]\"\n",
+    "relatorio": ""
+  }
+}

@@ -1,0 +1,32 @@
+--- a/tradingagents/graph/trading_graph.py
++++ b/tradingagents/graph/trading_graph.py
+@@ -335,16 +335,19 @@
+             note = note or f"The memory log could not be read this run ({type(exc).__name__})."
+         return {"past_context": past_context, "memory_note": note}
+ 
+-    def settle_pending(self, company_name) -> settlement.Settlement:
+-        """Settle this ticker's decisions whose holding window has now traded.
+-
+-        A run settles every due decision alongside its analysts, so its own
+-        decision stays pending until a later run. A caller that is done
+-        analyzing a ticker (a backtest sweep, a scheduled job) calls this to
+-        settle it now. Returns what was settled and what failed.
+-        """
+-        with run_config(self.config):
+-            return settlement.settle_pending(company_name, self.memory_log, self.reflector, self.config)
++    class SettlementService:
++        def __init__(self, memory_log, reflector, config):
++            self.memory_log = memory_log
++            self.reflector = reflector
++            self.config = config
++
++        def settle_pending(self, company_name):
++            with run_config(self.config):
++                return settlement.settle_pending(company_name, self.memory_log, self.reflector, self.config)
++
++    class Ticker:
++        def settle_pending(self, company_name):
++            return SettlementService(self.memory_log, self.reflector, self.config).settle_pending(company_name)
+ 
+     def settle_all_pending(self, wait: bool = True) -> settlement.Settlement:
+         """Settle every ticker's decisions whose holding window has now traded (#1445).

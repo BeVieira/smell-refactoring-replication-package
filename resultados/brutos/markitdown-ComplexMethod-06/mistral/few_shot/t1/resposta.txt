@@ -1,0 +1,68 @@
+ ```python
+def convert(
+    self,
+    file_stream: BinaryIO,
+    stream_info: StreamInfo,
+    **kwargs: Any,
+) -> DocumentConverterResult:
+    md_content = ""
+
+    metadata = self._get_metadata(file_stream, kwargs)
+    if metadata:
+        md_content += self._format_metadata(metadata)
+
+    audio_format = self._get_audio_format(stream_info)
+
+    if audio_format:
+        try:
+            transcript = self._transcribe_audio(file_stream, audio_format, kwargs["language"])
+            if transcript:
+                md_content += "\n\n### Audio Transcript:\n" + transcript
+        except MissingDependencyException:
+            pass
+
+    return DocumentConverterResult(markdown=md_content.strip())
+
+def _get_metadata(self, file_stream, kwargs):
+    return exiftool_metadata(file_stream, exiftool_path=kwargs.get("exiftool_path"))
+
+def _format_metadata(self, metadata):
+    formatted_metadata = ""
+    for f in [
+        "Title",
+        "Artist",
+        "Author",
+        "Band",
+        "Album",
+        "Genre",
+        "Track",
+        "DateTimeOriginal",
+        "CreateDate",
+        # "Duration", -- Wrong values when read from memory
+        "NumChannels",
+        "SampleRate",
+        "AvgBytesPerSec",
+        "BitsPerSample",
+    ]:
+        if f in metadata:
+            formatted_metadata += f"{f}: {metadata[f]}\n"
+    return formatted_metadata
+
+def _get_audio_format(self, stream_info):
+    if stream_info.extension == ".wav" or stream_info.mimetype == "audio/x-wav":
+        return "wav"
+    elif stream_info.extension == ".mp3" or stream_info.mimetype == "audio/mpeg":
+        return "mp3"
+    elif (
+        stream_info.extension in [".mp4", ".m4a"]
+        or stream_info.mimetype == "video/mp4"
+    ):
+        return "mp4"
+    else:
+        return None
+
+def _transcribe_audio(self, file_stream, audio_format, language):
+    # Implement transcribe_audio function here
+```
+
+This refactored code extracts the helper functions to simplify the main `convert` function and reduce its cyclomatic complexity.

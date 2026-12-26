@@ -1,0 +1,47 @@
+--- a/tradingagents/dataflows/symbols.py
++++ b/tradingagents/dataflows/symbols.py
+@@ -125,23 +125,29 @@
+     # Broker CFD/qualifier suffixes Yahoo never uses.
+     s = s.rstrip("+")
+ 
++    if s in _ALIASES:
++        return _ALIASES[s]
++    
+     crypto = _normalize_crypto(s)
+-    if s in _ALIASES:
+-        canonical = _ALIASES[s]
+-    elif crypto is not None:
+-        canonical = crypto
+-    elif len(s) == 6 and s[:3] in _FOREX_CURRENCIES and s[3:] in _FOREX_CURRENCIES:
+-        canonical = f"{s}=X"
+-    elif hk := _HK_CODE.match(s):
+-        canonical = f"{int(hk.group(1)):04d}.HK"
+-    elif sh := _SHANGHAI_SH.match(s):
+-        canonical = f"{sh.group(1)}.SS"
+-    else:
+-        canonical = s
++    if crypto is not None:
++        return crypto
++    
++    if len(s) == 6 and s[:3] in _FOREX_CURRENCIES and s[3:] in _FOREX_CURRENCIES:
++        return f"{s}=X"
++    
++    hk_match = _HK_CODE.match(s)
++    if hk_match:
++        return f"{int(hk_match.group(1)):04d}.HK"
++    
++    sh_match = _SHANGHAI_SH.match(s)
++    if sh_match:
++        return f"{sh_match.group(1)}.SS"
++    
++    return s
+ 
+-    if canonical != raw.strip().upper():
+-        logger.info("Resolved symbol %r to Yahoo symbol %r", raw, canonical)
+-    return canonical
++def _normalize_crypto(s: str) -> str:
++    # Implement the logic for normalizing crypto symbols here
++    pass
+ 
+ 
+ # Tickers can contain letters, digits, dot, dash, underscore, caret

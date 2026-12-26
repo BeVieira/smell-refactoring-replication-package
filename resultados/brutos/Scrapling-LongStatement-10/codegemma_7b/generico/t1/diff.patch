@@ -1,0 +1,89 @@
+--- a/scrapling/spiders/spider.py
++++ b/scrapling/spiders/spider.py
+@@ -104,54 +104,39 @@
+     log_file: Optional[str] = None
+     log_file_encoding: Optional[str] = None
+ 
+-    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+-        """Initialize the spider.
+-
+-        :param crawldir: Directory for checkpoint files. If provided, enables pause/resume.
+-        :param interval: Seconds between periodic checkpoint saves (default 5 minutes).
+-        """
+-        if self.name is None:
+-            raise ValueError(f"{self.__class__.__name__} must have a name.")
+-
+-        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+-        self.logger.setLevel(self.logging_level)
+-        self.logger.handlers.clear()
+-        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+-
+-        formatter = logging.Formatter(
+-            fmt=self.logging_format.format(spider_name=self.name), datefmt=self.logging_date_format
+-        )
+-
+-        # Add a log counter handler to track log counts by level
+-        self._log_counter = LogCounterHandler()
+-        self.logger.addHandler(self._log_counter)
+-
+-        console_handler = logging.StreamHandler()
+-        console_handler.setFormatter(formatter)
+-        self.logger.addHandler(console_handler)
+-
+-        if self.log_file:
+-            Path(self.log_file).parent.mkdir(parents=True, exist_ok=True)
+-            file_handler = logging.FileHandler(self.log_file, encoding=self.log_file_encoding)
+-            file_handler.setFormatter(formatter)
+-            self.logger.addHandler(file_handler)
+-
+-        self.crawldir: Optional[Path] = Path(crawldir) if crawldir else None
+-        self._interval = interval
+-        self._engine: Optional[CrawlerEngine] = None
+-        self._original_sigint_handler: Any = None
+-
+-        self._session_manager = SessionManager()
+-
+-        try:
++    import logging
++    from pathlib import Path
++    from typing import Optional, Union
++
++    class Spider:
++        def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
++            self.name = self.__class__.__name__  # Ensure name is set
++            self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
++            self.logger.setLevel(self.logging_level)
++            self.logger.handlers.clear()
++            self.logger.propagate = False
++
++            # Configure logging format and handlers
++            formatter = logging.Formatter(
++                fmt=self.logging_format.format(spider_name=self.name), datefmt=self.logging_date_format
++            )
++            self.logger.addHandler(logging.StreamHandler(formatter=formatter))
++            if self.log_file:
++                Path(self.log_file).parent.mkdir(parents=True, exist_ok=True)
++                self.logger.addHandler(logging.FileHandler(self.log_file, encoding=self.log_file_encoding, formatter=formatter))
++
++            self.crawldir = Path(crawldir) if crawldir else None
++            self._interval = interval
++            self._engine = None
++            self._original_sigint_handler = None
++
++            self._session_manager = SessionManager()
+             self.configure_sessions(self._session_manager)
+-        except Exception as e:
+-            raise SessionConfigurationError(f"Error in {self.__class__.__name__}.configure_sessions(): {e}") from e
+-
+-        if len(self._session_manager) == 0:
+-            raise SessionConfigurationError(f"{self.__class__.__name__}.configure_sessions() did not add any sessions")
+-
+-        self.logger.info("Spider initialized")
++
++            if not self._session_manager:
++                raise SessionConfigurationError(f"{self.__class__.__name__}.configure_sessions() did not add any sessions")
++
++            self.logger.info("Spider initialized")
+ 
+     async def start_requests(self) -> AsyncGenerator[Request, None]:
+         """Generate initial requests to start the crawl.

@@ -1,0 +1,69 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -688,32 +688,42 @@
+                 await page.screencast.start(on_frame=capture, quality=60, size={"width": 800, "height": 800})
+                 await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+             except BaseException as error:
+-                try:
+-                    await _stop_screencast(page)
+-                except Exception as cleanup_error:
+-                    raise error from cleanup_error
+-                raise
+-            await _stop_screencast(page)
++                await self._stop_screencast(page)
++                raise error
++            await self._stop_screencast(page)
+             if not frames:
+                 raise RuntimeError("No frames were captured. Try browser_screenshot or a longer observation window.")
+-            return [
+-                content
+-                for frame in frames.values()
+-                for content in (
+-                    TextContent(
+-                        type="text",
+-                        text=dumps(
+-                            {
+-                                "timestamp_ms": frame["timestamp"],
+-                                "viewport_width": frame["viewportWidth"],
+-                                "viewport_height": frame["viewportHeight"],
+-                            },
+-                            separators=(",", ":"),
+-                        ),
+-                    ),
+-                    Image(data=frame["data"], format="jpeg").to_image_content(),
+-                )
+-            ]
++            return self._process_frames(frames)
++
++    async def _stop_screencast(self, page: Any) -> None:
++        try:
++            await page.screencast.stop()
++        except Exception as cleanup_error:
++            raise cleanup_error
++
++    def _process_frames(self, frames: Dict[int, Dict[str, Any]]) -> List[ImageContent | TextContent]:
++        return [
++            content
++            for frame in frames.values()
++            for content in (
++                self._create_text_content(frame),
++                self._create_image_content(frame),
++            )
++        ]
++
++    def _create_text_content(self, frame: Dict[str, Any]) -> TextContent:
++        frame_data = {
++            "timestamp_ms": frame["timestamp"],
++            "viewport_width": frame["viewportWidth"],
++            "viewport_height": frame["viewportHeight"],
++        }
++        return TextContent(
++            type="text",
++            text=dumps(frame_data, separators=(",", ":")),
++        )
++
++    def _create_image_content(self, frame: Dict[str, Any]) -> ImageContent:
++        return Image(data=frame["data"], format="jpeg").to_image_content()
+ 
+     @staticmethod
+     async def make_request(

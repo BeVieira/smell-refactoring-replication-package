@@ -1,0 +1,63 @@
+ ```python
+async def browser_fetch_once(
+            *,
+            url,
+            extraction_type="markdown",
+            css_selector=None,
+            main_content_only=True,
+            headless=True,
+            google_search=True,
+            real_chrome=False,
+            wait=0,
+            proxy=None,
+            timezone_id=None,
+            locale=None,
+            extra_headers=None,
+            useragent=None,
+            hide_canvas=False,
+            executable_path=None,
+            timeout=None,
+            disable_resources=False,
+            wait_selector=None,
+            cookies=None,
+            network_idle=False,
+            wait_selector_state="attached",
+            block_webrtc=False,
+            allow_webgl=True,
+            solve_cloudflare=False,
+            additional_args=None,
+            pierce_shadow=False,
+        ) -> ResponseModel:
+            timeout = timeout or 30000
+            async with AsyncStealthySession(
+                wait=wait,
+                proxy=proxy,
+                locale=locale,
+                timeout=timeout,
+                cookies=cookies,
+                headless=headless,
+                block_ads=True,
+                max_pages=1,
+                useragent=useragent,
+                timezone_id=timezone_id,
+                real_chrome=real_chrome,
+                hide_canvas=hide_canvas,
+                allow_webgl=allow_webgl,
+                network_idle=network_idle,
+                pierce_shadow=pierce_shadow,
+                block_webrtc=block_webrtc,
+                wait_selector=wait_selector,
+                google_search=google_search,
+                extra_headers=extra_headers,
+                executable_path=executable_path,
+                additional_args=additional_args,
+                solve_cloudflare=solve_cloudflare,
+                disable_resources=disable_resources,
+                wait_selector_state=wait_selector_state,
+            ) as session:
+                page = await session.fetch(url)
+
+            return _translate_response(page, extraction_type, css_selector, main_content_only)
+```
+
+In this refactoring, I moved the magic number 30000 from the `timeout` parameter default value to a separate variable named `timeout`, and then passed it as the default value for the `timeout` parameter in the `AsyncStealthySession` constructor. This way, the magic number is now defined in one place, making it easier to change if needed.

@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-10",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "be5d63c13676da62",
+  "tokens_entrada": 379,
+  "tokens_saida": 370,
+  "total_duration": 6631121880,
+  "load_duration": 694530,
+  "prompt_eval_duration": 366998000,
+  "eval_duration": 6203254000,
+  "tempo_parede_s": 6.634,
+  "estado_proxima": {
+    "codigo": "import gzip\nimport io\nimport sys\nfrom typing import Optional\nfrom zlib import error as ZlibError\n\n_GZIP_MAGIC = b'\\x1f\\x8b'\n_GUNZIP_MAX_SIZE = int(1e9)\n\nclass BadGzipFile(Exception):\n    pass\n\ndef decompress(body: bytes, content_type: Optional[str]) -> bytes:\n    if is_gzip(content_type) or body.startswith(_GZIP_MAGIC):\n        with gzip.GzipFile(fileobj=io.BytesIO(body)) as f:\n            try:\n                decompressed = f.read(8192)\n                if decompressed and len(decompressed) > _GUNZIP_MAX_SIZE:\n                    raise BadGzipFile(f\"gzip output exceeds {_GUNZIP_MAX_SIZE} bytes\")\n                return decompressed if not decompressed else decompress(decompressed, content_type)\n            except (ZlibError, EOFError) as e:\n                raise BadGzipFile(str(e)) from e\n    return body\n\ndef is_gzip(content_type: Optional[str]) -> bool:\n    return content_type and \"gzip\" in content_type.lower()\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

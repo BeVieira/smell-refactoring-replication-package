@@ -1,0 +1,453 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+.....................s.................................................. [ 10%]
+........................................................................ [ 15%]
+.......................................u.uu............................. [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+.................................................................uuuuu.u [ 35%]
+uuuuuuuuuuuuu.uuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuu.uuuuuuFuuuuu.uuuuuuuuu.u [ 35%]
+uuuu.uuuuuuuuuuu..uu.................................................... [ 39%]
+..............................................F.....F.....F......u....u. [ 44%]
+...u....u...u.....u....u..u....F..........F............................. [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+______ FredFormattingTests.test_report_has_header_latest_change_and_table ______
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredFormattingTests testMethod=test_report_has_header_latest_change_and_table>
+
+    def test_report_has_header_latest_change_and_table(self):
+        with mock.patch.object(fred, "_request", side_effect=_request_stub()):
+            out = fred.get_macro_data("unemployment", "2025-09-30", 365)
+>       self.assertIn("## FRED: Unemployment Rate (UNRATE)", out)
+E       AssertionError: '## FRED: Unemployment Rate (UNRATE)' not found in '## FRED: Unemployment Rate (UNEMPLOYMENT)\n- Units: %\n- Frequency: Monthly (SA)\n- Window: 2024-09-30 to 2025-09-30\n\n**Latest:** 4.4 (2025-09-01) | **Change from 2025-06-01 to 2025-09-01:** +0.30 (+7.32%), from 4.1\n\n| Date | Value |\n| --- | --- |\n| 2025-06-01 | 4.1 |\n| 2025-07-01 | 4.3 |\n| 2025-09-01 | 4.4 |\n'
+
+tests/test_fred.py:116: AssertionError
+_______ FredResolutionTests.test_alias_is_case_and_separator_insensitive _______
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredResolutionTests testMethod=test_alias_is_case_and_separator_insensitive>
+
+    def test_alias_is_case_and_separator_insensitive(self):
+>       self.assertEqual(fred._resolve_series_id("Fed Funds Rate"), "FEDFUNDS")
+E       AssertionError: 'FED_FUNDS_RATE' != 'FEDFUNDS'
+E       - FED_FUNDS_RATE
+E       ?    -     -----
+E       + FEDFUNDS
+
+tests/test_fred.py:58: AssertionError
+_______________ FredResolutionTests.test_alias_maps_to_series_id _______________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredResolutionTests testMethod=test_alias_maps_to_series_id>
+
+    def test_alias_maps_to_series_id(self):
+>       self.assertEqual(fred._resolve_series_id("cpi"), "CPIAUCSL")
+E       AssertionError: 'CPI' != 'CPIAUCSL'
+E       - CPI
+E       + CPIAUCSL
+
+tests/test_fred.py:54: AssertionError
+___________ FredResolutionTests.test_descriptive_phrase_is_rejected ____________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredResolutionTests testMethod=test_descriptive_phrase_is_rejected>
+
+    def test_descriptive_phrase_is_rejected(self):
+        # An LLM phrase (spaces / too long) is not a series ID — reject up front
+        # with guidance rather than 400ing the API.
+        for bad in ("bank of japan rate", "the unemployment number", "X" * 31):
+>           with self.assertRaises(ValueError):
+E           AssertionError: ValueError not raised
+
+tests/test_fred.py:89: AssertionError
+_ FredResolutionTests.test_euro_area_aliases_map_to_series_ids (alias="'ecb_deposit_rate'") _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredResolutionTests testMethod=test_euro_area_aliases_map_to_series_ids>
+
+    def test_euro_area_aliases_map_to_series_ids(self):
+        # Euro-area context for non-US tickers (e.g. Euronext .PA): FRED mirrors
+        # the ECB policy rates, Eurostat HICP/GDP and OECD long-term yields.
+        expected = {
+            "ecb_deposit_rate": "ECBDFR",
+            "ecb_main_refi_rate": "ECBMRRFR",
+            "euro_hicp": "CP0000EZ19M086NEST",
+            "euro_core_hicp": "00XEFDEZ19M086NEST",
+            "euro_real_gdp": "CLVMNACSCAB1GQEA19",
+            "germany_10y": "IRLTLT01DEM156N",
+            "france_10y": "IRLTLT01FRM156N",
+            "eur_usd": "DEXUSEU",
+        }
+        for alias, series_id in expected.items():
+            with self.subTest(alias=alias):
+>               self.assertEqual(fred._resolve_series_id(alias), series_id)
+E               AssertionError: 'ECB_DEPOSIT_RATE' != 'ECBDFR'
+E               - ECB_DEPOSIT_RATE
+E               + ECBDFR
+
+tests/test_fred.py:76: AssertionError
+_ FredResolutionTests.test_euro_area_aliases_map_to_series_ids (alias="'ecb_main_refi_rate'") _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredResolutionTests testMethod=test_euro_area_aliases_map_to_series_ids>
+
+    def test_euro_area_aliases_map_to_series_ids(self):
+        # Euro-area context for non-US tickers (e.g. Euronext .PA): FRED mirrors
+        # the ECB policy rates, Eurostat HICP/GDP and OECD long-term yields.
+        expected = {
+            "ecb_deposit_rate": "ECBDFR",
+            "ecb_main_refi_rate": "ECBMRRFR",
+            "euro_hicp": "CP0000EZ19M086NEST",
+            "euro_core_hicp": "00XEFDEZ19M086NEST",
+            "euro_real_gdp": "CLVMNACSCAB1GQEA19",
+            "germany_10y": "IRLTLT01DEM156N",
+            "france_10y": "IRLTLT01FRM156N",
+            "eur_usd": "DEXUSEU",
+        }
+        for alias, series_id in expected.items():
+            with self.subTest(alias=alias):
+>               self.assertEqual(fred._resolve_series_id(alias), series_id)
+E               AssertionError: 'ECB_MAIN_REFI_RATE' != 'ECBMRRFR'
+E               - ECB_MAIN_REFI_RATE
+E               + ECBMRRFR
+
+tests/test_fred.py:76: AssertionError
+_ FredResolutionTests.test_euro_area_aliases_map_to_series_ids (alias="'euro_hicp'") _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredResolutionTests testMethod=test_euro_area_aliases_map_to_series_ids>
+
+    def test_euro_area_aliases_map_to_series_ids(self):
+        # Euro-area context for non-US tickers (e.g. Euronext .PA): FRED mirrors
+        # the ECB policy rates, Eurostat HICP/GDP and OECD long-term yields.
+        expected = {
+            "ecb_deposit_rate": "ECBDFR",
+            "ecb_main_refi_rate": "ECBMRRFR",
+            "euro_hicp": "CP0000EZ19M086NEST",
+            "euro_core_hicp": "00XEFDEZ19M086NEST",
+            "euro_real_gdp": "CLVMNACSCAB1GQEA19",
+            "germany_10y": "IRLTLT01DEM156N",
+            "france_10y": "IRLTLT01FRM156N",
+            "eur_usd": "DEXUSEU",
+        }
+        for alias, series_id in expected.items():
+            with self.subTest(alias=alias):
+>               self.assertEqual(fred._resolve_series_id(alias), series_id)
+E               AssertionError: 'EURO_HICP' != 'CP0000EZ19M086NEST'
+E               - EURO_HICP
+E               + CP0000EZ19M086NEST
+
+tests/test_fred.py:76: AssertionError
+_ FredResolutionTests.test_euro_area_aliases_map_to_series_ids (alias="'euro_core_hicp'") _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredResolutionTests testMethod=test_euro_area_aliases_map_to_series_ids>
+
+    def test_euro_area_aliases_map_to_series_ids(self):
+        # Euro-area context for non-US tickers (e.g. Euronext .PA): FRED mirrors
+        # the ECB policy rates, Eurostat HICP/GDP and OECD long-term yields.
+        expected = {
+            "ecb_deposit_rate": "ECBDFR",
+            "ecb_main_refi_rate": "ECBMRRFR",
+            "euro_hicp": "CP0000EZ19M086NEST",
+            "euro_core_hicp": "00XEFDEZ19M086NEST",
+            "euro_real_gdp": "CLVMNACSCAB1GQEA19",
+            "germany_10y": "IRLTLT01DEM156N",
+            "france_10y": "IRLTLT01FRM156N",
+            "eur_usd": "DEXUSEU",
+        }
+        for alias, series_id in expected.items():
+            with self.subTest(alias=alias):
+>               self.assertEqual(fred._resolve_series_id(alias), series_id)
+E               AssertionError: 'EURO_CORE_HICP' != '00XEFDEZ19M086NEST'
+E               - EURO_CORE_HICP
+E               + 00XEFDEZ19M086NEST
+
+tests/test_fred.py:76: AssertionError
+_ FredResolutionTests.test_euro_area_aliases_map_to_series_ids (alias="'euro_real_gdp'") _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredResolutionTests testMethod=test_euro_area_aliases_map_to_series_ids>
+
+    def test_euro_area_aliases_map_to_series_ids(self):
+        # Euro-area context for non-US tickers (e.g. Euronext .PA): FRED mirrors
+        # the ECB policy rates, Eurostat HICP/GDP and OECD long-term yields.
+        expected = {
+            "ecb_deposit_rate": "ECBDFR",
+            "ecb_main_refi_rate": "ECBMRRFR",
+            "euro_hicp": "CP0000EZ19M086NEST",
+            "euro_core_hicp": "00XEFDEZ19M086NEST",
+            "euro_real_gdp": "CLVMNACSCAB1GQEA19",
+            "germany_10y": "IRLTLT01DEM156N",
+            "france_10y": "IRLTLT01FRM156N",
+            "eur_usd": "DEXUSEU",
+        }
+        for alias, series_id in expected.items():
+            with self.subTest(alias=alias):
+>               self.assertEqual(fred._resolve_series_id(alias), series_id)
+E               AssertionError: 'EURO_REAL_GDP' != 'CLVMNACSCAB1GQEA19'
+E               - EURO_REAL_GDP
+E               + CLVMNACSCAB1GQEA19
+
+tests/test_fred.py:76: AssertionError
+_ FredResolutionTests.test_euro_area_aliases_map_to_series_ids (alias="'germany_10y'") _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredResolutionTests testMethod=test_euro_area_aliases_map_to_series_ids>
+
+    def test_euro_area_aliases_map_to_series_ids(self):
+        # Euro-area context for non-US tickers (e.g. Euronext .PA): FRED mirrors
+        # the ECB policy rates, Eurostat HICP/GDP and OECD long-term yields.
+        expected = {
+            "ecb_deposit_rate": "ECBDFR",
+            "ecb_main_refi_rate": "ECBMRRFR",
+            "euro_hicp": "CP0000EZ19M086NEST",
+            "euro_core_hicp": "00XEFDEZ19M086NEST",
+            "euro_real_gdp": "CLVMNACSCAB1GQEA19",
+            "germany_10y": "IRLTLT01DEM156N",
+            "france_10y": "IRLTLT01FRM156N",
+            "eur_usd": "DEXUSEU",
+        }
+        for alias, series_id in expected.items():
+            with self.subTest(alias=alias):
+>               self.assertEqual(fred._resolve_series_id(alias), series_id)
+E               AssertionError: 'GERMANY_10Y' != 'IRLTLT01DEM156N'
+E               - GERMANY_10Y
+E               + IRLTLT01DEM156N
+
+tests/test_fred.py:76: AssertionError
+_ FredResolutionTests.test_euro_area_aliases_map_to_series_ids (alias="'france_10y'") _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredResolutionTests testMethod=test_euro_area_aliases_map_to_series_ids>
+
+    def test_euro_area_aliases_map_to_series_ids(self):
+        # Euro-area context for non-US tickers (e.g. Euronext .PA): FRED mirrors
+        # the ECB policy rates, Eurostat HICP/GDP and OECD long-term yields.
+        expected = {
+            "ecb_deposit_rate": "ECBDFR",
+            "ecb_main_refi_rate": "ECBMRRFR",
+            "euro_hicp": "CP0000EZ19M086NEST",
+            "euro_core_hicp": "00XEFDEZ19M086NEST",
+            "euro_real_gdp": "CLVMNACSCAB1GQEA19",
+            "germany_10y": "IRLTLT01DEM156N",
+            "france_10y": "IRLTLT01FRM156N",
+            "eur_usd": "DEXUSEU",
+        }
+        for alias, series_id in expected.items():
+            with self.subTest(alias=alias):
+>               self.assertEqual(fred._resolve_series_id(alias), series_id)
+E               AssertionError: 'FRANCE_10Y' != 'IRLTLT01FRM156N'
+E               - FRANCE_10Y
+E               + IRLTLT01FRM156N
+
+tests/test_fred.py:76: AssertionError
+_ FredResolutionTests.test_euro_area_aliases_map_to_series_ids (alias="'eur_usd'") _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredResolutionTests testMethod=test_euro_area_aliases_map_to_series_ids>
+
+    def test_euro_area_aliases_map_to_series_ids(self):
+        # Euro-area context for non-US tickers (e.g. Euronext .PA): FRED mirrors
+        # the ECB policy rates, Eurostat HICP/GDP and OECD long-term yields.
+        expected = {
+            "ecb_deposit_rate": "ECBDFR",
+            "ecb_main_refi_rate": "ECBMRRFR",
+            "euro_hicp": "CP0000EZ19M086NEST",
+            "euro_core_hicp": "00XEFDEZ19M086NEST",
+            "euro_real_gdp": "CLVMNACSCAB1GQEA19",
+            "germany_10y": "IRLTLT01DEM156N",
+            "france_10y": "IRLTLT01FRM156N",
+            "eur_usd": "DEXUSEU",
+        }
+        for alias, series_id in expected.items():
+            with self.subTest(alias=alias):
+>               self.assertEqual(fred._resolve_series_id(alias), series_id)
+E               AssertionError: 'EUR_USD' != 'DEXUSEU'
+E               - EUR_USD
+E               + DEXUSEU
+
+tests/test_fred.py:76: AssertionError
+_________ FredResolutionTests.test_euro_area_aliases_map_to_series_ids _________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredResolutionTests testMethod=test_euro_area_aliases_map_to_series_ids>
+
+    def test_euro_area_aliases_map_to_series_ids(self):
+        # Euro-area context for non-US tickers (e.g. Euronext .PA): FRED mirrors
+        # the ECB policy rates, Eurostat HICP/GDP and OECD long-term yields.
+        expected = {
+            "ecb_deposit_rate": "ECBDFR",
+            "ecb_main_refi_rate": "ECBMRRFR",
+            "euro_hicp": "CP0000EZ19M086NEST",
+            "euro_core_hicp": "00XEFDEZ19M086NEST",
+            "euro_real_gdp": "CLVMNACSCAB1GQEA19",
+            "germany_10y": "IRLTLT01DEM156N",
+            "france_10y": "IRLTLT01FRM156N",
+            "eur_usd": "DEXUSEU",
+        }
+        for alias, series_id in expected.items():
+            with self.subTest(alias=alias):
+                self.assertEqual(fred._resolve_series_id(alias), series_id)
+>       self.assertEqual(fred._resolve_series_id("ECB Deposit Rate"), "ECBDFR")
+E       AssertionError: 'ECB_DEPOSIT_RATE' != 'ECBDFR'
+E       - ECB_DEPOSIT_RATE
+E       + ECBDFR
+
+tests/test_fred.py:77: AssertionError
+----------------------------- Captured stdout call -----------------------------
+uuuuuuuu
+__ FredResolutionTests.test_get_macro_data_returns_guidance_on_bad_indicator ___
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_fred.FredResolutionTests testMethod=test_get_macro_data_returns_guidance_on_bad_indicator>
+
+    def test_get_macro_data_returns_guidance_on_bad_indicator(self):
+        # Invalid indicator -> actionable message, not a crash (no API call).
+>       out = fred.get_macro_data("bank of japan rate", "2026-01-01")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_fred.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/dataflows/vendors/fred.py:220: in get_macro_data
+    meta = _request("series", {"series_id": series_id, **realtime}).get("seriess") or []
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/fred.py:154: in _request
+    api_key = get_api_key()
+              ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def get_api_key() -> str:
+        """Retrieve the FRED API key from the environment."""
+        api_key = os.getenv("FRED_API_KEY")
+        if not api_key:
+>           raise FredNotConfiguredError(
+                "FRED_API_KEY environment variable is not set. Get a free key at "
+                "https://fred.stlouisfed.org/docs/api/api_key.html."
+            )
+E           tradingagents.dataflows.vendors.fred.FredNotConfiguredError: FRED_API_KEY environment variable is not set. Get a free key at https://fred.stlouisfed.org/docs/api/api_key.html.
+
+tradingagents/dataflows/vendors/fred.py:106: FredNotConfiguredError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_fred.py::FredFormattingTests::test_report_has_header_latest_change_and_table
+FAILED tests/test_fred.py::FredResolutionTests::test_alias_is_case_and_separator_insensitive
+FAILED tests/test_fred.py::FredResolutionTests::test_alias_maps_to_series_id
+FAILED tests/test_fred.py::FredResolutionTests::test_descriptive_phrase_is_rejected
+SUBFAILED(alias="'ecb_deposit_rate'") tests/test_fred.py::FredResolutionTests::test_euro_area_aliases_map_to_series_ids
+SUBFAILED(alias="'ecb_main_refi_rate'") tests/test_fred.py::FredResolutionTests::test_euro_area_aliases_map_to_series_ids
+SUBFAILED(alias="'euro_hicp'") tests/test_fred.py::FredResolutionTests::test_euro_area_aliases_map_to_series_ids
+SUBFAILED(alias="'euro_core_hicp'") tests/test_fred.py::FredResolutionTests::test_euro_area_aliases_map_to_series_ids
+SUBFAILED(alias="'euro_real_gdp'") tests/test_fred.py::FredResolutionTests::test_euro_area_aliases_map_to_series_ids
+SUBFAILED(alias="'germany_10y'") tests/test_fred.py::FredResolutionTests::test_euro_area_aliases_map_to_series_ids
+SUBFAILED(alias="'france_10y'") tests/test_fred.py::FredResolutionTests::test_euro_area_aliases_map_to_series_ids
+SUBFAILED(alias="'eur_usd'") tests/test_fred.py::FredResolutionTests::test_euro_area_aliases_map_to_series_ids
+FAILED tests/test_fred.py::FredResolutionTests::test_euro_area_aliases_map_to_series_ids
+FAILED tests/test_fred.py::FredResolutionTests::test_get_macro_data_returns_guidance_on_bad_indicator
+14 failed, 1406 passed, 1 skipped, 24 warnings, 92 subtests passed in 16.06s

@@ -1,0 +1,22 @@
+--- a/packages/markitdown/src/markitdown/converters/_exiftool.py
++++ b/packages/markitdown/src/markitdown/converters/_exiftool.py
+@@ -5,6 +5,9 @@
+ 
+ def _parse_version(version: str) -> tuple:
+     return tuple(map(int, (version.split("."))))
++
++
++MIN_EXIFTOOL_VERSION = (12, 24)
+ 
+ 
+ def exiftool_metadata(
+@@ -25,8 +28,7 @@
+             check=True,
+         ).stdout.strip()
+         version = _parse_version(version_output)
+-        min_version = (12, 24)
+-        if version < min_version:
++        if version < MIN_EXIFTOOL_VERSION:
+             raise RuntimeError(
+                 f"ExifTool version {version_output} is vulnerable to CVE-2021-22204. "
+                 "Please upgrade to version 12.24 or later."

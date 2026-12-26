@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-09",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f20e0135d90bf919",
+  "tokens_entrada": 689,
+  "tokens_saida": 510,
+  "total_duration": 9592502786,
+  "load_duration": 733241,
+  "prompt_eval_duration": 548978000,
+  "eval_duration": 8897311000,
+  "tempo_parede_s": 9.595,
+  "estado_proxima": {
+    "codigo": "def _get_tool_dir() -> Path:\n    def _run_probe(command):\n        return _run_uv_command('tool', command)\n\n    uv = shutil.which('uv')\n    if not uv:\n        raise RuntimeError('Installing the Browser Use skill requires `uv`. Install uv, then rerun `browser-use skill install`.')\n\n    probe = _run_probe('dir')\n    return Path(probe.stdout.strip())\n\ndef _run_uv_command(command, *args, capture_output=True, text=True) -> subprocess.CompletedProcess:\n    return subprocess.run([f'{sys.prefix}/bin/uv', command] + list(args), capture_output=capture_output, text=text)\n\ndef _run_uv_command_and_check(command, *args, capture_output=True, text=True) -> None:\n    result = _run_uv_command(command, *args, capture_output=capture_output, text=text)\n    if result.returncode != 0 or not result.stdout.strip():\n        raise RuntimeError(f'Cannot tell where uv keeps its tools (`uv {command} {args}` failed); rerun without --install-cli.')\n\ndef _install_browser_use_tool() -> None:\n    _run_uv_command_and_check('tool', 'dir')\n\n    tool_dir = _get_tool_dir()\n    if Path(sys.prefix).resolve() == (Path(tool_dir) / 'browser-use').resolve():\n        print(f'browser-use is already installed as a uv tool (this one); not reinstalling it.')\n        return\n\n    python = f'{sys.version_info[0]}.{sys.version_info[1]}'\n    _run_uv_command('tool', 'install', '--python', python, '--upgrade', '--force', 'browser-use==unknown')\n",
+    "relatorio": "Smell: Long statement (line 62)\n- Finding: A line with 121 chars in _get_tool_dir exceeds the maximum length of 120 characters.\n- LOC: 8\n- CC: 1\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

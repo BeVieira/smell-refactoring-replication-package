@@ -1,0 +1,58 @@
+--- a/tradingagents/reporting.py
++++ b/tradingagents/reporting.py
+@@ -17,33 +17,36 @@
+     return ["sentiment" if key == "social" else key for key in keys or []]
+ 
+ 
+-def _header(ticker: str, final_state: dict, settings: dict | None) -> str:
+-    """The report's title and what produced it: analysis date, version, models, analysts, vendors."""
++def _header_helper(ticker, final_state, settings):
+     lines = [f"# Trading Analysis Report: {ticker}", ""]
+     if final_state.get("trade_date"):
+         lines.append(f"- Analysis date: {final_state['trade_date']}")
+-    if final_state.get("final_trade_decision"):
+-        lines.append(f"- Rating: {run_rating(final_state)}")
+     lines.append(f"- Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
++
+     if settings:
+-        s = settings.get
+-        deep_provider = s("deep_think_provider") or s("llm_provider", "?")
+-        quick_provider = s("quick_think_provider") or s("llm_provider", "?")
+-        if deep_provider == quick_provider:
+-            models = f"{deep_provider}, deep {s('deep_think_llm', '?')}, quick {s('quick_think_llm', '?')}"
+-        else:   # each tier on its own provider (#1440)
+-            models = (f"deep {deep_provider} {s('deep_think_llm', '?')}, "
+-                      f"quick {quick_provider} {s('quick_think_llm', '?')}")
+-        lines.append(f"- TradingAgents {s('version', '?')}: {models}")
+-        lines.append(f"- Analysts: {', '.join(analyst_names(s('analysts')))}; "
+-                     f"research debate rounds {s('max_debate_rounds', '?')}, "
+-                     f"risk debate rounds {s('max_risk_discuss_rounds', '?')}")
+-        vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+-        if vendors:
+-            lines.append("- Data vendors: " + ", ".join(f"{k} {v}" for k, v in vendors.items()))
++        lines = _models(settings, lines)
++        lines.append(f"- Analysts: {', '.join(analyst_names(settings['analysts']))}; "
++                     f"research debate rounds {settings['max_debate_rounds']}, "
++                     f"risk debate rounds {settings['max_risk_discuss_rounds']}")
++        lines.append("- Data vendors: " + ", ".join(f"{k} {v}" for k, v in _vendors(settings).items()))
++
+     if final_state.get("memory_note"):
+         lines.append(f"- Memory log: {final_state['memory_note']}")
+     return "\n".join(lines) + "\n\n"
++
++def _models(settings, lines):
++    deep_provider = settings.get("deep_think_provider") or settings.get("llm_provider", "?")
++    quick_provider = settings.get("quick_think_provider") or settings.get("llm_provider", "?")
++    if deep_provider == quick_provider:
++        models = f"{deep_provider}, deep {settings.get('deep_think_llm', '?')}, quick {settings.get('quick_think_llm', '?')}"
++    else:
++        models = (f"deep {deep_provider} {settings.get('deep_think_llm', '?')}, "
++                  f"quick {quick_provider} {settings.get('quick_think_llm', '?')}")
++    lines.append(f"- TradingAgents {settings.get('version', '?')}: {models}")
++    return lines
++
++def _vendors(settings):
++    return {**(settings.get("data_vendors") or {}), **(settings.get("tool_vendors") or {})}
+ 
+ 
+ # The report's sections in order: (heading, folder, [(agent, file, state path)]).

@@ -1,0 +1,48 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 634)
+- Finding: A line with 125 chars in run_sync exceeds the maximum length of 120 characters.
+- LOC: 24
+- CC: 5
+- PC: 2
+
+Code:
+```python
+	def run_sync(self, max_steps: int = 100, timeout: float = 1700, **kwargs: Any) -> AgentHistoryList:
+	    if kwargs:
+	        raise _unsupported(kwargs, 'Agent.run_sync')
+
+	    if asyncio.get_running_loop():
+	        raise RuntimeError(
+	            'run_sync() cannot run inside a running event loop (async code, Jupyter): use `await agent.run()` there.'
+	        )
+
+	    self._runner = self._runner or asyncio.Runner()
+	    self._sync = True
+
+	    loop = self._runner.get_running_loop()
+	    run_task = loop.create_task(self.run(max_steps=max_steps, timeout=timeout))
+	    result_task = run_task.then(lambda _: run_task)
+
+	    def handle_result(f):
+	        try:
+	            return f.result(timeout=timeout)
+	        except asyncio.TimeoutError:
+	            raise TimeoutError(f"Timeout of {timeout} seconds exceeded.")
+	        finally:
+	            self._sync = False
+	            if self._repl is None:
+	                self._runner.close()
+	                self._runner = None
+
+	    result_task.add_done_callback(handle_result)
+	    return result_task
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

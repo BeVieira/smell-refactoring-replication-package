@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "SyntaxError: invalid syntax (linha 20)",
+  "arquivo_valido": false,
+  "hash_prompt": "0ff54f455f901829",
+  "tokens_entrada": 1083,
+  "tokens_saida": 743,
+  "total_duration": 17702772518,
+  "load_duration": 1012276,
+  "prompt_eval_duration": 780178000,
+  "eval_duration": 16562290000,
+  "tempo_parede_s": 17.707,
+  "estado_proxima": {
+    "codigo": "def find_binary(executable_path: str | None = None, *, chrome_only: bool = False) -> str:\n\t\"\"\"executable_path, then BH_CHROME_PATH / CHROME_PATH (browser-harness's names), then the platform's Chrome,\n\tChromium and Edge. chrome_only: Google Chrome only (a copied Chrome profile's cookies decrypt only in Chrome).\"\"\"\n\tif executable_path:\n\t\tif not Path(executable_path).expanduser().is_file():\n\t\t\traise FileNotFoundError(f'executable_path={executable_path!r} is not a file')\n\t\tif is_snap(str(Path(executable_path).expanduser())):\n\t\t\traise RuntimeError(_snap_error(executable_path))\n\t\treturn str(Path(executable_path).expanduser())\n\ttried = [p for k in ('BH_CHROME_PATH', 'CHROME_PATH') if (p := (os.environ.get(k) or '').strip())]\n\tfor path in tried:  # it silently fell back to another browser\n\t\tif not Path(path).expanduser().is_file():\n\t\t\tlogger.warning('BH_CHROME_PATH / CHROME_PATH %r is not a file; looking for an installed browser instead', path)\n\ton_path: list[str] = []\n\tif sys.platform == 'darwin':\n\t\tapps = ['Google Chrome'] if chrome_only else ['Google Chrome', 'Chromium', 'Microsoft Edge', 'Google Chrome Canary']\n\t\ttried += [\n\t\t\tstr(root / f'{a}.app/Contents/MacOS/{a}')\n\t\t\tfor a in apps\n\t\t\tfor root in (Path('/Applications'), Path.home() / 'Applications')\n\t\t]\n\telif sys.platform == 'win32':\n\t\trels = [r'Google\\Chrome\\Application\\chrome.exe']\n\t\trels += [] if chrome_only else [r'Chromium\\Application\\chrome.exe', r'Microsoft\\Edge\\Application\\msedge.exe']\n\t\troots = [r for k in ('PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA') if (r := os.environ.get(k))]\n\t\ttried += [str(Path(root) / rel) for rel in rels for root in roots]\n\telse:\n\t\ton_path = ['google-chrome-stable', 'google-chrome']\n\t\ton_path += [] if chrome_only else ['chromium', 'chromium-browser', 'microsoft-edge-stable', 'microsoft-edge']\n\t\ttried += [p for n in on_path if (p := shutil.which(n))]  # a bare name would be a file in the working directory\n\tif not chrome_only:\n\t\ttried += playwright_chromium()  # `browser-use install` (Playwright's Chromium), last: an installed Chrome wins\n\tsnaps = []\n\tfor path in tried:\n\t\tif Path(path).expanduser().is_file():\n\t\t\tif is_snap(str(Path(path).expanduser())):\n\t\t\t\tsnaps.append(path)\n\t\t\t\tcontinue\n\t\t\treturn str(Path(path).expanduser())\n\tif snaps:\n\t\traise RuntimeError(_snap_error(snaps[0]))\n\ttried += [f'{n} on PATH' for n in on_path]\n\tif chrome_only:  # a copied Chrome profile needs real Chrome: Playwright's Chromium cannot decrypt its cookies\n\t\traise RuntimeError(\n\t\t\tf'No Google Chrome found (tried {\", \".join(tried)}). Install it, or pass executable_path=... or set BH_CHROME_PATH.'\n\t\t)\n\traise RuntimeError(\n\t\tf'No Chrome, Chromium or Edge found (tried {\", \".join(tried)}). Install one or run `browser-use install` '\n\t\t\"(Playwright's Chromium), or pass executable_path=... or set BH_CHROME_PATH.\"\n\t)\n",
+    "relatorio": "SyntaxError: invalid syntax (linha 20)",
+    "por_sintaxe": true
+  }
+}

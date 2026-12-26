@@ -1,0 +1,45 @@
+--- a/packages/markitdown/src/markitdown/converters/_csv_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_csv_converter.py
+@@ -31,24 +31,35 @@
+ 
+ def _trim_outer_blank_rows(rows: list[list[str]]) -> None:
+     """Remove empty rows from the beginning and end, and immediately after the header. This operation is performed in-place."""
+-    start = 0
+-    while start < len(rows) and not rows[start]:
+-        start += 1
+-
++    start = _find_first_non_blank_row(rows)
+     if start == len(rows):
+         rows.clear()
+         return
+ 
+     header_index = start
+-    start += 1
++    start = _find_next_non_blank_row(rows, start + 1)
++    end = _find_last_non_blank_row(rows)
++
++    _remove_blank_rows(rows, header_index, start, end)
++
++def _find_first_non_blank_row(rows: list[list[str]]) -> int:
++    start = 0
+     while start < len(rows) and not rows[start]:
+         start += 1
++    return start
+ 
++def _find_next_non_blank_row(rows: list[list[str]], start: int) -> int:
++    while start < len(rows) and not rows[start]:
++        start += 1
++    return start
++
++def _find_last_non_blank_row(rows: list[list[str]]) -> int:
+     end = len(rows)
+-    while end > start and not rows[end - 1]:
++    while end > 0 and not rows[end - 1]:
+         end -= 1
++    return end
+ 
+-    # Remove each blank run at once, rather than shifting the list per row.
++def _remove_blank_rows(rows: list[list[str]], header_index: int, start: int, end: int) -> None:
+     del rows[end:]
+     del rows[header_index + 1 : start]
+     del rows[:header_index]

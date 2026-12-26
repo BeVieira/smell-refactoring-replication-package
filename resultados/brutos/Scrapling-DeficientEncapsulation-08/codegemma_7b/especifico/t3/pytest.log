@@ -1,0 +1,126 @@
+[2026-12-18 21:44:12,782] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:44:13,490] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:44:13,570] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:44:13,609] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:44:13,667] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:44:13,697] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:44:13,754] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:44:13,813] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:44:13,858] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+............................127.0.0.1 - - [18/Dec/2026 21:44:22] "POST /post HTTP/1.1" 200 1171
+............................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+.........................................F....F......................... [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_____________ TestXMLFeedSpider.test_gzipped_feed_is_decompressed ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x78e26b2c8650>
+
+    @pytest.mark.asyncio
+    async def test_gzipped_feed_is_decompressed(self):
+        items = await _collect(_RSSSpider().parse(_make_response(gzip.compress(RSS_XML))))
+>       assert len(items) == 2
+E       assert 0 == 2
+E        +  where 0 = len([])
+
+spiders/test_feed.py:149: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:44:23]:(rss) INFO: Spider initialized
+[2026-12-18 21:44:23] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+[2026-12-18 21:44:23]:(rss) WARNING: Failed to parse XML feed from https://example.com/feed.xml: Start tag expected, '<' not found, line 1, column 1 (<string>, line 1)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+___________ TestXMLFeedSpider.test_parse_node_not_overridden_raises ____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x78e26b265190>
+
+    @pytest.mark.asyncio
+    async def test_parse_node_not_overridden_raises(self):
+        class S(XMLFeedSpider):
+            name = "s"
+    
+        with pytest.raises(NotImplementedError, match="parse_node"):
+>           await _collect(S().parse(_make_response(RSS_XML)))
+
+spiders/test_feed.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, response = <data='<html><body><rss version="2.0" xmlns:med...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+            self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            return
+    
+        for node in self._iter_nodes(root):
+>           async for result in self.parse_node(response, node):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:64: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:44:23]:(s) INFO: Spider initialized
+[2026-12-18 21:44:23] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:64: RuntimeWarning: coroutine 'XMLFeedSpider.parse_node' was never awaited
+  async for result in self.parse_node(response, node):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-DeficientEncapsulation-08/codegemma_7b/especifico/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_gzipped_feed_is_decompressed
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_parse_node_not_overridden_raises
+======================= 2 failed, 2245 passed in 15.90s ========================

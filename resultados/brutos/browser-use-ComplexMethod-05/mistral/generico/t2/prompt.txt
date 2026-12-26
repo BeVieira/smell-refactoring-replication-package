@@ -1,0 +1,45 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Complex method (line 506)
+- Finding: Method 'install' has a cyclomatic complexity of 7, exceeding the max of 6.
+- LOC: 10
+- CC: 7
+- PC: 0
+
+Code:
+```python
+class SignalHandler:
+    def __init__(self):
+        self._atexit_installed = False
+        self._signals_installed = False
+
+    def install(self):
+        if not self._atexit_installed:
+            self._atexit_installed = True
+            atexit.register(self._stop_all)
+        if self._signals_installed or threading.current_thread() is not threading.main_thread():
+            return
+        self._signals_installed = True
+        for sig in (signal.SIGTERM, getattr(signal, 'SIGHUP', None)):  # no SIGHUP on Windows
+            if sig is not None and signal.getsignal(sig) is signal.SIG_DFL:
+                signal.signal(sig, self._on_signal)
+
+    def _on_signal(self, *args, **kwargs):
+        pass
+
+    def _stop_all(self):
+        pass
+
+_signal_handler = SignalHandler()
+
+def _install_cleanup():
+    _signal_handler.install()
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

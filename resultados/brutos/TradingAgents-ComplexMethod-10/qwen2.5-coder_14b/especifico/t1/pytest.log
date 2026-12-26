@@ -1,0 +1,852 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+...........s............................................................ [ 10%]
+........................................................................ [ 15%]
+...............................................uuu...................... [ 20%]
+........................................................................ [ 25%]
+..............................................uu.uuuuuu................. [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........uu.uuu..uuuuuuuuuuuuuuuu...uuuu.u...uuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 41%]
+uuuuuuuuuuuuu..uuuuuuuuu...uuuuuuuuuuu......uu.......................... [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+.........................................................F.....F.F..FF.. [ 79%]
+.FF........F......FF....F..F.F.....F.....FF..FF.FF...F......F........... [ 84%]
+........................................................................ [ 89%]
+................................F....................................... [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_the_html_page_is_written_unless_declined _________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw0/test_the_html_page_is_written_0')
+
+    @pytest.mark.unit
+    def test_the_html_page_is_written_unless_declined(tmp_path):
+>       write_report_tree(_state(), "NVDA", tmp_path / "plain", settings=SETTINGS, html=False)
+
+tests/test_report_html.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '1.2.3', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Analysis date: 2026-09-26', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 1.2.3: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+__________ test_the_markdown_report_is_the_same_with_or_without_html ___________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw0/test_the_markdown_report_is_th0')
+
+    @pytest.mark.unit
+    def test_the_markdown_report_is_the_same_with_or_without_html(tmp_path):
+>       write_report_tree(_state(), "NVDA", tmp_path / "a", settings=SETTINGS, html=False)
+
+tests/test_report_html.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '1.2.3', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Analysis date: 2026-09-26', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 1.2.3: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+_______ test_the_report_header_names_the_rating[Add on weakness.-REVIEW] _______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw4/test_the_report_header_names_t0')
+decision = 'Add on weakness.', rating = 'REVIEW'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("decision, rating", [
+        ("**Rating**: Overweight\n\nAdd on weakness.", "Overweight"),
+        ("Add on weakness.", "REVIEW"),           # no readable rating is said, not left out
+    ])
+    def test_the_report_header_names_the_rating(tmp_path, decision, rating):
+        state = dict(_state(), final_trade_decision=decision)
+    
+>       header = write_report_tree(state, "NVDA", tmp_path, settings=SETTINGS).read_text().split("## ")[0]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reporting.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '0.5.2', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Rating: REVIEW', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 0.5.2: openai, deep gpt-6-sol, quick gpt-6-luna', '- Analysts: market, news; research debate rounds 1, risk debate rounds 2']
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+_________________ test_the_page_loads_nothing_and_runs_nothing _________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw0/test_the_page_loads_nothing_an0')
+
+    @pytest.mark.unit
+    def test_the_page_loads_nothing_and_runs_nothing(tmp_path):
+>       page = _html(tmp_path)
+               ^^^^^^^^^^^^^^^
+
+tests/test_report_html.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_report_html.py:28: in _html
+    write_report_tree(_state(**overrides), "NVDA", tmp_path, settings=SETTINGS, html=True)
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '1.2.3', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Analysis date: 2026-09-26', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 1.2.3: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+___________ test_the_header_names_the_analysts_as_users_select_them ____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw4/test_the_header_names_the_anal0')
+
+    @pytest.mark.unit
+    def test_the_header_names_the_analysts_as_users_select_them(tmp_path):
+        settings = {**SETTINGS, "analysts": ["market", "social", "news"]}
+    
+>       write_report_tree(_state(), "NVDA", tmp_path, settings=settings, html=True)
+
+tests/test_reporting.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '0.5.2', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Rating: REVIEW', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 0.5.2...ep gpt-6-sol, quick gpt-6-luna', '- Analysts: market, sentiment, news; research debate rounds 1, risk debate rounds 2']
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+_______________________ test_save_reports_explicit_path ________________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw6/test_save_reports_explicit_pat0')
+
+    @pytest.mark.unit
+    def test_save_reports_explicit_path(tmp_path):
+        graph = SimpleNamespace(run_settings=lambda: SETTINGS)
+>       out = TradingAgentsGraph.save_reports(graph, _state(), "AAPL", save_path=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reporting.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:286: in save_reports
+    return write_report_tree(final_state, ticker, save_path, settings=self.run_settings(), html=html)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '0.5.2', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: AAPL', '', '- Rating: REVIEW', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 0.5.2: openai, deep gpt-6-sol, quick gpt-6-luna', '- Analysts: market, news; research debate rounds 1, risk debate rounds 2']
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+___________ test_report_text_cannot_inject_markup_or_fetch_anything ____________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw0/test_report_text_cannot_inject0')
+
+    @pytest.mark.unit
+    def test_report_text_cannot_inject_markup_or_fetch_anything(tmp_path):
+        hostile = ("<script>alert(1)</script> <img src=x onerror=alert(1)>\n\n"
+                   "![pixel](https://tracker.example/p.png) [x](javascript:alert(1))")
+>       page = _html(tmp_path, news_report=hostile)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_report_html.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_report_html.py:28: in _html
+    write_report_tree(_state(**overrides), "NVDA", tmp_path, settings=SETTINGS, html=True)
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '1.2.3', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Analysis date: 2026-09-26', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 1.2.3: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+________________________ test_header_values_are_escaped ________________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw0/test_header_values_are_escaped0')
+
+    @pytest.mark.unit
+    def test_header_values_are_escaped(tmp_path):
+>       write_report_tree(_state(), "<b>NV</b>", tmp_path, settings={**SETTINGS, "deep_think_llm": "<i>m</i>"}, html=True)
+
+tests/test_report_html.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '1.2.3', 'llm_provider': 'openai', 'deep_think_llm': '<i>m</i>', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: <b>NV</b>', '', '- Analysis date: 2026-09-26', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 1.2.3: openai, deep <i>m</i>, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+______________ test_an_agent_s_own_headings_sit_below_its_heading ______________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw0/test_an_agent_s_own_headings_s0')
+
+    @pytest.mark.unit
+    def test_an_agent_s_own_headings_sit_below_its_heading(tmp_path):
+>       page = _html(tmp_path)
+               ^^^^^^^^^^^^^^^
+
+tests/test_report_html.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_report_html.py:28: in _html
+    write_report_tree(_state(**overrides), "NVDA", tmp_path, settings=SETTINGS, html=True)
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '1.2.3', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Analysis date: 2026-09-26', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 1.2.3: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+____________ test_save_reports_replaces_previous_run_sections[None] ____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw6/test_save_reports_replaces_pre0')
+empty_value = None
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("empty_value", [None, ""])
+    def test_save_reports_replaces_previous_run_sections(tmp_path, empty_value):
+        graph = SimpleNamespace(run_settings=lambda: SETTINGS)
+        first = dict(_state(), trade_date="2026-09-22")
+>       TradingAgentsGraph.save_reports(graph, first, "AAPL", save_path=tmp_path)
+
+tests/test_reporting.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:286: in save_reports
+    return write_report_tree(final_state, ticker, save_path, settings=self.run_settings(), html=html)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '0.5.2', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: AAPL', '', '- Analysis date: 2026-09-22', '- Rating: REVIEW', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 0.5.2: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+______________ test_run_details_show_each_value_as_its_own_field _______________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw0/test_run_details_show_each_val0')
+
+    @pytest.mark.unit
+    def test_run_details_show_each_value_as_its_own_field(tmp_path):
+        settings = {**SETTINGS, "deep_think_provider": "anthropic", "deep_think_llm": "claude-opus-5-5",
+                    "data_vendors": {"core_stock_apis": "yfinance", "fundamental_data": "sec_edgar,yfinance"}}
+>       write_report_tree(_state(), "NVDA", tmp_path, settings=settings, html=True)
+
+tests/test_report_html.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '1.2.3', 'llm_provider': 'openai', 'deep_think_llm': 'claude-opus-5-5', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Analysis date: 2026-09-26', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 1.2.3: deep anthropic claude-opus-5-5, quick openai gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+______________ test_save_reports_replaces_previous_run_sections[] ______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw6/test_save_reports_replaces_pre1')
+empty_value = ''
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("empty_value", [None, ""])
+    def test_save_reports_replaces_previous_run_sections(tmp_path, empty_value):
+        graph = SimpleNamespace(run_settings=lambda: SETTINGS)
+        first = dict(_state(), trade_date="2026-09-22")
+>       TradingAgentsGraph.save_reports(graph, first, "AAPL", save_path=tmp_path)
+
+tests/test_reporting.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:286: in save_reports
+    return write_report_tree(final_state, ticker, save_path, settings=self.run_settings(), html=html)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '0.5.2', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: AAPL', '', '- Analysis date: 2026-09-22', '- Rating: REVIEW', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 0.5.2: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+_____ test_the_contents_name_each_section_once_and_list_its_agents_beneath _____
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw0/test_the_contents_name_each_se0')
+
+    @pytest.mark.unit
+    def test_the_contents_name_each_section_once_and_list_its_agents_beneath(tmp_path):
+>       page = _html(tmp_path)
+               ^^^^^^^^^^^^^^^
+
+tests/test_report_html.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_report_html.py:28: in _html
+    write_report_tree(_state(**overrides), "NVDA", tmp_path, settings=SETTINGS, html=True)
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '1.2.3', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Analysis date: 2026-09-26', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 1.2.3: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+___________ test_the_section_rail_opens_on_hover_and_keyboard_focus ____________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw0/test_the_section_rail_opens_on0')
+
+    @pytest.mark.unit
+    def test_the_section_rail_opens_on_hover_and_keyboard_focus(tmp_path):
+>       page = _html(tmp_path)
+               ^^^^^^^^^^^^^^^
+
+tests/test_report_html.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_report_html.py:28: in _html
+    write_report_tree(_state(**overrides), "NVDA", tmp_path, settings=SETTINGS, html=True)
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '1.2.3', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Analysis date: 2026-09-26', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 1.2.3: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+_________________ test_save_reports_defaults_under_results_dir _________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw6/test_save_reports_defaults_und0')
+
+    @pytest.mark.unit
+    def test_save_reports_defaults_under_results_dir(tmp_path):
+        graph = object.__new__(TradingAgentsGraph)
+        graph.config = {"results_dir": str(tmp_path)}
+        graph.run_settings = lambda: SETTINGS
+>       out = graph.save_reports(_state(), "AAPL")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reporting.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:286: in save_reports
+    return write_report_tree(final_state, ticker, save_path, settings=self.run_settings(), html=html)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '0.5.2', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: AAPL', '', '- Rating: REVIEW', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 0.5.2: openai, deep gpt-6-sol, quick gpt-6-luna', '- Analysts: market, news; research debate rounds 1, risk debate rounds 2']
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+_____________________ test_the_sections_stay_within_reach ______________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw0/test_the_sections_stay_within_0')
+
+    @pytest.mark.unit
+    def test_the_sections_stay_within_reach(tmp_path):
+>       page = _html(tmp_path)
+               ^^^^^^^^^^^^^^^
+
+tests/test_report_html.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_report_html.py:28: in _html
+    write_report_tree(_state(**overrides), "NVDA", tmp_path, settings=SETTINGS, html=True)
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '1.2.3', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Analysis date: 2026-09-26', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 1.2.3: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+______________ test_the_page_heading_is_the_ticker_and_its_rating ______________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw0/test_the_page_heading_is_the_t0')
+
+    @pytest.mark.unit
+    def test_the_page_heading_is_the_ticker_and_its_rating(tmp_path):
+>       page = _html(tmp_path)
+               ^^^^^^^^^^^^^^^
+
+tests/test_report_html.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_report_html.py:28: in _html
+    write_report_tree(_state(**overrides), "NVDA", tmp_path, settings=SETTINGS, html=True)
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '1.2.3', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Analysis date: 2026-09-26', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 1.2.3: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+_________ test_the_report_names_the_analysis_date_and_what_produced_it _________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw6/test_the_report_names_the_anal0')
+
+    @pytest.mark.unit
+    def test_the_report_names_the_analysis_date_and_what_produced_it(tmp_path):
+        state = dict(_state(), trade_date="2026-09-23")
+    
+>       header = write_report_tree(state, "NVDA", tmp_path, settings=SETTINGS).read_text().split("## ")[0]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reporting.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '0.5.2', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Analysis date: 2026-09-23', '- Rating: REVIEW', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 0.5.2: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+_____________ test_the_header_carries_the_official_logo_unaltered ______________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw0/test_the_header_carries_the_of0')
+
+    @pytest.mark.unit
+    def test_the_header_carries_the_official_logo_unaltered(tmp_path):
+        from importlib.resources import files
+    
+        logo = files("tradingagents").joinpath("assets/tauric-logo.svg").read_text(encoding="utf-8").strip()
+>       page = _html(tmp_path)
+               ^^^^^^^^^^^^^^^
+
+tests/test_report_html.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_report_html.py:28: in _html
+    write_report_tree(_state(**overrides), "NVDA", tmp_path, settings=SETTINGS, html=True)
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '1.2.3', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Analysis date: 2026-09-26', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 1.2.3: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+_____________ test_a_partial_settings_dict_still_writes_the_report _____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw6/test_a_partial_settings_dict_s0')
+
+    @pytest.mark.unit
+    def test_a_partial_settings_dict_still_writes_the_report(tmp_path):
+>       out = write_report_tree(_state(), "AAPL", tmp_path, settings={"llm_provider": "openai"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reporting.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'llm_provider': 'openai'}
+lines = ['# Trading Analysis Report: AAPL', '', '- Rating: REVIEW', '- Generated: 2026-12-18 15:35:36', '- TradingAgents ?: openai, deep ?, quick ?', '- Analysts: ; research debate rounds ?, risk debate rounds ?']
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+______________ test_the_page_credits_its_maker_in_a_line_of_text _______________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw0/test_the_page_credits_its_make0')
+
+    @pytest.mark.unit
+    def test_the_page_credits_its_maker_in_a_line_of_text(tmp_path):
+>       page = _html(tmp_path)
+               ^^^^^^^^^^^^^^^
+
+tests/test_report_html.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_report_html.py:28: in _html
+    write_report_tree(_state(**overrides), "NVDA", tmp_path, settings=SETTINGS, html=True)
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '1.2.3', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Analysis date: 2026-09-26', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 1.2.3: openai, deep gpt-6-sol, quick gpt-6-luna', ...]
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+_ test_the_report_header_names_the_rating[**Rating**: Overweight\n\nAdd on weakness.-Overweight] _
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-227/popen-gw6/test_the_report_header_names_t0')
+decision = '**Rating**: Overweight\n\nAdd on weakness.', rating = 'Overweight'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("decision, rating", [
+        ("**Rating**: Overweight\n\nAdd on weakness.", "Overweight"),
+        ("Add on weakness.", "REVIEW"),           # no readable rating is said, not left out
+    ])
+    def test_the_report_header_names_the_rating(tmp_path, decision, rating):
+        state = dict(_state(), final_trade_decision=decision)
+    
+>       header = write_report_tree(state, "NVDA", tmp_path, settings=SETTINGS).read_text().split("## ")[0]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reporting.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/reporting.py:136: in write_report_tree
+    _header(ticker, final_state, settings) + "\n\n".join(sections), encoding="utf-8"
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '0.5.2', 'llm_provider': 'openai', 'deep_think_llm': 'gpt-6-sol', 'quick_think_llm': 'gpt-6-luna', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Rating: Overweight', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 0... openai, deep gpt-6-sol, quick gpt-6-luna', '- Analysts: market, news; research debate rounds 1, risk debate rounds 2']
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+__________ test_the_run_settings_and_report_name_each_tier_s_provider __________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_the_run_settings_and_report_name_each_tier_s_provider():
+        from tradingagents.graph.trading_graph import TradingAgentsGraph
+        from tradingagents.reporting import _header
+    
+        graph = object.__new__(TradingAgentsGraph)
+        graph.selected_analysts = ("market",)
+        graph.config = _config(deep_think_provider="anthropic", deep_think_llm="claude-opus-5-5")
+    
+        settings = graph.run_settings()
+        assert settings["quick_think_provider"] == "openai" and settings["deep_think_provider"] == "anthropic"
+>       header = _header("NVDA", {}, settings)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tier_providers.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/reporting.py:29: in _header
+    _add_vendors(settings, lines)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = {'version': '0.7.1', 'llm_provider': 'openai', 'deep_think_provider': 'anthropic', 'deep_think_llm': 'claude-opus-5-5', ...}
+lines = ['# Trading Analysis Report: NVDA', '', '- Generated: 2026-12-18 15:35:36', '- TradingAgents 0.7.1: deep anthropic claude-opus-5-5, quick openai gpt-6-luna', '- Analysts: market; research debate rounds 1, risk debate rounds 1']
+
+    def _add_vendors(settings, lines):
+>       vendors = {**(s("data_vendors") or {}), **(s("tool_vendors") or {})}
+                      ^
+E       NameError: name 's' is not defined
+
+tradingagents/reporting.py:62: NameError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_report_html.py::test_the_html_page_is_written_unless_declined
+FAILED tests/test_report_html.py::test_the_markdown_report_is_the_same_with_or_without_html
+FAILED tests/test_reporting.py::test_the_report_header_names_the_rating[Add on weakness.-REVIEW]
+FAILED tests/test_report_html.py::test_the_page_loads_nothing_and_runs_nothing
+FAILED tests/test_reporting.py::test_the_header_names_the_analysts_as_users_select_them
+FAILED tests/test_reporting.py::test_save_reports_explicit_path - NameError: ...
+FAILED tests/test_report_html.py::test_report_text_cannot_inject_markup_or_fetch_anything
+FAILED tests/test_report_html.py::test_header_values_are_escaped - NameError:...
+FAILED tests/test_report_html.py::test_an_agent_s_own_headings_sit_below_its_heading
+FAILED tests/test_reporting.py::test_save_reports_replaces_previous_run_sections[None]
+FAILED tests/test_report_html.py::test_run_details_show_each_value_as_its_own_field
+FAILED tests/test_reporting.py::test_save_reports_replaces_previous_run_sections[]
+FAILED tests/test_report_html.py::test_the_contents_name_each_section_once_and_list_its_agents_beneath
+FAILED tests/test_report_html.py::test_the_section_rail_opens_on_hover_and_keyboard_focus
+FAILED tests/test_reporting.py::test_save_reports_defaults_under_results_dir
+FAILED tests/test_report_html.py::test_the_sections_stay_within_reach - NameE...
+FAILED tests/test_report_html.py::test_the_page_heading_is_the_ticker_and_its_rating
+FAILED tests/test_reporting.py::test_the_report_names_the_analysis_date_and_what_produced_it
+FAILED tests/test_report_html.py::test_the_header_carries_the_official_logo_unaltered
+FAILED tests/test_reporting.py::test_a_partial_settings_dict_still_writes_the_report
+FAILED tests/test_report_html.py::test_the_page_credits_its_maker_in_a_line_of_text
+FAILED tests/test_reporting.py::test_the_report_header_names_the_rating[**Rating**: Overweight\n\nAdd on weakness.-Overweight]
+FAILED tests/test_tier_providers.py::test_the_run_settings_and_report_name_each_tier_s_provider
+23 failed, 1389 passed, 1 skipped, 24 warnings, 100 subtests passed in 23.79s

@@ -1,0 +1,101 @@
+[2026-12-18 22:12:12,566] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:12:13,280] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:12:13,323] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:12:13,395] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:12:13,454] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:12:13,496] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:12:13,580] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:12:13,643] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:12:13,685] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+.....................................................................F.. [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+..........................................................F............. [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+____________ TestCurlParser.test_curl_with_cookie_named_partitioned ____________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.cli.test_shell_functionality.TestCurlParser object at 0x776a32098ec0>
+parser = <scrapling.core.shell.CurlParser object at 0x776a30c2b080>
+
+    def test_curl_with_cookie_named_partitioned(self, parser):
+        """Test that a request cookie named `partitioned` is kept, only the bare flag is skipped"""
+        curl_cmd = """curl https://example.com \
+            -H 'Cookie: partitioned=blue; sid=abc123' \
+            -b 'lang=en; Partitioned'"""
+    
+        request = parser.parse(curl_cmd)
+    
+>       assert request.cookies == {"partitioned": "blue", "sid": "abc123", "lang": "en"}
+E       AssertionError: assert {'Partitioned...id': 'abc123'} == {'lang': 'en'...id': 'abc123'}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'Partitioned': ''}
+E         Use -v to get more diff
+
+cli/test_shell_functionality.py:95: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:12:21] DEBUG: Parsed cookies from -b argument: ['partitioned', 'sid', 'lang', 'Partitioned']
+------------------------------ Captured log call -------------------------------
+DEBUG    scrapling:shell.py:249 Parsed cookies from -b argument: ['partitioned', 'sid', 'lang', 'Partitioned']
+____________ TestCookieParser.test_bare_partitioned_flag_is_skipped ____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x7ba154381490>
+
+    def test_bare_partitioned_flag_is_skipped(self):
+        """A pasted `Set-Cookie` value with the `Partitioned` flag gives only the cookie itself"""
+>       assert dict(_CookieParser("sid=abc123; Path=/; Secure; HttpOnly; Partitioned")) == {
+            "sid": "abc123",
+        }
+E       AssertionError: assert {'Partitioned...id': 'abc123'} == {'sid': 'abc123'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'Partitioned': ''}
+E         Use -v to get more diff
+
+core/test_shell_core.py:63: AssertionError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-LongStatement-06/codegemma_7b/few_shot/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED cli/test_shell_functionality.py::TestCurlParser::test_curl_with_cookie_named_partitioned
+FAILED core/test_shell_core.py::TestCookieParser::test_bare_partitioned_flag_is_skipped
+======================= 2 failed, 2245 passed in 17.50s ========================

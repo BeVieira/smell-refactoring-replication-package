@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-04",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "Long identifier:2",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "4207f53dfa055981",
+  "tokens_entrada": 1096,
+  "tokens_saida": 823,
+  "total_duration": 57440652840,
+  "load_duration": 6734160,
+  "prompt_eval_duration": 1647652000,
+  "eval_duration": 55452401000,
+  "tempo_parede_s": 57.444,
+  "estado_proxima": {
+    "codigo": "    def enable_builtins(self, **kwargs) -> None:\n        \"\"\"\n        Enable and register built-in converters.\n        Built-in converters are enabled by default.\n        This method should only be called once, if built-ins were initially disabled.\n        \"\"\"\n        if not self._builtins_enabled:\n            self._initialize_builtins(kwargs)\n            self._register_converters()\n            self._builtins_enabled = True\n        else:\n            warn(\"Built-in converters are already enabled.\", RuntimeWarning)\n\n    def _initialize_builtins(self, kwargs: Dict[str, Any]) -> None:\n        self._llm_client = kwargs.get(\"llm_client\")\n        self._llm_model = kwargs.get(\"llm_model\")\n        self._llm_prompt = kwargs.get(\"llm_prompt\")\n        self._exiftool_path = kwargs.get(\"exiftool_path\")\n        self._style_map = kwargs.get(\"style_map\")\n\n        if self._exiftool_path is None:\n            self._exiftool_path = os.getenv(\"EXIFTOOL_PATH\")\n\n        if self._exiftool_path is None:\n            self._exiftool_path = self._find_exiftool_path()\n\n    def _register_converters(self) -> None:\n        self._register_generic_converters()\n        self._register_specific_converters()\n        self._register_document_intelligence_converter()\n        self._register_content_understanding_converter()\n\n    def _register_generic_converters(self) -> None:\n        self.register_converter(\n            PlainTextConverter(), priority=PRIORITY_GENERIC_FILE_FORMAT\n        )\n        self.register_converter(\n            ZipConverter(markitdown=self), priority=PRIORITY_GENERIC_FILE_FORMAT\n        )\n        self.register_converter(\n            HtmlConverter(), priority=PRIORITY_GENERIC_FILE_FORMAT\n        )\n\n    def _register_specific_converters(self) -> None:\n        converters = [\n            RssConverter(),\n            WikipediaConverter(),\n            YouTubeConverter(),\n            BingSerpConverter(),\n            DocxConverter(),\n            XlsxConverter(),\n            XlsConverter(),\n            PptxConverter(),\n            AudioConverter(),\n            ImageConverter(),\n            IpynbConverter(),\n            PdfConverter(),\n            OutlookMsgConverter(),\n            EpubConverter(),\n            CsvConverter(),\n        ]\n        for converter in converters:\n            self.register_converter(converter)\n\n    def _register_document_intelligence_converter(self) -> None:\n        if self._docintel_endpoint:\n            docintel_args = self._build_docintel_args()\n            self.register_converter(\n                DocumentIntelligenceConverter(**docintel_args),\n            )\n\n    def _register_content_understanding_converter(self) -> None:\n        if self._cu_endpoint:\n            cu_args = self._build_cu_args()\n            self.register_converter(\n                ContentUnderstandingConverter(**cu_args),\n            )\n\n    def _build_docintel_args(self) -> Dict[str, Any]:\n        docintel_args: Dict[str, Any] = {\"endpoint\": self._docintel_endpoint}\n        self._add_if_present(docintel_args, \"docintel_credential\")\n        self._add_if_present(docintel_args, \"docintel_file_types\")\n        self._add_if_present(docintel_args, \"docintel_api_version\")\n        self._add_if_present(docintel_args, \"docintel_model_id\")\n        self._add_if_present(docintel_args, \"docintel_features\")\n        self._add_if_present(docintel_args, \"docintel_query_fields\")\n        return docintel_args\n\n    def _build_cu_args(self) -> Dict[str, Any]:\n        cu_args: Dict[str, Any] = {\"endpoint\": self._cu_endpoint}\n        self._add_if_present(cu_args, \"cu_credential\")\n        self._add_if_present(cu_args, \"cu_analyzer_id\")\n        self._add_if_present(cu_args, \"cu_file_types\")\n        return cu_args\n\n    def _add_if_present(self, args: Dict[str, Any], key: str) -> None:\n        if key in self._kwargs:\n            args[key] = self._kwargs[key]\n",
+    "relatorio": "Smell: Long statement (line 189)\n- Finding: A line with 202 chars in enable_builtins exceeds the maximum length of 120 characters.\n- LOC: 9\n- CC: 2\n- PC: 0\n\nSmell: Long statement (line 232)\n- Finding: A line with 285 chars in _register_specific_converters exceeds the maximum length of 120 characters.\n- LOC: 20\n- CC: 2\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

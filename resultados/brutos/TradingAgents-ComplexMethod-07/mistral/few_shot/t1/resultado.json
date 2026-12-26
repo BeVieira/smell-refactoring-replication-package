@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-07",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b106c0a5888105aa",
+  "tokens_entrada": 1600,
+  "tokens_saida": 529,
+  "total_duration": 9735446936,
+  "load_duration": 829858,
+  "prompt_eval_duration": 1014327000,
+  "eval_duration": 8492575000,
+  "tempo_parede_s": 9.74,
+  "estado_proxima": {
+    "codigo": "def summarize(source: BacktestResult | str | Path) -> BacktestSummary:\n    def _load_entries(path: Path) -> list[tuple[dict, float | None]]:\n        entries = TradingMemoryLog({\"memory_log_path\": str(path)}).load_entries()\n        return [(e, _alpha(e)) for e in entries\n                if not e[\"pending\"] and e[\"rating\"] != RATING_REVIEW]\n\n    def _get_by_rating(resolved: list[tuple[dict, float | None]]) -> dict[str, RatingScore]:\n        by_rating: dict[str, RatingScore] = {}\n        for rating in dict.fromkeys(e[\"rating\"] for e, _ in resolved):\n            alphas = [a for e, a in resolved if e[\"rating\"] == rating]\n            direction = _DIRECTION.get(rating, 0)\n            by_rating[rating] = RatingScore(\n                count=len(alphas),\n                hit_rate=(sum(a * direction > 0 for a in alphas) / len(alphas)) if direction else None,\n                mean_alpha=sum(alphas) / len(alphas),\n            )\n        return by_rating\n\n    if isinstance(source, BacktestResult):\n        path = source.log_path\n    elif Path(source).is_file():\n        path = Path(source)\n    else:\n        raise FileNotFoundError(f\"no memory log at {source}\")\n\n    resolved = _load_entries(path)\n    by_rating = _get_by_rating(resolved)\n    unscored = sum(1 for e in entries if e[\"rating\"] == RATING_REVIEW)\n    windows = {f\"{e['holding'][:-1]} trading days\" for e, _ in resolved\n               if (e.get(\"holding\") or \"\").endswith(\"d\")}\n    return BacktestSummary(resolved=len(resolved),\n                           pending=len(entries) - len(resolved) - unscored,\n                           by_rating=by_rating, unscored=unscored,\n                           holding=\", \".join(sorted(windows)) or \"the configured window\")\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

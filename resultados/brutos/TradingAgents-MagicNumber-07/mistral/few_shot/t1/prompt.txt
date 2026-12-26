@@ -1,0 +1,109 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Magic number
+Smell description: An unexplained numeric literal is used directly in the code. The value should be replaced by a named constant that explains its meaning.
+
+Metrics reported by the tool:
+- Finding: Magic number 30 used in _resolve_series_id.
+- LOC: 13
+- CC: 3
+- PC: 1
+
+Here are examples of refactorings that eliminate this same kind of smell:
+
+### Example 1
+
+Input code:
+```python
+def shipping_cost(weight_kg, distance_km):
+    if weight_kg > 20:
+        return 15.0 + distance_km * 0.12
+    cost = 5.0 + distance_km * 0.08
+    if distance_km > 500:
+        cost *= 1.25
+    return cost
+```
+
+Refactored code:
+```python
+HEAVY_PARCEL_KG = 20
+HEAVY_BASE_FEE = 15.0
+HEAVY_RATE_PER_KM = 0.12
+STANDARD_BASE_FEE = 5.0
+STANDARD_RATE_PER_KM = 0.08
+LONG_DISTANCE_KM = 500
+LONG_DISTANCE_SURCHARGE = 1.25
+
+
+def shipping_cost(weight_kg, distance_km):
+    if weight_kg > HEAVY_PARCEL_KG:
+        return HEAVY_BASE_FEE + distance_km * HEAVY_RATE_PER_KM
+    cost = STANDARD_BASE_FEE + distance_km * STANDARD_RATE_PER_KM
+    if distance_km > LONG_DISTANCE_KM:
+        cost *= LONG_DISTANCE_SURCHARGE
+    return cost
+```
+
+### Example 2
+
+Input code:
+```python
+class Connection:
+    def read_chunk(self, sock):
+        data = sock.recv(4096)
+        if not data:
+            self.retries += 1
+            if self.retries > 3:
+                raise ConnectionError("peer closed the connection")
+        return data
+```
+
+Refactored code:
+```python
+RECV_BUFFER_SIZE = 4096
+MAX_EMPTY_READS = 3
+
+
+class Connection:
+    def read_chunk(self, sock):
+        data = sock.recv(RECV_BUFFER_SIZE)
+        if not data:
+            self.retries += 1
+            if self.retries > MAX_EMPTY_READS:
+                raise ConnectionError("peer closed the connection")
+        return data
+```
+
+Now refactor the following code.
+
+Code:
+```python
+def _resolve_series_id(indicator: str) -> str:
+    """Map a friendly alias to a FRED series ID, or pass a raw ID through.
+
+    Raises ``ValueError`` when the input is neither a known alias nor a plausible
+    series ID — typically a descriptive phrase the LLM passed instead (e.g.
+    "bank of japan rate"). FRED IDs are short and alphanumeric, so this rejects
+    it up front with guidance rather than letting it 400 the API.
+    """
+    key = indicator.strip().lower().replace(" ", "_").replace("-", "_")
+    if key in MACRO_SERIES:
+        return MACRO_SERIES[key]
+    candidate = indicator.strip().upper()
+    # FRED series IDs never contain whitespace and are short; reject anything
+    # else (a descriptive phrase the LLM passed) rather than 400ing the API.
+    if not candidate or len(candidate) > 30 or any(c.isspace() for c in candidate):
+        raise ValueError(
+            f"'{indicator}' is not a known macro alias or a valid FRED series ID. "
+            f"Use an alias (e.g. 'cpi', 'unemployment', '10y_treasury') or a raw "
+            f"FRED series ID (e.g. 'CPIAUCSL')."
+        )
+    return candidate
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

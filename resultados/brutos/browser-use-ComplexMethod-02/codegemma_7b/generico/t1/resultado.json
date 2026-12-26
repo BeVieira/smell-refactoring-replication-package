@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-02",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Empty catch block:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "c3284f6a823627e5",
+  "tokens_entrada": 786,
+  "tokens_saida": 317,
+  "total_duration": 14388940446,
+  "load_duration": 6795040786,
+  "prompt_eval_duration": 701508000,
+  "eval_duration": 6885785000,
+  "tempo_parede_s": 14.392,
+  "estado_proxima": {
+    "codigo": "from typing import cast\n\ndef usage_and_cost(messages: list[ModelMessage], model_ref: str) -> tuple[dict[str, int], float | None]:\n    \"\"\"Tokens and USD cost of these messages.\"\"\"\n    total = {'input': 0, 'output': 0, 'cache_read': 0, 'cache_write': 0, 'requests': 0}\n    cost: float | None = 0.0\n\n    for message in messages:\n        if isinstance(message, ModelResponse):\n            total['input'] += message.usage.input_tokens\n            total['output'] += message.usage.output_tokens\n            total['cache_read'] += message.usage.cache_read_tokens\n            total['cache_write'] += message.usage.cache_write_tokens\n            total['requests'] += 1\n\n            if cost is None:\n                continue\n\n            charge = gateway_charge(message)\n            if charge is not None:\n                cost += charge\n                continue\n\n            provider = cast(str, message.model_name).split(':', 1)[0].removesuffix('-responses').removesuffix('-chat')\n            try:\n                cost += float(calc_price(message.usage, model_ref=model_ref, provider_id=provider).total_price)\n            except Exception:\n                pass\n\n    return total, cost\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

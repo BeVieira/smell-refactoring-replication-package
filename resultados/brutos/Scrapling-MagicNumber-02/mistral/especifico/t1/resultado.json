@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-02",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: expected an indented block after function definition on line 4 (linha 9)",
+  "arquivo_valido": false,
+  "hash_prompt": "b1d19bcf5d1308d0",
+  "tokens_entrada": 1356,
+  "tokens_saida": 139,
+  "total_duration": 3698782020,
+  "load_duration": 722340,
+  "prompt_eval_duration": 1070170000,
+  "eval_duration": 2499891000,
+  "tempo_parede_s": 3.703,
+  "estado_proxima": {
+    "codigo": "    @staticmethod\n    async def make_request(\n        url: Annotated[str, Field(description=\"URL to fetch.\")],\n        method: Annotated[SUPPORTED_HTTP_METHODS, Field(description=\"HTTP method.\")] = \"GET\",\n        impersonate: Annotated[\n            _MCPImpersonateType,\n            Field(\n                description='Browser/version to impersonate; \"chrome\" uses the latest supported Chrome profile. Lists pick randomly per attempt; None disables impersonation.'\n            ),\n        ] = \"chrome\",\n        extraction_type: Annotated[extraction_types, Field(description=\"Content output format.\")] = \"markdown\",\n        css_selector: Annotated[\n            Optional[str], Field(description=\"Select matching elements after `main_content_only` filtering.\")\n        ] = None,\n        main_content_only: Annotated[\n            bool, Field(description=\"Sanitize <body> content before selection; False uses the full document.\")\n        ] = True,\n        params: Annotated[Optional[Dict], Field(description=\"Query parameters.\")] = None,\n        data: Annotated[Optional[Dict[str, str] | str], Field(description=\"Form or raw body; ignored for GET.\")] = None,\n        json: Annotated[Optional[Dict | List], Field(description=\"JSON body; ignored for GET.\")] = None,\n        headers: Annotated[Optional[Mapping[str, Optional[str]]], Field(description=\"Request headers.\")] = None,\n        cookies: Annotated[Optional[Dict[str, str]], Field(description=\"Request cookies.\")] = None,\n        timeout: Annotated[Optional[int | float], Field(description=\"Timeout in seconds.\")] = 30,\n        follow_redirects: Annotated[\n            FollowRedirects,\n            Field(\n                description='\"safe\" blocks redirects to private/internal IPs; True allows all; False disables redirects.'\n            ),\n        ] = \"safe\",\n        max_redirects: Annotated[int, Field(description=\"Redirect limit; -1 means unlimited.\")] = 30,\n        retries: Annotated[\n            Optional[int], Field(description=\"Maximum attempts, including the first; None or values below 1 send once.\")\n        ] = 3,\n        retry_delay: Annotated[Optional[int], Field(description=\"Seconds between retries.\")] = 1,\n        proxy: Annotated[Optional[str], Field(description=\"Proxy URL, optionally including credentials.\")] = None,\n        proxy_auth: Annotated[\n            Optional[Dict[str, str]], Field(description='Proxy basic auth: {\"username\": ..., \"password\": ...}.')\n        ] = None,\n        auth: Annotated[\n            Optional[Dict[str, str]], Field(description='Basic auth: {\"username\": ..., \"password\": ...}.')\n        ] = None,\n        verify: Annotated[Optional[bool], Field(description=\"Verify TLS certificates.\")] = True,\n        http3: Annotated[\n            Optional[bool], Field(description=\"Use HTTP/3; may conflict with browser impersonation.\")\n        ] = False,\n        stealthy_headers: Annotated[\n            Optional[bool],\n            Field(description=\"Fill missing browser headers and use a Google referer if none was supplied.\"),\n        ] = True,\n    ) -> ResponseModel:\n        \"\"\"Make an HTTP request without JavaScript. Suitable for low-to-mid protection.\"\"\"\n        normalized_proxy_auth = _normalize_credentials(proxy_auth)\n        normalized_auth = _normalize_credentials(auth)\n\n        request_kwargs: Dict[str, Any] = dict(\n            auth=normalized_auth,\n            proxy=proxy,\n            http3=http3,\n            verify=verify,\n            params=params,\n            headers=headers,\n            cookies=cookies,\n            timeout=timeout,\n            retries=retries,\n            proxy_auth=normalized_proxy_auth,\n            retry_delay=retry_delay,\n            impersonate=impersonate,\n            max_redirects=max_redirects,\n            follow_redirects=follow_redirects,\n            stealthy_headers=stealthy_headers,\n        )\n        if method != \"GET\":\n            request_kwargs.update(data=data, json=json)\n\n        async with FetcherSession() as session:\n            page = await getattr(session, method.lower())(url, **request_kwargs)\n            return _translate_response(page, extraction_type, css_selector, main_content_only)\n",
+    "relatorio": "SyntaxError: expected an indented block after function definition on line 4 (linha 9)",
+    "por_sintaxe": true
+  }
+}

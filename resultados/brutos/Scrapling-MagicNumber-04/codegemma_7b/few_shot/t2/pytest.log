@@ -1,0 +1,336 @@
+[2026-12-18 22:16:44,848] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:16:45,587] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:16:45,639] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:16:45,728] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:16:45,775] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:16:45,814] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:16:45,866] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:16:45,926] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:16:45,967] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+...................................F.................................... [  6%]
+..................................................................F..... [  9%]
+....F................................................................... [ 12%]
+..F........F...F..................F.................F................... [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_ TestServerToolRegistration.test_fetch_tools_keep_single_url_session_schemas __
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestServerToolRegistration object at 0x7b730747fb00>
+
+    @pytest.mark.asyncio
+    async def test_fetch_tools_keep_single_url_session_schemas(self):
+        """Session tools keep one required URL and their current defaults."""
+        server = ScraplingMCPServer()._build_server("127.0.0.1", 8000)
+        async with Client(server) as client:
+            tools = {tool.name: tool for tool in (await client.list_tools()).tools}
+    
+        for name in ("session_make_request", "browser_fetch"):
+            props = tools[name].input_schema["properties"]
+            assert props["url"]["type"] == "string"
+            assert "urls" not in props
+            assert set(tools[name].input_schema["required"]) >= {"url", "session_id"}
+    
+        static_props = tools["session_make_request"].input_schema["properties"]
+        assert static_props["method"]["default"] == "GET"
+        assert "data" in static_props and "json" in static_props
+        assert "proxy" not in static_props and "impersonate" not in static_props, "session-level params leaked"
+        assert set(tools["open_request_session"].input_schema["properties"]) == {"session_id", "impersonate", "proxy"}
+    
+        session_props = tools["browser_fetch"].input_schema["properties"]
+>       assert session_props["timeout"]["default"] == 30000
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'timeout'
+
+ai/test_ai_mcp.py:1481: KeyError
+_ TestSessionTypeChecks.test_tool_rejects_wrong_session_before_any_action[browser_fetch-static-'stealthy'] _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestSessionTypeChecks object at 0x7c8fff6ce420>
+tool = 'browser_fetch', session_type = 'static', required = "'stealthy'"
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "tool, session_type, required",
+        [
+            ("browser_fetch", "static", "'stealthy'"),
+            ("browser_screenshot", "static", "'stealthy'"),
+            ("browser_extract", "static", "'stealthy'"),
+            ("session_make_request", "stealthy", "'static'"),
+        ],
+    )
+    async def test_tool_rejects_wrong_session_before_any_action(
+        self, tool: str, session_type: SessionType, required: str
+    ) -> None:
+        server = ScraplingMCPServer()
+        session = Mock(_is_alive=True)
+        server._sessions["test"] = _SessionEntry(session, session_type)
+        args = {"session_id": "test"}
+        if tool not in ("browser_extract", "browser_screenshot"):
+            args["url"] = "https://example.com"
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool(tool, args)
+        assert result.is_error
+        assert result.content and isinstance(result.content[0], TextContent)
+>       assert f"requires a {required} session" in result.content[0].text
+E       assert "requires a 'stealthy' session" in "Error executing tool browser_fetch: 1 validation error for browser_fetchArguments\nfetch_params\n  Field required [ty...'https://example.com'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+E        +  where "Error executing tool browser_fetch: 1 validation error for browser_fetchArguments\nfetch_params\n  Field required [ty...'https://example.com'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing" = TextContent(type='text', text="Error executing tool browser_fetch: 1 validation error for browser_fetchArguments\nfetc...type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing", annotations=None, meta=None).text
+
+ai/test_ai_mcp.py:403: AssertionError
+________________ test_shadow_option_changes_per_session_request ________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_ai_mcp.py", line 1616, in test_shadow_option_changes_per_session_request
+  |     async with Client(server) as client:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/client.py", line 480, in __aexit__
+  |     await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+  |   File "/usr/lib/python3.12/contextlib.py", line 754, in __aexit__
+  |     raise exc_details[1]
+  |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_ai_mcp.py", line 1624, in test_shadow_option_changes_per_session_request
+      |     assert not result.is_error
+      | AssertionError: assert not True
+      |  +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5...tic.dev/2.14/v/missing", annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+      +------------------------------------
+_ TestBrowserFetchForwarding.test_stealthy_browser_fetch_forwards_the_per_request_params _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestBrowserFetchForwarding object at 0x7c8fff6d5010>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c8ffc071250>
+
+    @pytest.mark.asyncio
+    async def test_stealthy_browser_fetch_forwards_the_per_request_params(self, monkeypatch):
+        """A stealthy session receives every stealthy per-request param, including explicit None values"""
+        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
+        server = ScraplingMCPServer()
+        opened = await server.browser_open()
+    
+        await server.browser_fetch(url="https://example.com/1", session_id=opened.session_id)
+    
+        forwarded = self._fetch_call(_FakeStealthySession)
+>       assert forwarded == {
+            "wait": 0,
+            "timeout": 30000,
+            "google_search": True,
+            "network_idle": False,
+            "load_dom": True,
+            "pierce_shadow": False,
+            "disable_resources": False,
+            "wait_selector": None,
+            "wait_selector_state": "attached",
+            "extra_headers": None,
+            "blocked_domains": None,
+            "solve_cloudflare": False,
+        }, forwarded
+E       AssertionError: {}
+E       assert {} == {'blocked_dom...h': True, ...}
+E         
+E         Right contains 12 more items:
+E         {'blocked_domains': None,
+E          'disable_resources': False,
+E          'extra_headers': None,
+E          'google_search': True,
+E          'load_dom': True,...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+ai/test_ai_mcp.py:831: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:16:53] INFO: Fetched (200) <GET https://example.com/1> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/1> (referer: None)
+________ TestBrowserFetchForwarding.test_supplied_values_are_forwarded _________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_ai_mcp.py", line 878, in test_supplied_values_are_forwarded
+  |     async with Client(server._build_server("127.0.0.1", 8000)) as client:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/client.py", line 480, in __aexit__
+  |     await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+  |   File "/usr/lib/python3.12/contextlib.py", line 754, in __aexit__
+  |     raise exc_details[1]
+  |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_ai_mcp.py", line 885, in test_supplied_values_are_forwarded
+      |     assert not fetched.is_error
+      | AssertionError: assert not True
+      |  +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5...tic.dev/2.14/v/missing", annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+      +------------------------------------
+_ TestModeSplitContract.test_browser_fetch_signature_matches_the_derived_fetch_keys _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestModeSplitContract object at 0x7c8fff6d6ed0>
+
+    def test_browser_fetch_signature_matches_the_derived_fetch_keys(self):
+        """browser_fetch exposes exactly the stealth per-request keys (plus url/session_id/extraction trio)"""
+        params = set(inspect.signature(ScraplingMCPServer.browser_fetch).parameters) - {
+            "self",
+            "url",
+            "session_id",
+            "extraction_type",
+            "css_selector",
+            "main_content_only",
+        }
+>       assert params == set(_STEALTH_FETCH_KEYS), (
+            f"browser_fetch params drifted from _STEALTH_FETCH_KEYS: {params ^ set(_STEALTH_FETCH_KEYS)}"
+        )
+E       AssertionError: browser_fetch params drifted from _STEALTH_FETCH_KEYS: {'solve_cloudflare', 'timeout', 'extra_headers', 'pierce_shadow', 'load_dom', 'disable_resources', 'fetch_params', 'wait_selector', 'google_search', 'blocked_domains', 'wait_selector_state', 'network_idle', 'wait'}
+E       assert {'fetch_params'} == {'blocked_dom...rk_idle', ...}
+E         
+E         Extra items in the left set:
+E         'fetch_params'
+E         Extra items in the right set:
+E         'solve_cloudflare'
+E         'timeout'
+E         'extra_headers'...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+ai/test_ai_mcp.py:913: AssertionError
+__ TestRemoteBrowserSessions.test_remote_session_lifecycle_through_mcp[True] ___
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_ai_mcp.py", line 1000, in test_remote_session_lifecycle_through_mcp
+  |     async with Client(server._build_server("127.0.0.1", 8000)) as client:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/client.py", line 480, in __aexit__
+  |     await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+  |   File "/usr/lib/python3.12/contextlib.py", line 754, in __aexit__
+  |     raise exc_details[1]
+  |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_ai_mcp.py", line 1042, in test_remote_session_lifecycle_through_mcp
+      |     assert not fetched.is_error
+      | AssertionError: assert not True
+      |  +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5...tic.dev/2.14/v/missing", annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+      +------------------------------------
+__ TestRemoteBrowserSessions.test_remote_session_lifecycle_through_mcp[False] __
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_ai_mcp.py", line 1000, in test_remote_session_lifecycle_through_mcp
+  |     async with Client(server._build_server("127.0.0.1", 8000)) as client:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/client.py", line 480, in __aexit__
+  |     await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+  |   File "/usr/lib/python3.12/contextlib.py", line 754, in __aexit__
+  |     raise exc_details[1]
+  |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_ai_mcp.py", line 1042, in test_remote_session_lifecycle_through_mcp
+      |     assert not fetched.is_error
+      | AssertionError: assert not True
+      |  +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5...tic.dev/2.14/v/missing", annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+      +------------------------------------
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-MagicNumber-04/codegemma_7b/few_shot/t2/junit.xml -
+=========================== short test summary info ============================
+FAILED ai/test_ai_mcp.py::TestServerToolRegistration::test_fetch_tools_keep_single_url_session_schemas
+FAILED ai/test_ai_mcp.py::TestSessionTypeChecks::test_tool_rejects_wrong_session_before_any_action[browser_fetch-static-'stealthy']
+FAILED ai/test_ai_mcp.py::test_shadow_option_changes_per_session_request - As...
+FAILED ai/test_ai_mcp.py::TestBrowserFetchForwarding::test_stealthy_browser_fetch_forwards_the_per_request_params
+FAILED ai/test_ai_mcp.py::TestBrowserFetchForwarding::test_supplied_values_are_forwarded
+FAILED ai/test_ai_mcp.py::TestModeSplitContract::test_browser_fetch_signature_matches_the_derived_fetch_keys
+FAILED ai/test_ai_mcp.py::TestRemoteBrowserSessions::test_remote_session_lifecycle_through_mcp[True]
+FAILED ai/test_ai_mcp.py::TestRemoteBrowserSessions::test_remote_session_lifecycle_through_mcp[False]
+======================= 8 failed, 2239 passed in 16.83s ========================

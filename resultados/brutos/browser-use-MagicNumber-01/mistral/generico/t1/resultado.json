@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-01",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "456880df42263fd3",
+  "tokens_entrada": 781,
+  "tokens_saida": 576,
+  "total_duration": 10675139645,
+  "load_duration": 715825,
+  "prompt_eval_duration": 621397000,
+  "eval_duration": 9942035000,
+  "tempo_parede_s": 10.679,
+  "estado_proxima": {
+    "codigo": "from re import search, compile as re_compile\nfrom typing import Any, Optional\nimport json\nfrom pathlib import Path\nimport logging\n\nLINK, FILE = map(re_compile, ['<http[^>]+>', '<file:[^>]+>'])\n\ndef check_delivery(ctx: RunContext[Session], value: Any) -> None:\n    s = ctx.deps\n    text = as_text(value)\n\n    if s.checked_delivery:\n        return\n\n    problem: Optional[(str, str)] = None\n\n    if not search(r'[^\\W_]', text) or (not isinstance(value, str) and not json.loads(text)):\n        problem = ('The result {} is a placeholder, not the answer.'.format(text[:20]), 'delivery_placeholder')\n    elif missing_files(text):\n        problem = ('These linked files do not exist in the workspace: {}.\\n{}'.format(', '.join(missing_files(text)[:10]), missing_files(text)[10:]), 'delivery_missing_files')\n\n    if problem:\n        what, cause = problem\n        if ctx.run_step > s.max_steps:\n            logging.warning(printable(f'Delivered as it is on the last request: {redact(what, s.repl.secrets)}'))\n        else:\n            s.checked_delivery = True\n            s.rec.retry(cause)\n            raise ModelRetry(f'{what} Deliver the actual result: finish_from_repl with the existing records, or finish with the full answer inline. Do not repeat browser actions.')\n\ndef missing_files(text: str) -> tuple[list[str], str]:\n    links = list(set(LINK.findall(text) + FILE.findall(text)))\n    missing = [link for link in links if not link.startswith(('http://', 'https://', '#', '//')) and not (s.repl.workspace / link.split('#')[0]).exists() for s in (s.repl.workspace, s.repl.workspace / 'downloads')]\n    return missing, '\\n'.join(missing)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

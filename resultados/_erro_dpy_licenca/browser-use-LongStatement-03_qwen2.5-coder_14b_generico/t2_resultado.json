@@ -1,0 +1,30 @@
+{
+  "case_id": "browser-use-LongStatement-03",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "erro_dpy",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "TrialExcedido('DPy trial recusou /mnt/c/Users/Bernardo/tcc_dpy/espelho/browser-use')",
+  "arquivo_valido": true,
+  "hash_prompt": "0a4a0e174c6a9e86",
+  "tokens_entrada": 428,
+  "tokens_saida": 261,
+  "total_duration": 17007751080,
+  "load_duration": 632880,
+  "prompt_eval_duration": 805048000,
+  "eval_duration": 16139719000,
+  "tempo_parede_s": 17.01,
+  "estado_proxima": {
+    "codigo": "\tdef run_sync(self, max_steps: int = 100, timeout: float = 1700, **kwargs: Any) -> AgentHistoryList:\n\t\t\"\"\"run() without async. One event loop serves every run_sync() while the REPL lives (Browser(keep_alive=True)),\n\t\tbecause the REPL worker's pipes belong to the loop that started it; close_sync() ends it.\"\"\"\n\t\tif kwargs:\n\t\t\traise _unsupported(kwargs, 'Agent.run_sync')\n\t\ttry:\n\t\t\tasyncio.get_running_loop()\n\t\texcept RuntimeError:\n\t\t\tpass  # no loop running here: run_sync() is the right call\n\t\telse:\n\t\t\traise RuntimeError(\n\t\t\t\t'run_sync() cannot run inside a running event loop (async code, Jupyter): use `await agent.run()` there.'\n\t\t\t)\n\t\tself._runner = self._runner or asyncio.Runner()\n\t\tself._sync = True\n\t\ttry:\n\t\t\treturn self._runner.run(self.run(max_steps=max_steps, timeout=timeout))\n\t\tfinally:\n\t\t\tself._sync = False\n\t\t\tif self._repl is None:\n\t\t\t\tself._runner.close()\n\t\t\t\tself._runner = None\n",
+    "relatorio": null
+  }
+}

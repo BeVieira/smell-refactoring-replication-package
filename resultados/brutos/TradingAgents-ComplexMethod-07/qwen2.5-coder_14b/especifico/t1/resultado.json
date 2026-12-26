@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-07",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d0d73c2497ea2dda",
+  "tokens_entrada": 750,
+  "tokens_saida": 554,
+  "total_duration": 47234918049,
+  "load_duration": 738925,
+  "prompt_eval_duration": 1154031000,
+  "eval_duration": 45857165000,
+  "tempo_parede_s": 47.238,
+  "estado_proxima": {
+    "codigo": "def summarize(source: BacktestResult | str | Path) -> BacktestSummary:\n    \"\"\"Score the settled decisions of a backtest, or of a memory log at a path, by rating.\"\"\"\n    path = get_path(source)\n    entries = load_entries(path)\n    resolved = filter_resolved_entries(entries)\n    by_rating = calculate_rating_scores(resolved)\n    unscored = count_unscored_entries(entries)\n    windows = get_windows(resolved)\n    return BacktestSummary(\n        resolved=len(resolved),\n        pending=len(entries) - len(resolved) - unscored,\n        by_rating=by_rating,\n        unscored=unscored,\n        holding=\", \".join(sorted(windows)) or \"the configured window\"\n    )\n\ndef get_path(source: BacktestResult | str | Path) -> Path:\n    if isinstance(source, BacktestResult):\n        path = source.log_path\n    elif Path(source).is_file():\n        path = Path(source)\n    else:\n        raise FileNotFoundError(f\"no memory log at {source}\")\n    return path\n\ndef load_entries(path: Path) -> list[dict]:\n    return TradingMemoryLog({\"memory_log_path\": str(path)}).load_entries()\n\ndef filter_resolved_entries(entries: list[dict]) -> list[tuple[dict, float]]:\n    resolved = [(e, _alpha(e)) for e in entries\n                if not e[\"pending\"] and e[\"rating\"] != RATING_REVIEW]\n    return [(e, a) for e, a in resolved if a is not None]\n\ndef calculate_rating_scores(resolved: list[tuple[dict, float]]) -> dict[str, RatingScore]:\n    by_rating = {}\n    for rating in dict.fromkeys(e[\"rating\"] for e, _ in resolved):\n        alphas = [a for e, a in resolved if e[\"rating\"] == rating]\n        direction = _DIRECTION.get(rating, 0)\n        by_rating[rating] = RatingScore(\n            count=len(alphas),\n            hit_rate=(sum(a * direction > 0 for a in alphas) / len(alphas)) if direction else None,\n            mean_alpha=sum(alphas) / len(alphas),\n        )\n    return by_rating\n\ndef count_unscored_entries(entries: list[dict]) -> int:\n    return sum(1 for e in entries if e[\"rating\"] == RATING_REVIEW)\n\ndef get_windows(resolved: list[tuple[dict, float]]) -> set[str]:\n    return {f\"{e['holding'][:-1]} trading days\" for e, _ in resolved\n            if (e.get(\"holding\") or \"\").endswith(\"d\")}\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

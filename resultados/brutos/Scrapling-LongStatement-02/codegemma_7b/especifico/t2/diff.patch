@@ -1,0 +1,14 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -607,8 +607,9 @@
+         Return JSON-compatible values; null/undefined become null. Script effects are not undone on failure.
+         Cancellation stops waiting, but may not stop the script."""
+         with self._browser_page(session_id) as (_, page):
+-            return dumps(
+-                await page.evaluate(expression, arg=arg, isolated_context=isolated_context),
++            result = await page.evaluate(expression, arg=arg, isolated_context=isolated_context)
++            return json.dumps(
++                result,
+                 ensure_ascii=False,
+                 allow_nan=False,
+                 separators=(",", ":"),

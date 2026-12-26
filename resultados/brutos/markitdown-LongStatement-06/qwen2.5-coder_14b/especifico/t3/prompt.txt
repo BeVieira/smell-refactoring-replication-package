@@ -1,0 +1,40 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 56)
+- Finding: A line with 405 chars in _get_omath_tag_replacement exceeds the maximum length of 120 characters.
+- LOC: 8
+- CC: 1
+- PC: 2
+
+Code:
+```python
+def _get_omath_tag_replacement(tag: Tag, block: bool = False) -> Tag:
+    """
+    Creates a replacement tag for an OMML (Office Math Markup Language) element.
+
+    Args:
+        tag (Tag): A BeautifulSoup Tag object representing the "oMath" element.
+        block (bool, optional): If True, the LaTeX will be wrapped in double dollar signs for block mode. Defaults to False.
+
+    Returns:
+        Tag: A BeautifulSoup Tag object representing the replacement element.
+    """
+    latex_content = _convert_omath_to_latex(tag)
+    t_tag = _create_t_tag(latex_content, block)
+    r_tag = Tag(name="w:r")
+    r_tag.append(t_tag)
+    return r_tag
+
+def _create_t_tag(latex_content: str, block: bool) -> Tag:
+    t_tag = Tag(name="w:t")
+    t_tag.string = f"$${latex_content}$$" if block else f"${latex_content}$"
+    return t_tag
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

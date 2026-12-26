@@ -1,0 +1,74 @@
+--- a/scrapling/engines/_browsers/_base.py
++++ b/scrapling/engines/_browsers/_base.py
+@@ -486,36 +486,35 @@
+                     page_info.mark_ready()
+ 
+ 
++from typing import Dict, Type, Tuple
++
+ class BaseSessionMixin:
+-    _config: "PlaywrightConfig | StealthConfig"
+-
+-    @overload
+-    def __validate_routine__(self, params: Dict, model: type[StealthConfig]) -> StealthConfig: ...
+-
+-    @overload
+-    def __validate_routine__(self, params: Dict, model: type[PlaywrightConfig]) -> PlaywrightConfig: ...
+-
+-    def __validate_routine__(
+-        self, params: Dict, model: type[PlaywrightConfig] | type[StealthConfig]
+-    ) -> PlaywrightConfig | StealthConfig:
+-        # Dark color scheme bypasses the 'prefersLightColor' check in creepjs
+-        self._context_options: Dict[str, Any] = {"color_scheme": "dark", "device_scale_factor": 2}
+-        self._browser_options: Dict[str, Any] = {
++    def __init__(self, config: PlaywrightConfig | StealthConfig):
++        self._config = config
++        self._context_options = {"color_scheme": "dark", "device_scale_factor": 2}
++        self._browser_options = {
+             "args": DEFAULT_ARGS,
+             "ignore_default_args": HARMFUL_ARGS,
+         }
+-        if "__max_pages" in params:
+-            params["max_pages"] = params.pop("__max_pages")
++        self._default_useragent = __default_useragent__
++        self._useragent = self._config.useragent if self._config.useragent else self._default_useragent
++
++    def _get_default_useragent(self) -> str:
++        return self._default_useragent if self._config.real_chrome else self._default_useragent
++
++    def __validate_routine__(
++        self, params: Dict, model: Type[PlaywrightConfig] | Type[StealthConfig]
++    ) -> PlaywrightConfig | StealthConfig:
++        # Dark color scheme bypasses the 'prefersLightColor' check in creepjs
++        self._headers_keys = (
++            {header.lower() for header in self._config.extra_headers.keys()} if self._config.extra_headers else set()
++        )
+ 
+         config = validate(params, model=model)
+-        self._headers_keys = (
+-            {header.lower() for header in config.extra_headers.keys()} if config.extra_headers else set()
+-        )
+-
+         return config
+ 
+     def __generate_context_options__(self) -> None:
+-        config: PlaywrightConfig | StealthConfig = self._config
++        config = self._config
+         self._context_options.update(
+             {
+                 "proxy": config.proxy,
+@@ -523,13 +522,10 @@
+                 "extra_http_headers": config.extra_headers,
+             }
+         )
+-        # The default useragent in the headful is always correct now in the current versions of Playwright
+         if config.useragent:
+             self._context_options["user_agent"] = config.useragent
+         elif not config.useragent and config.headless:
+-            self._context_options["user_agent"] = (
+-                __default_chrome_useragent__ if config.real_chrome else __default_useragent__
+-            )
++            self._context_options["user_agent"] = self._get_default_useragent()
+ 
+         if config.additional_args:
+             self._context_options.update(config.additional_args)

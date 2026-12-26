@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-05",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f9159a1958e343ac",
+  "tokens_entrada": 478,
+  "tokens_saida": 599,
+  "total_duration": 10156984274,
+  "load_duration": 874592,
+  "prompt_eval_duration": 343013000,
+  "eval_duration": 9682197000,
+  "tempo_parede_s": 10.161,
+  "estado_proxima": {
+    "codigo": "from typing import Annotated, Optional\nfrom exceptions import VendorUnavailableError, NoMarketDataError\nfrom functools import wraps\n\nclass Tool:\n    def __init__(self, vendor):\n        self.vendor = vendor\n\n    def __call__(self, func):\n        @wraps(func)\n        def wrapper(*args, **kwargs):\n            try:\n                return func(*args, **kwargs)\n            except VendorUnavailableError as exc:\n                return self.vendor_unavailable(\"get_verified_market_snapshot\", exc)\n            except NoMarketDataError as exc:\n                return self.no_data_available(exc)\n        return wrapper\n\ndef as_of(date: str, trade_date: Optional[str] = \"\"):\n    return trade_date or date\n\n@Tool(vendor=\"market_data_api\")\ndef get_verified_market_snapshot(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    curr_date: Annotated[str, \"the current trading date, YYYY-mm-dd\"],\n    look_back_days: Annotated[\n        int, \"number of recent trading rows to include for sanity-checking\"\n    ] = 30,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    return build_verified_market_snapshot(symbol, as_of(curr_date, trade_date), look_back_days)\n\ndef build_verified_market_snapshot(symbol: str, as_of_date: str, look_back_days: int) -> str:\n    # Your implementation here\n    pass\n\ndef vendor_unavailable(function_name: str, exception: VendorUnavailableError) -> str:\n    return f\"{function_name} failed due to vendor unavailability: {exception}\"\n\ndef no_data_available(exception: NoMarketDataError) -> str:\n    return f\"No market data available for {exception}\"\n",
+    "relatorio": "Smell: Magic number (line 100)\n- Finding: Magic number 30 used in get_verified_market_snapshot.\n- LOC: 2\n- CC: 1\n- PC: 4"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-10",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: expected an indented block after function definition on line 22 (linha 25)",
+  "arquivo_valido": false,
+  "hash_prompt": "4da0aefa252f6c0e",
+  "tokens_entrada": 641,
+  "tokens_saida": 833,
+  "total_duration": 15255882405,
+  "load_duration": 833892,
+  "prompt_eval_duration": 522485000,
+  "eval_duration": 14639457000,
+  "tempo_parede_s": 15.259,
+  "estado_proxima": {
+    "codigo": "def main(argv: list[str] | None = None) -> int:\n\targs = _build_parser().parse_args(argv)\n\ttry:\n\t\texpected = _to_browser_use_skill(_read_source(args.source))\n\texcept HarnessMismatch as exc:\n\t\tprint(exc, file=sys.stderr)\n\t\treturn 2\n\tpackage_copy = DEFAULT_PACKAGE_OUTPUT_PATH\n\tif not (ROOT / 'browser_use').is_dir():  # tests run against an installed wheel: check the copy it ships\n\t\tpackage_copy = Path(str(importlib.resources.files('browser_use').joinpath('skills/browser-use/SKILL.md')))\n\toutput_paths = args.output or [DEFAULT_REPO_OUTPUT_PATH, package_copy]\n\n\tif args.check:\n\t\tstale = False\n\t\tfor output_path in output_paths:\n\t\t\tactual = output_path.read_text(encoding='utf-8') if output_path.exists() else ''\n\t\t\tif actual == expected:\n\t\t\t\tcontinue\n\t\t\tstale = True\n\t\t\tdiff = ''.join(\n\t\t\t\tdifflib.unified_diff(\n\t\t\t\t\tactual.splitlines(keepends=True),\n\t\t\t\t\texpected.splitlines(keepends=True),\n\t\t\t\t\tfromfile=str(output_path),\n\t\t\t\t\ttofile=f'{output_path} (expected)',\n\t\t\t\t)\n\t\t\t)\n\t\t\tprint(diff, file=sys.stderr)\n\t\treturn 1 if stale else 0\n\n\tfor output_path in output_paths:\n\t\toutput_path.parent.mkdir(parents=True, exist_ok=True)\n\t\toutput_path.write_text(expected, encoding='utf-8')\n\t\tprint(f'Synced {output_path} from {args.source or \"the pinned browser-harness\"}')\n\treturn 0\n",
+    "relatorio": "SyntaxError: expected an indented block after function definition on line 22 (linha 25)",
+    "por_sintaxe": true
+  }
+}

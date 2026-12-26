@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "cae8fa36af316136",
+  "tokens_entrada": 530,
+  "tokens_saida": 295,
+  "total_duration": 7003869463,
+  "load_duration": 685300,
+  "prompt_eval_duration": 489470000,
+  "eval_duration": 6154269000,
+  "tempo_parede_s": 7.007,
+  "estado_proxima": {
+    "codigo": "from browser_harness import admin, daemon\n\ndef require_debug_port() -> None:\n    \"\"\"Checks if remote debugging is enabled and raises an error if not.\"\"\"\n    if not admin._is_local_chrome_mode():\n        return\n\n    if daemon._devtools_port_live(daemon.PROFILES) and _left_over(daemon.PROFILES):\n        raise RuntimeError(\n            'remote-debugging-setup: left-over DevToolsActivePort detected. Please delete it and run again.'\n        )\n\n    if live_debug_dirs():\n        return\n\n    if not has_display():\n        raise RuntimeError(\n            'remote-debugging-setup: no browser has remote debugging on and no display is available.'\n        )\n\n    if not daemon.supported_browser_running() and admin._launch_browser():\n        deadline = time.monotonic() + daemon.TOGGLE_BOOT_GRACE if daemon.remote_debugging_toggle_profiles() else 3\n        while time.monotonic() < deadline:\n            if live_debug_dirs():\n                return\n            time.sleep(0.3)\n\n    admin._open_chrome_inspect_once()\n\n    raise RuntimeError(\n        'remote-debugging-setup: no browser has remote debugging on. Please enable it in Chrome and run again.'\n    )\n",
+    "relatorio": "Smell: Magic number (line 125)\n- Finding: Magic number 3 used in require_debug_port.\n- LOC: 23\n- CC: 8\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

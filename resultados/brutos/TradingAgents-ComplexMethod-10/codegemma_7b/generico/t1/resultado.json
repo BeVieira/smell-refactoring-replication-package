@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-10",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b10230f9a83d9bbd",
+  "tokens_entrada": 698,
+  "tokens_saida": 591,
+  "total_duration": 13338218350,
+  "load_duration": 774217,
+  "prompt_eval_duration": 598087000,
+  "eval_duration": 12361137000,
+  "tempo_parede_s": 13.344,
+  "estado_proxima": {
+    "codigo": "from datetime import datetime\n\ndef _header(ticker: str, final_state: dict, settings: dict | None) -> str:\n    \"\"\"Generates the report header.\"\"\"\n    lines = [\n        f\"# Trading Analysis Report: {ticker}\",\n        f\"- Analysis date: {final_state.get('trade_date') or '?'}\",\n        f\"- Rating: {run_rating(final_state) or '?'}\",\n        f\"- Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\",\n    ]\n\n    if settings:\n        lines.extend(\n            [\n                f\"- TradingAgents {settings.get('version', '?')}: {models(settings)}\",\n                f\"- Analysts: {analysts(settings)}, \"\n                f\"research debate rounds {settings.get('max_debate_rounds', '?')}, \"\n                f\"risk debate rounds {settings.get('max_risk_discuss_rounds', '?')}\",\n                f\"- Data vendors: {vendors(settings)}\",\n            ]\n        )\n\n    if final_state.get(\"memory_note\"):\n        lines.append(f\"- Memory log: {final_state['memory_note']}\")\n\n    return \"\\n\".join(lines) + \"\\n\\n\"\n\ndef models(settings: dict) -> str:\n    \"\"\"Returns the models used for analysis.\"\"\"\n    deep_provider = settings.get(\"deep_think_provider\") or settings.get(\"llm_provider\", \"?\")\n    quick_provider = settings.get(\"quick_think_provider\") or settings.get(\"llm_provider\", \"?\")\n\n    if deep_provider == quick_provider:\n        return f\"{deep_provider}, deep {settings.get('deep_think_llm', '?')}, quick {settings.get('quick_think_llm', '?')}\"\n    else:\n        return (\n            f\"deep {deep_provider} {settings.get('deep_think_llm', '?')}, \"\n            f\"quick {quick_provider} {settings.get('quick_think_llm', '?')}\"\n        )\n\ndef analysts(settings: dict) -> str:\n    \"\"\"Returns the analyst names.\"\"\"\n    return \", \".join(analyst_names(settings.get(\"analysts\")))\n\ndef vendors(settings: dict) -> str:\n    \"\"\"Returns the data and tool vendors.\"\"\"\n    vendors = {**(settings.get(\"data_vendors\") or {}), **(settings.get(\"tool_vendors\") or {})}\n    return \", \".join(f\"{k} {v}\" for k, v in vendors.items())\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

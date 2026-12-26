@@ -1,0 +1,24 @@
+ Here's the refactored version of the function:
+
+```python
+from functools import wraps
+
+def format_tokens(n):
+    def formatter(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            formatted = func(*args, **kwargs)
+            if isinstance(formatted, str):
+                if n >= 1000:
+                    return f"{float(formatted[:-1])/1000:.1f}k{formatted[-1]}"
+                return formatted
+            return formatted
+        return wrapper
+    return formatter
+
+@format_tokens(1000)
+def format_number(n):
+    return str(n)
+```
+
+In this refactored version, I've created a decorator `format_tokens` that can be applied to any function that returns a string. The decorator checks if the number in the returned string is greater than or equal to 1000 and formats it accordingly. The original `format_tokens` function is replaced with the decorator, and the new formatted version of the number is returned when the decorated function `format_number` is called.

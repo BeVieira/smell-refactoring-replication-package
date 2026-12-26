@@ -1,0 +1,126 @@
+--- a/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
++++ b/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
+@@ -144,64 +144,72 @@
+     return str(soup).encode()
+ 
+ 
+-def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:
+-    """
+-    Fix ZIP files where local file header filenames differ in casing
+-    from the central directory filenames.
+-
+-    Some document generators (e.g. certain Microsoft Word versions,
+-    legal document systems) produce .docx/.pptx files where the central
+-    directory records one casing (e.g. 'customXml/item2.xml') but
+-    the local file headers record another (e.g. 'customXML/item2.xml').
+-    Python's zipfile module raises BadZipFile when reading such files.
+-
+-    This function patches local file header filenames to match the
+-    central directory, which is the authoritative source used by
+-    zipfile.ZipFile.
+-    """
+-    input_docx.seek(0)
+-    raw = bytearray(input_docx.read())
+-
+-    # Read the central directory to get authoritative filenames
+-    try:
+-        with zipfile.ZipFile(BytesIO(raw), "r") as zf:
+-            cd_entries = {
+-                zi.header_offset: (zi.orig_filename, zi.flag_bits)
+-                for zi in zf.infolist()
+-            }
+-    except zipfile.BadZipFile:
+-        # Can't even read central directory — return as-is, let it fail later
+-        input_docx.seek(0)
+-        return input_docx
+-
+-    patched = False
+-    for offset, (cd_name, flag_bits) in cd_entries.items():
+-        # Verify local file header signature
+-        if offset + 30 > len(raw) or raw[offset : offset + 4] != b"PK\x03\x04":
+-            continue
+-
+-        local_fname_len = struct.unpack_from("<H", raw, offset + 26)[0]
+-        if offset + 30 + local_fname_len > len(raw):
+-            continue
+-
+-        local_name = bytes(raw[offset + 30 : offset + 30 + local_fname_len])
+-        # ZIP filenames are cp437 unless flag bit 11 marks them as UTF-8, which is
+-        # how zipfile decoded orig_filename in the first place.
+-        central_name = cd_name.encode("utf-8" if flag_bits & 0x800 else "cp437")
+-
+-        # Only patch if lengths match but content differs (casing mismatch)
++from zipfile import ZipFile, BadZipFile
++from io import BytesIO
++import struct
++from functools import reduce
++
++class ZipFilenameCasingFix:
++    def __init__(self):
++        self.get_cd_entries = self._get_cd_entries
++        self.is_zip_header = self._is_zip_header
++        self.get_local_filename_len = self._get_local_filename_len
++        self.get_local_filename = self._get_local_filename
++        self.get_local_filename_encoding = self._get_local_filename_encoding
++        self.patch_filename = self._patch_filename
++
++    def _get_cd_entries(self, raw: bytes) -> dict[int, tuple[str, int]]:
++        return {
++            zi.header_offset: (zi.orig_filename, zi.flag_bits)
++            for zi in ZipFile(BytesIO(raw), "r").infolist()
++        }
++
++    def _is_zip_header(self, raw: bytes, offset: int) -> bool:
++        return offset + 30 <= len(raw) and raw[offset : offset + 4] == b"PK\x03\x04"
++
++    def _get_local_filename_len(self, raw: bytes, offset: int) -> int:
++        return struct.unpack_from("<H", raw, offset + 26)[0]
++
++    def _get_local_filename(self, raw: bytes, offset: int) -> bytes:
++        return raw[offset + 30 : offset + 30 + self._get_local_filename_len(raw, offset)]
++
++    def _get_local_filename_encoding(self, flag_bits: int) -> str:
++        return "utf-8" if flag_bits & 0x800 else "cp437"
++
++    def _patch_filename(self, raw: bytes, offset: int, central_name: bytes) -> bytes:
++        local_name = self._get_local_filename(raw, offset)
+         if (
+             local_name != central_name
+             and len(local_name) == len(central_name)
+             and local_name.lower() == central_name.lower()
+         ):
+-            raw[offset + 30 : offset + 30 + local_fname_len] = central_name
++            return raw[:offset] + central_name + raw[offset + len(local_name):]
++        return raw
++
++    def fix_zip_filename_casing(self, input_docx: BinaryIO) -> BinaryIO:
++        input_docx.seek(0)
++        raw = bytearray(input_docx.read())
++
++        cd_entries = self.get_cd_entries(raw)
++        patched = False
++        for offset in sorted(cd_entries.keys()):
++            if not self.is_zip_header(raw, offset):
++                continue
++
++            local_fname_len = self._get_local_filename_len(raw, offset)
++            if offset + 30 + local_fname_len > len(raw):
++                continue
++
++            local_name = self._get_local_filename(raw, offset)
++            central_name = cd_entries[offset][0].encode(self._get_local_filename_encoding(cd_entries[offset][1]))
++
++            raw = self._patch_filename(raw, offset, central_name)
+             patched = True
+ 
+-    if patched:
+-        return BytesIO(bytes(raw))
+-    input_docx.seek(0)
+-    return input_docx
++        if patched:
++            return BytesIO(bytes(raw))
++        input_docx.seek(0)
++        return input_docx
+ 
+ 
+ def _pre_process_styles(content: bytes) -> bytes:

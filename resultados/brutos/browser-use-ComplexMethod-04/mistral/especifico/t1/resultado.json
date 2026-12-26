@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-04",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Empty catch block:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "94a3bbba48d3127f",
+  "tokens_entrada": 1350,
+  "tokens_saida": 859,
+  "total_duration": 16925493444,
+  "load_duration": 871934,
+  "prompt_eval_duration": 1000667000,
+  "eval_duration": 15854768000,
+  "tempo_parede_s": 16.93,
+  "estado_proxima": {
+    "codigo": "\tdef _build(self) -> None:\n\t    model, settings = resolve_model(self.llm)\n\t    self._model = model\n\t    self._model_name = getattr(model, 'model_name', str(model))\n\t    system = getattr(model, 'system', None)\n\t    base_url = str(getattr(model, 'base_url', ''))\n\n\t    def _get_system():\n\t        if system == 'openai' and base_url and urlparse(base_url).hostname != 'api.openai.com':\n\t            try:\n\t                return calc_price(RequestUsage(), model_ref=self._model_name, provider_api_url=base_url).provider.id\n\t            except Exception:\n\t                return None\n\t        return system\n\n\t    system = _get_system()\n\t    self._model_ref = f'{system}:{self._model_name}' if system and ':' not in self._model_name else self._model_name\n\t    self._gateway = gateway_llm(model)\n\n\t    def _has_gateway_cost():\n\t        return bool(self._gateway)\n\n\t    if _has_gateway_cost():\n\t        self._model_ref = f'browser-use:{self._model_name}'\n\n\t    self._provider = getattr(self.llm, 'provider', None) or getattr(model, 'system', '')\n\t    self._search = self._web_search()\n\n\t    def _supports_reasoning():\n\t        return reasoning_supported(model)\n\n\t    if self.reasoning is not None and not _supports_reasoning():\n\t        logger.warning(\n\t            f'reasoning={self.reasoning!r} is ignored: {self._model_name} gets no reasoning setting. For an '\n\t            'OpenAI-compatible server pass ChatOpenAI(..., reasoning_effort=...) instead.'\n\t        )\n\n\t    alias = bool(_has_gateway_cost() and self._gateway.model.startswith('bu-'))\n\n\t    def _build_agent():\n\t        return build_agent(\n\t            model,\n\t            output_type=self.output_model_schema,\n\t            reasoning_effort=self.reasoning or (None if alias else 'medium'),\n\t            instructions='\\n'.join(\n\t                filter(\n\t                    None,\n\t                    [\n\t                        f'{CLOUD_PROMPT} {CAPTCHA_PROMPT if self.browser.captcha_solver else NO_CAPTCHA_PROMPT}'\n\t                        if self.browser.use_cloud\n\t                        else LOCAL_PROMPT\n\t                        if self._launched()\n\t                        else '',\n\t                        SEARCH_PROMPT if self._search else '',  # off: the default prompt stays byte-identical\n\t                        self.browser.domains.prompt(\n\t                            browser_blocks=not self.browser._attached()\n\t                        ),  # '' without restrictions: the default prompt stays byte-identical\n\t                        redact(self.extend_system_message, self.sensitive_data),\n\t                    ],\n\t                )\n\t            ),\n\t            max_context_chars=self.max_context_chars,\n\t            mode=self.mode,\n\t            tools=self.tools.functions if self.tools else (),\n\t            model_settings=settings,\n\t        )\n\n\t    self._agent = _build_agent()\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

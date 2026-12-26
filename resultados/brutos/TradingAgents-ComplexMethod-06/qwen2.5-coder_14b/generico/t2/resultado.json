@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-06",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "Broken modularization:1;Multifaceted abstraction:1",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "bd574040ab4d62bd",
+  "tokens_entrada": 1054,
+  "tokens_saida": 837,
+  "total_duration": 50788500377,
+  "load_duration": 761108,
+  "prompt_eval_duration": 1662569000,
+  "eval_duration": 48886584000,
+  "tempo_parede_s": 50.792,
+  "estado_proxima": {
+    "codigo": "from typing import Callable, List, Dict, Optional, Tuple\nfrom pathlib import Path\nfrom collections import defaultdict\n\ndef safe_ticker_component(run_id: str) -> str:\n    # Implement the logic to validate and sanitize the run_id\n    pass\n\ndef _new_run(runs: Path) -> str:\n    # Implement the logic to generate a new run ID\n    pass\n\nclass BacktestResult:\n    def __init__(self, run_id: str, log_path: Path):\n        self.run_id = run_id\n        self.log_path = log_path\n        self.cells_run = 0\n        self.failures = []\n        self.settlement_failures = []\n        self.skipped = 0\n\nclass TradingAgentsGraph:\n    def __init__(self, selected_analysts: Tuple[str, ...], config: Dict):\n        self.selected_analysts = selected_analysts\n        self.config = config\n        self.memory_log = MemoryLog(config[\"memory_log_path\"])\n\n    def propagate(self, ticker: str, date: str, asset_type: str, portfolio=None):\n        # Implement the logic to propagate\n        pass\n\n    def settle_pending(self, ticker: str):\n        # Implement the logic to settle pending\n        pass\n\nclass MemoryLog:\n    def __init__(self, log_path: str):\n        self.log_path = log_path\n\n    def load_entries(self):\n        # Implement the logic to load entries\n        pass\n\ndef run_backtest(\n    tickers: List[str],\n    dates: List[str],\n    config: Dict,\n    asset_type: str = \"stock\",\n    portfolio=None,\n    selected_analysts=(\"market\", \"social\", \"news\", \"fundamentals\"),\n    run_id: Optional[str] = None,\n    progress: Optional[Callable[[int, int, str, str], None]] = None,\n) -> BacktestResult:\n    runs = Path(config[\"results_dir\"]) / \"backtest\"\n    if run_id:\n        run_id = safe_ticker_component(run_id)\n        (runs / run_id).mkdir(parents=True, exist_ok=True)\n    else:\n        run_id = _new_run(runs)\n    run_dir = runs / run_id\n    run_config = {**config, \"results_dir\": str(run_dir), \"memory_log_path\": str(run_dir / \"trading_memory.md\")}\n\n    graph = TradingAgentsGraph(selected_analysts, config=run_config)\n    result = BacktestResult(run_id=run_id, log_path=Path(run_config[\"memory_log_path\"]))\n    done = {(e[\"ticker\"], e[\"date\"]) for e in graph.memory_log.load_entries()}\n\n    tickers, dates = list(dict.fromkeys(tickers)), list(dict.fromkeys(dates))\n    cells = [(ticker, date) for ticker in tickers for date in dates]\n    todo = [cell for cell in cells if cell not in done]\n    result.skipped = len(cells) - len(todo)\n\n    def process_cells():\n        for index, (ticker, date) in enumerate(todo, 1):\n            if progress:\n                progress(index, len(todo), ticker, date)\n            try:\n                graph.propagate(ticker, date, asset_type, portfolio=portfolio)\n                result.cells_run += 1\n            except Exception as exc:\n                logger.warning(\"Backtest cell %s %s failed: %s\", ticker, date, exc)\n                result.failures.append((ticker, date, str(exc)))\n\n    def process_settlement():\n        for ticker in tickers:\n            try:\n                settlement = graph.settle_pending(ticker)\n                result.settlement_failures.extend(\n                    (failed_ticker, f\"{date}: {reason}\")\n                    for failed_ticker, date, reason in settlement.failed\n                )\n            except Exception as exc:\n                logger.warning(\"Settling %s failed: %s\", ticker, exc)\n                result.settlement_failures.append((ticker, str(exc)))\n\n    process_cells()\n    process_settlement()\n    return result\n",
+    "relatorio": "Smell: Complex method (line 186)\n- Finding: Method 'run_backtest' has a cyclomatic complexity of 7, exceeding the max of 6.\n- LOC: 40\n- CC: 7\n- PC: 8"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

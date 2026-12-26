@@ -1,0 +1,22 @@
+--- a/tradingagents/dataflows/vendors/fred.py
++++ b/tradingagents/dataflows/vendors/fred.py
+@@ -110,6 +110,8 @@
+     return api_key
+ 
+ 
++MAX_SERIES_LENGTH = 30
++
+ def _resolve_series_id(indicator: str) -> str:
+     """Map a friendly alias to a FRED series ID, or pass a raw ID through.
+ 
+@@ -122,9 +124,7 @@
+     if key in MACRO_SERIES:
+         return MACRO_SERIES[key]
+     candidate = indicator.strip().upper()
+-    # FRED series IDs never contain whitespace and are short; reject anything
+-    # else (a descriptive phrase the LLM passed) rather than 400ing the API.
+-    if not candidate or len(candidate) > 30 or any(c.isspace() for c in candidate):
++    if not candidate or len(candidate) > MAX_SERIES_LENGTH or any(c.isspace() for c in candidate):
+         raise ValueError(
+             f"'{indicator}' is not a known macro alias or a valid FRED series ID. "
+             f"Use an alias (e.g. 'cpi', 'unemployment', '10y_treasury') or a raw "

@@ -1,0 +1,45 @@
+--- a/packages/markitdown/src/markitdown/converters/_pptx_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_pptx_converter.py
+@@ -255,28 +255,26 @@
+             pass
+         return None
+ 
++    from pathlib import Path
++    from typing import Optional
++
+     def _get_image_info(self, shape):
+-        """Return (blob, content_type, filename) for a picture shape.
+-
+-        Handles SVG images that lack a rasterized fallback. In that case
+-        ``shape.image`` raises ``ValueError("no embedded image")`` because the
+-        ``<a:blip>`` has no ``r:embed`` attribute (only an ``<asvg:svgBlip>``
+-        extension). We fall back to resolving the SVG blip directly.
+-        """
++        def _find_image_or_svg_blip(part):
++            try:
++                return part.image
++            except Exception:
++                return part
++
+         try:
+-            image = shape.image
++            image = _find_image_or_svg_blip(shape)
+             return image.blob, image.content_type, image.filename
+         except Exception:
+             pass
+ 
+-        # Fall back to an embedded SVG blip (image without a raster fallback)
+-        part = self._find_svg_blip_part(shape)
+-        if part is not None:
+-            try:
+-                filename = os.path.basename(getattr(part, "partname", "") or "") or None
+-                return part.blob, "image/svg+xml", filename
+-            except Exception:
+-                pass
++        svg_blip = _find_image_or_svg_blip(self._find_svg_blip_part(shape))
++        if svg_blip is not None:
++            filename = Path(getattr(svg_blip, "partname", "") or "").name
++            return svg_blip.blob, "image/svg+xml", filename
+ 
+         return None, None, None
+ 

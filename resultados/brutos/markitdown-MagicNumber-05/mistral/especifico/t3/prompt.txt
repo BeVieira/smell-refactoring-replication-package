@@ -1,0 +1,84 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 166)
+- Finding: Magic number 30 used in _fix_zip_filename_casing.
+- LOC: 37
+- CC: 6
+- PC: 1
+
+Smell: Magic number (line 170)
+- Finding: Magic number 30 used in _fix_zip_filename_casing.
+- LOC: 37
+- CC: 6
+- PC: 1
+
+Smell: Magic number (line 181)
+- Finding: Magic number 30 used in _fix_zip_filename_casing.
+- LOC: 37
+- CC: 6
+- PC: 1
+
+Smell: Magic number (line 166)
+- Finding: Magic number 4 used in _fix_zip_filename_casing.
+- LOC: 37
+- CC: 6
+- PC: 1
+
+Smell: Magic number (line 181)
+- Finding: Magic number 30 used in _fix_zip_filename_casing.
+- LOC: 37
+- CC: 6
+- PC: 1
+
+Code:
+```python
+def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:
+    class ZipFileWrapper:
+        def __init__(self, raw: bytes):
+            self.raw = raw
+
+        def __getattr__(self, item):
+            return lambda: getattr(zipfile.ZipFile(BytesIO(self.raw), "r"), item)
+
+    input_docx.seek(0)
+    raw = bytearray(input_docx.read())
+
+    with ZipFileWrapper(raw) as zf:
+        cd_entries = {
+            zi.header_offset: (zi.orig_filename, zi.flag_bits)
+            for zi in zf.infolist()
+        }
+
+    patched = False
+    for offset, (cd_name, flag_bits) in cd_entries.items():
+        if offset + 30 > len(raw) or raw[offset : offset + 4] != b"PK\x03\x04":
+            continue
+
+        local_fname_len = struct.unpack_from("<H", raw, offset + 26)[0]
+        if offset + 30 + local_fname_len > len(raw):
+            continue
+
+        local_name = bytes(raw[offset + 30 : offset + 30 + local_fname_len])
+        central_name = cd_name.encode("utf-8" if flag_bits & 0x800 else "cp437")
+
+        if (
+            local_name != central_name
+            and len(local_name) == len(central_name)
+            and local_name.lower() == central_name.lower()
+        ):
+            raw[offset + 30 : offset + 30 + local_fname_len] = central_name
+            patched = True
+
+    if patched:
+        return BytesIO(bytes(raw))
+    input_docx.seek(0)
+    return input_docx
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

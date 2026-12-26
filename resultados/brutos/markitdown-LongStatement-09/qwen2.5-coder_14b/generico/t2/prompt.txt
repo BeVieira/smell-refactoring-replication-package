@@ -1,0 +1,46 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 259)
+- Finding: A line with 375 chars in _get_image_info exceeds the maximum length of 120 characters.
+- LOC: 10
+- CC: 1
+- PC: 1
+
+Code:
+```python
+    def _get_image_info(self, shape):
+        """Return (blob, content_type, filename) for a picture shape.
+
+        Handles SVG images that lack a rasterized fallback. In that case
+        ``shape.image`` raises ``ValueError("no embedded image")`` because the
+        ``<a:blip>`` has no ``r:embed`` attribute (only an ``<asvg:svgBlip>``
+        extension). We fall back to resolving the SVG blip directly.
+        """
+        try:
+            image = shape.image
+            return image.blob, image.content_type, image.filename
+        except ValueError as e:
+            if "no embedded image" in str(e):
+                return self._handle_svg_blip(shape)
+            raise
+
+        return None, None, None
+
+    def _handle_svg_blip(self, shape):
+        part = self._find_svg_blip_part(shape)
+        if part is not None:
+            try:
+                filename = os.path.basename(getattr(part, "partname", "") or "") or None
+                return part.blob, "image/svg+xml", filename
+            except Exception:
+                pass
+        return None, None, None
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

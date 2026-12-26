@@ -1,0 +1,73 @@
+ ```python
+class BaseSessionMixin:
+    def __validate_routine__(
+        self, params: Dict, model: type[PlaywrightConfig] | type[StealthConfig]
+    ) -> PlaywrightConfig | StealthConfig:
+        self._context_options = self.__get_context_options()
+        self._browser_options = self.__get_browser_options()
+
+        if "__max_pages" in params:
+            params["max_pages"] = params.pop("__max_pages")
+
+        config = validate(params, model=model)
+        self._headers_keys = (
+            {header.lower() for header in config.extra_headers.keys()} if config.extra_headers else set()
+        )
+
+        return config
+
+    def __get_context_options__(self) -> Dict[str, Any]:
+        config: PlaywrightConfig | StealthConfig = self._config
+        context_options = {
+            "color_scheme": "dark",
+            "device_scale_factor": 2,
+            "proxy": config.proxy,
+            "timezone_id": config.timezone_id,
+            "extra_http_headers": config.extra_headers,
+        }
+
+        if config.useragent:
+            context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+            context_options["user_agent"] = (
+                __default_chrome_useragent__ if config.real_chrome else __default_useragent__
+            )
+
+        if config.additional_args:
+            context_options.update(config.additional_args)
+
+        return context_options
+
+    def __get_browser_options__(self) -> Dict[str, Any]:
+        config = self._config
+        flags = self._browser_options["args"] = [
+            *DEFAULT_ARGS,
+            *HARMFUL_ARGS if config.ignore_default_args else [],
+        ]
+
+        if config.extra_flags:
+            flags = list(set(tuple(flags) + tuple(config.extra_flags)))
+
+        if config.dns_over_https:
+            flags += ["--dns-over-https-templates=https://cloudflare-dns.com/dns-query"]
+
+        if config.locale:
+            base_lang = config.locale.split("-")[0].lower()
+            accept_lang = f"{config.locale},{base_lang}" if base_lang != config.locale.lower() else config.locale
+            flags += [f"--lang={config.locale}", f"--accept-lang={accept_lang}"]
+
+        return {
+            "args": flags,
+            "headless": config.headless,
+            "channel": "chrome" if config.real_chrome else "chromium",
+        }
+
+    def _build_context_with_proxy(self, proxy: Optional[ProxyType] = None) -> Dict[str, Any]:
+        context_options = self.__get_context_options().copy()
+
+        # Override proxy if provided
+        if proxy:
+            context_options["proxy"] = construct_proxy_dict(proxy)
+
+        return context_options
+```

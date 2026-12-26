@@ -1,0 +1,35 @@
+--- a/scrapling/parser.py
++++ b/scrapling/parser.py
+@@ -1336,15 +1336,23 @@
+                 return result
+         return default
+ 
+-    def search(self, func: Callable[["Selector"], bool]) -> Optional["Selector"]:
+-        """Loop over all current elements and return the first element that matches the passed function
+-        :param func: A function that takes each element as an argument and returns True/False
+-        :return: The first element that match the function or ``None`` otherwise.
+-        """
+-        for element in self:
+-            if func(element):
+-                return element
+-        return None
++    from typing import Callable, Optional
++
++    class Selector:
++        def find(self, func: Callable["Selector", bool]) -> Optional["Selector"]:
++            """
++            Finds the first element that satisfies the given function.
++
++            Args:
++                func: A function that takes a Selector as an argument and returns True if the element satisfies the condition.
++
++            Returns:
++                The first element that satisfies the function, or None if no element is found.
++            """
++            for element in self:
++                if func(element):
++                    return element
++            return None
+ 
+     def filter(self, func: Callable[["Selector"], bool]) -> "Selectors":
+         """Filter current elements based on the passed function

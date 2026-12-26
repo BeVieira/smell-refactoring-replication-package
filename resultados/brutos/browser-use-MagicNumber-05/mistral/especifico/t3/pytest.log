@@ -1,0 +1,683 @@
+bringing up nodes...
+bringing up nodes...
+
+........................F....F...F.....F..F...F..F...F.F..F.F...F.FF.FF. [  7%]
+F.....................F.F.................................F............. [ 15%]
+......................................F...F.....F..........F..F..F...... [ 22%]
+F....F...F.........................................................ss... [ 30%]
+...................................................FF................... [ 38%]
+..........FFFFFF.F..............F.....F...FF.F.FF....................FFF [ 45%]
+FFF.....F..F...........................................FF............... [ 53%]
+........................................................................ [ 61%]
+.............................................F.......................... [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 84%]
+........................................................................ [ 91%]
+.........s..........................FFFFFF.............................. [ 99%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+________________ test_live_and_cdp_urls_are_cleared_after_stop _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1331: in test_live_and_cdp_urls_are_cleared_after_stop
+    assert browser.live_url and browser.cloud_cdp_url
+E   assert (None)
+E    +  where None = <browser_use.browser.browser.Browser object at 0x74b0b8d9d3d0>.live_url
+______ test_download_with_a_name_too_long_for_the_filesystem_is_shortened ______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1348: in test_download_with_a_name_too_long_for_the_filesystem_is_shortened
+    assert [p.read_bytes() for p in files] == [b'u1', b'u2']
+E   AssertionError: assert [] == [b'u1', b'u2']
+E     
+E     Right contains 2 more items, first extra item: b'u1'
+E     Use -v to get more diff
+____________ test_a_json_page_the_cloud_browser_saved_is_not_copied ____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1385: in test_a_json_page_the_cloud_browser_saved_is_not_copied
+    assert sorted(p.name for p in copied) == ['data.json', 'json (1).json', 'r.csv']
+E   AssertionError: assert [] == ['data.json',...son', 'r.csv']
+E     
+E     Right contains 3 more items, first extra item: 'data.json'
+E     Use -v to get more diff
+____________________ test_cloud_daemon_knows_its_browser_id ____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1506: in test_cloud_daemon_knows_its_browser_id
+    assert envs[0]['BU_BROWSER_ID'] == 'b1' and envs[0]['BU_CDP_WS']
+           ^^^^^^^
+E   IndexError: list index out of range
+__ test_a_daemon_that_acknowledged_shutdown_already_stopped_the_cloud_browser __
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1520: in test_a_daemon_that_acknowledged_shutdown_already_stopped_the_cloud_browser
+    assert browser.stopped and stops(cloud) == [] and not browser_mod._LIVE
+E   assert (False)
+E    +  where False = <browser_use.browser.browser.Browser object at 0x74b0b8be9310>.stopped
+___________________ test_run_starts_and_stops_cloud_browser ____________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:127: in test_run_starts_and_stops_cloud_browser
+    assert [c[:2] for c in cloud if c[0] == 'POST'] == [('POST', '/browsers')]
+E   AssertionError: assert [] == [('POST', '/browsers')]
+E     
+E     Right contains one more item: ('POST', '/browsers')
+E     Use -v to get more diff
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-30/popen-gw1/test_run_starts_and_stops_clou0)
+INFO     [browser_use.agent.service] completed in 1 steps, 0s
+____________ test_missing_key_raises_and_never_falls_back_to_local _____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:511: in test_missing_key_raises_and_never_falls_back_to_local
+    with pytest.raises(MissingAPIKeyError, match='new-api-key'):
+E   Failed: DID NOT RAISE <class 'browser_use.exceptions.MissingAPIKeyError'>
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/browser-use-i76p3m9t)
+ERROR    [browser_use.agent.service] AssertionError: unexpected model call 1; last ModelRequest(parts=[UserPromptPart(content='t', timestamp=datetime.datetime(2026, 12, 19, 5, 42, 32, 208857, tzinfo=datetime.timezone.utc))], timestamp=datetime.datetime(2026, 12, 19, 5, 42, 32, 209104, tzinfo=datetime.timezone.utc), instructions='You are a web coding agent. Complete the task, verify it against observed evidence, and return the result.\n\npython runs code in a persistent Python REPL. Variables, imports and functions survive calls; the last expression is printed. The working directory is the workspace. All browser helpers below are synchronous: call them directly, never `await` them (top-level await works only for your own async code). Write a small helper when it earns its keep; save reusable scripts and datasets in workspace. No Playwright or hidden selector/action engine.\n\nBrowser primitives (browser-harness, pre-imported; one attached tab at a time):\n- new_tab(url) opens and attaches a tab; goto_url(url); wait_for_load(); page_info() -> {url,title,w,h,sx,sy,pw,ph} or {dialog}.\n- list_tabs(), current_tab(), switch_tab(target_id), close_tab(target_id), ensure_real_tab().\n- js(expression) runs in the page and returns JSON; `return` works. js(expr, target_id=iframe_target(\'url part\')) runs inside a cross-origin iframe.\n- cdp(\'Domain.method\', **params) sends a raw CDP command to the attached tab; cdp(method, session_id=sid, ...) targets another session. drain_events() returns buffered CDP events.\n- click_at_xy(x, y) sends real mouse events in viewport coordinates. type_text(text) inserts text into the focused element. press_key(\'Enter\'), scroll(x, y, dy=600).\n- screenshot() captures the viewport and shows it to you as a native image. Never print image bytes. Raw cdp(\'Page.captureScreenshot\') is shown too.\n- wait_for_element(selector), wait_for_network_idle(), upload_file(selector, path), http_get(url) (plain HTTP from this machine, without the browser\'s IP, cookies or proxy: if it is blocked, load the page in the browser; returns str, or bytes for binary).\n\nPrefer the accessibility tree for discovery: cdp(\'Accessibility.getFullAXTree\')[\'nodes\'] has role, name and backendDOMNodeId. Filter it in Python before printing; avoid repeated full DOM dumps. Read state, not just labels. For an observed backend node id:\n  cdp(\'DOM.scrollIntoViewIfNeeded\', backendNodeId=n)\n  q = cdp(\'DOM.getBoxModel\', backendNodeId=n)[\'model\'][\'content\']\n  click_at_xy(sum(q[0::2]) / 4, sum(q[1::2]) / 4)\nCoordinates hit whatever is visible. Inspect overlays and disabled controls first; never force a click through them. For clipped checkboxes use the observed visible label. IDs expire after navigation. Verify the actual outcome after every mutation.\n\nTo type, focus an observed input with cdp(\'DOM.focus\', backendNodeId=n), select existing text with cdp(\'Input.dispatchKeyEvent\', type=\'rawKeyDown\', key=\'a\', code=\'KeyA\', commands=[\'selectAll\']), then type_text(text). Release with cdp(\'Input.dispatchKeyEvent\', type=\'keyUp\', key=\'a\', code=\'KeyA\'). Empty replacement requires Backspace. Build your own helper if repeating them.\n\nUse js(...) for DOM extraction. Use screenshots for visual questions, canvas and geometry. In-process frames: Page.getFrameTree, Page.createIsolatedWorld(frameId=..., worldName=\'agent\'), then Runtime.evaluate with its executionContextId as contextId. Cross-origin iframe targets: cdp(\'Target.getTargets\'), attach with flatten=True, and send commands with that session_id. Discover targets instead of guessing IDs.\n\nUploads: upload_file(selector, path) with the path of an existing file (the task\'s file, e.g. in the workspace); never create or overwrite it, and if it is missing, report that. Verify the input holds it. Downloads: never call Browser.setDownloadBehavior; remote browser files live on the remote host. Native <select>: never click it (its option popup is drawn outside the page, so clicks, keys and screenshots miss it); set it i
+_ test_live_view_prints_by_default_and_opens_only_when_requested[options0-True-False] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:530: in test_live_view_prints_by_default_and_opens_only_when_requested
+    assert ('https://live.example.test/x' in capsys.readouterr().err) is prints
+E   AssertionError: assert ('https://live.example.test/x' in '') is True
+E    +  where '' = CaptureResult(out='', err='').err
+E    +    where CaptureResult(out='', err='') = readouterr()
+E    +      where readouterr = <_pytest.capture.CaptureFixture object at 0x746d79cbf620>.readouterr
+_________________ test_keep_alive_leaves_cloud_browser_running _________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:140: in test_keep_alive_leaves_cloud_browser_running
+    assert stops(cloud) == [] and browser in browser_mod._LIVE  # atexit/SIGTERM would still stop it
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert ([] == []
+E     
+E     Use -v to get more diff and <browser_use.browser.browser.Browser object at 0x730c1b6eec00> in set())
+E    +  where set() = browser_mod._LIVE
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-30/popen-gw1/test_keep_alive_leaves_cloud_b0)
+INFO     [browser_use.agent.service] completed in 1 steps, 0s
+_ test_live_view_prints_by_default_and_opens_only_when_requested[options1-True-True] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:529: in test_live_view_prints_by_default_and_opens_only_when_requested
+    assert opened == (['https://live.example.test/x'] if opens else [])
+E   AssertionError: assert [] == ['https://liv...ample.test/x']
+E     
+E     Right contains one more item: 'https://live.example.test/x'
+E     Use -v to get more diff
+_ test_the_0x_kill_and_close_at_the_end_of_a_keep_alive_script_stop_the_browser[kill] _
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:155: in test_the_0x_kill_and_close_at_the_end_of_a_keep_alive_script_stop_the_browser
+    assert stops(cloud) == ['/browsers/b1'] and not browser_mod._LIVE
+E   AssertionError: assert ([] == ['/browsers/b1']
+E     
+E     Right contains one more item: '/browsers/b1'
+E     Use -v to get more diff)
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-30/popen-gw1/test_the_0x_kill_and_close_at_0)
+INFO     [browser_use.agent.service] completed in 1 steps, 0s
+_ test_unwritable_live_view_output_does_not_fail_browser_start[BrokenPipeError] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:544: in test_unwritable_live_view_output_does_not_fail_browser_start
+    assert env['BU_NAME'] and stops(cloud) == ['/browsers/b1']
+           ^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+_ test_the_0x_kill_and_close_at_the_end_of_a_keep_alive_script_stop_the_browser[close] _
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:155: in test_the_0x_kill_and_close_at_the_end_of_a_keep_alive_script_stop_the_browser
+    assert stops(cloud) == ['/browsers/b1'] and not browser_mod._LIVE
+E   AssertionError: assert ([] == ['/browsers/b1']
+E     
+E     Right contains one more item: '/browsers/b1'
+E     Use -v to get more diff)
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-30/popen-gw1/test_the_0x_kill_and_close_at_1)
+INFO     [browser_use.agent.service] completed in 1 steps, 0s
+___ test_unwritable_live_view_output_does_not_fail_browser_start[ValueError] ___
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:544: in test_unwritable_live_view_output_does_not_fail_browser_start
+    assert env['BU_NAME'] and stops(cloud) == ['/browsers/b1']
+           ^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+_________ test_keep_alive_cloud_downloads_land_in_each_runs_workspace __________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:175: in test_keep_alive_cloud_downloads_land_in_each_runs_workspace
+    assert results[0].downloads == [tmp_path / 'a' / 'downloads' / 'report.csv']
+E   AssertionError: assert [] == [PosixPath('/.../report.csv')]
+E     
+E     Right contains one more item: PosixPath('/tmp/pytest-of-bernardo/pytest-30/popen-gw1/test_keep_alive_cloud_download0/a/downloads/report.csv')
+E     Use -v to get more diff
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-30/popen-gw1/test_keep_alive_cloud_download0/a)
+INFO     [browser_use.agent.service] completed in 1 steps, 0s
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-30/popen-gw1/test_keep_alive_cloud_download0/b)
+INFO     [browser_use.agent.service] completed in 1 steps, 0s
+_ test_a_socket_path_too_long_for_the_os_names_the_path_before_anything_starts _
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:192: in test_a_socket_path_too_long_for_the_os_names_the_path_before_anything_starts
+    with pytest.raises(RuntimeError, match=r'socket path is \d+ bytes, over the 10\d-byte limit.*BH_RUNTIME_DIR') as raised:
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+__ test_a_runtime_dir_other_users_can_write_is_refused_before_anything_starts __
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:201: in test_a_runtime_dir_other_users_can_write_is_refused_before_anything_starts
+    with pytest.raises(RuntimeError, match=r'is writable by other users \(mode 777\).*chmod 700'):
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+_ test_a_cdp_url_nothing_answers_on_names_the_cdp_url[http://127.0.0.1:{port}] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1587: in test_a_cdp_url_nothing_answers_on_names_the_cdp_url
+    assert 'cdp_url' in (result.error or '') and f'127.0.0.1:{port}' in result.error, result.error
+E   AssertionError: AssertionError: unexpected model call 1; last ModelRequest(parts=[UserPromptPart(content='t', timestamp=datetime.datetime(2026, 12, 19, 5, 42, 32, 498291, tzinfo=datetime.timezone.utc))], timestamp=datetime.datetime(2026, 12, 19, 5, 42, 32, 498602, tzinfo=datetime.timezone.utc), instructions='You are a web coding agent. Complete the task, verify it against observed evidence, and return the result.\n\npython runs code in a persistent Python REPL. Variables, imports and functions survive calls; the last expression is printed. The working directory is the workspace. All browser helpers below are synchronous: call them directly, never `await` them (top-level await works only for your own async code). Write a small helper when it earns its keep; save reusable scripts and datasets in workspace. No Playwright or hidden selector/action engine.\n\nBrowser primitives (browser-harness, pre-imported; one attached tab at a time):\n- new_tab(url) opens and attaches a tab; goto_url(url); wait_for_load(); page_info() -> {url,title,w,h,sx,sy,pw,ph} or {dialog}.\n- list_tabs(), current_tab(), switch_tab(target_id), close_tab(target_id), ensure_real_tab().\n- js(expression) runs in the page and returns JSON; `return` works. js(expr, target_id=iframe_target(\'url part\')) runs inside a cross-origin iframe.\n- cdp(\'Domain.method\', **params) sends a raw CDP command to the attached tab; cdp(method, session_id=sid, ...) targets another session. drain_events() returns buffered CDP events.\n- click_at_xy(x, y) sends real mouse events in viewport coordinates. type_text(text) inserts text into the focused element. press_key(\'Enter\'), scroll(x, y, dy=600).\n- screenshot() captures the viewport and shows it to you as a native image. Never print image bytes. Raw cdp(\'Page.captureScreenshot\') is shown too.\n- wait_for_element(selector), wait_for_network_idle(), upload_file(selector, path), http_get(url) (plain HTTP from this machine, without the browser\'s IP, cookies or proxy: if it is blocked, load the page in the browser; returns str, or bytes for binary).\n\nPrefer the accessibility tree for discovery: cdp(\'Accessibility.getFullAXTree\')[\'nodes\'] has role, name and backendDOMNodeId. Filter it in Python before printing; avoid repeated full DOM dumps. Read state, not just labels. For an observed backend node id:\n  cdp(\'DOM.scrollIntoViewIfNeeded\', backendNodeId=n)\n  q = cdp(\'DOM.getBoxModel\', backendNodeId=n)[\'model\'][\'content\']\n  click_at_xy(sum(q[0::2]) / 4, sum(q[1::2]) / 4)\nCoordinates hit whatever is visible. Inspect overlays and disabled controls first; never force a click through them. For clipped checkboxes use the observed visible label. IDs expire after navigation. Verify the actual outcome after every mutation.\n\nTo type, focus an observed input with cdp(\'DOM.focus\', backendNodeId=n), select existing text with cdp(\'Input.dispatchKeyEvent\', type=\'rawKeyDown\', key=\'a\', code=\'KeyA\', commands=[\'selectAll\']), then type_text(text). Release with cdp(\'Input.dispatchKeyEvent\', type=\'keyUp\', key=\'a\', code=\'KeyA\'). Empty replacement requires Backspace. Build your own helper if repeating them.\n\nUse js(...) for DOM extraction. Use screenshots for visual questions, canvas and geometry. In-process frames: Page.getFrameTree, Page.createIsolatedWorld(frameId=..., worldName=\'agent\'), then Runtime.evaluate with its executionContextId as contextId. Cross-origin iframe targets: cdp(\'Target.getTargets\'), attach with flatten=True, and send commands with that session_id. Discover targets instead of guessing IDs.\n\nUploads: upload_file(selector, path) with the path of an existing file (the task\'s file, e.g. in the workspace); never create or overwrite it, and if it is missing, report that. Verify the input holds it. Downloads: never call Browser.setDownloadBehavior; remote browser files live on the remote host. Native <select>: never click it (its option popup is drawn outside the page, so clicks, keys and screenshots miss it); set it i
+E   assert ('cdp_url' in (("AssertionError: unexpected model call 1; last ModelRequest(parts=[UserPromptPart(content='t', timestamp=datetime.date...elect>: never click it (its option popup is drawn outside the page, so clicks, keys and screenshots miss it); set it i")))
+E    +  where "AssertionError: unexpected model call 1; last ModelRequest(parts=[UserPromptPart(content='t', timestamp=datetime.date...elect>: never click it (its option popup is drawn outside the page, so clicks, keys and screenshots miss it); set it i" = AgentHistoryList(status='error', success=None, text='', steps=0, duration_s=0.0, cost_usd=0.0, usage={'input': 0, 'out...its option popup is drawn outside the page, so clicks, keys and screenshots miss it); set it i", messages=<1 messages>).error
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-30/popen-gw4/test_a_cdp_url_nothing_answers0)
+ERROR    [browser_use.agent.service] AssertionError: unexpected model call 1; last ModelRequest(parts=[UserPromptPart(content='t', timestamp=datetime.datetime(2026, 12, 19, 5, 42, 32, 498291, tzinfo=datetime.timezone.utc))], timestamp=datetime.datetime(2026, 12, 19, 5, 42, 32, 498602, tzinfo=datetime.timezone.utc), instructions='You are a web coding agent. Complete the task, verify it against observed evidence, and return the result.\n\npython runs code in a persistent Python REPL. Variables, imports and functions survive calls; the last expression is printed. The working directory is the workspace. All browser helpers below are synchronous: call them directly, never `await` them (top-level await works only for your own async code). Write a small helper when it earns its keep; save reusable scripts and datasets in workspace. No Playwright or hidden selector/action engine.\n\nBrowser primitives (browser-harness, pre-imported; one attached tab at a time):\n- new_tab(url) opens and attaches a tab; goto_url(url); wait_for_load(); page_info() -> {url,title,w,h,sx,sy,pw,ph} or {dialog}.\n- list_tabs(), current_tab(), switch_tab(target_id), close_tab(target_id), ensure_real_tab().\n- js(expression) runs in the page and returns JSON; `return` works. js(expr, target_id=iframe_target(\'url part\')) runs inside a cross-origin iframe.\n- cdp(\'Domain.method\', **params) sends a raw CDP command to the attached tab; cdp(method, session_id=sid, ...) targets another session. drain_events() returns buffered CDP events.\n- click_at_xy(x, y) sends real mouse events in viewport coordinates. type_text(text) inserts text into the focused element. press_key(\'Enter\'), scroll(x, y, dy=600).\n- screenshot() captures the viewport and shows it to you as a native image. Never print image bytes. Raw cdp(\'Page.captureScreenshot\') is shown too.\n- wait_for_element(selector), wait_for_network_idle(), upload_file(selector, path), http_get(url) (plain HTTP from this machine, without the browser\'s IP, cookies or proxy: if it is blocked, load the page in the browser; returns str, or bytes for binary).\n\nPrefer the accessibility tree for discovery: cdp(\'Accessibility.getFullAXTree\')[\'nodes\'] has role, name and backendDOMNodeId. Filter it in Python before printing; avoid repeated full DOM dumps. Read state, not just labels. For an observed backend node id:\n  cdp(\'DOM.scrollIntoViewIfNeeded\', backendNodeId=n)\n  q = cdp(\'DOM.getBoxModel\', backendNodeId=n)[\'model\'][\'content\']\n  click_at_xy(sum(q[0::2]) / 4, sum(q[1::2]) / 4)\nCoordinates hit whatever is visible. Inspect overlays and disabled controls first; never force a click through them. For clipped checkboxes use the observed visible label. IDs expire after navigation. Verify the actual outcome after every mutation.\n\nTo type, focus an observed input with cdp(\'DOM.focus\', backendNodeId=n), select existing text with cdp(\'Input.dispatchKeyEvent\', type=\'rawKeyDown\', key=\'a\', code=\'KeyA\', commands=[\'selectAll\']), then type_text(text). Release with cdp(\'Input.dispatchKeyEvent\', type=\'keyUp\', key=\'a\', code=\'KeyA\'). Empty replacement requires Backspace. Build your own helper if repeating them.\n\nUse js(...) for DOM extraction. Use screenshots for visual questions, canvas and geometry. In-process frames: Page.getFrameTree, Page.createIsolatedWorld(frameId=..., worldName=\'agent\'), then Runtime.evaluate with its executionContextId as contextId. Cross-origin iframe targets: cdp(\'Target.getTargets\'), attach with flatten=True, and send commands with that session_id. Discover targets instead of guessing IDs.\n\nUploads: upload_file(selector, path) with the path of an existing file (the task\'s file, e.g. in the workspace); never create or overwrite it, and if it is missing, report that. Verify the input holds it. Downloads: never call Browser.setDownloadBehavior; remote browser files live on the remote host. Native <select>: never click it (its option popup is drawn outside the page, so clicks, keys and screenshots miss it); set it i
+_ test_a_cdp_url_nothing_answers_on_names_the_cdp_url[ws://127.0.0.1:{port}/devtools/browser/x?token=s3cret] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1587: in test_a_cdp_url_nothing_answers_on_names_the_cdp_url
+    assert 'cdp_url' in (result.error or '') and f'127.0.0.1:{port}' in result.error, result.error
+E   AssertionError: AssertionError: unexpected model call 1; last ModelRequest(parts=[UserPromptPart(content='t', timestamp=datetime.datetime(2026, 12, 19, 5, 42, 32, 529456, tzinfo=datetime.timezone.utc))], timestamp=datetime.datetime(2026, 12, 19, 5, 42, 32, 529619, tzinfo=datetime.timezone.utc), instructions='You are a web coding agent. Complete the task, verify it against observed evidence, and return the result.\n\npython runs code in a persistent Python REPL. Variables, imports and functions survive calls; the last expression is printed. The working directory is the workspace. All browser helpers below are synchronous: call them directly, never `await` them (top-level await works only for your own async code). Write a small helper when it earns its keep; save reusable scripts and datasets in workspace. No Playwright or hidden selector/action engine.\n\nBrowser primitives (browser-harness, pre-imported; one attached tab at a time):\n- new_tab(url) opens and attaches a tab; goto_url(url); wait_for_load(); page_info() -> {url,title,w,h,sx,sy,pw,ph} or {dialog}.\n- list_tabs(), current_tab(), switch_tab(target_id), close_tab(target_id), ensure_real_tab().\n- js(expression) runs in the page and returns JSON; `return` works. js(expr, target_id=iframe_target(\'url part\')) runs inside a cross-origin iframe.\n- cdp(\'Domain.method\', **params) sends a raw CDP command to the attached tab; cdp(method, session_id=sid, ...) targets another session. drain_events() returns buffered CDP events.\n- click_at_xy(x, y) sends real mouse events in viewport coordinates. type_text(text) inserts text into the focused element. press_key(\'Enter\'), scroll(x, y, dy=600).\n- screenshot() captures the viewport and shows it to you as a native image. Never print image bytes. Raw cdp(\'Page.captureScreenshot\') is shown too.\n- wait_for_element(selector), wait_for_network_idle(), upload_file(selector, path), http_get(url) (plain HTTP from this machine, without the browser\'s IP, cookies or proxy: if it is blocked, load the page in the browser; returns str, or bytes for binary).\n\nPrefer the accessibility tree for discovery: cdp(\'Accessibility.getFullAXTree\')[\'nodes\'] has role, name and backendDOMNodeId. Filter it in Python before printing; avoid repeated full DOM dumps. Read state, not just labels. For an observed backend node id:\n  cdp(\'DOM.scrollIntoViewIfNeeded\', backendNodeId=n)\n  q = cdp(\'DOM.getBoxModel\', backendNodeId=n)[\'model\'][\'content\']\n  click_at_xy(sum(q[0::2]) / 4, sum(q[1::2]) / 4)\nCoordinates hit whatever is visible. Inspect overlays and disabled controls first; never force a click through them. For clipped checkboxes use the observed visible label. IDs expire after navigation. Verify the actual outcome after every mutation.\n\nTo type, focus an observed input with cdp(\'DOM.focus\', backendNodeId=n), select existing text with cdp(\'Input.dispatchKeyEvent\', type=\'rawKeyDown\', key=\'a\', code=\'KeyA\', commands=[\'selectAll\']), then type_text(text). Release with cdp(\'Input.dispatchKeyEvent\', type=\'keyUp\', key=\'a\', code=\'KeyA\'). Empty replacement requires Backspace. Build your own helper if repeating them.\n\nUse js(...) for DOM extraction. Use screenshots for visual questions, canvas and geometry. In-process frames: Page.getFrameTree, Page.createIsolatedWorld(frameId=..., worldName=\'agent\'), then Runtime.evaluate with its executionContextId as contextId. Cross-origin iframe targets: cdp(\'Target.getTargets\'), attach with flatten=True, and send commands with that session_id. Discover targets instead of guessing IDs.\n\nUploads: upload_file(selector, path) with the path of an existing file (the task\'s file, e.g. in the workspace); never create or overwrite it, and if it is missing, report that. Verify the input holds it. Downloads: never call Browser.setDownloadBehavior; remote browser files live on the remote host. Native <select>: never click it (its option popup is drawn outside the page, so clicks, keys and screenshots miss it); set it i
+E   assert ('cdp_url' in (("AssertionError: unexpected model call 1; last ModelRequest(parts=[UserPromptPart(content='t', timestamp=datetime.date...elect>: never click it (its option popup is drawn outside the page, so clicks, keys and screenshots miss it); set it i")))
+E    +  where "AssertionError: unexpected model call 1; last ModelRequest(parts=[UserPromptPart(content='t', timestamp=datetime.date...elect>: never click it (its option popup is drawn outside the page, so clicks, keys and screenshots miss it); set it i" = AgentHistoryList(status='error', success=None, text='', steps=0, duration_s=0.0, cost_usd=0.0, usage={'input': 0, 'out...its option popup is drawn outside the page, so clicks, keys and screenshots miss it); set it i", messages=<1 messages>).error
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-30/popen-gw4/test_a_cdp_url_nothing_answers1)
+ERROR    [browser_use.agent.service] AssertionError: unexpected model call 1; last ModelRequest(parts=[UserPromptPart(content='t', timestamp=datetime.datetime(2026, 12, 19, 5, 42, 32, 529456, tzinfo=datetime.timezone.utc))], timestamp=datetime.datetime(2026, 12, 19, 5, 42, 32, 529619, tzinfo=datetime.timezone.utc), instructions='You are a web coding agent. Complete the task, verify it against observed evidence, and return the result.\n\npython runs code in a persistent Python REPL. Variables, imports and functions survive calls; the last expression is printed. The working directory is the workspace. All browser helpers below are synchronous: call them directly, never `await` them (top-level await works only for your own async code). Write a small helper when it earns its keep; save reusable scripts and datasets in workspace. No Playwright or hidden selector/action engine.\n\nBrowser primitives (browser-harness, pre-imported; one attached tab at a time):\n- new_tab(url) opens and attaches a tab; goto_url(url); wait_for_load(); page_info() -> {url,title,w,h,sx,sy,pw,ph} or {dialog}.\n- list_tabs(), current_tab(), switch_tab(target_id), close_tab(target_id), ensure_real_tab().\n- js(expression) runs in the page and returns JSON; `return` works. js(expr, target_id=iframe_target(\'url part\')) runs inside a cross-origin iframe.\n- cdp(\'Domain.method\', **params) sends a raw CDP command to the attached tab; cdp(method, session_id=sid, ...) targets another session. drain_events() returns buffered CDP events.\n- click_at_xy(x, y) sends real mouse events in viewport coordinates. type_text(text) inserts text into the focused element. press_key(\'Enter\'), scroll(x, y, dy=600).\n- screenshot() captures the viewport and shows it to you as a native image. Never print image bytes. Raw cdp(\'Page.captureScreenshot\') is shown too.\n- wait_for_element(selector), wait_for_network_idle(), upload_file(selector, path), http_get(url) (plain HTTP from this machine, without the browser\'s IP, cookies or proxy: if it is blocked, load the page in the browser; returns str, or bytes for binary).\n\nPrefer the accessibility tree for discovery: cdp(\'Accessibility.getFullAXTree\')[\'nodes\'] has role, name and backendDOMNodeId. Filter it in Python before printing; avoid repeated full DOM dumps. Read state, not just labels. For an observed backend node id:\n  cdp(\'DOM.scrollIntoViewIfNeeded\', backendNodeId=n)\n  q = cdp(\'DOM.getBoxModel\', backendNodeId=n)[\'model\'][\'content\']\n  click_at_xy(sum(q[0::2]) / 4, sum(q[1::2]) / 4)\nCoordinates hit whatever is visible. Inspect overlays and disabled controls first; never force a click through them. For clipped checkboxes use the observed visible label. IDs expire after navigation. Verify the actual outcome after every mutation.\n\nTo type, focus an observed input with cdp(\'DOM.focus\', backendNodeId=n), select existing text with cdp(\'Input.dispatchKeyEvent\', type=\'rawKeyDown\', key=\'a\', code=\'KeyA\', commands=[\'selectAll\']), then type_text(text). Release with cdp(\'Input.dispatchKeyEvent\', type=\'keyUp\', key=\'a\', code=\'KeyA\'). Empty replacement requires Backspace. Build your own helper if repeating them.\n\nUse js(...) for DOM extraction. Use screenshots for visual questions, canvas and geometry. In-process frames: Page.getFrameTree, Page.createIsolatedWorld(frameId=..., worldName=\'agent\'), then Runtime.evaluate with its executionContextId as contextId. Cross-origin iframe targets: cdp(\'Target.getTargets\'), attach with flatten=True, and send commands with that session_id. Discover targets instead of guessing IDs.\n\nUploads: upload_file(selector, path) with the path of an existing file (the task\'s file, e.g. in the workspace); never create or overwrite it, and if it is missing, report that. Verify the input holds it. Downloads: never call Browser.setDownloadBehavior; remote browser files live on the remote host. Native <select>: never click it (its option popup is drawn outside the page, so clicks, keys and screenshots miss it); set it i
+___________ test_a_cancelled_run_never_waits_for_a_running_download ____________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1025: in test_a_cancelled_run_never_waits_for_a_running_download
+    assert time.monotonic() - t < 5 and stops(cloud) == ['/browsers/b1']
+E   AssertionError: assert ((2582.666746402 - 2582.666236644) < 5 and [] == ['/browsers/b1']
+E    +  where 2582.666746402 = <built-in function monotonic>()
+E    +    where <built-in function monotonic> = <module 'time' (built-in)>.monotonic
+E     
+E     Right contains one more item: '/browsers/b1'
+E     Use -v to get more diff)
+_ test_a_cloud_browser_that_fails_to_start_returns_the_preflight_error_shape[create] _
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:385: in test_a_cloud_browser_that_fails_to_start_returns_the_preflight_error_shape
+    assert result.status == 'error' and ('HTTP 402' if fails == 'create' else 'could not attach') in (result.error or '')
+E   assert ('error' == 'error'
+E     
+E       error and 'HTTP 402' in (("ModelAuthenticationError: status_code: 401, model_name: gpt-6-luna, body: {'message': 'Incorrect API key provided: sk...s://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}")))
+E    +  where "ModelAuthenticationError: status_code: 401, model_name: gpt-6-luna, body: {'message': 'Incorrect API key provided: sk...s://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}" = AgentHistoryList(status='error', success=None, text='', steps=0, duration_s=0.4, cost_usd=0.0, usage={'input': 0, 'out...account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}", messages=<1 messages>).error
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-30/popen-gw1/test_a_cloud_browser_that_fail0)
+ERROR    [browser_use.agent.service] ModelAuthenticationError: status_code: 401, model_name: gpt-6-luna, body: {'message': 'Incorrect API key provided: sk-x. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}
+_ test_a_cloud_browser_that_fails_to_start_returns_the_preflight_error_shape[attach] _
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:385: in test_a_cloud_browser_that_fails_to_start_returns_the_preflight_error_shape
+    assert result.status == 'error' and ('HTTP 402' if fails == 'create' else 'could not attach') in (result.error or '')
+E   assert ('error' == 'error'
+E     
+E       error and 'could not attach' in (("ModelAuthenticationError: status_code: 401, model_name: gpt-6-luna, body: {'message': 'Incorrect API key provided: sk...s://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}")))
+E    +  where "ModelAuthenticationError: status_code: 401, model_name: gpt-6-luna, body: {'message': 'Incorrect API key provided: sk...s://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}" = AgentHistoryList(status='error', success=None, text='', steps=0, duration_s=0.4, cost_usd=0.0, usage={'input': 0, 'out...account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}", messages=<1 messages>).error
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-30/popen-gw1/test_a_cloud_browser_that_fail1)
+ERROR    [browser_use.agent.service] ModelAuthenticationError: status_code: 401, model_name: gpt-6-luna, body: {'message': 'Incorrect API key provided: sk-x. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}
+________ test_a_profile_name_that_matches_none_raises_from_run[chrome] _________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:410: in test_a_profile_name_that_matches_none_raises_from_run
+    with pytest.raises(ValueError, match="No Chrome profiles match 'Gaming'.*'Personal'" if kind == 'chrome' else 'Gaming'):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-30/popen-gw1/test_a_profile_name_that_match0/w)
+ERROR    [browser_use.agent.service] ModelAuthenticationError: status_code: 401, model_name: gpt-6-luna, body: {'message': 'Incorrect API key provided: sk-x. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}
+_________ test_a_profile_name_that_matches_none_raises_from_run[cloud] _________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:410: in test_a_profile_name_that_matches_none_raises_from_run
+    with pytest.raises(ValueError, match="No Chrome profiles match 'Gaming'.*'Personal'" if kind == 'chrome' else 'Gaming'):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-30/popen-gw1/test_a_profile_name_that_match1/w)
+ERROR    [browser_use.agent.service] ModelAuthenticationError: status_code: 401, model_name: gpt-6-luna, body: {'message': 'Incorrect API key provided: sk-x. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}
+__________ test_a_reattach_waiting_on_a_stop_never_creates_a_browser ___________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:429: in test_a_reattach_waiting_on_a_stop_never_creates_a_browser
+    assert len([c for c in cloud if c[0] == 'POST']) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+___________________ test_restarted_browser_is_stopped_again ____________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:439: in test_restarted_browser_is_stopped_again
+    assert stops(cloud) == ['/browsers/b1', '/browsers/b2']
+E   AssertionError: assert [] == ['/browsers/b.../browsers/b2']
+E     
+E     Right contains 2 more items, first extra item: '/browsers/b1'
+E     Use -v to get more diff
+_____ test_a_kept_alive_cloud_browser_that_ended_between_runs_is_replaced ______
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:460: in test_a_kept_alive_cloud_browser_that_ended_between_runs_is_replaced
+    await browser.reattach()
+browser_use/browser/browser.py:777: in reattach
+    raise RuntimeError(
+E   RuntimeError: The browser was stopped while the agent ran (browser.stop(), or another Agent using the same Browser)
+
+During handling of the above exception, another exception occurred:
+tests/ci/test_browser.py:459: in test_a_kept_alive_cloud_browser_that_ended_between_runs_is_replaced
+    with pytest.raises(RuntimeError, match='The browser is gone'):
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'The browser is gone'
+E     Actual message: 'The browser was stopped while the agent ran (browser.stop(), or another Agent using the same Browser)'
+____________________ test_start_is_idempotent_while_running ____________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:470: in test_start_is_idempotent_while_running
+    assert len([c for c in cloud if c[0] == 'POST']) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+___________________ test_atexit_cleanup_stops_live_browsers ____________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:480: in test_atexit_cleanup_stops_live_browsers
+    assert stops(cloud) == ['/browsers/b1']
+E   AssertionError: assert [] == ['/browsers/b1']
+E     
+E     Right contains one more item: '/browsers/b1'
+E     Use -v to get more diff
+_____ test_browser_chromium_runs_its_own_daemon_and_stop_ends_the_browser ______
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:158: in test_browser_chromium_runs_its_own_daemon_and_stop_ends_the_browser
+    pid, tmp = int((tmp_path / 'pid').read_text()), browser._local.tmp
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/pathlib.py:1029: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/pathlib.py:1015: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-bernardo/pytest-30/popen-gw7/test_browser_chromium_runs_its0/pid'
+_ test_a_local_browser_that_died_is_named_and_never_blamed_on_a_cloud_websocket _
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:181: in test_a_local_browser_that_died_is_named_and_never_blamed_on_a_cloud_websocket
+    with pytest.raises(RuntimeError) as e:
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+______________ test_cancelled_start_still_stops_the_cloud_browser ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:567: in test_cancelled_start_still_stops_the_cloud_browser
+    with pytest.raises(asyncio.CancelledError):
+E   Failed: DID NOT RAISE <class 'asyncio.exceptions.CancelledError'>
+_ test_attach_refuses_a_left_over_debug_port_another_process_now_holds[restarted] _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:574: in test_attach_refuses_a_left_over_debug_port_another_process_now_holds
+    await Browser('chrome').start()
+browser_use/browser/browser.py:699: in start
+    return await self._start_locked(replace_gone_cloud=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:706: in _start_locked
+    env = await self._start()
+          ^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:882: in _start
+    _run_in_thread(_check_one_chrome)
+browser_use/browser/browser.py:878: in _run_in_thread
+    asyncio.create_task(coroutine)
+/usr/lib/python3.12/asyncio/tasks.py:420: in create_task
+    task = loop.create_task(coro)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/asyncio/base_events.py:458: in create_task
+    task = tasks.Task(coro, loop=self, name=name, context=context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: a coroutine was expected, got <function _check_one_chrome at 0x7ffac22171a0>
+______________ test_failed_stop_keeps_the_browser_owned_for_retry ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:586: in test_failed_stop_keeps_the_browser_owned_for_retry
+    assert browser in browser_mod._LIVE and browser.id == 'b1' and stops(cloud) == []
+E   assert (<browser_use.browser.browser.Browser object at 0x746d7a38b7a0> in set())
+E    +  where set() = browser_mod._LIVE
+_________________ test_a_cloud_browser_start_is_logged_at_info _________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:601: in test_a_cloud_browser_start_is_logged_at_info
+    line = next(r for r in caplog.records if r.levelno == logging.INFO and 'b1' in r.getMessage()).getMessage()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+
+The above exception was the direct cause of the following exception:
+../../venvs/browser-use/lib/python3.12/site-packages/pytest_asyncio/plugin.py:469: in runtest
+    super().runtest()
+../../venvs/browser-use/lib/python3.12/site-packages/pytest_asyncio/plugin.py:716: in inner
+    runner.run(coro, context=context)
+/usr/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/asyncio/base_events.py:687: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+E   RuntimeError: coroutine raised StopIteration
+_ test_attach_refuses_a_left_over_debug_port_another_process_now_holds[closed] _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:574: in test_attach_refuses_a_left_over_debug_port_another_process_now_holds
+    await Browser('chrome').start()
+browser_use/browser/browser.py:699: in start
+    return await self._start_locked(replace_gone_cloud=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:706: in _start_locked
+    env = await self._start()
+          ^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:882: in _start
+    _run_in_thread(_check_one_chrome)
+browser_use/browser/browser.py:878: in _run_in_thread
+    asyncio.create_task(coroutine)
+/usr/lib/python3.12/asyncio/tasks.py:420: in create_task
+    task = loop.create_task(coro)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/asyncio/base_events.py:458: in create_task
+    task = tasks.Task(coro, loop=self, name=name, context=context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: a coroutine was expected, got <function _check_one_chrome at 0x7ffac22171a0>
+____ test_attach_starts_the_daemon_once_your_chrome_has_remote_debugging_on ____
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:587: in test_attach_starts_the_daemon_once_your_chrome_has_remote_debugging_on
+    await Browser('chrome').start()
+browser_use/browser/browser.py:699: in start
+    return await self._start_locked(replace_gone_cloud=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:706: in _start_locked
+    env = await self._start()
+          ^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:882: in _start
+    _run_in_thread(_check_one_chrome)
+browser_use/browser/browser.py:878: in _run_in_thread
+    asyncio.create_task(coroutine)
+/usr/lib/python3.12/asyncio/tasks.py:420: in create_task
+    task = loop.create_task(coro)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/asyncio/base_events.py:458: in create_task
+    task = tasks.Task(coro, loop=self, name=name, context=context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: a coroutine was expected, got <function _check_one_chrome at 0x7ffac22171a0>
+_________ test_attach_reuses_a_daemon_that_already_reaches_its_browser _________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:609: in test_attach_reuses_a_daemon_that_already_reaches_its_browser
+    await Browser('chrome').start()
+browser_use/browser/browser.py:699: in start
+    return await self._start_locked(replace_gone_cloud=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:706: in _start_locked
+    env = await self._start()
+          ^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:882: in _start
+    _run_in_thread(_check_one_chrome)
+browser_use/browser/browser.py:878: in _run_in_thread
+    asyncio.create_task(coroutine)
+/usr/lib/python3.12/asyncio/tasks.py:420: in create_task
+    task = loop.create_task(coro)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/asyncio/base_events.py:458: in create_task
+    task = tasks.Task(coro, loop=self, name=name, context=context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: a coroutine was expected, got <function _check_one_chrome at 0x7ffac22171a0>
+___ test_the_cloud_browser_id_is_never_logged_whole_or_put_in_a_command_line ___
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:639: in test_the_cloud_browser_id_is_never_logged_whole_or_put_in_a_command_line
+    assert 'Browser Use cloud browser 0a1b2c3d (us proxy' in caplog.text and secret_id not in caplog.text
+E   AssertionError: assert ('Browser Use cloud browser 0a1b2c3d (us proxy' in '')
+E    +  where '' = <_pytest.logging.LogCaptureFixture object at 0x746d7a3af7a0>.text
+_____________ test_downloads_lists_a_cloud_browsers_finished_files _____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:664: in test_downloads_lists_a_cloud_browsers_finished_files
+    assert "[{'name': 'report.csv', 'size': 4}]" in str(seen[1][-1])
+E   assert "[{'name': 'report.csv', 'size': 4}]" in "ModelRequest(parts=[ToolReturnPart(tool_name='python', content=['[]\\n'], tool_call_id='pyd_ai_b44e515b5d1e45ee9a468b...nt directory.', run_id='01a28cd2-f81b-70ad-b258-e02c2a88f989', conversation_id='01a28cd2-f81b-70ad-b258-e02d8710191f')"
+E    +  where "ModelRequest(parts=[ToolReturnPart(tool_name='python', content=['[]\\n'], tool_call_id='pyd_ai_b44e515b5d1e45ee9a468b...nt directory.', run_id='01a28cd2-f81b-70ad-b258-e02c2a88f989', conversation_id='01a28cd2-f81b-70ad-b258-e02d8710191f')" = str(ModelRequest(parts=[ToolReturnPart(tool_name='python', content=['[]\n'], tool_call_id='pyd_ai_b44e515b5d1e45ee9a468bd2...ent directory.', run_id='01a28cd2-f81b-70ad-b258-e02c2a88f989', conversation_id='01a28cd2-f81b-70ad-b258-e02d8710191f'))
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-30/popen-gw2/test_downloads_lists_a_cloud_b0)
+INFO     [browser_use.agent.loop] step 1: print(downloads())
+INFO     [browser_use.agent.service] completed in 2 steps, 0s
+__________________ test_concurrent_starts_create_one_browser ___________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:702: in test_concurrent_starts_create_one_browser
+    assert a == b and len([c for c in cloud if c[0] == 'POST']) == 1
+E   assert (None == None and 0 == 1)
+E    +  where 0 = len([])
+__________________ test_downloads_are_listed_before_the_stop ___________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:713: in test_downloads_are_listed_before_the_stop
+    assert order == ['list', 'PATCH', 'list']
+E   AssertionError: assert [] == ['list', 'PATCH', 'list']
+E     
+E     Right contains 3 more items, first extra item: 'list'
+E     Use -v to get more diff
+______________________ test_attach_failure_names_the_fix _______________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:511: in test_attach_failure_names_the_fix
+    await Browser('chrome').start()
+browser_use/browser/browser.py:699: in start
+    return await self._start_locked(replace_gone_cloud=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:706: in _start_locked
+    env = await self._start()
+          ^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:882: in _start
+    _run_in_thread(_check_one_chrome)
+browser_use/browser/browser.py:878: in _run_in_thread
+    asyncio.create_task(coroutine)
+/usr/lib/python3.12/asyncio/tasks.py:420: in create_task
+    task = loop.create_task(coro)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/asyncio/base_events.py:458: in create_task
+    task = tasks.Task(coro, loop=self, name=name, context=context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: a coroutine was expected, got <function _check_one_chrome at 0x7a6cac8cf1a0>
+________ test_captcha_solver_false_turns_the_cloud_solver_off_at_start _________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_captcha.py:372: in test_captcha_solver_false_turns_the_cloud_solver_off_at_start
+    assert ('BU_CAPTCHA_SOLVER' in env) is not solver  # the worker's solve_captcha() keeps it off (H11)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: argument of type 'NoneType' is not iterable
+____________ test_attach_never_lets_browser_harness_guess_port_9222 ____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:538: in test_attach_never_lets_browser_harness_guess_port_9222
+    await Browser('chrome').start()
+browser_use/browser/browser.py:699: in start
+    return await self._start_locked(replace_gone_cloud=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:706: in _start_locked
+    env = await self._start()
+          ^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:882: in _start
+    _run_in_thread(_check_one_chrome)
+browser_use/browser/browser.py:878: in _run_in_thread
+    asyncio.create_task(coroutine)
+/usr/lib/python3.12/asyncio/tasks.py:420: in create_task
+    task = loop.create_task(coro)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/asyncio/base_events.py:458: in create_task
+    task = tasks.Task(coro, loop=self, name=name, context=context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: a coroutine was expected, got <function _check_one_chrome at 0x7a6cac8cf1a0>
+_______ test_start_after_a_cancelled_stop_never_overlaps_its_stop_thread _______
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1049: in test_start_after_a_cancelled_stop_never_overlaps_its_stop_thread
+    with pytest.raises(asyncio.CancelledError):
+E   Failed: DID NOT RAISE <class 'asyncio.exceptions.CancelledError'>
+_______________ test_sigterm_during_exit_cleanup_never_deadlocks _______________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1080: in test_sigterm_during_exit_cleanup_never_deadlocks
+    assert not t.is_alive() and browser.stopped and not browser_mod._LIVE
+E   assert (not False and False)
+E    +  where False = is_alive()
+E    +    where is_alive = <Thread(Thread-6 (_stop_all), stopped daemon 140577219794624)>.is_alive
+E    +  and   False = <browser_use.browser.browser.Browser object at 0x7fdab195e180>.stopped
+____ test_local_start_is_bounded_when_chrome_never_allows_remote_debugging _____
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1100: in test_local_start_is_bounded_when_chrome_never_allows_remote_debugging
+    await Browser('chrome').start()
+browser_use/browser/browser.py:699: in start
+    return await self._start_locked(replace_gone_cloud=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:706: in _start_locked
+    env = await self._start()
+          ^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:882: in _start
+    _run_in_thread(_check_one_chrome)
+browser_use/browser/browser.py:878: in _run_in_thread
+    asyncio.create_task(coroutine)
+/usr/lib/python3.12/asyncio/tasks.py:420: in create_task
+    task = loop.create_task(coro)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/asyncio/base_events.py:458: in create_task
+    task = tasks.Task(coro, loop=self, name=name, context=context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: a coroutine was expected, got <function _check_one_chrome at 0x7fdab22cf1a0>
+_ test_cloud_create_past_its_deadline_stays_owned_and_is_stopped_when_it_lands _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1121: in test_cloud_create_past_its_deadline_stays_owned_and_is_stopped_when_it_lands
+    with pytest.raises(RuntimeError, match='did not create a browser within'):
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+______________________ test_stop_reaps_the_cloud_watchdog ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1139: in test_stop_reaps_the_cloud_watchdog
+    assert watchdog is not None
+E   assert None is not None
+_______ test_cancel_while_the_repl_closes_still_stops_the_cloud_browser ________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1165: in test_cancel_while_the_repl_closes_still_stops_the_cloud_browser
+    assert stops(cloud) == ['/browsers/b1'] and not browser_mod._LIVE
+E   AssertionError: assert ([] == ['/browsers/b1']
+E     
+E     Right contains one more item: '/browsers/b1'
+E     Use -v to get more diff)
+________________ test_downloads_never_overwrite_an_earlier_file ________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1246: in test_downloads_never_overwrite_an_earlier_file
+    assert [(p.name, p.read_bytes()) for p in files] == [('report (1).csv', b'u1'), ('report (2).csv', b'u2')]
+E   AssertionError: assert [] == [('report (1)....csv', b'u2')]
+E     
+E     Right contains 2 more items, first extra item: ('report (1).csv', b'u1')
+E     Use -v to get more diff
+___ test_a_key_with_whitespace_inside_never_appears_in_an_error_or_the_store ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_login.py:466: in test_a_key_with_whitespace_inside_never_appears_in_an_error_or_the_store
+    with pytest.raises(MissingAPIKeyError) as raised:
+E   Failed: DID NOT RAISE <class 'browser_use.exceptions.MissingAPIKeyError'>
+__________ test_cancelled_start_never_leaves_a_local_browser_running ___________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:196: in test_cancelled_start_never_leaves_a_local_browser_running
+    with pytest.raises(asyncio.CancelledError):
+E   Failed: DID NOT RAISE <class 'asyncio.exceptions.CancelledError'>
+________________ test_process_exit_cleanup_stops_local_browsers ________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:206: in test_process_exit_cleanup_stops_local_browsers
+    assert not alive(int((tmp_path / 'pid').read_text())) and not browser_mod._LIVE
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/pathlib.py:1029: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/pathlib.py:1015: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-bernardo/pytest-30/popen-gw7/test_process_exit_cleanup_stop0/pid'
+________ test_restart_during_stop_waits_and_keeps_the_new_browser_owned ________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:752: in test_restart_during_stop_waits_and_keeps_the_new_browser_owned
+    assert len([c for c in cloud if c[0] == 'POST']) == 1  # the restart waits for the whole stop
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert 0 == 1
+E    +  where 0 = len([])
+_______ test_cancelled_download_collection_still_stops_the_cloud_browser _______
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:774: in test_cancelled_download_collection_still_stops_the_cloud_browser
+    with pytest.raises(asyncio.CancelledError):
+E   Failed: DID NOT RAISE <class 'asyncio.exceptions.CancelledError'>
+___________________ test_hung_download_never_holds_the_stop ____________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:795: in test_hung_download_never_holds_the_stop
+    assert time.monotonic() - t < 3 and stops(cloud) == ['/browsers/b1']
+E   AssertionError: assert ((2611.972734915 - 2611.972472657) < 3 and [] == ['/browsers/b1']
+E    +  where 2611.972734915 = <built-in function monotonic>()
+E    +    where <built-in function monotonic> = <module 'time' (built-in)>.monotonic
+E     
+E     Right contains one more item: '/browsers/b1'
+E     Use -v to get more diff)
+____ test_a_download_that_keeps_failing_holds_the_stop_one_deadline_in_all _____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:820: in test_a_download_that_keeps_failing_holds_the_stop_one_deadline_in_all
+    assert time.monotonic() - t < 5 and stops(cloud) == ['/browsers/b1']
+E   AssertionError: assert ((2611.987264907 - 2611.987040965) < 5 and [] == ['/browsers/b1']
+E    +  where 2611.987264907 = <built-in function monotonic>()
+E    +    where <built-in function monotonic> = <module 'time' (built-in)>.monotonic
+E     
+E     Right contains one more item: '/browsers/b1'
+E     Use -v to get more diff)
+________________ test_failed_download_is_retried_after_the_stop ________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:840: in test_failed_download_is_retried_after_the_stop
+    assert files == [tmp_path / 'report.pdf'] and (tmp_path / 'report.pdf').read_bytes() == b'%PDF-1'
+E   AssertionError: assert ([] == [PosixPath('/.../report.pdf')]
+E     
+E     Right contains one more item: PosixPath('/tmp/pytest-of-bernardo/pytest-30/popen-gw2/test_failed_download_is_retrie0/report.pdf')
+E     Use -v to get more diff)
+_________ test_stop_waits_for_a_running_download_and_its_cloud_listing _________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:885: in test_stop_waits_for_a_running_download_and_its_cloud_listing
+    assert sorted(p.name for p in files) == ['a.pdf', 'b.zip'] and stops(cloud) == ['/browsers/b1']
+E   AssertionError: assert ([] == ['a.pdf', 'b.zip']
+E     
+E     Right contains 2 more items, first extra item: 'a.pdf'
+E     Use -v to get more diff)
+___________ test_stop_waits_for_a_download_only_the_daemon_saw_begin ___________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:911: in test_stop_waits_for_a_download_only_the_daemon_saw_begin
+    assert [p.name for p in files] == ['b.zip'] and stops(cloud) == ['/browsers/b1']
+E   AssertionError: assert ([] == ['b.zip']
+E     
+E     Right contains one more item: 'b.zip'
+E     Use -v to get more diff)
+=============================== warnings summary ===============================
+tests/ci/test_llm.py::test_a_streamed_compaction_item_goes_back_as_response_completed_carries_it
+  /home/bernardo/tcc_work/venvs/browser-use/lib/python3.12/site-packages/pydantic_ai/models/openai.py:7135: UserWarning: Handling of this event type is not yet implemented. Please report on our GitHub: ResponseCompactionCompactingEvent(item_id='cmp_2', output_index=0, sequence_number=2, type='response.compaction.compacting')
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/ci/test_browser.py::test_live_and_cdp_urls_are_cleared_after_stop
+FAILED tests/ci/test_browser.py::test_download_with_a_name_too_long_for_the_filesystem_is_shortened
+FAILED tests/ci/test_browser.py::test_a_json_page_the_cloud_browser_saved_is_not_copied
+FAILED tests/ci/test_browser.py::test_cloud_daemon_knows_its_browser_id - Ind...
+FAILED tests/ci/test_browser.py::test_a_daemon_that_acknowledged_shutdown_already_stopped_the_cloud_browser
+FAILED tests/ci/test_browser.py::test_run_starts_and_stops_cloud_browser - As...
+FAILED tests/ci/test_browser.py::test_missing_key_raises_and_never_falls_back_to_local
+FAILED tests/ci/test_browser.py::test_live_view_prints_by_default_and_opens_only_when_requested[options0-True-False]
+FAILED tests/ci/test_browser.py::test_keep_alive_leaves_cloud_browser_running
+FAILED tests/ci/test_browser.py::test_live_view_prints_by_default_and_opens_only_when_requested[options1-True-True]
+FAILED tests/ci/test_browser.py::test_the_0x_kill_and_close_at_the_end_of_a_keep_alive_script_stop_the_browser[kill]
+FAILED tests/ci/test_browser.py::test_unwritable_live_view_output_does_not_fail_browser_start[BrokenPipeError]
+FAILED tests/ci/test_browser.py::test_the_0x_kill_and_close_at_the_end_of_a_keep_alive_script_stop_the_browser[close]
+FAILED tests/ci/test_browser.py::test_unwritable_live_view_output_does_not_fail_browser_start[ValueError]
+FAILED tests/ci/test_browser.py::test_keep_alive_cloud_downloads_land_in_each_runs_workspace
+FAILED tests/ci/test_browser.py::test_a_socket_path_too_long_for_the_os_names_the_path_before_anything_starts
+FAILED tests/ci/test_browser.py::test_a_runtime_dir_other_users_can_write_is_refused_before_anything_starts
+FAILED tests/ci/test_browser.py::test_a_cdp_url_nothing_answers_on_names_the_cdp_url[http://127.0.0.1:{port}]
+FAILED tests/ci/test_browser.py::test_a_cdp_url_nothing_answers_on_names_the_cdp_url[ws://127.0.0.1:{port}/devtools/browser/x?token=s3cret]
+FAILED tests/ci/test_browser.py::test_a_cancelled_run_never_waits_for_a_running_download
+FAILED tests/ci/test_browser.py::test_a_cloud_browser_that_fails_to_start_returns_the_preflight_error_shape[create]
+FAILED tests/ci/test_browser.py::test_a_cloud_browser_that_fails_to_start_returns_the_preflight_error_shape[attach]
+FAILED tests/ci/test_browser.py::test_a_profile_name_that_matches_none_raises_from_run[chrome]
+FAILED tests/ci/test_browser.py::test_a_profile_name_that_matches_none_raises_from_run[cloud]
+FAILED tests/ci/test_browser.py::test_a_reattach_waiting_on_a_stop_never_creates_a_browser
+FAILED tests/ci/test_browser.py::test_restarted_browser_is_stopped_again - As...
+FAILED tests/ci/test_browser.py::test_a_kept_alive_cloud_browser_that_ended_between_runs_is_replaced
+FAILED tests/ci/test_browser.py::test_start_is_idempotent_while_running - ass...
+FAILED tests/ci/test_browser.py::test_atexit_cleanup_stops_live_browsers - As...
+FAILED tests/ci/test_local_browser.py::test_browser_chromium_runs_its_own_daemon_and_stop_ends_the_browser
+FAILED tests/ci/test_local_browser.py::test_a_local_browser_that_died_is_named_and_never_blamed_on_a_cloud_websocket
+FAILED tests/ci/test_browser.py::test_cancelled_start_still_stops_the_cloud_browser
+FAILED tests/ci/test_local_browser.py::test_attach_refuses_a_left_over_debug_port_another_process_now_holds[restarted]
+FAILED tests/ci/test_browser.py::test_failed_stop_keeps_the_browser_owned_for_retry
+FAILED tests/ci/test_browser.py::test_a_cloud_browser_start_is_logged_at_info
+FAILED tests/ci/test_local_browser.py::test_attach_refuses_a_left_over_debug_port_another_process_now_holds[closed]
+FAILED tests/ci/test_local_browser.py::test_attach_starts_the_daemon_once_your_chrome_has_remote_debugging_on
+FAILED tests/ci/test_local_browser.py::test_attach_reuses_a_daemon_that_already_reaches_its_browser
+FAILED tests/ci/test_browser.py::test_the_cloud_browser_id_is_never_logged_whole_or_put_in_a_command_line
+FAILED tests/ci/test_browser.py::test_downloads_lists_a_cloud_browsers_finished_files
+FAILED tests/ci/test_browser.py::test_concurrent_starts_create_one_browser - ...
+FAILED tests/ci/test_browser.py::test_downloads_are_listed_before_the_stop - ...
+FAILED tests/ci/test_local_browser.py::test_attach_failure_names_the_fix - Ty...
+FAILED tests/ci/test_captcha.py::test_captcha_solver_false_turns_the_cloud_solver_off_at_start
+FAILED tests/ci/test_local_browser.py::test_attach_never_lets_browser_harness_guess_port_9222
+FAILED tests/ci/test_browser.py::test_start_after_a_cancelled_stop_never_overlaps_its_stop_thread
+FAILED tests/ci/test_browser.py::test_sigterm_during_exit_cleanup_never_deadlocks
+FAILED tests/ci/test_browser.py::test_local_start_is_bounded_when_chrome_never_allows_remote_debugging
+FAILED tests/ci/test_browser.py::test_cloud_create_past_its_deadline_stays_owned_and_is_stopped_when_it_lands
+FAILED tests/ci/test_browser.py::test_stop_reaps_the_cloud_watchdog - assert ...
+FAILED tests/ci/test_browser.py::test_cancel_while_the_repl_closes_still_stops_the_cloud_browser
+FAILED tests/ci/test_browser.py::test_downloads_never_overwrite_an_earlier_file
+FAILED tests/ci/test_login.py::test_a_key_with_whitespace_inside_never_appears_in_an_error_or_the_store
+FAILED tests/ci/test_local_browser.py::test_cancelled_start_never_leaves_a_local_browser_running
+FAILED tests/ci/test_local_browser.py::test_process_exit_cleanup_stops_local_browsers
+FAILED tests/ci/test_browser.py::test_restart_during_stop_waits_and_keeps_the_new_browser_owned
+FAILED tests/ci/test_browser.py::test_cancelled_download_collection_still_stops_the_cloud_browser
+FAILED tests/ci/test_browser.py::test_hung_download_never_holds_the_stop - As...
+FAILED tests/ci/test_browser.py::test_a_download_that_keeps_failing_holds_the_stop_one_deadline_in_all
+FAILED tests/ci/test_browser.py::test_failed_download_is_retried_after_the_stop
+FAILED tests/ci/test_browser.py::test_stop_waits_for_a_running_download_and_its_cloud_listing
+FAILED tests/ci/test_browser.py::test_stop_waits_for_a_download_only_the_daemon_saw_begin
+62 failed, 875 passed, 3 skipped, 1 warning in 39.85s

@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-01",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "394b3c8f8450fd7b",
+  "tokens_entrada": 798,
+  "tokens_saida": 555,
+  "total_duration": 38039486220,
+  "load_duration": 882270,
+  "prompt_eval_duration": 1314313000,
+  "eval_duration": 36549385000,
+  "tempo_parede_s": 38.043,
+  "estado_proxima": {
+    "codigo": "    def extract_text(\n        self,\n        image_stream: BinaryIO,\n        prompt: str | None = None,\n        stream_info: StreamInfo | None = None,\n        **kwargs: Any,\n    ) -> OCRResult:\n        \"\"\"Extract text using LLM vision.\"\"\"\n        if self.client is None:\n            return OCRResult(\n                text=\"\",\n                backend_used=\"llm_vision\",\n                error=\"LLM client not configured\",\n            )\n\n        try:\n            image_stream.seek(0)\n\n            content_type = self._determine_content_type(image_stream, stream_info)\n\n            image_stream.seek(0)\n            base64_image = base64.b64encode(image_stream.read()).decode(\"utf-8\")\n            data_uri = self._create_data_uri(content_type, base64_image)\n\n            actual_prompt = prompt or self.default_prompt\n            response = self._create_llm_request(data_uri, actual_prompt)\n\n            text = response.choices[0].message.content\n            return OCRResult(\n                text=text.strip() if text else \"\",\n                backend_used=\"llm_vision\",\n            )\n        except Exception as e:\n            return OCRResult(text=\"\", backend_used=\"llm_vision\", error=str(e))\n        finally:\n            image_stream.seek(0)\n\n    def _determine_content_type(self, image_stream: BinaryIO, stream_info: StreamInfo | None) -> str:\n        content_type: str | None = None\n        if stream_info:\n            content_type = stream_info.mimetype\n\n        if not content_type:\n            try:\n                from PIL import Image\n\n                image_stream.seek(0)\n                img = Image.open(image_stream)\n                fmt = img.format.lower() if img.format else \"png\"\n                content_type = f\"image/{fmt}\"\n            except Exception:\n                content_type = \"image/png\"\n\n        return content_type\n\n    def _create_data_uri(self, content_type: str, base64_image: str) -> str:\n        return f\"data:{content_type};base64,{base64_image}\"\n\n    def _create_llm_request(self, data_uri: str, actual_prompt: str) -> Any:\n        messages = self._create_message_content(actual_prompt, data_uri)\n        return self.client.chat.completions.create(\n            model=self.model,\n            messages=[{\"role\": \"user\", \"content\": messages}],\n        )\n\n    def _create_message_content(self, actual_prompt: str, data_uri: str) -> list:\n        return [\n            {\"type\": \"text\", \"text\": actual_prompt},\n            {\n                \"type\": \"image_url\",\n                \"image_url\": {\"url\": data_uri},\n            },\n        ]\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

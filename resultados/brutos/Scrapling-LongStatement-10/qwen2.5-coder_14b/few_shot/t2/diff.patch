@@ -1,0 +1,61 @@
+--- a/scrapling/spiders/spider.py
++++ b/scrapling/spiders/spider.py
+@@ -118,23 +118,11 @@
+         self.logger.handlers.clear()
+         self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+ 
+-        formatter = logging.Formatter(
+-            fmt=self.logging_format.format(spider_name=self.name), datefmt=self.logging_date_format
+-        )
+-
+-        # Add a log counter handler to track log counts by level
+-        self._log_counter = LogCounterHandler()
+-        self.logger.addHandler(self._log_counter)
+-
+-        console_handler = logging.StreamHandler()
+-        console_handler.setFormatter(formatter)
+-        self.logger.addHandler(console_handler)
+-
+-        if self.log_file:
+-            Path(self.log_file).parent.mkdir(parents=True, exist_ok=True)
+-            file_handler = logging.FileHandler(self.log_file, encoding=self.log_file_encoding)
+-            file_handler.setFormatter(formatter)
+-            self.logger.addHandler(file_handler)
++        formatter = self._create_formatter()
++
++        self._setup_log_counter_handler(formatter)
++        self._setup_console_handler(formatter)
++        self._setup_file_handler(formatter)
+ 
+         self.crawldir: Optional[Path] = Path(crawldir) if crawldir else None
+         self._interval = interval
+@@ -152,6 +140,29 @@
+             raise SessionConfigurationError(f"{self.__class__.__name__}.configure_sessions() did not add any sessions")
+ 
+         self.logger.info("Spider initialized")
++
++    def _create_formatter(self):
++        return logging.Formatter(
++            fmt=self.logging_format.format(spider_name=self.name), datefmt=self.logging_date_format
++        )
++
++    def _setup_log_counter_handler(self, formatter):
++        self._log_counter = LogCounterHandler()
++        self._log_counter.setFormatter(formatter)
++        self.logger.addHandler(self._log_counter)
++
++    def _setup_console_handler(self, formatter):
++        console_handler = logging.StreamHandler()
++        console_handler.setFormatter(formatter)
++        self.logger.addHandler(console_handler)
++
++    def _setup_file_handler(self, formatter):
++        if self.log_file:
++            log_file_path = Path(self.log_file)
++            log_file_path.parent.mkdir(parents=True, exist_ok=True)
++            file_handler = logging.FileHandler(log_file_path, encoding=self.log_file_encoding)
++            file_handler.setFormatter(formatter)
++            self.logger.addHandler(file_handler)
+ 
+     async def start_requests(self) -> AsyncGenerator[Request, None]:
+         """Generate initial requests to start the crawl.

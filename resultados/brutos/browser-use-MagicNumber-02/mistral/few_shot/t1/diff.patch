@@ -1,0 +1,102 @@
+--- a/browser_use/agent/service.py
++++ b/browser_use/agent/service.py
+@@ -703,8 +703,17 @@
+ 	async def __aexit__(self, *exc: object) -> None:
+ 		await self.close()
+ 
++	MAX_STEPS_KEY = 'max_steps'
++	TIMEOUT_KEY = 'timeout_s'
++	CDP_URL_KEY = 'cdp_url'
++	MODEL_API_OTHER_ANTHROPIC = 'anthropic'
++	MODEL_API_OTHER_GOOGLE = 'google'
++	MODEL_API_RESPONSES = 'responses'
++	MODEL_API_OTHER = 'other'
++	COMPACTION_MODE_SERVER = 'server'
++	COMPACTION_MODE_CLIENT = 'client'
++
+ 	def _config(self, max_steps: int, timeout: float) -> dict[str, Any]:
+-		"""The run's configuration fields: counts, bools, enums and names, never values or paths."""
+ 		from browser_use.telemetry.stats import cdp_category, host, is_internal, provider_name
+ 
+ 		schema = self.output_model_schema
+@@ -717,12 +726,15 @@
+ 		window = getattr(self._model, 'context_window', None)
+ 		exe = Path(str(browser.executable_path)).name.lower() if browser.executable_path else None
+ 		return {
++			MAX_STEPS_KEY: max_steps,
++			TIMEOUT_KEY: timeout,
+ 			'model': model_id(self._model_name),
+ 			'model_provider': provider_name(self._provider),
+ 			'reasoning': self.reasoning,
+ 			'mode': self.mode,
+-			'max_steps': max_steps,
+-			'timeout_s': timeout,
++			MODEL_API_KEY: model_api(kind),
++			'compaction_mode': compaction_mode(kind),
++			'context_window': context_window(window),
+ 			'structured_output': schema is not str,
+ 			'output_schema_fields': len(fields) if isinstance(fields, dict) else None,
+ 			'custom_tools': sorted(t.name for t in self.tools.functions)[:50] if self.tools else [],
+@@ -732,7 +744,7 @@
+ 			'custom_workspace': self._custom_workspace,
+ 			'task_chars': len(self.task),
+ 			'browser_mode': mode,
+-			'cdp_url': cdp_category(host(browser.cdp_url)) if mode == 'cdp' else None,
++			'cdp_url': cdp_url(cdp_category(host(browser.cdp_url))) if mode == 'cdp' else None,
+ 			'keep_alive': browser.keep_alive,
+ 			'cloud_profile': bool(browser.use_cloud and browser.profile),
+ 			'cloud_proxy_country': browser.proxy if browser.use_cloud else None,
+@@ -750,30 +762,34 @@
+ 			'headless': browser.headless,
+ 			'chrome_profile': bool(browser.chrome_profile),
+ 			'user_data_dir': bool(browser.user_data_dir),
+-			'browser_exe': None
+-			if exe is None
+-			else 'edge'
+-			if 'edge' in exe
+-			else 'chromium'
+-			if 'chromium' in exe
+-			else 'chrome'
+-			if 'chrome' in exe
+-			else 'other',
++			'browser_exe': browser_exe(exe),
+ 			'allowed_domains_n': len(browser.domains.allowed),
+ 			'prohibited_domains_n': len(browser.domains.prohibited),
+ 			'block_ip_addresses': bool(browser.domains.block_ips),
+ 			'gateway': self._gateway is not None,
+-			'model_api': kind
+-			if kind != 'other'
+-			else 'anthropic'
+-			if system == 'anthropic'
+-			else 'google'
+-			if system.startswith('google')
+-			else 'other',
+-			'compaction_mode': 'server' if kind == 'responses' else 'client',
+-			'context_window': window if isinstance(window, int) and not isinstance(window, bool) else None,
+-			'sync': self._sync,
+ 		}
++
++	def browser_exe(exe: str) -> str:
++		return 'edge' if 'edge' in exe else 'chromium' if 'chromium' in exe else 'chrome' if 'chrome' in exe else 'other'
++
++	def model_api(kind: str) -> str:
++		return MODEL_API_RESPONSES if kind == 'responses' else MODEL_API_OTHER
++
++	def compaction_mode(kind: str) -> str:
++		return COMPACTION_MODE_SERVER if kind == 'responses' else COMPACTION_MODE_CLIENT
++
++	def context_window(window: Any) -> Any:
++		return window if isinstance(window, int) and not isinstance(window, bool) else None
++
++	def cdp_url(category: str) -> str:
++		return category.url if category else None
++
++	def model_kind(model: Any) -> str:
++		system = str(getattr(model, 'system', '') or '')
++		return 'other' if system == '' else system
++
++	def model_id(name: str) -> str:
++		return name.replace(' ', '_')
+ 
+ 	def _telemetry_started(self, run_id: str, rec: RunRecorder, max_steps: int, timeout: float) -> None:
+ 		"""A crash marker, so a run whose process dies is still reported (status crashed). Built in the telemetry thread."""

@@ -1,0 +1,411 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+.................s...................................................... [ 10%]
+........................................................................ [ 15%]
+....................................u.uu................................ [ 20%]
+........................................................................ [ 25%]
+..............................................uuu..uuuuu................ [ 29%]
+........................................................................ [ 34%]
+..................................................................uuu.uu [ 39%]
+uuuuuu..uuuuuuuuuuu...uuuuuuuuu.uuuuuu.....uuuuuuuuuuuuuuuuuuu....uuuuuu [ 40%]
+uuuuuuuuuuuuuuuuu....uuuuuuuu.........uu................................ [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+...............F.............F........................F..............F.. [ 74%]
+.......F................F........F..........F........................... [ 79%]
+........................................................................ [ 84%]
+............F........................................................... [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient0] ___
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+transient = <tests.test_post_screen._Response object at 0x7d001b2bfc50>
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        BODY = {
+            "state": state,
+            "model": os.environ.get("TYPESAFE_DEFAULT_MODEL") or _DEFAULT_MODEL,
+            "questions": questions,
+        }
+        HEADERS = {"Authorization": f"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}"}
+        backoff = _BACKOFF_INITIAL
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(backoff * random.uniform(*_RETRY_AFTER_RANGE))
+                backoff *= _RETRY_AFTER_MULTIPLIER
+            try:
+                response = requests.post(_url(), json=BODY, headers=HEADERS, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = _get_failure_and_retry_after(exc)
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+            if response.status_code == 200:
+                return _answers(response, questions)
+            failure, retry_after = _get_failure_and_retry_after(response)
+            if response.status_code not in _RETRY_STATUSES:
+                break
+>       raise TypeSafeError(failure)
+E       tradingagents.agents.post_screen.TypeSafeError: _Response
+
+tradingagents/agents/post_screen.py:105: TypeSafeError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient1] ___
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+transient = <tests.test_post_screen._Response object at 0x7d001b2bee40>
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        BODY = {
+            "state": state,
+            "model": os.environ.get("TYPESAFE_DEFAULT_MODEL") or _DEFAULT_MODEL,
+            "questions": questions,
+        }
+        HEADERS = {"Authorization": f"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}"}
+        backoff = _BACKOFF_INITIAL
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(backoff * random.uniform(*_RETRY_AFTER_RANGE))
+                backoff *= _RETRY_AFTER_MULTIPLIER
+            try:
+                response = requests.post(_url(), json=BODY, headers=HEADERS, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = _get_failure_and_retry_after(exc)
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+            if response.status_code == 200:
+                return _answers(response, questions)
+            failure, retry_after = _get_failure_and_retry_after(response)
+            if response.status_code not in _RETRY_STATUSES:
+                break
+>       raise TypeSafeError(failure)
+E       tradingagents.agents.post_screen.TypeSafeError: _Response
+
+tradingagents/agents/post_screen.py:105: TypeSafeError
+___________________ test_a_retry_after_header_sets_the_wait ____________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+
+    @pytest.mark.unit
+    def test_a_retry_after_header_sets_the_wait(post):
+        post.queue.extend([_Response(429, headers={"retry-after": "7"}), _ok()])
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        BODY = {
+            "state": state,
+            "model": os.environ.get("TYPESAFE_DEFAULT_MODEL") or _DEFAULT_MODEL,
+            "questions": questions,
+        }
+        HEADERS = {"Authorization": f"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}"}
+        backoff = _BACKOFF_INITIAL
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(backoff * random.uniform(*_RETRY_AFTER_RANGE))
+                backoff *= _RETRY_AFTER_MULTIPLIER
+            try:
+                response = requests.post(_url(), json=BODY, headers=HEADERS, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = _get_failure_and_retry_after(exc)
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+            if response.status_code == 200:
+                return _answers(response, questions)
+            failure, retry_after = _get_failure_and_retry_after(response)
+            if response.status_code not in _RETRY_STATUSES:
+                break
+>       raise TypeSafeError(failure)
+E       tradingagents.agents.post_screen.TypeSafeError: _Response
+
+tradingagents/agents/post_screen.py:105: TypeSafeError
+______________________ test_a_long_retry_after_is_capped _______________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+
+    @pytest.mark.unit
+    def test_a_long_retry_after_is_capped(post):
+        post.queue.extend([_Response(529, headers={"retry-after": "600"}), _ok()])
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        BODY = {
+            "state": state,
+            "model": os.environ.get("TYPESAFE_DEFAULT_MODEL") or _DEFAULT_MODEL,
+            "questions": questions,
+        }
+        HEADERS = {"Authorization": f"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}"}
+        backoff = _BACKOFF_INITIAL
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(backoff * random.uniform(*_RETRY_AFTER_RANGE))
+                backoff *= _RETRY_AFTER_MULTIPLIER
+            try:
+                response = requests.post(_url(), json=BODY, headers=HEADERS, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = _get_failure_and_retry_after(exc)
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+            if response.status_code == 200:
+                return _answers(response, questions)
+            failure, retry_after = _get_failure_and_retry_after(response)
+            if response.status_code not in _RETRY_STATUSES:
+                break
+>       raise TypeSafeError(failure)
+E       tradingagents.agents.post_screen.TypeSafeError: _Response
+
+tradingagents/agents/post_screen.py:105: TypeSafeError
+___________________________ test_retries_are_bounded ___________________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+
+    @pytest.mark.unit
+    def test_retries_are_bounded(post):
+        post.queue.extend([_Response(529)] * 3)
+    
+>       with pytest.raises(typesafe.TypeSafeError, match="HTTP 529"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'HTTP 529'
+E         Actual message: '_Response'
+
+tests/test_post_screen.py:134: AssertionError
+_________________ test_other_failures_raise_without_retry[401] _________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+status = 401
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("status", [401, 422, 500])
+    def test_other_failures_raise_without_retry(post, status):
+        post.queue.append(_Response(status))
+    
+>       with pytest.raises(typesafe.TypeSafeError, match=f"HTTP {status}"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'HTTP 401'
+E         Actual message: '_Response'
+
+tests/test_post_screen.py:154: AssertionError
+_________________ test_other_failures_raise_without_retry[422] _________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+status = 422
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("status", [401, 422, 500])
+    def test_other_failures_raise_without_retry(post, status):
+        post.queue.append(_Response(status))
+    
+>       with pytest.raises(typesafe.TypeSafeError, match=f"HTTP {status}"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'HTTP 422'
+E         Actual message: '_Response'
+
+tests/test_post_screen.py:154: AssertionError
+_________________ test_other_failures_raise_without_retry[500] _________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+status = 500
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("status", [401, 422, 500])
+    def test_other_failures_raise_without_retry(post, status):
+        post.queue.append(_Response(status))
+    
+>       with pytest.raises(typesafe.TypeSafeError, match=f"HTTP {status}"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'HTTP 500'
+E         Actual message: '_Response'
+
+tests/test_post_screen.py:154: AssertionError
+_____________ test_one_failed_request_leaves_every_post_unscreened _____________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+jev = {'a': <tests.test_post_screen._Response object at 0x72820ab8baa0>, 'b': <tests.test_post_screen._Response object at 0x72820ab77110>}
+
+    @pytest.mark.unit
+    def test_one_failed_request_leaves_every_post_unscreened(jev):
+        jev.update({"a": _post_answers(0.1), "b": _Response(401)})
+    
+        keep, note = typesafe.jev_screen("NVDA")(["a", "b"])
+    
+        assert keep == [True, True]
+>       assert note == "<Jev screening unavailable (HTTP 401); posts are unscreened>"
+E       AssertionError: assert '<Jev screeni...e unscreened>' == '<Jev screeni...e unscreened>'
+E         
+E         - <Jev screening unavailable (HTTP 401); posts are unscreened>
+E         ?                             ^^^^^^^^
+E         + <Jev screening unavailable (_Response); posts are unscreened>
+E         ?                             ^^^^^^^^^
+
+tests/test_post_screen.py:237: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.post_screen:post_screen.py:175 Jev screening failed for NVIDIA Corporation (NVDA): _Response
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient0]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient1]
+FAILED tests/test_post_screen.py::test_a_retry_after_header_sets_the_wait - t...
+FAILED tests/test_post_screen.py::test_a_long_retry_after_is_capped - trading...
+FAILED tests/test_post_screen.py::test_retries_are_bounded - AssertionError: ...
+FAILED tests/test_post_screen.py::test_other_failures_raise_without_retry[401]
+FAILED tests/test_post_screen.py::test_other_failures_raise_without_retry[422]
+FAILED tests/test_post_screen.py::test_other_failures_raise_without_retry[500]
+FAILED tests/test_post_screen.py::test_one_failed_request_leaves_every_post_unscreened
+9 failed, 1403 passed, 1 skipped, 24 warnings, 100 subtests passed in 17.10s

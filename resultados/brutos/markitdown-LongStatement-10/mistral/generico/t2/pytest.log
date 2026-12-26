@@ -1,0 +1,2845 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+..s.............................................................s....... [ 30%]
+........................................................................ [ 36%]
+............................................Fssssssssssss.s........s.... [ 42%]
+..................................................F...............F..... [ 48%]
+..............................................F....F............F....... [ 54%]
+...F...........F....F..F................................................ [ 60%]
+....................................................F...F............... [ 66%]
+...............................................................F........ [ 72%]
+........................................................................ [ 78%]
+................................................................FF.FF.FF [ 85%]
+F.FFFFFFFF.FFFF..F...F...........................................F...... [ 91%]
+.............................F.F.F............F......................... [ 97%]
+..F...F................F.........                                        [100%]
+=================================== FAILURES ===================================
+__________________________ test_speech_transcription ___________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+>           result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x75603b97bd10>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3'>
+stream_info_guesses = [StreamInfo(mimetype='audio/mpeg', extension='.mp3', charset=None, filename='test.mp3', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - AudioConverter threw FileNotFoundError with message: [Errno 2] No such file or directory: 'ffprobe'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_______________ test_convert_stream_without_hints[test_vector1] ________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_without_hints(test_vector):
+        """Test the conversion of a stream with no stream info."""
+        markitdown = MarkItDown()
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+>           result = markitdown.convert(stream, url=test_vector.url)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_vectors.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:376: in convert
+    return self.convert_stream(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x75603b64b620>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.xlsx'>
+stream_info_guesses = [StreamInfo(mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', extension='.xlsx', charset=None, filename=None, local_path=None, url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - XlsxConverter threw AttributeError with message: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_______________________ test_convert_local[test_vector1] _______________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_local(test_vector):
+        """Test the conversion of a local file."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            os.path.join(TEST_FILES_DIR, test_vector.filename), url=test_vector.url
+        )
+
+tests/test_module_vectors.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70c124913d70>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.xlsx'>
+stream_info_guesses = [StreamInfo(mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', extension='.xlsx', charset=N....xlsx', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.xlsx', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - XlsxConverter threw AttributeError with message: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+______________________ test_convert_local[test_vector21] _______________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_local(test_vector):
+        """Test the conversion of a local file."""
+        markitdown = MarkItDown()
+    
+        result = markitdown.convert(
+            os.path.join(TEST_FILES_DIR, test_vector.filename), url=test_vector.url
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '## 09060124-b5e7-4717-9d07-3c046eb' in 'Content from the zip file `/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_files.zi...i](/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width'
+E            +  where 'Content from the zip file `/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_files.zi...i](/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width' = <markitdown._base_converter.DocumentConverterResult object at 0x72fbd41aa600>.markdown
+
+tests/test_module_vectors.py:66: AssertionError
+_________________ test_convert_stream_with_hints[test_vector1] _________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_with_hints(test_vector):
+        """Test the conversion of a stream with full stream info."""
+        markitdown = MarkItDown()
+    
+        stream_info = StreamInfo(
+            extension=os.path.splitext(test_vector.filename)[1],
+            mimetype=test_vector.mimetype,
+            charset=test_vector.charset,
+        )
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+>           result = markitdown.convert(
+                stream, stream_info=stream_info, url=test_vector.url
+            )
+
+tests/test_module_vectors.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:376: in convert
+    return self.convert_stream(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x72fc0c159850>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.xlsx'>
+stream_info_guesses = [StreamInfo(mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', extension='.xlsx', charset=None, filename=None, local_path=None, url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - XlsxConverter threw AttributeError with message: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_______________ test_convert_stream_without_hints[test_vector21] _______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_without_hints(test_vector):
+        """Test the conversion of a stream with no stream info."""
+        markitdown = MarkItDown()
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            result = markitdown.convert(stream, url=test_vector.url)
+            for string in test_vector.must_include:
+>               assert string in result.markdown
+E               AssertionError: assert '## 09060124-b5e7-4717-9d07-3c046eb' in 'Content from the zip file `(unknown)`:\n\n## File: test.docx\n\nAutoGen: Enabling Next-Gen LLM Applications via Multi...i](/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width'
+E                +  where 'Content from the zip file `(unknown)`:\n\n## File: test.docx\n\nAutoGen: Enabling Next-Gen LLM Applications via Multi...i](/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width' = <markitdown._base_converter.DocumentConverterResult object at 0x7464a06998b0>.markdown
+
+tests/test_module_vectors.py:100: AssertionError
+_____________________ test_convert_data_uri[test_vector1] ______________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+>       result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:520: in convert_uri
+    return self.convert_stream(
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x75603784f740>
+file_stream = <_io.BytesIO object at 0x7560342704a0>
+stream_info_guesses = [StreamInfo(mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', extension='.xlsx', charset=None, filename=None, local_path=None, url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - XlsxConverter threw AttributeError with message: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+________________ test_convert_stream_with_hints[test_vector21] _________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_with_hints(test_vector):
+        """Test the conversion of a stream with full stream info."""
+        markitdown = MarkItDown()
+    
+        stream_info = StreamInfo(
+            extension=os.path.splitext(test_vector.filename)[1],
+            mimetype=test_vector.mimetype,
+            charset=test_vector.charset,
+        )
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            result = markitdown.convert(
+                stream, stream_info=stream_info, url=test_vector.url
+            )
+            for string in test_vector.must_include:
+>               assert string in result.markdown
+E               AssertionError: assert '## 09060124-b5e7-4717-9d07-3c046eb' in 'Content from the zip file `(unknown)`:\n\n## File: test.docx\n\nAutoGen: Enabling Next-Gen LLM Applications via Multi...i](/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width'
+E                +  where 'Content from the zip file `(unknown)`:\n\n## File: test.docx\n\nAutoGen: Enabling Next-Gen LLM Applications via Multi...i](/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width' = <markitdown._base_converter.DocumentConverterResult object at 0x7cd6247fd220>.markdown
+
+tests/test_module_vectors.py:87: AssertionError
+_____________________ test_convert_data_uri[test_vector21] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '## 09060124-b5e7-4717-9d07-3c046eb' in 'Content from the zip file `(unknown)`:\n\n## File: test.docx\n\nAutoGen: Enabling Next-Gen LLM Applications via Multi...i](/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width'
+E            +  where 'Content from the zip file `(unknown)`:\n\n## File: test.docx\n\nAutoGen: Enabling Next-Gen LLM Applications via Multi...i](/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width' = <markitdown._base_converter.DocumentConverterResult object at 0x70c120633d70>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_http_uri[test_vector1] ______________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+src/markitdown/_markitdown.py:614: in convert_response
+    return self._convert(file_stream=buffer, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7464a0401be0>
+file_stream = <_io.BytesIO object at 0x746499743ce0>
+stream_info_guesses = [StreamInfo(mimetype='application/octet-stream', extension='.xlsx', charset=None, filename='test.xlsx', local_path=Non...ttps://raw.githubusercontent.com/microsoft/markitdown/refs/heads/main/packages/markitdown/tests/test_files/test.xlsx')]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 2 attempts:
+E            - XlsxConverter threw AttributeError with message: type object 'XlsxConverter' has no attribute '_image_to_html'
+E            - XlsxConverter threw AttributeError with message: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_____________________ test_convert_http_uri[test_vector21] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+        result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '## 09060124-b5e7-4717-9d07-3c046eb' in 'Content from the zip file `https://raw.githubusercontent.com/microsoft/markitdown/refs/heads/main/packages/markitdown...i](/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width'
+E            +  where 'Content from the zip file `https://raw.githubusercontent.com/microsoft/markitdown/refs/heads/main/packages/markitdown...i](/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width' = <markitdown._base_converter.DocumentConverterResult object at 0x72fc0c53daf0>.markdown
+
+tests/test_module_vectors.py:121: AssertionError
+_____________________ test_convert_file_uri[test_vector21] _____________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+        result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '## 09060124-b5e7-4717-9d07-3c046eb' in 'Content from the zip file `/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_files.zi...i](/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width'
+E            +  where 'Content from the zip file `/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_files.zi...i](/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width' = <markitdown._base_converter.DocumentConverterResult object at 0x7cd61c7a8980>.markdown
+
+tests/test_module_vectors.py:136: AssertionError
+_____________________ test_convert_file_uri[test_vector1] ______________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:502: in convert_uri
+    return self.convert_local(
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x72fc0f4d71a0>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.xlsx'>
+stream_info_guesses = [StreamInfo(mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', extension='.xlsx', charset=N....xlsx', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.xlsx', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - XlsxConverter threw AttributeError with message: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_ test_hook_receives_original_images_metadata_options_and_legacy_anchor_order __
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_hook_receives_original_images_metadata_options_and_legacy_anchor_order() -> (
+        None
+    ):
+        seen = []
+        streams = []
+        service = object()
+    
+        def render(stream: BinaryIO, info: StreamInfo, **kwargs: Any) -> str:
+            assert stream.seekable() and stream.tell() == 0
+            image = stream.read()
+            stream.seek(0)
+            assert stream.read() == image
+            seen.append((image, info, kwargs))
+            streams.append(stream)
+            return f"<p><strong>image_{len(seen)}</strong></p>"
+    
+        class InheritedImages(_ImageConverter):
+            pass
+    
+        source = io.BytesIO(_workbook())
+        original = source.getvalue()
+        source.seek(7)
+        info = StreamInfo(
+            extension=".xlsx",
+            filename="parent.xlsx",
+            local_path="/parent.xlsx",
+            url="https://example.test/parent.xlsx",
+        )
+>       result = InheritedImages(render).convert(
+            source,
+            info,
+            ocr_service=service,
+            heading_style="atx",
+            escape_underscores=False,
+            filename="parent-option.xlsx",
+            url="https://example.test/option.xlsx",
+        )
+
+tests/test_xlsx.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx.test_hook_receives_original_images_metadata_options_and_legacy_anchor_order.<locals>.InheritedImages object at 0x72fc0f85e6f0>
+file_stream = <_io.BytesIO object at 0x72fc124fd9e0>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename='parent.xlsx', local_path='/parent.xlsx', url='https://example.test/parent.xlsx')
+kwargs = {'ocr_service': <object object at 0x72fc041966c0>, 'heading_style': 'atx', 'escape_underscores': False, 'filename': 'parent-option.xlsx', ...}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+_ test_image_fragments_are_separate_valid_blocks[{}<br>line-one  \nline\n\ntwo  \nline\n\nthree  \nline] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75603ba3b4d0>
+template = '{}<br>line'
+expected = 'one  \nline\n\ntwo  \nline\n\nthree  \nline'
+
+    @pytest.mark.parametrize(
+        ("template", "expected"),
+        [
+            ("<strong>{}</strong>", "**one**\n\n**two**\n\n**three**"),
+            ("{}", "one\n\ntwo\n\nthree"),
+            ("{}<br>line", "one  \nline\n\ntwo  \nline\n\nthree  \nline"),
+            (
+                "<p>{}</p><p>paragraph</p>",
+                "one\n\nparagraph\n\ntwo\n\nparagraph\n\nthree\n\nparagraph",
+            ),
+        ],
+    )
+    def test_image_fragments_are_separate_valid_blocks(
+        monkeypatch: pytest.MonkeyPatch, template: str, expected: str
+    ) -> None:
+        render = Mock(
+            side_effect=[template.format(text) for text in ("one", "two", "three", "four")]
+        )
+        converter = _ImageConverter(render)
+        convert_html = Mock(wraps=converter._html_converter.convert_string)
+        monkeypatch.setattr(converter._html_converter, "convert_string", convert_html)
+    
+>       result = _convert(converter, _workbook())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_xlsx.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x75603771a2a0>
+file_stream = <_io.BytesIO object at 0x75603ebc98a0>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+_________________ test_declining_hook_is_exactly_native[None] __________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+fragment = None
+
+    @pytest.mark.parametrize("fragment", [None, "", " \n\t"])
+    def test_declining_hook_is_exactly_native(fragment: Optional[str]) -> None:
+        data = _workbook()
+        options = {"escape_underscores": False, "heading_style": "underlined"}
+>       assert _convert(_ImageConverter(Mock(return_value=fragment)), data, **options) == (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            _convert(XlsxConverter(), data, **options)
+        )
+
+tests/test_xlsx.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x72fc0f4d5d90>
+file_stream = <_io.BytesIO object at 0x72fc0411a840>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {'escape_underscores': False, 'heading_style': 'underlined'}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+_ test_image_fragments_are_separate_valid_blocks[<p>{}</p><p>paragraph</p>-one\n\nparagraph\n\ntwo\n\nparagraph\n\nthree\n\nparagraph] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75603b626840>
+template = '<p>{}</p><p>paragraph</p>'
+expected = 'one\n\nparagraph\n\ntwo\n\nparagraph\n\nthree\n\nparagraph'
+
+    @pytest.mark.parametrize(
+        ("template", "expected"),
+        [
+            ("<strong>{}</strong>", "**one**\n\n**two**\n\n**three**"),
+            ("{}", "one\n\ntwo\n\nthree"),
+            ("{}<br>line", "one  \nline\n\ntwo  \nline\n\nthree  \nline"),
+            (
+                "<p>{}</p><p>paragraph</p>",
+                "one\n\nparagraph\n\ntwo\n\nparagraph\n\nthree\n\nparagraph",
+            ),
+        ],
+    )
+    def test_image_fragments_are_separate_valid_blocks(
+        monkeypatch: pytest.MonkeyPatch, template: str, expected: str
+    ) -> None:
+        render = Mock(
+            side_effect=[template.format(text) for text in ("one", "two", "three", "four")]
+        )
+        converter = _ImageConverter(render)
+        convert_html = Mock(wraps=converter._html_converter.convert_string)
+        monkeypatch.setattr(converter._html_converter, "convert_string", convert_html)
+    
+>       result = _convert(converter, _workbook())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_xlsx.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x75603b626270>
+file_stream = <_io.BytesIO object at 0x75603b4e93f0>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+_ test_image_fragments_are_separate_valid_blocks[<strong>{}</strong>-**one**\n\n**two**\n\n**three**] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cd627a66ae0>
+template = '<strong>{}</strong>', expected = '**one**\n\n**two**\n\n**three**'
+
+    @pytest.mark.parametrize(
+        ("template", "expected"),
+        [
+            ("<strong>{}</strong>", "**one**\n\n**two**\n\n**three**"),
+            ("{}", "one\n\ntwo\n\nthree"),
+            ("{}<br>line", "one  \nline\n\ntwo  \nline\n\nthree  \nline"),
+            (
+                "<p>{}</p><p>paragraph</p>",
+                "one\n\nparagraph\n\ntwo\n\nparagraph\n\nthree\n\nparagraph",
+            ),
+        ],
+    )
+    def test_image_fragments_are_separate_valid_blocks(
+        monkeypatch: pytest.MonkeyPatch, template: str, expected: str
+    ) -> None:
+        render = Mock(
+            side_effect=[template.format(text) for text in ("one", "two", "three", "four")]
+        )
+        converter = _ImageConverter(render)
+        convert_html = Mock(wraps=converter._html_converter.convert_string)
+        monkeypatch.setattr(converter._html_converter, "convert_string", convert_html)
+    
+>       result = _convert(converter, _workbook())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_xlsx.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x7cd62815e2d0>
+file_stream = <_io.BytesIO object at 0x7cd62471e250>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+___________________ test_declining_hook_is_exactly_native[] ____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+fragment = ''
+
+    @pytest.mark.parametrize("fragment", [None, "", " \n\t"])
+    def test_declining_hook_is_exactly_native(fragment: Optional[str]) -> None:
+        data = _workbook()
+        options = {"escape_underscores": False, "heading_style": "underlined"}
+>       assert _convert(_ImageConverter(Mock(return_value=fragment)), data, **options) == (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            _convert(XlsxConverter(), data, **options)
+        )
+
+tests/test_xlsx.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x72fc0c3054f0>
+file_stream = <_io.BytesIO object at 0x72fc0c3572e0>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {'escape_underscores': False, 'heading_style': 'underlined'}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+_________________ test_declining_hook_is_exactly_native[ \n\t] _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+fragment = ' \n\t'
+
+    @pytest.mark.parametrize("fragment", [None, "", " \n\t"])
+    def test_declining_hook_is_exactly_native(fragment: Optional[str]) -> None:
+        data = _workbook()
+        options = {"escape_underscores": False, "heading_style": "underlined"}
+>       assert _convert(_ImageConverter(Mock(return_value=fragment)), data, **options) == (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            _convert(XlsxConverter(), data, **options)
+        )
+
+tests/test_xlsx.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x756037718980>
+file_stream = <_io.BytesIO object at 0x75603b4e9350>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {'escape_underscores': False, 'heading_style': 'underlined'}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+____ test_image_fragments_are_separate_valid_blocks[{}-one\n\ntwo\n\nthree] ____
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cd628160380>
+template = '{}', expected = 'one\n\ntwo\n\nthree'
+
+    @pytest.mark.parametrize(
+        ("template", "expected"),
+        [
+            ("<strong>{}</strong>", "**one**\n\n**two**\n\n**three**"),
+            ("{}", "one\n\ntwo\n\nthree"),
+            ("{}<br>line", "one  \nline\n\ntwo  \nline\n\nthree  \nline"),
+            (
+                "<p>{}</p><p>paragraph</p>",
+                "one\n\nparagraph\n\ntwo\n\nparagraph\n\nthree\n\nparagraph",
+            ),
+        ],
+    )
+    def test_image_fragments_are_separate_valid_blocks(
+        monkeypatch: pytest.MonkeyPatch, template: str, expected: str
+    ) -> None:
+        render = Mock(
+            side_effect=[template.format(text) for text in ("one", "two", "three", "four")]
+        )
+        converter = _ImageConverter(render)
+        convert_html = Mock(wraps=converter._html_converter.convert_string)
+        monkeypatch.setattr(converter._html_converter, "convert_string", convert_html)
+    
+>       result = _convert(converter, _workbook())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_xlsx.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x7cd6281f6630>
+file_stream = <_io.BytesIO object at 0x7cd624965e40>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+______ test_image_hook_uses_repaired_package_and_repair_stream_is_closed _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72fc0c5449e0>
+
+    def test_image_hook_uses_repaired_package_and_repair_stream_is_closed(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        data = _rewrite(
+            _workbook(),
+            lambda name, content: (
+                content.replace(b"<sheetView ", b'<sheetView showZeroes="0" ', 1)
+                if name == "xl/worksheets/sheet1.xml"
+                else content
+            ),
+        )
+        repaired_streams = []
+        original_repair = _xlsx_converter._repair_sheetview_show_zeroes
+    
+        def repair(*args: Any) -> io.BytesIO:
+            stream = original_repair(*args)
+            repaired_streams.append(stream)
+            return stream
+    
+        original_images = _xlsx_images._XlsxImages
+    
+        def images(stream: BinaryIO):
+            assert stream is repaired_streams[-1]
+            with zipfile.ZipFile(stream) as archive:
+                sheet = archive.read("xl/worksheets/sheet1.xml")
+                assert b'showZeros="0"' in sheet and b"showZeroes" not in sheet
+            return original_images(stream)
+    
+        monkeypatch.setattr(_xlsx_converter, "_repair_sheetview_show_zeroes", repair)
+        monkeypatch.setattr(_xlsx_images, "_XlsxImages", images)
+        render = Mock(return_value="<p>recognized</p>")
+>       result = _convert(_ImageConverter(render), data)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_xlsx.py:292: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x72fbd4148620>
+file_stream = <_io.BytesIO object at 0x72fc04120db0>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+_____ test_default_converter_does_not_parse_images_or_change_native_output _____
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75602477faa0>
+
+    def test_default_converter_does_not_parse_images_or_change_native_output(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setattr(
+            _xlsx_images, "_XlsxImages", Mock(side_effect=AssertionError("extra parsing"))
+        )
+        reader = Mock(wraps=_xlsx_converter.pd.read_excel)
+        monkeypatch.setattr(_xlsx_converter.pd, "read_excel", reader)
+    
+        class NativeSubclass(XlsxConverter):
+            pass
+    
+        expected = (
+            "## Second\n"
+            "| Header\\_one | Unnamed: 1 |\n"
+            "| --- | --- |\n"
+            "| <native> & \\*value\\* | 12 |\n\n"
+            "## First\n| Other |\n| --- |\n| End |"
+        )
+        for converter in (XlsxConverter(), NativeSubclass()):
+>           assert _convert(converter, _workbook()) == expected
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_xlsx.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._xlsx_converter.XlsxConverter object at 0x75602477f770>
+file_stream = <_io.BytesIO object at 0x75603b4e9350>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+_ test_invalid_hook_results_are_rejected[<!doctype html><p>text</p>-ValueError] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+fragment = '<!doctype html><p>text</p>', error = <class 'ValueError'>
+
+    @pytest.mark.parametrize(
+        ("fragment", "error"),
+        [
+            (17, TypeError),
+            (b"<p>bytes</p>", TypeError),
+            ("<!doctype html><p>text</p>", ValueError),
+            ("<html><body>text</body></html>", ValueError),
+            ("<head><title>title</title></head>", ValueError),
+        ],
+    )
+    def test_invalid_hook_results_are_rejected(
+        fragment: Any, error: type[Exception]
+    ) -> None:
+        with pytest.raises(error, match="_image_to_html must return"):
+>           _convert(_ImageConverter(Mock(return_value=fragment)), _workbook())
+
+tests/test_xlsx.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x75603b627c80>
+file_stream = <_io.BytesIO object at 0x75603b4e87c0>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+_____________ test_invalid_hook_results_are_rejected[17-TypeError] _____________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+fragment = 17, error = <class 'TypeError'>
+
+    @pytest.mark.parametrize(
+        ("fragment", "error"),
+        [
+            (17, TypeError),
+            (b"<p>bytes</p>", TypeError),
+            ("<!doctype html><p>text</p>", ValueError),
+            ("<html><body>text</body></html>", ValueError),
+            ("<head><title>title</title></head>", ValueError),
+        ],
+    )
+    def test_invalid_hook_results_are_rejected(
+        fragment: Any, error: type[Exception]
+    ) -> None:
+        with pytest.raises(error, match="_image_to_html must return"):
+>           _convert(_ImageConverter(Mock(return_value=fragment)), _workbook())
+
+tests/test_xlsx.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x7cd627d7f050>
+file_stream = <_io.BytesIO object at 0x7cd61c6e5490>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+________ test_invalid_hook_results_are_rejected[<p>bytes</p>-TypeError] ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+fragment = b'<p>bytes</p>', error = <class 'TypeError'>
+
+    @pytest.mark.parametrize(
+        ("fragment", "error"),
+        [
+            (17, TypeError),
+            (b"<p>bytes</p>", TypeError),
+            ("<!doctype html><p>text</p>", ValueError),
+            ("<html><body>text</body></html>", ValueError),
+            ("<head><title>title</title></head>", ValueError),
+        ],
+    )
+    def test_invalid_hook_results_are_rejected(
+        fragment: Any, error: type[Exception]
+    ) -> None:
+        with pytest.raises(error, match="_image_to_html must return"):
+>           _convert(_ImageConverter(Mock(return_value=fragment)), _workbook())
+
+tests/test_xlsx.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x72fc0c304830>
+file_stream = <_io.BytesIO object at 0x72fc0c344590>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+__________ test_hook_failure_closes_image_stream_and_remains_visible ___________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_hook_failure_closes_image_stream_and_remains_visible() -> None:
+        streams = []
+        error = RuntimeError("image failure")
+    
+        def render(stream: BinaryIO, *args: Any, **kwargs: Any) -> str:
+            streams.append(stream)
+            raise error
+    
+        source = io.BytesIO(_workbook())
+        with pytest.raises(RuntimeError) as caught:
+>           _ImageConverter(render).convert(source, _INFO)
+
+tests/test_xlsx.py:325: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x756034294980>
+file_stream = <_io.BytesIO object at 0x75603b807b50>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+_ test_invalid_hook_results_are_rejected[<html><body>text</body></html>-ValueError] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+fragment = '<html><body>text</body></html>', error = <class 'ValueError'>
+
+    @pytest.mark.parametrize(
+        ("fragment", "error"),
+        [
+            (17, TypeError),
+            (b"<p>bytes</p>", TypeError),
+            ("<!doctype html><p>text</p>", ValueError),
+            ("<html><body>text</body></html>", ValueError),
+            ("<head><title>title</title></head>", ValueError),
+        ],
+    )
+    def test_invalid_hook_results_are_rejected(
+        fragment: Any, error: type[Exception]
+    ) -> None:
+        with pytest.raises(error, match="_image_to_html must return"):
+>           _convert(_ImageConverter(Mock(return_value=fragment)), _workbook())
+
+tests/test_xlsx.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x7cd624205ac0>
+file_stream = <_io.BytesIO object at 0x7cd61c777ec0>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+_ test_invalid_hook_results_are_rejected[<head><title>title</title></head>-ValueError] _
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+fragment = '<head><title>title</title></head>', error = <class 'ValueError'>
+
+    @pytest.mark.parametrize(
+        ("fragment", "error"),
+        [
+            (17, TypeError),
+            (b"<p>bytes</p>", TypeError),
+            ("<!doctype html><p>text</p>", ValueError),
+            ("<html><body>text</body></html>", ValueError),
+            ("<head><title>title</title></head>", ValueError),
+        ],
+    )
+    def test_invalid_hook_results_are_rejected(
+        fragment: Any, error: type[Exception]
+    ) -> None:
+        with pytest.raises(error, match="_image_to_html must return"):
+>           _convert(_ImageConverter(Mock(return_value=fragment)), _workbook())
+
+tests/test_xlsx.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x72fc0c310d40>
+file_stream = <_io.BytesIO object at 0x72fc0c2ab740>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+___ test_package_relationships_preserve_unusual_image_names_types_and_bytes ____
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_package_relationships_preserve_unusual_image_names_types_and_bytes() -> None:
+        data = _workbook()
+        svg = b'<svg xmlns="http://www.w3.org/2000/svg"><text>vector</text></svg>'
+        output = io.BytesIO()
+        with zipfile.ZipFile(io.BytesIO(data)) as source:
+            with zipfile.ZipFile(output, "w") as target:
+                for entry in source.infolist():
+                    content = source.read(entry)
+                    name = entry.filename
+                    if name == "xl/media/image1.png":
+                        name, content = "xl/media/vector image.SVG", svg
+                    elif name.endswith(".rels"):
+                        content = content.replace(
+                            b"/xl/media/image1.png", b"../media/vector%20image.SVG"
+                        )
+                    elif name == "[Content_Types].xml":
+                        content = content.replace(
+                            b"</Types>",
+                            b'<Override PartName="/xl/media/vector%20image.SVG" '
+                            b'ContentType="image/svg+xml"/></Types>',
+                        )
+                    target.writestr(name, content)
+        render = Mock(return_value="<p>recognized</p>")
+    
+>       result = _convert(_ImageConverter(render), output.getvalue())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_xlsx.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x7cd627d7caa0>
+file_stream = <_io.BytesIO object at 0x7cd624965da0>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+____ test_malformed_image_reference_does_not_become_silent_native_fallback _____
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_malformed_image_reference_does_not_become_silent_native_fallback() -> None:
+        def missing_reference(name: str, content: bytes) -> bytes:
+            if name != "xl/drawings/drawing1.xml":
+                return content
+            return content.replace(b'embed="rId1"', b'embed="missing"')
+    
+        with pytest.raises(KeyError):
+>           _convert(
+                _ImageConverter(Mock(return_value="<p>recognized</p>")),
+                _rewrite(_workbook(), missing_reference),
+            )
+
+tests/test_xlsx.py:429: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x75603771b080>
+file_stream = <_io.BytesIO object at 0x75603b4b1b20>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+________ test_repeated_relationships_and_grouped_images_are_not_dropped ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_repeated_relationships_and_grouped_images_are_not_dropped() -> None:
+        def group(name: str, content: bytes) -> bytes:
+            if name != "xl/drawings/drawing1.xml":
+                return content
+            root = ET.fromstring(content)
+            ns = _xlsx_images._NS
+            anchor = root.find("xdr:oneCellAnchor", ns)
+            assert anchor is not None
+            picture = anchor.find("xdr:pic", ns)
+            assert picture is not None
+            anchor.remove(picture)
+            group = ET.SubElement(anchor, "{" + ns["xdr"] + "}grpSp")
+            nonvisual = ET.SubElement(group, "{" + ns["xdr"] + "}nvGrpSpPr")
+            ET.SubElement(
+                nonvisual, "{" + ns["xdr"] + "}cNvPr", {"id": "20", "name": "Group"}
+            )
+            ET.SubElement(nonvisual, "{" + ns["xdr"] + "}cNvGrpSpPr")
+            ET.SubElement(group, "{" + ns["xdr"] + "}grpSpPr")
+            group.append(picture)
+            duplicate = ET.fromstring(ET.tostring(picture))
+            properties = duplicate.find("xdr:nvPicPr/xdr:cNvPr", ns)
+            assert properties is not None
+            properties.set("id", "21")
+            group.append(duplicate)
+            return ET.tostring(root)
+    
+        captured = []
+    
+        def render(stream, info, **kwargs):
+            captured.append(stream.read())
+            return "<p>recognized</p>"
+    
+>       result = _convert(_ImageConverter(render), _rewrite(_workbook(), group))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_xlsx.py:416: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x72fc0c2d4920>
+file_stream = <_io.BytesIO object at 0x72fc04122750>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+_________________ test_embedded_drawing_entities_are_rejected __________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_embedded_drawing_entities_are_rejected() -> None:
+        def entity(name: str, content: bytes) -> bytes:
+            if name != "xl/drawings/drawing1.xml":
+                return content
+            return b'<!DOCTYPE wsDr [<!ENTITY label "not expanded">]>' + content.replace(
+                b'name="Image 1"', b'name="&label;"'
+            )
+    
+        render = Mock(return_value="<p>recognized</p>")
+        with pytest.raises(EntitiesForbidden):
+>           _convert(_ImageConverter(render), _rewrite(_workbook(), entity))
+
+tests/test_xlsx.py:445: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_xlsx.py:93: in _convert
+    return converter.convert(io.BytesIO(data), _INFO, **kwargs).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_xlsx._ImageConverter object at 0x7cd6281e2360>
+file_stream = <_io.BytesIO object at 0x7cd61c6e7970>
+stream_info = StreamInfo(mimetype=None, extension='.xlsx', charset=None, filename=None, local_path=None, url=None)
+kwargs = {}
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,  # Options to pass to the converter
+    ) -> DocumentConverterResult:
+        # Check the dependencies
+        if _xlsx_dependency_exc_info is not None:
+            raise MissingDependencyException(
+                MISSING_DEPENDENCY_MESSAGE.format(
+                    converter=type(self).__name__,
+                    extension=".xlsx",
+                    feature="xlsx",
+                )
+            ) from _xlsx_dependency_exc_info[
+                1
+            ].with_traceback(  # type: ignore[union-attr]
+                _xlsx_dependency_exc_info[2]
+            )
+    
+        md_content = ""
+        with _read_xlsx_sheets(file_stream) as (sheets, workbook_stream):
+            images = None
+>           if type(self)._image_to_html is not XlsxConverter._image_to_html:
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/converters/_xlsx_converter.py:146: AttributeError
+____________________ test_xlsx_legacy_show_zeroes_sheetview ____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_xlsx_legacy_show_zeroes_s0')
+
+    def test_xlsx_legacy_show_zeroes_sheetview(tmp_path) -> None:
+        from openpyxl import Workbook
+    
+        base_path = tmp_path / "base.xlsx"
+        xlsx_path = tmp_path / "legacy_show_zeroes.xlsx"
+    
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "Data"
+        sheet["A1"] = "hello"
+        sheet["B1"] = "world"
+        # A cell whose text is byte-identical to the malformed attribute. openpyxl stores it
+        # as an inline string, so it lands in the very worksheet part that gets repaired.
+        sheet["A2"] = ' showZeroes="0" '
+        workbook.save(base_path)
+    
+        with zipfile.ZipFile(base_path) as source:
+            with zipfile.ZipFile(xlsx_path, "w", zipfile.ZIP_DEFLATED) as target:
+                for item in source.infolist():
+                    data = source.read(item.filename)
+                    if item.filename == "xl/worksheets/sheet1.xml":
+                        data = data.replace(
+                            b"<sheetView ", b'<sheetView showZeroes="0" ', 1
+                        )
+                        # Guard the fixture: the sheet view attribute and the cell text must
+                        # both live here, or this test stops exercising the repair.
+                        assert data.count(b'showZeroes="0"') == 2
+                    target.writestr(item, data)
+    
+>       result = MarkItDown().convert(str(xlsx_path))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_xlsx.py:501: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x72fbbc619ca0>
+file_stream = <_io.BufferedReader name='/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_xlsx_legacy_show_zeroes_s0/legacy_show_zeroes.xlsx'>
+stream_info_guesses = [StreamInfo(mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', extension='.xlsx', charset=N..._path='/tmp/pytest-of-bernardo/pytest-49/popen-gw6/test_xlsx_legacy_show_zeroes_s0/legacy_show_zeroes.xlsx', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - XlsxConverter threw AttributeError with message: type object 'XlsxConverter' has no attribute '_image_to_html'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_____________________ test_output_to_stdout[test_vector18] _____________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw1/pytest_tmp0')
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_stdout(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to stdout correctly."""
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+        assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+        for test_string in test_vector.must_include:
+>           assert test_string in result.stdout
+E           AssertionError: assert '## 09060124-b5e7-4717-9d07-3c046eb' in 'Content from the zip file `/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_files.zi...(/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width\n'
+E            +  where 'Content from the zip file `/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_files.zi...(/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width\n' = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', '/home/bernardo/tcc_...ges/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width\n', stderr='').stdout
+
+tests/test_cli_vectors.py:61: AssertionError
+_____________________ test_output_to_stdout[test_vector1] ______________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw0/pytest_tmp0')
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_stdout(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to stdout correctly."""
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: Traceback (most recent call last):
+E           File "<frozen runpy>", line 198, in _run_module_as_main
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>
+E             main()
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main
+E             result = markitdown.convert(
+E                      ^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 363, in convert
+E             return self.convert_local(source, stream_info=stream_info, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 417, in convert_local
+E             return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 704, in _convert
+E             raise FileConversionException(attempts=failed_attempts)
+E         markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E          - XlsxConverter threw AttributeError with message: type object 'XlsxConverter' has no attribute '_image_to_html'
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', '/home/bernardo/tcc_...lsxConverter threw AttributeError with message: type object \'XlsxConverter\' has no attribute \'_image_to_html\'\n\n').returncode
+
+tests/test_cli_vectors.py:59: AssertionError
+______________________ test_output_to_file[test_vector1] _______________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw1/pytest_tmp0')
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_file(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to a file correctly."""
+    
+        output_file = os.path.join(shared_tmp_dir, test_vector.filename + ".output")
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                "-o",
+                output_file,
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: Traceback (most recent call last):
+E           File "<frozen runpy>", line 198, in _run_module_as_main
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>
+E             main()
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main
+E             result = markitdown.convert(
+E                      ^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 363, in convert
+E             return self.convert_local(source, stream_info=stream_info, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 417, in convert_local
+E             return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 704, in _convert
+E             raise FileConversionException(attempts=failed_attempts)
+E         markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E          - XlsxConverter threw AttributeError with message: type object 'XlsxConverter' has no attribute '_image_to_html'
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', '-o', '/tmp/pytest-o...lsxConverter threw AttributeError with message: type object \'XlsxConverter\' has no attribute \'_image_to_html\'\n\n').returncode
+
+tests/test_cli_vectors.py:84: AssertionError
+______________ test_input_from_stdin_without_hints[test_vector18] ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_input_from_stdin_without_hints(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI reads from stdin correctly."""
+    
+        test_input = b""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            test_input = stream.read()
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+            ],
+            input=test_input,
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+        assert (
+            result.returncode == 0
+        ), f"CLI exited with error: {result.stderr.decode('utf-8')}"
+        for test_string in test_vector.must_include:
+>           assert test_string in stdout
+E           AssertionError: assert '## 09060124-b5e7-4717-9d07-3c046eb' in 'Content from the zip file `(unknown)`:\n\n## File: test.docx\n\nAutoGen: Enabling Next-Gen LLM Applications via Multi...(/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width\n'
+
+tests/test_cli_vectors.py:123: AssertionError
+________________________ test_convert_url[test_vector1] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 614, in convert_response\n    return self._convert(file_stream=buffer, stream_info_guesses=guesses, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 704, in _convert\n    raise FileConversionException(attempts=failed_attempts)\nmarkitdown._exceptions.FileConversionException: File conversion failed after 2 attempts:\n - XlsxConverter threw AttributeError with message: type object \'XlsxConverter\' has no attribute \'_image_to_html\'\n - XlsxConverter threw AttributeError with message: type object \'XlsxConverter\' has no attribute \'_image_to_html\'\n\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...lsxConverter threw AttributeError with message: type object \'XlsxConverter\' has no attribute \'_image_to_html\'\n\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+______________________ test_output_to_file[test_vector18] ______________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw1/pytest_tmp0')
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_file(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to a file correctly."""
+    
+        output_file = os.path.join(shared_tmp_dir, test_vector.filename + ".output")
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                "-o",
+                output_file,
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+        assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+        assert os.path.exists(output_file), f"Output file not created: {output_file}"
+    
+        with open(output_file, "r", encoding="utf-8") as f:
+            output_data = f.read()
+            for test_string in test_vector.must_include:
+>               assert test_string in output_data
+E               AssertionError: assert '## 09060124-b5e7-4717-9d07-3c046eb' in 'Content from the zip file `/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_files.zi...i](/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width'
+
+tests/test_cli_vectors.py:90: AssertionError
+______________ test_input_from_stdin_without_hints[test_vector1] _______________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw1/pytest_tmp0')
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_input_from_stdin_without_hints(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI reads from stdin correctly."""
+    
+        test_input = b""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            test_input = stream.read()
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+            ],
+            input=test_input,
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert (
+            result.returncode == 0
+        ), f"CLI exited with error: {result.stderr.decode('utf-8')}"
+E       AssertionError: CLI exited with error: Traceback (most recent call last):
+E           File "<frozen runpy>", line 198, in _run_module_as_main
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>
+E             main()
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 297, in main
+E             result = markitdown.convert_stream(
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 460, in convert_stream
+E             return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 704, in _convert
+E             raise FileConversionException(attempts=failed_attempts)
+E         markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E          - XlsxConverter threw AttributeError with message: type object 'XlsxConverter' has no attribute '_image_to_html'
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown'], returncode=1, stdou...lsxConverter threw AttributeError with message: type object \'XlsxConverter\' has no attribute \'_image_to_html\'\n\n').returncode
+
+tests/test_cli_vectors.py:119: AssertionError
+_______________________ test_convert_url[test_vector18] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-49/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+        assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+        for test_string in test_vector.must_include:
+>           assert test_string in stdout
+E           AssertionError: assert '## 09060124-b5e7-4717-9d07-3c046eb' in 'Content from the zip file `https://raw.githubusercontent.com/microsoft/markitdown/refs/heads/main/packages/markitdown...(/static/images/footer/poweredby_mediawiki_88x31.png)](https://www.mediawiki.org/)\n\n* Toggle limited content width\n'
+
+tests/test_cli_vectors.py:153: AssertionError
+=============================== warnings summary ===============================
+tests/test_module_misc.py::test_speech_transcription
+  /home/bernardo/tcc_work/venvs/markitdown/lib/python3.12/site-packages/pydub/utils.py:198: RuntimeWarning: Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work
+    warn("Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work", RuntimeWarning)
+
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_data_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_http_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_file_uri[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_module_misc.py::test_speech_transcription - markitdown._exc...
+FAILED tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector1]
+FAILED tests/test_module_vectors.py::test_convert_local[test_vector1] - marki...
+FAILED tests/test_module_vectors.py::test_convert_local[test_vector21] - Asse...
+FAILED tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector1]
+FAILED tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector21]
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector1] - ma...
+FAILED tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector21]
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector21] - A...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector1] - ma...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector21] - A...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector21] - A...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector1] - ma...
+FAILED tests/test_xlsx.py::test_hook_receives_original_images_metadata_options_and_legacy_anchor_order
+FAILED tests/test_xlsx.py::test_image_fragments_are_separate_valid_blocks[{}<br>line-one  \nline\n\ntwo  \nline\n\nthree  \nline]
+FAILED tests/test_xlsx.py::test_declining_hook_is_exactly_native[None] - Attr...
+FAILED tests/test_xlsx.py::test_image_fragments_are_separate_valid_blocks[<p>{}</p><p>paragraph</p>-one\n\nparagraph\n\ntwo\n\nparagraph\n\nthree\n\nparagraph]
+FAILED tests/test_xlsx.py::test_image_fragments_are_separate_valid_blocks[<strong>{}</strong>-**one**\n\n**two**\n\n**three**]
+FAILED tests/test_xlsx.py::test_declining_hook_is_exactly_native[] - Attribut...
+FAILED tests/test_xlsx.py::test_declining_hook_is_exactly_native[ \n\t] - Att...
+FAILED tests/test_xlsx.py::test_image_fragments_are_separate_valid_blocks[{}-one\n\ntwo\n\nthree]
+FAILED tests/test_xlsx.py::test_image_hook_uses_repaired_package_and_repair_stream_is_closed
+FAILED tests/test_xlsx.py::test_default_converter_does_not_parse_images_or_change_native_output
+FAILED tests/test_xlsx.py::test_invalid_hook_results_are_rejected[<!doctype html><p>text</p>-ValueError]
+FAILED tests/test_xlsx.py::test_invalid_hook_results_are_rejected[17-TypeError]
+FAILED tests/test_xlsx.py::test_invalid_hook_results_are_rejected[<p>bytes</p>-TypeError]
+FAILED tests/test_xlsx.py::test_hook_failure_closes_image_stream_and_remains_visible
+FAILED tests/test_xlsx.py::test_invalid_hook_results_are_rejected[<html><body>text</body></html>-ValueError]
+FAILED tests/test_xlsx.py::test_invalid_hook_results_are_rejected[<head><title>title</title></head>-ValueError]
+FAILED tests/test_xlsx.py::test_package_relationships_preserve_unusual_image_names_types_and_bytes
+FAILED tests/test_xlsx.py::test_malformed_image_reference_does_not_become_silent_native_fallback
+FAILED tests/test_xlsx.py::test_repeated_relationships_and_grouped_images_are_not_dropped
+FAILED tests/test_xlsx.py::test_embedded_drawing_entities_are_rejected - Attr...
+FAILED tests/test_xlsx.py::test_xlsx_legacy_show_zeroes_sheetview - markitdow...
+FAILED tests/test_cli_vectors.py::test_output_to_stdout[test_vector18] - Asse...
+FAILED tests/test_cli_vectors.py::test_output_to_stdout[test_vector1] - Asser...
+FAILED tests/test_cli_vectors.py::test_output_to_file[test_vector1] - Asserti...
+FAILED tests/test_cli_vectors.py::test_input_from_stdin_without_hints[test_vector18]
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector1] - AssertionE...
+FAILED tests/test_cli_vectors.py::test_output_to_file[test_vector18] - Assert...
+FAILED tests/test_cli_vectors.py::test_input_from_stdin_without_hints[test_vector1]
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector18] - Assertion...
+42 failed, 1127 passed, 16 skipped, 9 warnings in 110.11s (0:01:50)

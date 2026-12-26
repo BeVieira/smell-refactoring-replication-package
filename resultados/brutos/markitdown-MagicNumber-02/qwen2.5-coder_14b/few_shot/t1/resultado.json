@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-02",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "8ef46752184e463d",
+  "tokens_entrada": 931,
+  "tokens_saida": 244,
+  "total_duration": 42909011374,
+  "load_duration": 923542,
+  "prompt_eval_duration": 1642105000,
+  "eval_duration": 41127815000,
+  "tempo_parede_s": 42.914,
+  "estado_proxima": {
+    "codigo": "UNC_OR_DEVICE_PATH_PREFIX = 2\n\n\ndef file_uri_to_path(file_uri: str) -> Tuple[str | None, str]:\n    \"\"\"Convert a file URI to a path, rejecting UNC and Windows device paths.\"\"\"\n    parsed = urlparse(file_uri)\n    if parsed.scheme != \"file\":\n        raise ValueError(f\"Not a file URL: {file_uri}\")\n\n    decoded_path = unquote_to_bytes(parsed.path).replace(b\"\\\\\", b\"/\")\n    if decoded_path.startswith(b\"//\"):\n        raise ValueError(\n            f\"Unsupported file URI: {file_uri}. \"\n            \"UNC and Windows device paths are not supported.\"\n        )\n\n    netloc = parsed.netloc if parsed.netloc else None\n    path = url2pathname(parsed.path)\n    if os.name == \"nt\" and path[:1] in \"/\\\\\" and path[2:3] == \":\":\n        path = path[1:]\n    path = os.path.abspath(path)\n\n    if _is_unc_or_device_path(path):\n        raise ValueError(\n            f\"Unsupported file URI: {file_uri}. \"\n            \"UNC and Windows device paths are not supported.\"\n        )\n    return netloc, path\n",
+    "relatorio": "Smell: Magic number (line 33)\n- Finding: Magic number 2 used in file_uri_to_path.\n- LOC: 21\n- CC: 6\n- PC: 1\n\nSmell: Magic number (line 33)\n- Finding: Magic number 3 used in file_uri_to_path.\n- LOC: 21\n- CC: 6\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

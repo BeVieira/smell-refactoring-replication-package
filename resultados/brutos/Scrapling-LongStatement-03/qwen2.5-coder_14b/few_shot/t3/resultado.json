@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-03",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "parcial",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f968e6ec47a89fc0",
+  "tokens_entrada": 757,
+  "tokens_saida": 519,
+  "total_duration": 36772149715,
+  "load_duration": 742225,
+  "prompt_eval_duration": 1293083000,
+  "eval_duration": 35258741000,
+  "tempo_parede_s": 36.776,
+  "estado_proxima": {
+    "codigo": "    async def browser_observe(\n        self,\n        session_id: Annotated[str, Field(description=\"Browser session ID\")],\n        duration_ms: Annotated[int, Field(ge=100, le=5000, description=\"Observation window in milliseconds.\")] = 1500,\n        max_frames: Annotated[int, Field(ge=2, le=20, description=\"Maximum number of sampled frames.\")] = 12,\n    ) -> List[ImageContent | TextContent]:\n        \"\"\"Inspect browser page motion through a short sequence of timestamped viewport images. The page keeps running during and after capture.\n        Use this tool when you get any challenge that require timed actions like games, appearing/disappearing CAPTCHAs, or interacting with any moving elements.\n        \"\"\"\n        with self._browser_page(session_id) as (_, page):\n            frames: Dict[int, Dict[str, Any]] = {}\n            started = monotonic()\n\n            def capture(frame: Dict[str, Any]) -> None:\n                elapsed = (monotonic() - started) * 1000\n                if elapsed < duration_ms:\n                    frames[int(elapsed * max_frames / duration_ms)] = frame\n\n            try:\n                await page.screencast.start(on_frame=capture, quality=60, size={\"width\": 800, \"height\": 800})\n                await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))\n            except BaseException as error:\n                try:\n                    await _stop_screencast(page)\n                except Exception as cleanup_error:\n                    raise error from cleanup_error\n                raise\n            await _stop_screencast(page)\n            if not frames:\n                raise RuntimeError(\"No frames were captured. Try browser_screenshot or a longer observation window.\")\n            \n            def create_contents(frame: Dict[str, Any]) -> List[Union[TextContent, ImageContent]]:\n                text_content = TextContent(\n                    type=\"text\",\n                    text=dumps(\n                        {\n                            \"timestamp_ms\": frame[\"timestamp\"],\n                            \"viewport_width\": frame[\"viewportWidth\"],\n                            \"viewport_height\": frame[\"viewportHeight\"],\n                        },\n                        separators=(\",\", \":\"),\n                    ),\n                )\n                image_content = Image(data=frame[\"data\"], format=\"jpeg\").to_image_content()\n                return [text_content, image_content]\n\n            return [content for frame in frames.values() for content in create_contents(frame)]\n",
+    "relatorio": "Smell: Long statement (line 675)\n- Finding: A line with 308 chars in browser_observe exceeds the maximum length of 120 characters.\n- LOC: 40\n- CC: 4\n- PC: 3"
+  },
+  "dpy_modo": "arquivo_unico"
+}

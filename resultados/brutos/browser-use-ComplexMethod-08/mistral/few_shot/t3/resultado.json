@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-08",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "456dcc17e9284e3c",
+  "tokens_entrada": 1390,
+  "tokens_saida": 1180,
+  "total_duration": 22450618776,
+  "load_duration": 765050,
+  "prompt_eval_duration": 993557000,
+  "eval_duration": 21236673000,
+  "tempo_parede_s": 22.456,
+  "estado_proxima": {
+    "codigo": "\tasync def _start_refactored(self) -> None:\n\t    check_loop()\n\t    await self.close()\n\t    self.state.mkdir(parents=True, exist_ok=True)\n\t    self.loop = asyncio.get_running_loop()\n\t    token = secrets.token_hex(32)\n\n\t    async def _on_connect(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:\n\t        connected = asyncio.get_running_loop().create_future()\n\t        async def _handle_connection() -> None:\n\t            try:\n\t                line = await reader.readline()\n\t            except Exception:\n\t                line = b''\n\t            if not connected.done() and hmac.compare_digest(line.strip(), token.encode()):\n\t                connected.set_result((reader, writer))\n\t            else:\n\t                writer.close()\n\t        _handle_connection()\n\t        return connected\n\n\t    server = await asyncio.start_server(_on_connect, '127.0.0.1', 0, limit=STREAM_LIMIT)\n\t    port = server.sockets[0].getsockname()[1]\n\t    env = worker_env(self.env)\n\t    env.update(BH_TAB_MARKER='0', BU_STATE_DIR=str(self.state), BU_REPL_PORT=str(port), BU_REPL_TOKEN=token)\n\t    env.update(BH_REQUIRE_EXISTING_DAEMON='1', BU_CDP_WS='ws://127.0.0.1:9/browser-use-owns-the-browser')\n\t    env['BH_AGENT_WORKSPACE'] = str(self.state / 'agent-workspace')\n\t    env['BU_REPL_PARENT_PID'] = str(os.getpid())\n\t    env['BH_TELEMETRY'] = '0'\n\t    env['BU_MODEL_CODE'] = '1'\n\t    env.update(PYTHONUTF8='1', PYTHONIOENCODING='utf-8')\n\t    if self.mode == 'ultrafast':\n\t        env['BU_MODE'] = 'ultrafast'\n\t    if self.highlight_actions:\n\t        env['BU_HIGHLIGHT_ACTIONS'] = '1'\n\t    log = open(self.state / 'worker.log', 'ab')\n\t    try:\n\t        self.proc = subprocess.Popen(\n\t            [sys.executable, '-P', '-m', 'browser_use.repl.worker'],\n\t            cwd=self.workspace,\n\t            stdin=subprocess.DEVNULL,\n\t            stdout=log,\n\t            stderr=log,\n\t            env=env,\n\t            **{\n\t                'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP\n\t                if sys.platform == 'win32'\n\t                else {'start_new_session': True}\n\t            },\n\t        )\n\t        self.job = _job_for(self.proc.pid)\n\t        _WORKERS[self.proc.pid] = self.job\n\t        self._reaper = weakref.finalize(self, _end_worker, self.proc.pid, self.job)\n\t        self._reaper.atexit = False\n\t        from browser_use.browser.browser import _install_cleanup\n\t        _install_cleanup()\n\t        exited = asyncio.ensure_future(_exited(self.proc))\n\t        try:\n\t            connected = await asyncio.wait_for(_on_connect.result(), timeout=60)\n\t        finally:\n\t            exited.cancel()\n\t        if connected is asyncio.Future():\n\t            raise RuntimeError(f'REPL worker failed to start; see {self.state / \"worker.log\"}')\n\t        self.reader, self.writer = connected\n\t        init = {'secrets': self.secrets, 'search': self.search is not None, 'downloads': self.downloads is not None}\n\t        self.writer.write(json.dumps(init).encode() + b'\\n')\n\t        await self.writer.drain()\n\t        if not await asyncio.wait_for(self.reader.readline(), 60):\n\t            raise ConnectionError('worker exited')\n\t    except BaseException as e:\n\t        await self.close()\n\t        if isinstance(e, (TimeoutError, ConnectionError)):\n\t            raise RuntimeError(f'REPL worker failed to start; see {self.state / \"worker.log\"}') from e\n\t        raise\n\t    finally:\n\t        log.close()\n\t        server.close()\n",
+    "relatorio": "Smell: Complex method (line 357)\n- Finding: Method '_start_refactored' has a cyclomatic complexity of 10, exceeding the max of 6.\n- LOC: 75\n- CC: 10\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

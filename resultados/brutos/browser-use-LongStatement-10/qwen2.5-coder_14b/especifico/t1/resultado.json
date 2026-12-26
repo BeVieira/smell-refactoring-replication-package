@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-10",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "75f48a708a76a695",
+  "tokens_entrada": 670,
+  "tokens_saida": 414,
+  "total_duration": 31730797170,
+  "load_duration": 716580,
+  "prompt_eval_duration": 1295760000,
+  "eval_duration": 30276487000,
+  "tempo_parede_s": 31.734,
+  "estado_proxima": {
+    "codigo": "def new_tls_context() -> ssl.SSLContext:\n    \"\"\"The TLS context of every HTTPS request this package makes itself: it trusts what the OS trusts. Python's default\n    context reads only the roots already in the Windows store, and a fresh Windows host fetches a missing root (the\n    Starfield root behind api.browser-use.com) only when the OS verifier asks for it: urllib failed with\n    CERTIFICATE_VERIFY_FAILED where Edge, curl.exe and the model calls (httpx2 uses truststore) worked. truststore verifies\n    with the OS (Windows CryptoAPI, macOS Security, OpenSSL's system store on Linux); SSL_CERT_FILE and SSL_CERT_DIR are\n    trusted too, as before. Without truststore: Python's default context plus certifi's roots.\"\"\"\n    try:\n        import truststore\n\n        ctx = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)\n    except Exception as e:  # - not installed, or this platform's verifier cannot load\n        logger.debug('truststore unavailable (%s): default TLS context with certifi', e)\n    else:\n        cafile, capath = get_ssl_cert_env_vars()\n        if cafile or capath:  # a proxy's CA: extra roots, as the default context loaded them\n            try:\n                ctx.load_verify_locations(cafile, capath)\n            except (OSError, ssl.SSLError) as e:\n                logger.debug('SSL_CERT_FILE / SSL_CERT_DIR not loaded: %s', e)\n        return ctx\n\n    ctx = ssl.create_default_context()\n    try:\n        import certifi\n\n        ctx.load_verify_locations(certifi.where())\n    except Exception as e:  # - certifi missing or unreadable: the default roots alone\n        logger.debug('certifi unavailable: %s', e)\n    return ctx\n\ndef get_ssl_cert_env_vars():\n    return os.environ.get('SSL_CERT_FILE') or None, os.environ.get('SSL_CERT_DIR') or None\n",
+    "relatorio": "Smell: Long statement (line 24)\n- Finding: A line with 680 chars in new_tls_context exceeds the maximum length of 120 characters.\n- LOC: 23\n- CC: 5\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

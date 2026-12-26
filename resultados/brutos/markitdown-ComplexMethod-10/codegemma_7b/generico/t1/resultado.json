@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-10",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "36148d91317a2e0b",
+  "tokens_entrada": 831,
+  "tokens_saida": 311,
+  "total_duration": 7779513783,
+  "load_duration": 1252625,
+  "prompt_eval_duration": 653151000,
+  "eval_duration": 6848388000,
+  "tempo_parede_s": 7.786,
+  "estado_proxima": {
+    "codigo": "    import io\n    import pdfplumber\n    import pdfminer.high_level\n\n    class DocumentConverter:\n        def convert(\n            self,\n            file_stream: BinaryIO,\n            stream_info: StreamInfo,\n            **kwargs: Any,\n        ) -> DocumentConverterResult:\n            try:\n                pdf_bytes = io.BytesIO(file_stream.read())\n                markdown_chunks = []\n\n                with pdfplumber.open(pdf_bytes) as pdf:\n                    for page in pdf.pages:\n                        page_content = _extract_form_content_from_words(page)\n                        if page_content:\n                            markdown_chunks.append(page_content.strip())\n                        else:\n                            text = page.extract_text()\n                            if text:\n                                markdown_chunks.append(text.strip())\n                        page.close()\n\n                markdown = \"\\n\\n\".join(markdown_chunks).strip()\n\n            except Exception:\n                pdf_bytes.seek(0)\n                markdown = pdfminer.high_level.extract_text(pdf_bytes)\n\n            if not markdown:\n                pdf_bytes.seek(0)\n                markdown = pdfminer.high_level.extract_text(pdf_bytes)\n\n            markdown = _merge_partial_numbering_lines(markdown)\n\n            return DocumentConverterResult(markdown=markdown)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

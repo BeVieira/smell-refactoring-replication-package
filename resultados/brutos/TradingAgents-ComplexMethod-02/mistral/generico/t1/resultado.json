@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-02",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e103cb82d98d6487",
+  "tokens_entrada": 562,
+  "tokens_saida": 435,
+  "total_duration": 15210992244,
+  "load_duration": 7276495848,
+  "prompt_eval_duration": 539706000,
+  "eval_duration": 7389654000,
+  "tempo_parede_s": 15.214,
+  "estado_proxima": {
+    "codigo": "import sys\nfrom typing import NoReturn\nimport console\nfrom tradingagents.llm_clients import chatgpt_auth, ChatGPTUnreachable, ChatGPTAuthError\nimport subprocess\nimport escape\n\nSIGNED_IN_PROVIDERS = {\"chatgpt\"}\n\ndef ensure_signed_in(provider: str) -> NoReturn:\n    if provider.lower() not in SIGNED_IN_PROVIDERS:\n        return\n\n    try:\n        access_token = chatgpt_auth.access_token()\n    except (ChatGPTUnreachable, ChatGPTAuthError) as exc:\n        console.print(f\"[red]{escape(str(exc))}[/red]\")\n        raise typer.Exit(code=1)\n\n    console.print(f\"[green]✓ Using your ChatGPT plan:[/green] {escape(chatgpt_auth.signed_in_as() or '')}\")\n\n    if not chatgpt_auth.is_authenticated():\n        login = [sys.executable, \"-P\", \"-m\", \"cli.main\", \"login\", \"chatgpt\"]\n        subprocess.run(login)\n        access_token = chatgpt_auth.access_token()\n\n        if not chatgpt_auth.is_authenticated():\n            console.print(f\"\\n[red]Failed to authenticate with ChatGPT.[/red]\")\n            raise typer.Exit(code=1)\n\n    chatgpt_auth.set_access_token(access_token)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

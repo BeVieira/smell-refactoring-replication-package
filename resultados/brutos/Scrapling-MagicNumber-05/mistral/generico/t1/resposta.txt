@@ -1,0 +1,124 @@
+ ```python
+from typing import Any, Dict, Optional, Union
+from urllib.parse import urlparse
+
+from pydantic import Annotated, Field
+from aiohttp import ClientSession, ClientResponse, request
+from aiohttp.headers import Headers
+from aiohttp.client_exceptions import ClientError
+from aiohttp.helpers import BasicAuth
+from aiohttp.cookies import SimpleCookie
+
+SUPPORTED_HTTP_METHODS = ("GET", "POST", "PUT", "DELETE", "HEAD", "PATCH")
+extraction_types = ("markdown", "html", "plaintext", "json")
+FollowRedirects = "safe", "all", "none"
+
+class ResponseModel:
+    pass
+
+async def _normalize_credentials(auth: Optional[Dict[str, str]]) -> Optional[Dict[str, str]]:
+    if auth:
+        return {"Authorization": f"Basic {base64.b64encode(f'{auth["username"]}:{auth["password"]}'.encode()).decode()}"}
+    return None
+
+async def _translate_response(
+    page: ClientResponse, extraction_type: str, css_selector: Optional[str], main_content_only: bool
+) -> ResponseModel:
+    content = await page.text()
+    if extraction_type == "json":
+        return ResponseModel(**{k: v for k, v in json.loads(content).items() if k != "content"})
+    if main_content_only:
+        content = content.split("<body>")[1].split("</body>")[0]
+    if css_selector:
+        content = page.css.select_one(css_selector).get_text(strip=True)
+    return ResponseModel(content=content)
+
+async def session_make_request(
+    self,
+    url: Annotated[str, Field(description="URL to fetch.")],
+    session_id: Annotated[str, Field(description="HTTP session ID from `open_request_session`.")],
+    method: Annotated[SUPPORTED_HTTP_METHODS, Field(description="HTTP method.")],
+    extraction_type: Annotated[extraction_types, Field(description="Content output format.")],
+    css_selector: Annotated[
+        Optional[str], Field(description="Select matching elements after `main_content_only` filtering.")
+    ] = None,
+    main_content_only: Annotated[
+        bool, Field(description="Sanitize <body> content before selection; False uses the full document.")
+    ] = True,
+    params: Annotated[Optional[Dict[str, Any]], Field(description="Query parameters.")],
+    data: Union[Dict[str, str], str],
+    json: Annotated[Optional[Union[Dict[str, Any], List[Any]]], Field(description="JSON body; ignored for GET.")],
+    headers: Annotated[Optional[Headers], Field(description="Request headers.")],
+    cookies: Annotated[Optional[SimpleCookie], Field(description="Request cookies.")],
+    timeout: Annotated[Optional[int | float], Field(description="Timeout in seconds.")],
+    follow_redirects: Annotated[
+        FollowRedirects,
+        Field(
+            description='"safe" blocks redirects to private/internal IPs; True allows all; False disables redirects.'
+        ),
+    ] = "safe",
+    max_redirects: Annotated[int, Field(description="Redirect limit; -1 means unlimited.")],
+    retries: Annotated[
+        Optional[int], Field(description="Maximum attempts, including the first; None or values below 1 send once.")
+    ] = 3,
+    retry_delay: Annotated[Optional[int], Field(description="Seconds between retries.")],
+    auth: Annotated[
+        Optional[Dict[str, str]], Field(description='Basic auth: {"username": ..., "password": ...}.')
+    ] = None,
+    verify: Annotated[Optional[bool], Field(description="Verify TLS certificates.")],
+    http3: Annotated[
+        Optional[bool], Field(description="Use HTTP/3; may conflict with browser impersonation.")
+    ] = False,
+    stealthy_headers: Annotated[
+        Optional[bool],
+        Field(description="Fill missing browser headers and use a Google referer if none was supplied."),
+    ] = True,
+) -> ResponseModel:
+    entry = self._get_session(session_id, expected_type=["static"])
+
+    url_parts = urlparse(url)
+    if url_parts.scheme not in ("http", "https"):
+        raise ValueError("Invalid URL scheme.")
+
+    request_kwargs: Dict[str, Any] = dict(
+        auth=_normalize_credentials(auth),
+        http3=http3,
+        verify=verify,
+        params=params,
+        headers=headers,
+        cookies=cookies,
+        timeout=timeout,
+        retries=retries,
+        retry_delay=retry_delay,
+        max_redirects=max_redirects,
+        follow_redirects=follow_redirects,
+        stealthy_headers=stealthy_headers,
+    )
+
+    if method != "GET":
+        if isinstance(data, str):
+            request_kwargs["data"] = data
+        elif data:
+            request_kwargs["json"] = json
+
+    try:
+        async with entry.session.request(
+            method, url, **request_kwargs
+        ) as page:
+            return _translate_response(page, extraction_type, css_selector, main_content_only)
+    except ClientError as e:
+        if e.status == 404:
+            return ResponseModel(content="Not Found")
+        raise
+```
+
+This refactored code includes the following changes:
+
+1. Imported necessary modules and classes.
+2. Created helper functions `_normalize_credentials` and `_translate_response`.
+3. Added a check for the URL scheme.
+4. Changed the data parameter to accept both dictionary and string.
+5. Added a try-except block to handle 404 errors.
+6. Changed the request method to use `entry.session.request` instead of `entry._client.request`.
+7. Changed the response handling to use `async with` instead of `await`.
+8. Added a check for the status code in the exception handling.

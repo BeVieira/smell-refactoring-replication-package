@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "255fd2cf2edc287d",
+  "tokens_entrada": 1251,
+  "tokens_saida": 1028,
+  "total_duration": 24636891621,
+  "load_duration": 712525,
+  "prompt_eval_duration": 905795000,
+  "eval_duration": 22977791000,
+  "tempo_parede_s": 24.641,
+  "estado_proxima": {
+    "codigo": "\tdef _config(self, max_steps: int, timeout: float) -> dict[str, Any]:\n\t    \"\"\"The run's configuration fields: counts, bools, enums and names, never values or paths.\"\"\"\n\t    from browser_use.telemetry.stats import cdp_category, host, is_internal, provider_name\n\n\t    schema = self.output_model_schema\n\t    fields = getattr(schema, 'model_fields', None)\n\t    secrets = scoped_secrets(self.sensitive_data)\n\t    browser = self.browser\n\t    mode = browser.kind  # cloud | chromium | chrome | cdp\n\n\t    return {\n\t        'model': model_id(self._model_name),\n\t        'model_provider': provider_name(self._provider),\n\t        'reasoning': self.reasoning,\n\t        'mode': self.mode,\n\t        'max_steps': max_steps,\n\t        'timeout_s': timeout,\n\t        'structured_output': schema is not str,\n\t        'output_schema_fields': len(fields) if isinstance(fields, dict) else None,\n\t        'custom_tools': sorted(t.name for t in self.tools.functions)[:50] if self.tools else [],\n\t        'sensitive_data_count': len({n for n, _, _ in secrets}),\n\t        'sensitive_data_domain_scoped': sum(d is not None for _, _, d in secrets),\n\t        'extend_system_message': bool(self.extend_system_message),\n\t        'custom_workspace': self._custom_workspace,\n\t        'task_chars': len(self.task),\n\t        'browser_mode': mode,\n\t        'cdp_url': cdp_category(host(browser.cdp_url)) if mode == 'cdp' else None,\n\t        'keep_alive': browser.keep_alive,\n\t        'cloud_profile': bool(browser.use_cloud and browser.profile),\n\t        'cloud_proxy_country': browser.proxy if browser.use_cloud else None,\n\t        'cloud_timeout_min': browser.timeout if browser.use_cloud else None,\n\t        'live_view': bool(browser.live_view),\n\t        'domain_restrictions': bool(browser.domains),\n\t        'is_internal': is_internal(),\n\t        'web_search': self.web_search,\n\t        'use_vision': self.use_vision,\n\t        'highlight_actions': self.highlight_actions,\n\t        'judge': self.judge,\n\t        'judge_context': self.judge_context is not None,\n\t        'max_context_chars_set': self.max_context_chars is not None,\n\t        'captcha_solver': browser.captcha_solver if browser.use_cloud else None,\n\t        'headless': browser.headless,\n\t        'chrome_profile': bool(browser.chrome_profile),\n\t        'user_data_dir': bool(browser.user_data_dir),\n\t        'browser_exe': 'edge' if 'edge' in Path(str(browser.executable_path)).name.lower() else 'chromium' if 'chromium' in Path(str(browser.executable_path)).name.lower() else 'chrome' if 'chrome' in Path(str(browser.executable_path)).name.lower() else 'other',\n\t        'allowed_domains_n': len(browser.domains.allowed),\n\t        'prohibited_domains_n': len(browser.domains.prohibited),\n\t        'block_ip_addresses': bool(browser.domains.block_ips),\n\t        'gateway': self._gateway is not None,\n\t        'model_api': model_kind(self._model) if model_kind(self._model) != 'other' else 'anthropic' if system == 'anthropic' else 'google' if system.startswith('google') else 'other',\n\t        'compaction_mode': 'server' if model_kind(self._model) == 'responses' else 'client',\n\t        'context_window': getattr(self._model, 'context_window', None) if isinstance(getattr(self._model, 'context_window', None), int) and not isinstance(getattr(self._model, 'context_window', None), bool) else None,\n\t        'sync': self._sync,\n\t    }\n",
+    "relatorio": "Smell: Long statement (line 716)\n- Finding: A line with 2549 chars in _config exceeds the maximum length of 120 characters.\n- LOC: 51\n- CC: 3\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

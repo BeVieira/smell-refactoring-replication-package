@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-03",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "58afa9c2b50cd90a",
+  "tokens_entrada": 798,
+  "tokens_saida": 512,
+  "total_duration": 12662411649,
+  "load_duration": 1345850,
+  "prompt_eval_duration": 698558000,
+  "eval_duration": 11142572000,
+  "tempo_parede_s": 12.666,
+  "estado_proxima": {
+    "codigo": "from threading import RLock\nfrom sqlite3 import connect as db_connect\nfrom json import dumps, loads\nfrom functools import lru_cache\n\n@lru_cache(1, typed=True)\nclass SQLiteStorageSystem:\n    def __init__(self, storage_file: str, url: Optional[str] = None):\n        super().__init__(url)\n        self.storage_file = storage_file\n        self.lock = RLock()\n        self.connection = db_connect(self.storage_file, check_same_thread=False)\n        self.connection.execute(\"PRAGMA journal_mode=WAL\")\n        self.cursor = self.connection.cursor()\n        self._setup_database()\n\n    def _setup_database(self) -> None:\n        self.cursor.execute(\"\"\"\n            CREATE TABLE IF NOT EXISTS storage (\n                id INTEGER PRIMARY KEY,\n                url TEXT,\n                identifier TEXT,\n                element_data TEXT,\n                UNIQUE (url, identifier)\n            )\n        \"\"\")\n        self.connection.commit()\n\n    def save(self, element: HtmlElement, identifier: str) -> None:\n        url = self._get_base_url()\n        element_data = element.to_dict()  # Use HtmlElement method\n        with self.lock:\n            self.cursor.execute(\n                \"\"\"\n                INSERT OR REPLACE INTO storage (url, identifier, element_data)\n                VALUES (?, ?, ?)\n            \"\"\",\n                (url, identifier, dumps(element_data)),\n            )\n            self.connection.commit()\n\n    def retrieve(self, identifier: str) -> Optional[Dict[str, Any]]:\n        url = self._get_base_url()\n        with self.lock:\n            self.cursor.execute(\n                \"SELECT element_data FROM storage WHERE url = ? AND identifier = ?\",\n                (url, identifier),\n            )\n            result = self.cursor.fetchone()\n            if result:\n                return loads(result[0])\n            return None\n\n    def close(self):\n        with self.lock:\n            self.connection.commit()\n            self.cursor.close()\n            self.connection.close()\n\n    def __del__(self):\n        self.close()\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

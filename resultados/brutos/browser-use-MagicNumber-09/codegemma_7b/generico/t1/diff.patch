@@ -1,0 +1,29 @@
+--- a/browser_use/telemetry/stats.py
++++ b/browser_use/telemetry/stats.py
+@@ -103,17 +103,16 @@
+ 		return capability_host(u.host) if len(u.host) <= 253 and HOSTNAME.fullmatch(u.host) else None
+ 
+ 
++from urllib.parse import urlparse
++
+ def page_url(url: Any) -> str | None:
+-	"""scheme://host/path of an http(s) or ws(s) URL: no user, password, port, path parameters (;jsessionid=...), query
+-	or fragment; the host as host() sends it (a tunnel or preview deploy as its provider). None for any other URL. The
+-	path is cut to 4096 characters here, to MAX_URL after scrub()."""
+-	h = host(url)
+-	if h is None:
+-		return None
+-	u = parse_url(str(url))
+-	if u is None:
+-		return None
+-	return f'{u.scheme}://{f"[{h}]" if ":" in h else h}{re.split(r"[?;]", u.path, maxsplit=1)[0]}'[:4096]
++    """Returns the scheme://host/path of an HTTP(S) or WebSocket(S) URL."""
++    parsed_url = urlparse(str(url))
++    if not parsed_url.scheme in ("http", "https", "ws", "wss"):
++        return None
++    host_with_brackets = f"[{parsed_url.hostname}]" if ":" in parsed_url.hostname else parsed_url.hostname
++    path = parsed_url.path.split(";", maxsplit=1)[0]
++    return f"{parsed_url.scheme}://{host_with_brackets}{path}"[:4096]
+ 
+ 
+ # Credentials scrub() replaces wherever they appear, besides the run's own secrets (sensitive_data). The lookbehinds

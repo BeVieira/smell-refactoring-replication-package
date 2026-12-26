@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-10",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Long identifier:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b5691c221f6686b6",
+  "tokens_entrada": 848,
+  "tokens_saida": 522,
+  "total_duration": 9935867239,
+  "load_duration": 728108,
+  "prompt_eval_duration": 641421000,
+  "eval_duration": 9158119000,
+  "tempo_parede_s": 9.94,
+  "estado_proxima": {
+    "codigo": "def _get_uv_path():\n    return shutil.which('uv')\n\ndef _get_browser_use_version():\n    from browser_use.utils import get_browser_use_version\n    return get_browser_use_version()\n\ndef _get_uv_tool_dir():\n    uv_path = _get_uv_path()\n    probe = subprocess.run([uv_path, 'tool', 'dir'], capture_output=True, text=True)\n    return probe.stdout.strip() if probe.returncode == 0 else None\n\ndef _is_browser_use_installed_as_uv_tool():\n    tool_dir = _get_uv_tool_dir()\n    return Path(sys.prefix).resolve() == (Path(tool_dir) / 'browser-use').resolve() if tool_dir else False\n\ndef _install_browser_use_tool():\n    uv_path = _get_uv_path()\n    if not uv_path:\n        raise RuntimeError('Installing the Browser Use skill requires `uv`. Install uv, then rerun `browser-use skill install`.')\n\n    version = _get_browser_use_version()\n    if version == 'unknown':\n        raise RuntimeError('Cannot tell which browser-use version is running; rerun without --install-cli.')\n\n    if _is_browser_use_installed_as_uv_tool():\n        print(f'browser-use {version} is already installed as a uv tool (this one); not reinstalling it.')\n        return\n\n    python = f'{sys.version_info[0]}.{sys.version_info[1]}'\n    args = ['tool', 'install', '--python', python, '--upgrade', '--force', f'browser-use=={version}']\n    result = subprocess.run([uv_path, *args])\n    if result.returncode != 0:\n        raise RuntimeError(f'Failed to install browser-use with `uv {\" \".join(args)}`.')\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

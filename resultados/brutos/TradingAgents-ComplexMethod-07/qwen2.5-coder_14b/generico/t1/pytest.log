@@ -1,0 +1,535 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+......................................uuu............................... [ 20%]
+.........................................uuuuuuuu.........F.....F....... [ 24%]
+...........................FF..............F.................F.......... [ 29%]
+..F..............F.............................s........................ [ 34%]
+........................................................................ [ 39%]
+...............u.uuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 41%]
+uuuuuuuuuuuuuuu...uuuuuu.uuuuuuu.uuuu...uu.............................. [ 43%]
+.................................F.........F............................ [ 48%]
+...........F............................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+..............................................F......................... [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_a_bearish_call_that_fell_counts_as_right _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_a_bearish_call_that_fell_0')
+
+    @pytest.mark.unit
+    def test_a_bearish_call_that_fell_counts_as_right(tmp_path):
+        """Alpha below the benchmark is the outcome a Sell predicted; scoring it as
+        a miss reported the system as wrong exactly when it was right."""
+>       scores = _scored(tmp_path, [
+            ("NVDA", "2026-01-05", "**Rating**: Sell\n\nx", (-0.08, -0.05)),
+            ("AAPL", "2026-01-05", "**Rating**: Underweight\n\nx", (-0.03, -0.02)),
+        ])
+
+tests/test_backtest.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_backtest.py:255: in _scored
+    return summarize(log).by_rating
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_a_bearish_call_that_fell_0/m.md')
+
+    def summarize(source: Union['BacktestResult', str, Path]) -> BacktestSummary:
+        if isinstance(source, BacktestResult):
+            path = source.log_path
+        elif Path(source).is_file():
+            path = Path(source)
+        else:
+            raise FileNotFoundError(f"no memory log at {source}")
+    
+        entries = TradingMemoryLog({"memory_log_path": str(path)}).load_entries()
+>       resolved_entries = [(e, _alpha(e)) for e in entries if not e["pending"] and e["rating"] != RATING_REVIEW]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tradingagents/backtest.py:250: TypeError
+________________ test_a_bearish_call_that_rose_counts_as_wrong _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_a_bearish_call_that_rose_0')
+
+    @pytest.mark.unit
+    def test_a_bearish_call_that_rose_counts_as_wrong(tmp_path):
+>       scores = _scored(tmp_path, [("NVDA", "2026-01-05", "**Rating**: Sell\n\nx", (0.08, 0.05))])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_backtest.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_backtest.py:255: in _scored
+    return summarize(log).by_rating
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_a_bearish_call_that_rose_0/m.md')
+
+    def summarize(source: Union['BacktestResult', str, Path]) -> BacktestSummary:
+        if isinstance(source, BacktestResult):
+            path = source.log_path
+        elif Path(source).is_file():
+            path = Path(source)
+        else:
+            raise FileNotFoundError(f"no memory log at {source}")
+    
+        entries = TradingMemoryLog({"memory_log_path": str(path)}).load_entries()
+>       resolved_entries = [(e, _alpha(e)) for e in entries if not e["pending"] and e["rating"] != RATING_REVIEW]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tradingagents/backtest.py:250: TypeError
+_____________ test_a_bullish_call_is_scored_the_same_way_as_before _____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_a_bullish_call_is_scored_0')
+
+    @pytest.mark.unit
+    def test_a_bullish_call_is_scored_the_same_way_as_before(tmp_path):
+>       scores = _scored(tmp_path, [
+            ("NVDA", "2026-01-05", "**Rating**: Buy\n\nx", (0.10, 0.04)),
+            ("AAPL", "2026-01-05", "**Rating**: Buy\n\nx", (-0.02, -0.02)),
+        ])
+
+tests/test_backtest.py:278: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_backtest.py:255: in _scored
+    return summarize(log).by_rating
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_a_bullish_call_is_scored_0/m.md')
+
+    def summarize(source: Union['BacktestResult', str, Path]) -> BacktestSummary:
+        if isinstance(source, BacktestResult):
+            path = source.log_path
+        elif Path(source).is_file():
+            path = Path(source)
+        else:
+            raise FileNotFoundError(f"no memory log at {source}")
+    
+        entries = TradingMemoryLog({"memory_log_path": str(path)}).load_entries()
+>       resolved_entries = [(e, _alpha(e)) for e in entries if not e["pending"] and e["rating"] != RATING_REVIEW]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tradingagents/backtest.py:250: TypeError
+_____________ test_hold_claims_no_direction_so_it_gets_no_hit_rate _____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_hold_claims_no_direction_0')
+
+    @pytest.mark.unit
+    def test_hold_claims_no_direction_so_it_gets_no_hit_rate(tmp_path):
+>       scores = _scored(tmp_path, [("NVDA", "2026-01-05", "**Rating**: Hold\n\nx", (0.01, 0.005))])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_backtest.py:287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_backtest.py:255: in _scored
+    return summarize(log).by_rating
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_hold_claims_no_direction_0/m.md')
+
+    def summarize(source: Union['BacktestResult', str, Path]) -> BacktestSummary:
+        if isinstance(source, BacktestResult):
+            path = source.log_path
+        elif Path(source).is_file():
+            path = Path(source)
+        else:
+            raise FileNotFoundError(f"no memory log at {source}")
+    
+        entries = TradingMemoryLog({"memory_log_path": str(path)}).load_entries()
+>       resolved_entries = [(e, _alpha(e)) for e in entries if not e["pending"] and e["rating"] != RATING_REVIEW]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tradingagents/backtest.py:250: TypeError
+______________ test_the_report_names_the_window_the_scores_cover _______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_the_report_names_the_wind0')
+
+    @pytest.mark.unit
+    def test_the_report_names_the_window_the_scores_cover(tmp_path):
+>       text = summarize(_log_with(tmp_path, [
+            ("NVDA", "2026-01-05", "**Rating**: Buy\n\nx", (0.1, 0.05))])).render()
+
+tests/test_backtest.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_the_report_names_the_wind0/m.md')
+
+    def summarize(source: Union['BacktestResult', str, Path]) -> BacktestSummary:
+        if isinstance(source, BacktestResult):
+            path = source.log_path
+        elif Path(source).is_file():
+            path = Path(source)
+        else:
+            raise FileNotFoundError(f"no memory log at {source}")
+    
+        entries = TradingMemoryLog({"memory_log_path": str(path)}).load_entries()
+>       resolved_entries = [(e, _alpha(e)) for e in entries if not e["pending"] and e["rating"] != RATING_REVIEW]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tradingagents/backtest.py:250: TypeError
+____________ test_the_window_reported_is_the_one_the_outcomes_used _____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_the_window_reported_is_th0')
+
+    @pytest.mark.unit
+    def test_the_window_reported_is_the_one_the_outcomes_used(tmp_path):
+        """The log records the window each outcome was measured over; the summary
+        must not claim a different one."""
+        log = TradingMemoryLog({"memory_log_path": str(tmp_path / "m.md")})
+        log.store_decision("NVDA", "2026-01-05", "**Rating**: Buy\n\nx")
+        log.update_with_outcome("NVDA", "2026-01-05", 0.1, 0.04, 21, "note", "2026-02-01")
+    
+>       assert "21 trading days" in summarize(tmp_path / "m.md").render()
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_backtest.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_the_window_reported_is_th0/m.md')
+
+    def summarize(source: Union['BacktestResult', str, Path]) -> BacktestSummary:
+        if isinstance(source, BacktestResult):
+            path = source.log_path
+        elif Path(source).is_file():
+            path = Path(source)
+        else:
+            raise FileNotFoundError(f"no memory log at {source}")
+    
+        entries = TradingMemoryLog({"memory_log_path": str(path)}).load_entries()
+>       resolved_entries = [(e, _alpha(e)) for e in entries if not e["pending"] and e["rating"] != RATING_REVIEW]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tradingagents/backtest.py:250: TypeError
+________________ test_a_backtest_result_is_summarized_directly _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_a_backtest_result_is_summ0')
+
+    @pytest.mark.unit
+    def test_a_backtest_result_is_summarized_directly(tmp_path):
+        """The result names its own log, so a caller never builds the log to score it."""
+        from tradingagents.backtest import BacktestResult
+    
+        path = _log_with(tmp_path, [("NVDA", "2026-01-05", "Rating: Buy\n\nx", (0.10, 0.04))])
+    
+>       assert summarize(BacktestResult(run_id="r", log_path=path)).resolved == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_backtest.py:318: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = BacktestResult(run_id='r', log_path=PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_a_backtest_result_is_summ0/m.md'), cells_run=0, skipped=0, failures=[], settlement_failures=[])
+
+    def summarize(source: Union['BacktestResult', str, Path]) -> BacktestSummary:
+        if isinstance(source, BacktestResult):
+            path = source.log_path
+        elif Path(source).is_file():
+            path = Path(source)
+        else:
+            raise FileNotFoundError(f"no memory log at {source}")
+    
+        entries = TradingMemoryLog({"memory_log_path": str(path)}).load_entries()
+>       resolved_entries = [(e, _alpha(e)) for e in entries if not e["pending"] and e["rating"] != RATING_REVIEW]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tradingagents/backtest.py:250: TypeError
+___________ test_a_result_whose_cells_all_failed_summarizes_as_empty ___________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_a_result_whose_cells_all_0')
+
+    @pytest.mark.unit
+    def test_a_result_whose_cells_all_failed_summarizes_as_empty(tmp_path):
+        from tradingagents.backtest import BacktestResult
+    
+        result = BacktestResult(run_id="r", log_path=tmp_path / "never-written.md")
+    
+>       assert summarize(result).resolved == 0
+               ^^^^^^^^^^^^^^^^^
+
+tests/test_backtest.py:336: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = BacktestResult(run_id='r', log_path=PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw4/test_a_result_whose_cells_all_0/never-written.md'), cells_run=0, skipped=0, failures=[], settlement_failures=[])
+
+    def summarize(source: Union['BacktestResult', str, Path]) -> BacktestSummary:
+        if isinstance(source, BacktestResult):
+            path = source.log_path
+        elif Path(source).is_file():
+            path = Path(source)
+        else:
+            raise FileNotFoundError(f"no memory log at {source}")
+    
+        entries = TradingMemoryLog({"memory_log_path": str(path)}).load_entries()
+>       resolved_entries = [(e, _alpha(e)) for e in entries if not e["pending"] and e["rating"] != RATING_REVIEW]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tradingagents/backtest.py:250: TypeError
+___ test_summary_scores_resolved_cells_and_keeps_pending_out_of_the_average ____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw2/test_summary_scores_resolved_c0')
+
+    @pytest.mark.unit
+    def test_summary_scores_resolved_cells_and_keeps_pending_out_of_the_average(tmp_path):
+        log = _log_with(tmp_path, [
+            ("NVDA", "2026-01-05", "Rating: Buy\n\nx", (0.10, 0.04)),
+            ("NVDA", "2026-01-12", "Rating: Buy\n\nx", (-0.02, -0.02)),
+            ("AAPL", "2026-01-05", "Rating: Sell\n\nx", None),
+        ])
+    
+>       summary = summarize(log)
+                  ^^^^^^^^^^^^^^
+
+tests/test_backtest.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw2/test_summary_scores_resolved_c0/m.md')
+
+    def summarize(source: Union['BacktestResult', str, Path]) -> BacktestSummary:
+        if isinstance(source, BacktestResult):
+            path = source.log_path
+        elif Path(source).is_file():
+            path = Path(source)
+        else:
+            raise FileNotFoundError(f"no memory log at {source}")
+    
+        entries = TradingMemoryLog({"memory_log_path": str(path)}).load_entries()
+>       resolved_entries = [(e, _alpha(e)) for e in entries if not e["pending"] and e["rating"] != RATING_REVIEW]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tradingagents/backtest.py:250: TypeError
+___________________ test_summary_states_what_it_cannot_prove ___________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw2/test_summary_states_what_it_ca0')
+
+    @pytest.mark.unit
+    def test_summary_states_what_it_cannot_prove(tmp_path):
+>       text = summarize(_log_with(tmp_path, [("NVDA", "2026-01-05", DECISION, (0.1, 0.05))])).render()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_backtest.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw2/test_summary_states_what_it_ca0/m.md')
+
+    def summarize(source: Union['BacktestResult', str, Path]) -> BacktestSummary:
+        if isinstance(source, BacktestResult):
+            path = source.log_path
+        elif Path(source).is_file():
+            path = Path(source)
+        else:
+            raise FileNotFoundError(f"no memory log at {source}")
+    
+        entries = TradingMemoryLog({"memory_log_path": str(path)}).load_entries()
+>       resolved_entries = [(e, _alpha(e)) for e in entries if not e["pending"] and e["rating"] != RATING_REVIEW]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tradingagents/backtest.py:250: TypeError
+___________ test_pending_note_appears_only_when_something_is_pending ___________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw2/test_pending_note_appears_only0')
+
+    @pytest.mark.unit
+    def test_pending_note_appears_only_when_something_is_pending(tmp_path):
+        settled = [("NVDA", "2026-01-05", DECISION, (0.1, 0.05))]
+>       assert "Pending" not in summarize(_log_with(tmp_path, settled)).render()
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_backtest.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw2/test_pending_note_appears_only0/m.md')
+
+    def summarize(source: Union['BacktestResult', str, Path]) -> BacktestSummary:
+        if isinstance(source, BacktestResult):
+            path = source.log_path
+        elif Path(source).is_file():
+            path = Path(source)
+        else:
+            raise FileNotFoundError(f"no memory log at {source}")
+    
+        entries = TradingMemoryLog({"memory_log_path": str(path)}).load_entries()
+>       resolved_entries = [(e, _alpha(e)) for e in entries if not e["pending"] and e["rating"] != RATING_REVIEW]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tradingagents/backtest.py:250: TypeError
+________ test_an_unscored_decision_is_left_out_of_the_backtest_figures _________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw0/test_an_unscored_decision_is_l0')
+
+    @pytest.mark.unit
+    def test_an_unscored_decision_is_left_out_of_the_backtest_figures(tmp_path):
+        """REVIEW has no direction, so it cannot count for or against the system."""
+        from tradingagents.backtest import summarize
+        from tradingagents.memory import TradingMemoryLog
+    
+        log = TradingMemoryLog({"memory_log_path": str(tmp_path / "m.md")})
+        log.store_decision("NVDA", "2026-01-05", "**Rating**: Buy\n\nx")
+        log.update_with_outcome("NVDA", "2026-01-05", 0.1, 0.04, 5, "note", "2026-02-01")
+        log.store_decision("AAPL", "2026-01-05", REFUSAL)
+        log.update_with_outcome("AAPL", "2026-01-05", 0.1, 0.04, 5, "note", "2026-02-01")
+    
+>       summary = summarize(tmp_path / "m.md")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_rating_integrity.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = PosixPath('/tmp/pytest-of-bernardo/pytest-195/popen-gw0/test_an_unscored_decision_is_l0/m.md')
+
+    def summarize(source: Union['BacktestResult', str, Path]) -> BacktestSummary:
+        if isinstance(source, BacktestResult):
+            path = source.log_path
+        elif Path(source).is_file():
+            path = Path(source)
+        else:
+            raise FileNotFoundError(f"no memory log at {source}")
+    
+        entries = TradingMemoryLog({"memory_log_path": str(path)}).load_entries()
+>       resolved_entries = [(e, _alpha(e)) for e in entries if not e["pending"] and e["rating"] != RATING_REVIEW]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tradingagents/backtest.py:250: TypeError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_backtest.py::test_a_bearish_call_that_fell_counts_as_right
+FAILED tests/test_backtest.py::test_a_bearish_call_that_rose_counts_as_wrong
+FAILED tests/test_backtest.py::test_a_bullish_call_is_scored_the_same_way_as_before
+FAILED tests/test_backtest.py::test_hold_claims_no_direction_so_it_gets_no_hit_rate
+FAILED tests/test_backtest.py::test_the_report_names_the_window_the_scores_cover
+FAILED tests/test_backtest.py::test_the_window_reported_is_the_one_the_outcomes_used
+FAILED tests/test_backtest.py::test_a_backtest_result_is_summarized_directly
+FAILED tests/test_backtest.py::test_a_result_whose_cells_all_failed_summarizes_as_empty
+FAILED tests/test_backtest.py::test_summary_scores_resolved_cells_and_keeps_pending_out_of_the_average
+FAILED tests/test_backtest.py::test_summary_states_what_it_cannot_prove - Typ...
+FAILED tests/test_backtest.py::test_pending_note_appears_only_when_something_is_pending
+FAILED tests/test_rating_integrity.py::test_an_unscored_decision_is_left_out_of_the_backtest_figures
+12 failed, 1400 passed, 1 skipped, 24 warnings, 100 subtests passed in 23.96s

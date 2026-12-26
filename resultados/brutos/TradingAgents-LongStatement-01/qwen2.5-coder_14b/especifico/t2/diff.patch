@@ -1,0 +1,21 @@
+--- a/cli/display.py
++++ b/cli/display.py
+@@ -549,7 +549,7 @@
+     content = extract_content_string(getattr(message, 'content', None))
+ 
+     if isinstance(message, HumanMessage):
+-        if content and content.strip() == "Continue":
++        if is_continue_command(content):
+             return ("Control", content)
+         return ("User", content)
+ 
+@@ -561,6 +561,9 @@
+ 
+     # Fallback for unknown types
+     return ("System", content)
++
++def is_continue_command(content: str | None) -> bool:
++    return content and content.strip() == "Continue"
+ 
+ 
+ def format_tool_args(args, max_length=80) -> str:

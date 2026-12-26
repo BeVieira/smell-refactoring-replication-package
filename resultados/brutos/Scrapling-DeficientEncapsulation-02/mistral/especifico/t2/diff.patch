@@ -1,0 +1,130 @@
+--- a/scrapling/core/shell.py
++++ b/scrapling/core/shell.py
+@@ -615,17 +615,53 @@
+ 
+ 
+ class Convertor:
+-    """Utils for the extract shell command"""
+-
+-    _extension_map: Dict[str, extraction_types] = {
++    _extension_map = {
+         "md": "markdown",
+         "html": "html",
+         "txt": "text",
+     }
+ 
+     @classmethod
+-    def _convert_to_markdown(cls, body: TextHandler) -> str:
+-        """Convert HTML content to Markdown"""
++    def _get_selector(cls, page, css_selector=None, main_content_only=False):
++        if not page or not isinstance(page, Selector):
++            raise TypeError("Input must be of type `Selector`")
++
++        def _prepare_page(page):
++            if main_content_only:
++                return cast(Selector, page.css("body").first) or page
++
++            return cls._strip_noise_tags(page)
++
++        page = _prepare_page(page)
++        page = cls._sanitize_for_ai(page)
++
++        return Selector(root=_prepare_page(page._root), url=page.url, keep_comments=False) if css_selector is None else cast(Selectors, page.css(css_selector))
++
++    @classmethod
++    def _convert(cls, selector, extraction_type):
++        if not extraction_type or extraction_type not in cls._extension_map.values():
++            raise ValueError(f"Unknown extraction type: {extraction_type}")
++
++        match extraction_type:
++            case "markdown":
++                return cls._convert_to_markdown(selector.html_content)
++            case "html":
++                return selector.html_content
++            case "text":
++                txt_content = selector.get_all_text(
++                    strip=True, ignore_tags=("script", "style", "noscript", "svg", "iframe")
++                )
++                for s in (
++                    "\n",
++                    "\r",
++                    "\t",
++                    " ",
++                ):
++                    txt_content = TextHandler(re_sub(f"[{s}]+", s, txt_content))
++                return txt_content
++
++    @classmethod
++    def _install_markdownify(cls):
+         try:
+             from markdownify import markdownify
+         except (ImportError, ModuleNotFoundError) as e:
+@@ -633,13 +669,15 @@
+                 'Markdown conversion requires the "markdownify" package. Install it with: pip install "scrapling[rag]"'
+             ) from e
+ 
++    @classmethod
++    def _convert_to_markdown(cls, body: TextHandler) -> str:
++        cls._install_markdownify()
+         return markdownify(body)
+ 
+     @classmethod
+     def _strip_noise_tags(cls, page: Selector) -> Selector:
+         """Return a copy of the Selector with noise tags removed."""
+         clean_root = deepcopy(page._root)
+-        # Collect first: dropping a match mid-walk sends the iterator into the detached subtree, where it ends
+         for element in list(clean_root.iter(*{"script", "style", "noscript", "svg"})):
+             element.drop_tree()
+         return Selector(root=clean_root, url=page.url)
+@@ -671,47 +709,15 @@
+         css_selector: Optional[str] = None,
+         main_content_only: bool = False,
+     ) -> Generator[str, None, None]:
+-        """Extract the content of a Selector"""
+-        if not page or not isinstance(page, Selector):  # pragma: no cover
+-            raise TypeError("Input must be of type `Selector`")
+-        elif not extraction_type or extraction_type not in cls._extension_map.values():
+-            raise ValueError(f"Unknown extraction type: {extraction_type}")
+-        else:
+-            if main_content_only:
+-                page = cast(Selector, page.css("body").first) or page
+-                page = cls._strip_noise_tags(page)
+-                page = cls._sanitize_for_ai(page)
+-
+-            pages = [page] if not css_selector else cast(Selectors, page.css(css_selector))
+-            for page in pages:
+-                match extraction_type:
+-                    case "markdown":
+-                        yield cls._convert_to_markdown(page.html_content)
+-                    case "html":
+-                        yield page.html_content
+-                    case "text":
+-                        txt_content = page.get_all_text(
+-                            strip=True, ignore_tags=("script", "style", "noscript", "svg", "iframe")
+-                        )
+-                        for s in (
+-                            "\n",
+-                            "\r",
+-                            "\t",
+-                            " ",
+-                        ):
+-                            # Remove consecutive white-spaces
+-                            txt_content = TextHandler(re_sub(f"[{s}]+", s, txt_content))
+-                        yield txt_content
+-            yield ""
++        selector = cls._get_selector(page, css_selector, main_content_only)
++        for page in selector:
++            yield cls._convert(page, extraction_type)
+ 
+     @classmethod
+     def write_content_to_file(
+         cls, page: Selector, filename: str, css_selector: Optional[str] = None, main_content_only: bool = False
+     ) -> None:
+-        """Write a Selector's content to a file"""
+-        if not page or not isinstance(page, Selector):  # pragma: no cover
+-            raise TypeError("Input must be of type `Selector`")
+-        elif not filename or not isinstance(filename, str) or not filename.strip():
++        if not filename or not isinstance(filename, str) or not filename.strip():
+             raise ValueError("Filename must be provided")
+         elif not filename.endswith((".md", ".html", ".txt")):
+             raise ValueError("Unknown file type: filename must end with '.md', '.html', or '.txt'")

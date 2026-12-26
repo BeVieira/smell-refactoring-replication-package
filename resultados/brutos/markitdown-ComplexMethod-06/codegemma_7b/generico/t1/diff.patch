@@ -1,0 +1,97 @@
+--- a/packages/markitdown/src/markitdown/converters/_audio_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_audio_converter.py
+@@ -43,64 +43,50 @@
+ 
+         return False
+ 
++    from typing import BinaryIO, Any
++
++    class DocumentConverterResult:
++        def __init__(self, markdown: str):
++            self.markdown = markdown
++
+     def convert(
+         self,
+         file_stream: BinaryIO,
+         stream_info: StreamInfo,
+         **kwargs: Any,  # Options to pass to the converter
+     ) -> DocumentConverterResult:
+-        md_content = ""
+-
+-        # Add metadata
+-        metadata = exiftool_metadata(
++        md_content = exiftool_metadata(
+             file_stream, exiftool_path=kwargs.get("exiftool_path")
+         )
+-        if metadata:
+-            for f in [
+-                "Title",
+-                "Artist",
+-                "Author",
+-                "Band",
+-                "Album",
+-                "Genre",
+-                "Track",
+-                "DateTimeOriginal",
+-                "CreateDate",
+-                # "Duration", -- Wrong values when read from memory
+-                "NumChannels",
+-                "SampleRate",
+-                "AvgBytesPerSec",
+-                "BitsPerSample",
+-            ]:
+-                if f in metadata:
+-                    md_content += f"{f}: {metadata[f]}\n"
+ 
+-        # Figure out the audio format for transcription
++        audio_format = get_audio_format(stream_info)
++        language = kwargs.get("language", "en-US")
++
++        transcript = transcribe_audio(
++            file_stream, audio_format=audio_format, language=language
++        )
++
++        return DocumentConverterResult(markdown=md_content + transcript)
++
++    def get_audio_format(stream_info: StreamInfo) -> str:
+         if stream_info.extension == ".wav" or stream_info.mimetype == "audio/x-wav":
+-            audio_format = "wav"
++            return "wav"
+         elif stream_info.extension == ".mp3" or stream_info.mimetype == "audio/mpeg":
+-            audio_format = "mp3"
++            return "mp3"
+         elif (
+             stream_info.extension in [".mp4", ".m4a"]
+             or stream_info.mimetype == "video/mp4"
+         ):
+-            audio_format = "mp4"
++            return "mp4"
+         else:
+-            audio_format = None
++            return None
+ 
+-        # Figure out the audio language for transcription, default to "en-US"
+-        language = kwargs.get("language", "en-US")
+-
+-        # Transcribe
+-        if audio_format:
+-            try:
+-                transcript = transcribe_audio(
+-                    file_stream, audio_format=audio_format, language=language
+-                )
+-                if transcript:
+-                    md_content += "\n\n### Audio Transcript:\n" + transcript
+-            except MissingDependencyException:
+-                pass
+-
+-        # Return the result
+-        return DocumentConverterResult(markdown=md_content.strip())
++    def transcribe_audio(
++        file_stream: BinaryIO, audio_format: str, language: str
++    ) -> str:
++        try:
++            return transcribe_audio(
++                file_stream, audio_format=audio_format, language=language
++            )
++        except MissingDependencyException:
++            return ""

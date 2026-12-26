@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-10",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b10230f9a83d9bbd",
+  "tokens_entrada": 621,
+  "tokens_saida": 525,
+  "total_duration": 44360211079,
+  "load_duration": 664950,
+  "prompt_eval_duration": 1047712000,
+  "eval_duration": 43134752000,
+  "tempo_parede_s": 44.407,
+  "estado_proxima": {
+    "codigo": "from datetime import datetime\n\ndef _header(ticker: str, final_state: dict, settings: dict | None) -> str:\n    \"\"\"The report's title and what produced it: analysis date, version, models, analysts, vendors.\"\"\"\n    lines = [f\"# Trading Analysis Report: {ticker}\", \"\"]\n    \n    def append_if_present(key: str, label: str):\n        if final_state.get(key):\n            lines.append(f\"- {label}: {final_state[key]}\")\n    \n    def get_setting(key: str, default: str = \"?\") -> str:\n        return settings.get(key, default) if settings else default\n    \n    def format_models():\n        deep_provider = get_setting(\"deep_think_provider\") or get_setting(\"llm_provider\", \"?\")\n        quick_provider = get_setting(\"quick_think_provider\") or get_setting(\"llm_provider\", \"?\")\n        if deep_provider == quick_provider:\n            return f\"{deep_provider}, deep {get_setting('deep_think_llm', '?')}, quick {get_setting('quick_think_llm', '?')}\"\n        else:\n            return (f\"deep {deep_provider} {get_setting('deep_think_llm', '?')}, \"\n                    f\"quick {quick_provider} {get_setting('quick_think_llm', '?')}\")\n    \n    def format_vendors():\n        vendors = {**(get_setting(\"data_vendors\") or {}), **(get_setting(\"tool_vendors\") or {})}\n        return \", \".join(f\"{k} {v}\" for k, v in vendors.items()) if vendors else \"\"\n    \n    append_if_present(\"trade_date\", \"Analysis date\")\n    append_if_present(\"final_trade_decision\", \"Rating\")\n    lines.append(f\"- Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\")\n    \n    if settings:\n        lines.append(f\"- TradingAgents {get_setting('version', '?')}: {format_models()}\")\n        lines.append(f\"- Analysts: {', '.join(get_setting('analysts', []))}; \"\n                     f\"research debate rounds {get_setting('max_debate_rounds', '?')}, \"\n                     f\"risk debate rounds {get_setting('max_risk_discuss_rounds', '?')}\")\n        vendors_str = format_vendors()\n        if vendors_str:\n            lines.append(f\"- Data vendors: {vendors_str}\")\n    \n    append_if_present(\"memory_note\", \"Memory log\")\n    \n    return \"\\n\".join(lines) + \"\\n\\n\"\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

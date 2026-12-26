@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-01",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Complex method:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "48b28816c41e1e97",
+  "tokens_entrada": 790,
+  "tokens_saida": 543,
+  "total_duration": 13061697527,
+  "load_duration": 1090650,
+  "prompt_eval_duration": 659048000,
+  "eval_duration": 11715048000,
+  "tempo_parede_s": 13.067,
+  "estado_proxima": {
+    "codigo": "    def extract_text(\n        self,\n        image_stream: BinaryIO,\n        prompt: str | None = None,\n        stream_info: StreamInfo | None = None,\n        **kwargs: Any,\n    ) -> OCRResult:\n        \"\"\"Extract text using LLM vision.\"\"\"\n        if self.client is None:\n            return OCRResult(\n                text=\"\",\n                backend_used=\"llm_vision\",\n                error=\"LLM client not configured\",\n            )\n\n        try:\n            image_stream.seek(0)\n\n            content_type: str | None = None\n            if stream_info:\n                content_type = stream_info.mimetype\n\n            if not content_type:\n                try:\n                    from PIL import Image\n\n                    image_stream.seek(0)\n                    img = Image.open(image_stream)\n                    fmt = img.format.lower() if img.format else \"png\"\n                    content_type = f\"image/{fmt}\"\n                except Exception:\n                    content_type = \"image/png\"\n\n            image_stream.seek(0)\n            base64_image = base64.b64encode(image_stream.read()).decode(\"utf-8\")\n            data_uri = f\"data:{content_type};base64,{base64_image}\"\n\n            actual_prompt = prompt or self.default_prompt\n\n            # Split the large response creation into smaller chunks\n            response_chunks = []\n            for chunk in self.client.chat.completions.create(\n                model=self.model,\n                messages=[\n                    {\n                        \"role\": \"user\",\n                        \"content\": [\n                            {\"type\": \"text\", \"text\": actual_prompt},\n                            {\n                                \"type\": \"image_url\",\n                                \"image_url\": {\"url\": data_uri},\n                            },\n                        ],\n                    }\n                ],\n                stream=True,\n            ):\n                response_chunks.append(chunk)\n\n            text = \"\".join([chunk.choices[0].delta.content or \"\" for chunk in response_chunks])\n\n            return OCRResult(\n                text=text.strip() if text else \"\",\n                backend_used=\"llm_vision\",\n            )\n        except Exception as e:\n            return OCRResult(text=\"\", backend_used=\"llm_vision\", error=str(e))\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "ca0ef518badfd7dd",
+  "tokens_entrada": 467,
+  "tokens_saida": 224,
+  "total_duration": 5480388482,
+  "load_duration": 1068283,
+  "prompt_eval_duration": 451094000,
+  "eval_duration": 4730170000,
+  "tempo_parede_s": 5.484,
+  "estado_proxima": {
+    "codigo": "from typing import Generator, Tuple\n\n_COOKIE_ATTRIBUTES = {\"comment\", \"expires\", \"max-age\", \"path\", \"secure\", \"httponly\"}\n\ndef parse_cookie_string(cookie_string: str) -> Generator[Tuple[str, str], None, None]:\n    \"\"\"Split a cookie string like `a=1; b=2` into (name, value) pairs, keeping each value as it was sent.\n\n    `http.cookies.SimpleCookie` isn't used here because it stops at the first value it considers invalid (a space,\n    a double quote, etc.) and silently drops that cookie and every one after it, while browsers send such values.\n    \"\"\"\n    pairs = [pair.strip() for pair in cookie_string.split(\";\")]\n    for pair in pairs:\n        name, separator, value = pair.partition(\"=\")\n        if not separator or not name or name.lower() in _COOKIE_ATTRIBUTES:\n            continue\n        yield name, value\n",
+    "relatorio": "Smell: Long statement (line 21)\n- Finding: A line with 339 chars in parse_cookie_string exceeds the maximum length of 120 characters.\n- LOC: 8\n- CC: 4\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

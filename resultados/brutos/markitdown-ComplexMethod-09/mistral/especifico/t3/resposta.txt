@@ -1,0 +1,31 @@
+ ```python
+def _convert(notebook_content: dict) -> DocumentConverterResult:
+    md_output = []
+    title = None
+
+    for cell in notebook_content.get("cells", []):
+        cell_type = cell.get("cell_type", "")
+        source_lines = cell.get("source", [])
+
+        if cell_type == "markdown":
+            md_output.extend(source_lines)
+
+            if title is None:
+                title = next((line for line in md_output if line.startswith("# ")), None)
+                if title:
+                    title = title.removeprefix("# ")
+
+        elif cell_type == "code" or cell_type == "raw":
+            md_output.append(f"```{cell_type.lower()}\n{''.join(source_lines)}\n```")
+
+    md_text = "\n\n".join(md_output)
+
+    title = notebook_content.get("metadata", {}).get("title", title)
+
+    return DocumentConverterResult(
+        markdown=md_text,
+        title=title,
+    )
+```
+
+In this refactored code, I replaced the line that caused the syntax error by using the `extend` method instead of `append` for concatenating the lines of markdown cells, and I also changed the loop to use the `next` function to find the first matching line. This should resolve the syntax error reported by the static analysis tool.

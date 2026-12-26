@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "4e23ceb83bf7118c",
+  "tokens_entrada": 982,
+  "tokens_saida": 677,
+  "total_duration": 16157182212,
+  "load_duration": 763767,
+  "prompt_eval_duration": 739562000,
+  "eval_duration": 14740329000,
+  "tempo_parede_s": 16.162,
+  "estado_proxima": {
+    "codigo": "\tdef _build(self) -> None:\n\t    model, settings = resolve_model(self.llm)  # raises here, before any browser: missing key or extra\n\t    self._model = model\n\t    self._model_name = getattr(model, 'model_name', str(model))\n\t    system = getattr(model, 'system', None)  # 'anthropic', 'google-gla', ...: prices are looked up per provider\n\t    base_url = str(getattr(model, 'base_url', '') or '')\n\t    if system == 'openai' and base_url and urlparse(base_url).hostname != 'api.openai.com':\n\t        # ChatOpenAI(base_url=...) to DeepSeek, OpenRouter, xAI: the price is the provider's at that URL, not OpenAI's\n\t        with contextlib.suppress(Exception):  # a backend genai-prices does not know: no price, cost_usd None\n\t            system = calc_price(RequestUsage(), model_ref=self._model_name, provider_api_url=base_url).provider.id\n\t    self._model_ref = f'{system}:{self._model_name}' if system and ':' not in self._model_name else self._model_name\n\t    self._gateway = gateway_llm(model)  # any form: ChatBrowserUse, ChatOpenAI(base_url=gateway), pydantic_model()\n\t    if self._gateway:  # cost is only what the gateway charged (charge_usd), never a retail estimate\n\t        self._model_ref = f'browser-use:{self._model_name}'\n\t    self._provider = getattr(self.llm, 'provider', None) or getattr(model, 'system', '')\n\t    self._search = self._web_search()\n\t    self._agent = build_agent(\n\t        model,\n\t        output_type=self.output_model_schema,\n\t        reasoning_effort=self.reasoning,\n\t        instructions=self._build_instructions(),\n\t        max_context_chars=self.max_context_chars,\n\t        mode=self.mode,\n\t        tools=self.tools.functions if self.tools else (),\n\t        model_settings=settings,\n\t    )\n\n\tdef _build_instructions(self):\n\t    instructions = [\n\t        f'{CLOUD_PROMPT} {CAPTCHA_PROMPT if self.browser.captcha_solver else NO_CAPTCHA_PROMPT}'\n\t        if self.browser.use_cloud\n\t        else LOCAL_PROMPT\n\t        if self._launched()\n\t        else '',\n\t        SEARCH_PROMPT if self._search else '',  # off: the default prompt stays byte-identical\n\t        self.browser.domains.prompt(\n\t            browser_blocks=not self.browser._attached()\n\t        ),  # '' without restrictions: the default prompt stays byte-identical\n\t        redact(self.extend_system_message, self.sensitive_data),\n\t    ]\n\t    return '\\n'.join(filter(None, instructions))\n",
+    "relatorio": "Smell: Complex method (line 378)\n- Finding: Method '_build' has a cyclomatic complexity of 7, exceeding the max of 6.\n- LOC: 26\n- CC: 7\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,47 @@
+--- a/tradingagents/agents/post_screen.py
++++ b/tradingagents/agents/post_screen.py
+@@ -72,14 +72,8 @@
+     backoff, honouring ``Retry-After``; any other failure raises
+     ``TypeSafeError`` at once.
+     """
+-    body = {
+-        "state": state,
+-        "model": os.environ.get("TYPESAFE_DEFAULT_MODEL") or _DEFAULT_MODEL,
+-        "questions": questions,
+-    }
+-    headers = {"Authorization": f"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}"}
+-    backoff, retry_after = 1.0, None
+-    for attempt in range(_ATTEMPTS):
++
++    def retry_request(attempt):
+         if attempt:
+             time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+             backoff *= 2
+@@ -88,14 +82,23 @@
+         except requests.RequestException as exc:
+             failure, retry_after = type(exc).__name__, None
+             if isinstance(exc, _TRANSIENT):
+-                continue
+-            break
++                return retry_request(attempt + 1)
++            raise TypeSafeError(failure)
+         if response.status_code == 200:
+             return _answers(response, questions)
+         failure, retry_after = f"HTTP {response.status_code}", _retry_after(response)
+         if response.status_code not in _RETRY_STATUSES:
+-            break
+-    raise TypeSafeError(failure)
++            raise TypeSafeError(failure)
++        return retry_request(attempt + 1)
++
++    body = {
++        "state": state,
++        "model": os.environ.get("TYPESAFE_DEFAULT_MODEL") or _DEFAULT_MODEL,
++        "questions": questions,
++    }
++    headers = {"Authorization": f"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}"}
++
++    return retry_request(0)
+ 
+ 
+ def _retry_after(response) -> float | None:

@@ -1,0 +1,545 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+....................F...F..F....F..F..F........F....F................... [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 36%]
+..........ssssss......sss.sssss.......F................................. [ 42%]
+...........................s............................................ [ 48%]
+............F...s....................................................... [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+___________________________ test_omml_known_function ___________________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_omml_known_function():
+        omml_xml = """<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">
+            <m:oMath>
+                <m:func>
+                    <m:fName><m:r><m:t>log</m:t></m:r></m:fName>
+                    <m:e><m:r><m:t>x</m:t></m:r></m:e>
+                </m:func>
+            </m:oMath>
+        </m:oMathPara>"""
+>       results = list(load_string(omml_xml))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_docx.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/converter_utils/docx/math/omml.py:52: in load_string
+    yield oMath2Latex(omath)
+          ^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:187: in __init__
+    self._latex = self.process_children(element)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:121: in process_children
+    return BLANK.join(
+src/markitdown/converter_utils/docx/math/omml.py:122: in <genexpr>
+    (
+src/markitdown/converter_utils/docx/math/omml.py:101: in process_children_list
+    t = self.call_method(_e, stag=stag)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:87: in call_method
+    return method(self, elm)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converter_utils.docx.math.omml.oMath2Latex object at 0x7a100023d250>
+elm = <Element '{http://schemas.openxmlformats.org/officeDocument/2006/math}func' at 0x7a10001fb970>
+
+    def do_func(self, elm):
+        """
+        the Function-Apply object (Examples:sin cos)
+        """
+        c_dict = self.process_children_dict(elm)
+        func_name = c_dict.get("fName")
+>       return func_name.replace(FUNC_PLACE, c_dict.get("e"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: replace() argument 2 must be str, not None
+
+src/markitdown/converter_utils/docx/math/omml.py:292: TypeError
+_____________________ test_omml_unknown_function_fallback ______________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_omml_unknown_function_fallback():
+        omml_xml = """<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">
+            <m:oMath>
+                <m:func>
+                    <m:fName><m:r><m:t>customFunc</m:t></m:r></m:fName>
+                    <m:e><m:r><m:t>x</m:t></m:r></m:e>
+                </m:func>
+            </m:oMath>
+        </m:oMathPara>"""
+>       results = list(load_string(omml_xml))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_docx.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/converter_utils/docx/math/omml.py:52: in load_string
+    yield oMath2Latex(omath)
+          ^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:187: in __init__
+    self._latex = self.process_children(element)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:121: in process_children
+    return BLANK.join(
+src/markitdown/converter_utils/docx/math/omml.py:122: in <genexpr>
+    (
+src/markitdown/converter_utils/docx/math/omml.py:101: in process_children_list
+    t = self.call_method(_e, stag=stag)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:87: in call_method
+    return method(self, elm)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converter_utils.docx.math.omml.oMath2Latex object at 0x7a1000270830>
+elm = <Element '{http://schemas.openxmlformats.org/officeDocument/2006/math}func' at 0x7a0fffdb2f70>
+
+    def do_func(self, elm):
+        """
+        the Function-Apply object (Examples:sin cos)
+        """
+        c_dict = self.process_children_dict(elm)
+        func_name = c_dict.get("fName")
+>       return func_name.replace(FUNC_PLACE, c_dict.get("e"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: replace() argument 2 must be str, not None
+
+src/markitdown/converter_utils/docx/math/omml.py:292: TypeError
+__________________ test_omml_function_name_split_across_runs ___________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_omml_function_name_split_across_runs():
+        # Word can break a single function name into several runs (e.g. at a
+        # formatting boundary); the runs must be joined before the lookup.
+        omml_xml = """<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">
+            <m:oMath>
+                <m:func>
+                    <m:fName><m:r><m:t>custom</m:t></m:r><m:r><m:t>Func</m:t></m:r></m:fName>
+                    <m:e><m:r><m:t>x</m:t></m:r></m:e>
+                </m:func>
+            </m:oMath>
+        </m:oMathPara>"""
+>       results = list(load_string(omml_xml))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_docx.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/converter_utils/docx/math/omml.py:52: in load_string
+    yield oMath2Latex(omath)
+          ^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:187: in __init__
+    self._latex = self.process_children(element)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:121: in process_children
+    return BLANK.join(
+src/markitdown/converter_utils/docx/math/omml.py:122: in <genexpr>
+    (
+src/markitdown/converter_utils/docx/math/omml.py:101: in process_children_list
+    t = self.call_method(_e, stag=stag)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:87: in call_method
+    return method(self, elm)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converter_utils.docx.math.omml.oMath2Latex object at 0x7a1000269d60>
+elm = <Element '{http://schemas.openxmlformats.org/officeDocument/2006/math}func' at 0x7a0fffdc1580>
+
+    def do_func(self, elm):
+        """
+        the Function-Apply object (Examples:sin cos)
+        """
+        c_dict = self.process_children_dict(elm)
+        func_name = c_dict.get("fName")
+>       return func_name.replace(FUNC_PLACE, c_dict.get("e"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: replace() argument 2 must be str, not None
+
+src/markitdown/converter_utils/docx/math/omml.py:292: TypeError
+__________________ test_omml_known_function_split_across_runs __________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_omml_known_function_split_across_runs():
+        omml_xml = """<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">
+            <m:oMath>
+                <m:func>
+                    <m:fName><m:r><m:t>si</m:t></m:r><m:r><m:t>n</m:t></m:r></m:fName>
+                    <m:e><m:r><m:t>x</m:t></m:r></m:e>
+                </m:func>
+            </m:oMath>
+        </m:oMathPara>"""
+>       results = list(load_string(omml_xml))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_docx.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/converter_utils/docx/math/omml.py:52: in load_string
+    yield oMath2Latex(omath)
+          ^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:187: in __init__
+    self._latex = self.process_children(element)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:121: in process_children
+    return BLANK.join(
+src/markitdown/converter_utils/docx/math/omml.py:122: in <genexpr>
+    (
+src/markitdown/converter_utils/docx/math/omml.py:101: in process_children_list
+    t = self.call_method(_e, stag=stag)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:87: in call_method
+    return method(self, elm)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converter_utils.docx.math.omml.oMath2Latex object at 0x7a1000285790>
+elm = <Element '{http://schemas.openxmlformats.org/officeDocument/2006/math}func' at 0x7a0fffdc2e80>
+
+    def do_func(self, elm):
+        """
+        the Function-Apply object (Examples:sin cos)
+        """
+        c_dict = self.process_children_dict(elm)
+        func_name = c_dict.get("fName")
+>       return func_name.replace(FUNC_PLACE, c_dict.get("e"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: replace() argument 2 must be str, not None
+
+src/markitdown/converter_utils/docx/math/omml.py:292: TypeError
+_________________________ test_caron_and_ring_accents __________________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_caron_and_ring_accents() -> None:
+        """U+030C and U+030A each carried an extra '}' and raised ValueError."""
+>       assert _latex_for_accent(CARON) == "\\check{x}"
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_docx.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_docx.py:137: in _latex_for_accent
+    return next(load_string(_OMML_DOC.format(chr=accent_char))).latex
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:52: in load_string
+    yield oMath2Latex(omath)
+          ^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:187: in __init__
+    self._latex = self.process_children(element)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:121: in process_children
+    return BLANK.join(
+src/markitdown/converter_utils/docx/math/omml.py:122: in <genexpr>
+    (
+src/markitdown/converter_utils/docx/math/omml.py:101: in process_children_list
+    t = self.call_method(_e, stag=stag)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:87: in call_method
+    return method(self, elm)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converter_utils.docx.math.omml.oMath2Latex object at 0x7a100026be60>
+elm = <Element '{http://schemas.openxmlformats.org/officeDocument/2006/math}acc' at 0x7a0fffda8220>
+
+    def do_acc(self, elm):
+        """
+        the accent function
+        """
+        c_dict = self.process_children_dict(elm)
+        latex_s = get_val(
+>           c_dict["accPr"].chr, default=CHR_DEFAULT.get("ACC_VAL"), store=CHR
+            ^^^^^^^^^^^^^^^
+        )
+E       KeyError: 'accPr'
+
+src/markitdown/converter_utils/docx/math/omml.py:235: KeyError
+____________________ test_unmodified_accent_still_converts _____________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_unmodified_accent_still_converts() -> None:
+        """Control: a neighbouring accent that was never broken."""
+>       assert _latex_for_accent(CIRCUMFLEX) == "\\hat{x}"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_docx.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_docx.py:137: in _latex_for_accent
+    return next(load_string(_OMML_DOC.format(chr=accent_char))).latex
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:52: in load_string
+    yield oMath2Latex(omath)
+          ^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:187: in __init__
+    self._latex = self.process_children(element)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:121: in process_children
+    return BLANK.join(
+src/markitdown/converter_utils/docx/math/omml.py:122: in <genexpr>
+    (
+src/markitdown/converter_utils/docx/math/omml.py:101: in process_children_list
+    t = self.call_method(_e, stag=stag)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:87: in call_method
+    return method(self, elm)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converter_utils.docx.math.omml.oMath2Latex object at 0x7a10002874a0>
+elm = <Element '{http://schemas.openxmlformats.org/officeDocument/2006/math}acc' at 0x7a0fffda9260>
+
+    def do_acc(self, elm):
+        """
+        the accent function
+        """
+        c_dict = self.process_children_dict(elm)
+        latex_s = get_val(
+>           c_dict["accPr"].chr, default=CHR_DEFAULT.get("ACC_VAL"), store=CHR
+            ^^^^^^^^^^^^^^^
+        )
+E       KeyError: 'accPr'
+
+src/markitdown/converter_utils/docx/math/omml.py:235: KeyError
+______________________ test_arrow_accents_are_consistent _______________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_arrow_accents_are_consistent() -> None:
+        """The three arrow accents share one naming scheme; none may be misspelled."""
+>       assert _accent_latex("⃖") == "\\overleftarrow{x}"  # left arrow above
+               ^^^^^^^^^^^^^^^^^^
+
+tests/test_docx.py:240: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_docx.py:231: in _accent_latex
+    return _latex(_ACCENT.format(chr=accent_char))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_docx.py:227: in _latex
+    return next(load_string(_DOC.format(fragment))).latex
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:52: in load_string
+    yield oMath2Latex(omath)
+          ^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:187: in __init__
+    self._latex = self.process_children(element)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:121: in process_children
+    return BLANK.join(
+src/markitdown/converter_utils/docx/math/omml.py:122: in <genexpr>
+    (
+src/markitdown/converter_utils/docx/math/omml.py:101: in process_children_list
+    t = self.call_method(_e, stag=stag)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/math/omml.py:87: in call_method
+    return method(self, elm)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converter_utils.docx.math.omml.oMath2Latex object at 0x7a10002706e0>
+elm = <Element '{http://schemas.openxmlformats.org/officeDocument/2006/math}acc' at 0x7a0fffdaa660>
+
+    def do_acc(self, elm):
+        """
+        the accent function
+        """
+        c_dict = self.process_children_dict(elm)
+        latex_s = get_val(
+>           c_dict["accPr"].chr, default=CHR_DEFAULT.get("ACC_VAL"), store=CHR
+            ^^^^^^^^^^^^^^^
+        )
+E       KeyError: 'accPr'
+
+src/markitdown/converter_utils/docx/math/omml.py:235: KeyError
+_____________ test_subscript_with_missing_text_run_does_not_crash ______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_subscript_with_missing_text_run_does_not_crash():
+        # Mirrors a real-world document: a subscript expression where one of the
+        # runs involved has no text (e.g. produced by some Word equation editors).
+        element = _parse_omath(
+            "<m:sSub>"
+            "<m:e><m:r><m:t>l</m:t></m:r></m:e>"
+            "<m:sub><m:r><m:rPr/></m:r><m:r><m:t>1</m:t></m:r></m:sub>"
+            "</m:sSub>"
+        )
+        result = oMath2Latex(element)
+>       assert "l" in result.latex
+E       AssertionError: assert 'l' in ''
+E        +  where '' = <markitdown.converter_utils.docx.math.omml.oMath2Latex object at 0x7a1001a4e480>.latex
+
+tests/test_docx.py:300: AssertionError
+_____________________________ test_docx_equations ______________________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_docx_equations() -> None:
+        markitdown = MarkItDown()
+        docx_file = os.path.join(TEST_FILES_DIR, "equations.docx")
+        result = markitdown.convert(docx_file)
+    
+        # Check for inline equation m=1 (wrapped with single $) is present
+>       assert "$m=1$" in result.text_content, "Inline equation $m=1$ not found"
+E       AssertionError: Inline equation $m=1$ not found
+E       assert '$m=1$' in 'For ,\n\nThe angle is .\n\nFrom Eq. 36.1.3,'
+E        +  where 'For ,\n\nThe angle is .\n\nFrom Eq. 36.1.3,' = <markitdown._base_converter.DocumentConverterResult object at 0x7c84e4cb74a0>.text_content
+
+tests/test_docx.py:1182: AssertionError
+__________________________ test_speech_transcription ___________________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+>           result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7c84e8e2e870>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3'>
+stream_info_guesses = [StreamInfo(mimetype='audio/mpeg', extension='.mp3', charset=None, filename='test.mp3', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - AudioConverter threw FileNotFoundError with message: [Errno 2] No such file or directory: 'ffprobe'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+=============================== warnings summary ===============================
+tests/test_module_misc.py::test_speech_transcription
+  /home/bernardo/tcc_work/venvs/markitdown/lib/python3.12/site-packages/pydub/utils.py:198: RuntimeWarning: Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work
+    warn("Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work", RuntimeWarning)
+
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_data_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_http_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_file_uri[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_docx.py::test_omml_known_function - TypeError: replace() ar...
+FAILED tests/test_docx.py::test_omml_unknown_function_fallback - TypeError: r...
+FAILED tests/test_docx.py::test_omml_function_name_split_across_runs - TypeEr...
+FAILED tests/test_docx.py::test_omml_known_function_split_across_runs - TypeE...
+FAILED tests/test_docx.py::test_caron_and_ring_accents - KeyError: 'accPr'
+FAILED tests/test_docx.py::test_unmodified_accent_still_converts - KeyError: ...
+FAILED tests/test_docx.py::test_arrow_accents_are_consistent - KeyError: 'accPr'
+FAILED tests/test_docx.py::test_subscript_with_missing_text_run_does_not_crash
+FAILED tests/test_docx.py::test_docx_equations - AssertionError: Inline equat...
+FAILED tests/test_module_misc.py::test_speech_transcription - markitdown._exc...
+10 failed, 1159 passed, 16 skipped, 9 warnings in 105.27s (0:01:45)

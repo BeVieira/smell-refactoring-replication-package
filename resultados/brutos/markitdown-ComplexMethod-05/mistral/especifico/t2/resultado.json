@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-05",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "85dfae989a4f3349",
+  "tokens_entrada": 686,
+  "tokens_saida": 696,
+  "total_duration": 13581450339,
+  "load_duration": 3657867,
+  "prompt_eval_duration": 649468000,
+  "eval_duration": 12755936000,
+  "tempo_parede_s": 13.586,
+  "estado_proxima": {
+    "codigo": "def _get_cd_entries_and_patch(raw: bytes) -> BinaryIO:\n    with zipfile.ZipFile(BytesIO(raw), \"r\") as zf:\n        cd_entries = {\n            zi.header_offset: (zi.orig_filename, zi.flag_bits)\n            for zi in zf.infolist()\n        }\n        patched = _patch_zip_filename_casing(cd_entries)\n\n    return BytesIO(bytes(raw)) if not patched else _get_cd_entries_and_patch(raw)\n\ndef _patch_zip_filename_casing(cd_entries: dict) -> bool:\n    patched = False\n\n    for offset, (cd_name, flag_bits) in cd_entries.items():\n        if not _should_patch(offset, cd_entries, flag_bits):\n            continue\n\n        local_fname_len = _get_local_fname_len(offset, raw)\n        if offset + 30 + local_fname_len > len(raw):\n            continue\n\n        local_name = bytes(raw[offset + 30 : offset + 30 + local_fname_len])\n        central_name = cd_name.encode(\"utf-8\" if flag_bits & 0x800 else \"cp437\")\n\n        if (\n            local_name != central_name\n            and len(local_name) == len(central_name)\n            and local_name.lower() == central_name.lower()\n        ):\n            raw[offset + 30 : offset + 30 + local_fname_len] = central_name\n            patched = True\n\n    return patched\n\ndef _should_patch(offset: int, cd_entries: dict, flag_bits: int) -> bool:\n    return (\n        0 < offset + 30\n        and offset + 30 < len(raw)\n        and raw[offset : offset + 4] == b\"PK\\x03\\x04\"\n        and offset + 30 + 26 < len(raw)\n        and offset + 30 + 26 + 2 < len(raw)\n        and cd_entries\n    )\n\ndef _get_local_fname_len(offset: int, raw: bytes) -> int:\n    return struct.unpack_from(\"<H\", raw, offset + 26)[0]\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

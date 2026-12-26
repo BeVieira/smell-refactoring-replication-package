@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-06",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "7e71028a5eb084e2",
+  "tokens_entrada": 1953,
+  "tokens_saida": 713,
+  "total_duration": 13013766934,
+  "load_duration": 828391,
+  "prompt_eval_duration": 1237225000,
+  "eval_duration": 11585332000,
+  "tempo_parede_s": 13.02,
+  "estado_proxima": {
+    "codigo": "def _get_run_dir(run_id, runs):\n    if run_id:\n        run_id = safe_ticker_component(run_id)\n        return runs / run_id\n    return _new_run(runs)\n\ndef run_backtest(\n    tickers: list[str],\n    dates: list[str],\n    config: dict,\n    asset_type: str = \"stock\",\n    portfolio=None,\n    selected_analysts=(\"market\", \"social\", \"news\", \"fundamentals\"),\n    run_id: str | None = None,\n    progress: Callable[[int, int, str, str], None] | None = None,\n) -> BacktestResult:\n    run_dir = _get_run_dir(run_id, Path(config[\"results_dir\"]) / \"backtest\")\n    run_config = {**config, \"results_dir\": str(run_dir),\n                  \"memory_log_path\": str(run_dir / \"trading_memory.md\")}\n\n    graph = TradingAgentsGraph(selected_analysts, config=run_config)\n    result = BacktestResult(run_id=run_id, log_path=Path(run_config[\"memory_log_path\"]))\n    done = {(e[\"ticker\"], e[\"date\"]) for e in graph.memory_log.load_entries()}\n\n    cells = [(ticker, date) for ticker in tickers for date in dates]\n    done_cells = set(done)\n    todo = [cell for cell in cells if cell not in done_cells]\n    result.skipped = len(cells) - len(todo)\n\n    for index, (ticker, date) in enumerate(todo, 1):\n        if progress:\n            progress(index, len(todo), ticker, date)\n        try:\n            graph.propagate(ticker, date, asset_type, portfolio=portfolio)\n            result.cells_run += 1\n        except Exception as exc:  # one unreachable vendor must not end the sweep\n            logger.warning(\"Backtest cell %s %s failed: %s\", ticker, date, exc)\n            result.failures.append((ticker, date, str(exc)))\n\n    settlement_failures = []\n    for ticker in tickers:\n        try:\n            settlement = graph.settle_pending(ticker)\n            settlement_failures.extend(\n                (failed_ticker, f\"{date}: {reason}\")\n                for failed_ticker, date, reason in settlement.failed\n            )\n        except Exception as exc:  # reflection calls an LLM; one failure is not the sweep's\n            logger.warning(\"Settling %s failed: %s\", ticker, exc)\n            settlement_failures.append((ticker, str(exc)))\n    result.settlement_failures.extend(settlement_failures)\n    return result\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,20 @@
+--- a/browser_use/cli.py
++++ b/browser_use/cli.py
+@@ -357,7 +357,7 @@
+ 	try:  # one read-only call, so a mistyped or revoked key is never stored and "Signed in" is true
+ 		urlopen_keyed(request, 15).close()
+ 	except urllib.error.HTTPError as e:
+-		if e.code == 401:  # a 403 is a real key without the browser scope: it still works for the bu-* models
++		if e.code == HTTP_UNAUTHORIZED:  # a 403 is a real key without the browser scope: it still works for the bu-* models
+ 			raise auth.AuthError(
+ 				f'Browser Use Cloud rejected that key (HTTP 401); create one at {KEYS_URL} and paste it'
+ 			) from None
+@@ -371,6 +371,8 @@
+ 			) from None
+ 		# offline: store it; the first cloud call reports a bad key
+ 	return key
++
++HTTP_UNAUTHORIZED = 401
+ 
+ 
+ def _run_login_command(argv: list[str], *, automatic: bool = False) -> int:

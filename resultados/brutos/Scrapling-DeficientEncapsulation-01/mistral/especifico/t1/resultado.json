@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-01",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "2b20534c1b33c37b",
+  "tokens_entrada": 1334,
+  "tokens_saida": 819,
+  "total_duration": 16050726718,
+  "load_duration": 941325,
+  "prompt_eval_duration": 996051000,
+  "eval_duration": 14931396000,
+  "tempo_parede_s": 16.055,
+  "estado_proxima": {
+    "codigo": "class Selector:\n    def __init__(self, root):\n        self.root = root\n\n    @property\n    def parent(self):\n        return self.root.getparent() if self.root else None\n\n    @property\n    def attrib(self):\n        return self.root.attrib\n\n    @property\n    def tag(self):\n        return self.root.tag\n\n    def _is_text_node(self, node):\n        return node.tag == 'text'\n\n    def _get_id(self):\n        return self.attrib.get(\"id\")\n\n    def _get_tag_with_counter(self, counter):\n        for child in self.parent.iterchildren():\n            counter[child.tag] += 1\n            if child == self.root:\n                return f\"{self.tag}:nth-of-type({counter[self.tag]})\" if self.is_css else f\"[{counter[self.tag]}]\"\n        return self.tag\n\n    def _general_selection(self, selection, full_path):\n        css = selection.lower() == \"css\"\n        if self._is_text_node(self.root):\n            return \"\"\n\n        selectorPath = []\n        target = self\n        while target is not None:\n            if target.parent:\n                id_ = self._get_id()\n                if id_:\n                    part = f\"#{id_}\" if css else f\"*[@id='{id_}']\"\n                    selectorPath.append(part)\n                    if not full_path:\n                        return \" > \".join(reversed(selectorPath)) if css else \"//*\" + \"/\".join(reversed(selectorPath))\n                else:\n                    part = self._get_tag_with_counter({self.tag: 1})\n                    selectorPath.append(part)\n                    counter = {self.tag: 1}\n\n                target = target.parent\n                if target is None or target.tag == \"html\":\n                    return \" > \".join(reversed(selectorPath)) if css else \"//\" + \"/\".join(reversed(selectorPath))\n            else:\n                break\n\n        for tag, count in counter.items():\n            part = self._get_tag_with_counter({tag: count})\n            selectorPath.append(part)\n\n        return \" > \".join(reversed(selectorPath)) if css else \"//\" + \"/\".join(reversed(selectorPath))\n\n    @property\n    def generate_css_selector(self):\n        return self._general_selection(\"css\", False)\n\n    @property\n    def generate_full_css_selector(self):\n        return self._general_selection(\"css\", True)\n\n    @property\n    def generate_xpath_selector(self):\n        return self._general_selection(\"xpath\", False)\n\n    @property\n    def generate_full_xpath_selector(self):\n        return self._general_selection(\"xpath\", True)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

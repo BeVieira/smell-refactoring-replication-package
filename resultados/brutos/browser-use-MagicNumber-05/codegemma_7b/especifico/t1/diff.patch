@@ -1,0 +1,38 @@
+--- a/browser_use/browser/browser.py
++++ b/browser_use/browser/browser.py
+@@ -878,8 +878,7 @@
+ 			_check_runtime_dir()  # before anything connects to the default daemon's socket in it
+ 			await asyncio.to_thread(_check_one_chrome)
+ 			# Bounded: without a wait, browser-harness waits forever on Chrome's "Allow remote debugging?" prompt, and
+-			# run(timeout=) only starts counting after the browser started. BH_TAB_MARKER=0: browser-harness's default
+-			# prefixes every loaded page's document.title with a horse, which the agent then reads back as the title.
++			# run(timeout=) only starts counting after the browser started.
+ 			try:
+ 				await asyncio.to_thread(_local.require_debug_port_unless_attached)  # the default daemon, as below
+ 				await asyncio.to_thread(admin.ensure_daemon, wait=LOCAL_START_WAIT_S, env={'BH_TAB_MARKER': '0'})
+@@ -932,7 +931,11 @@
+ 				)
+ 			# BU_BROWSER_ID: the daemon knows the cloud browser is its own, so it attaches to its visible tab (a background
+ 			# tab is hidden, and a cloud browser never answers a hidden tab's screenshot) and stops it when it shuts down.
+-			self._daemon_env = {'BU_CDP_WS': ws, 'BH_TAB_MARKER': '0', **({'BU_BROWSER_ID': self.id} if self.id else {})}
++			self._daemon_env = {
++				'BU_CDP_WS': ws,
++				'BH_TAB_MARKER': '0',
++				**({'BU_BROWSER_ID': self.id} if self.id else {}),
++			}
+ 			await asyncio.to_thread(self._ensure_daemon)
+ 			# this process dying uncleanly (SIGKILL, OOM) left the daemon, and Chrome or a cloud browser billing until its timeout
+ 			from browser_harness import _ipc as ipc
+@@ -961,7 +964,11 @@
+ 				with contextlib.suppress(Exception):
+ 					webbrowser.open(self.live_url, new=2)
+ 		# BU_OWN_BROWSER: not the user's Chrome, so the agent's tab may be the visible one (repl/worker.py)
+-		env = {'BU_NAME': self.name, 'BU_OWN_BROWSER': '1', **({'BU_REMOTE_BROWSER': '1'} if self.use_cloud else {})}
++		env = {
++			'BU_NAME': self.name,
++			'BU_OWN_BROWSER': '1',
++			**({'BU_REMOTE_BROWSER': '1'} if self.use_cloud else {}),
++		}
+ 		if self.use_cloud and not self.captcha_solver:
+ 			env['BU_CAPTCHA_SOLVER'] = 'off'  # solve_captcha() must not turn it back on (repl/captcha.py)
+ 		return env

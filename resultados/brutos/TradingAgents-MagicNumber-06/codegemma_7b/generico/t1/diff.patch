@@ -1,0 +1,40 @@
+--- a/tradingagents/dataflows/vendors/alpha_vantage/stock.py
++++ b/tradingagents/dataflows/vendors/alpha_vantage/stock.py
+@@ -6,11 +6,9 @@
+ )
+ 
+ 
+-def get_stock(
+-    symbol: str,
+-    start_date: str,
+-    end_date: str
+-) -> str:
++from datetime import datetime
++
++def get_stock(symbol: str, start_date: str, end_date: str) -> str:
+     """
+     Returns raw daily OHLCV values, adjusted close values, and historical split/dividend events
+     filtered to the specified date range.
+@@ -23,13 +21,11 @@
+     Returns:
+         CSV string containing the daily adjusted time series data filtered to the date range.
+     """
++
+     start_dt = datetime.strptime(start_date, "%Y-%m-%d")
+-    today = datetime.now()
++    end_dt = datetime.strptime(end_date, "%Y-%m-%d")
+ 
+-    # Choose outputsize based on whether the requested range is within the latest 100 days
+-    # Compact returns latest 100 data points, so check if start_date is recent enough
+-    days_from_today_to_start = (today - start_dt).days
+-    outputsize = "compact" if days_from_today_to_start < 100 else "full"
++    outputsize = "compact" if (datetime.now() - start_dt).days < 100 else "full"
+ 
+     params = {
+         "symbol": symbol,
+@@ -39,4 +35,4 @@
+ 
+     response = _make_api_request("TIME_SERIES_DAILY_ADJUSTED", params)
+ 
+-    return _filter_csv_by_date_range(response, start_date, end_date)
++    return _filter_csv_by_date_range(response, start_dt, end_dt)

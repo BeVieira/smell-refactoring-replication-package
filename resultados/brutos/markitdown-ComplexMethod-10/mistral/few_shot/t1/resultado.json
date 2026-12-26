@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-10",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d368f33269b197af",
+  "tokens_entrada": 1799,
+  "tokens_saida": 686,
+  "total_duration": 14210518486,
+  "load_duration": 880183,
+  "prompt_eval_duration": 1222619000,
+  "eval_duration": 12887689000,
+  "tempo_parede_s": 14.216,
+  "estado_proxima": {
+    "codigo": "    def _extract_form_content(page, markdown_chunks):\n        page_content = _extract_form_content_from_words(page)\n\n        if page_content is not None:\n            return page_content, True\n\n        text = page.extract_text()\n        if text and text.strip():\n            markdown_chunks.append(text.strip())\n            return None, False\n\n        return None, False\n\n    def convert(\n        self,\n        file_stream: BinaryIO,\n        stream_info: StreamInfo,\n        **kwargs: Any,\n    ) -> DocumentConverterResult:\n        if _dependency_exc_info is not None:\n            raise MissingDependencyException(\n                MISSING_DEPENDENCY_MESSAGE.format(\n                    converter=type(self).__name__,\n                    extension=\".pdf\",\n                    feature=\"pdf\",\n                )\n            ) from _dependency_exc_info[1].with_traceback(\n                _dependency_exc_info[2]\n            )  # type: ignore[union-attr]\n\n        assert isinstance(file_stream, io.IOBase)\n\n        pdf_bytes = io.BytesIO(file_stream.read())\n\n        markdown_chunks: list[str] = []\n        form_page_count = 0\n        plain_page_indices: list[int] = []\n\n        with pdfplumber.open(pdf_bytes) as pdf:\n            for page_idx, page in enumerate(pdf.pages):\n                result, is_form_page = _extract_form_content(page, markdown_chunks)\n                if is_form_page:\n                    form_page_count += 1\n                if result:\n                    markdown_chunks.append(result)\n                if not is_form_page and page_idx not in plain_page_indices:\n                    text = page.extract_text()\n                    if text and text.strip():\n                        markdown_chunks.append(text.strip())\n\n        if form_page_count == 0:\n            pdf_bytes.seek(0)\n            markdown = pdfminer.high_level.extract_text(pdf_bytes)\n        else:\n            markdown = \"\\n\\n\".join(markdown_chunks).strip()\n\n        # Fallback if still empty\n        if not markdown:\n            pdf_bytes.seek(0)\n            markdown = pdfminer.high_level.extract_text(pdf_bytes)\n\n        # Post-process to merge MasterFormat-style partial numbering with following text\n        markdown = _merge_partial_numbering_lines(markdown)\n\n        return DocumentConverterResult(markdown=markdown)\n",
+    "relatorio": "Smell: Complex method (line 533)\n- Finding: Method 'convert' has a cyclomatic complexity of 11, exceeding the max of 6.\n- LOC: 37\n- CC: 11\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

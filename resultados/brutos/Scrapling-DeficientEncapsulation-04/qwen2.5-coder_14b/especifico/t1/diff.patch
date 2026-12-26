@@ -1,0 +1,18 @@
+--- a/scrapling/engines/_browsers/_base.py
++++ b/scrapling/engines/_browsers/_base.py
+@@ -528,11 +528,14 @@
+             self._context_options["user_agent"] = config.useragent
+         elif not config.useragent and config.headless:
+             self._context_options["user_agent"] = (
+-                __default_chrome_useragent__ if config.real_chrome else __default_useragent__
++                self._get_default_useragent(config.real_chrome)
+             )
+ 
+         if config.additional_args:
+             self._context_options.update(config.additional_args)
++
++    def _get_default_useragent(self, real_chrome: bool) -> str:
++        return __default_chrome_useragent__ if real_chrome else __default_useragent__
+ 
+     def __generate_options__(self, extra_flags: Tuple | None = None) -> None:
+         self.__generate_context_options__()

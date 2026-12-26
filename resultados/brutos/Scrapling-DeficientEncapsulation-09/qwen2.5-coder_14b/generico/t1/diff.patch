@@ -1,0 +1,36 @@
+--- a/scrapling/spiders/templates/feed.py
++++ b/scrapling/spiders/templates/feed.py
+@@ -103,6 +103,13 @@
+         return node
+ 
+ 
++from typing import AsyncGenerator, Dict, Any, Optional, List
++from io import StringIO
++from csv import DictReader
++from scrapy import Spider
++from scrapy.http import Response
++from scrapy.exceptions import NotSupported
++
+ class CSVFeedSpider(Spider):
+     """A Spider that iterates over the rows of a CSV feed.
+ 
+@@ -121,7 +128,7 @@
+         """Read the feed's rows and dispatch each one to `parse_row`."""
+         content_type = response.headers.get("content-type") if response.headers else None
+         try:
+-            body = _decompress(response.body, content_type)
++            body = self._decompress(response.body, content_type)
+         except OSError as e:
+             self.logger.warning(f"Failed to decompress feed: {e}")
+             return
+@@ -141,3 +148,10 @@
+         """Override to process one feed row as a `{column: value}` dictionary."""
+         raise NotImplementedError(f"{self.__class__.__name__} must implement parse_row() method")
+         yield  # Make this a generator for type checkers
++
++    def _decompress(self, data: bytes, content_type: Optional[str]) -> bytes:
++        """Decompress the data if it is in a supported compressed format."""
++        if content_type and "gzip" in content_type:
++            import gzip
++            return gzip.decompress(data)
++        return data

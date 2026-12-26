@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-05",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "daf08a32185e401e",
+  "tokens_entrada": 958,
+  "tokens_saida": 290,
+  "total_duration": 7956056990,
+  "load_duration": 818125,
+  "prompt_eval_duration": 807752000,
+  "eval_duration": 6577456000,
+  "tempo_parede_s": 8.013,
+  "estado_proxima": {
+    "codigo": "def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:\n    \"\"\"\n    Fix ZIP files where local file header filenames differ in casing\n    from the central directory filenames.\n    \"\"\"\n    input_docx.seek(0)\n    raw = bytearray(input_docx.read())\n\n    try:\n        with zipfile.ZipFile(BytesIO(raw), \"r\") as zf:\n            cd_entries = {\n                zi.header_offset: (zi.orig_filename, zi.flag_bits)\n                for zi in zf.infolist()\n            }\n    except zipfile.BadZipFile:\n        input_docx.seek(0)\n        return input_docx\n\n    patched = _patch_zip_filenames(raw, cd_entries)\n\n    if patched:\n        return BytesIO(bytes(raw))\n    input_docx.seek(0)\n    return input_docx\n\ndef _patch_zip_filenames(raw: bytes, cd_entries: dict) -> bool:\n    patched = False\n    for offset, (cd_name, flag_bits) in cd_entries.items():\n        # ... (same logic as in the original code)\n        if patched:\n            return True\n    return patched\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

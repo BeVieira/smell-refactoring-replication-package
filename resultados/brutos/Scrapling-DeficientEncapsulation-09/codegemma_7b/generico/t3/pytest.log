@@ -1,0 +1,100 @@
+[2026-12-18 21:23:42,585] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:23:43,244] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:23:43,297] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:23:43,391] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:23:43,399] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:23:43,450] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:23:43,503] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:23:43,555] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:23:43,612] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+.....................................................................F.. [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+____________ TestCSVFeedSpider.test_parse_row_not_overridden_raises ____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x75c3c37933e0>
+
+    @pytest.mark.asyncio
+    async def test_parse_row_not_overridden_raises(self):
+        class S(CSVFeedSpider):
+            name = "s"
+    
+        with pytest.raises(NotImplementedError, match="parse_row"):
+>           await _collect(S().parse(_make_response(CSV_BODY)))
+
+spiders/test_feed.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's' at 0x75c3c33b5d90>
+response = <data='<html><body>title,price,urlFirst,10.5,ht...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        body = self._decompress(response.body, response.headers.get("content-type"))
+    
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+    
+        for row in reader:
+            if row:
+>               async for result in self.parse_row(response, row):
+E               TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:139: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:23:53] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:139: RuntimeWarning: coroutine 'CSVFeedSpider.parse_row' was never awaited
+  async for result in self.parse_row(response, row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-DeficientEncapsulation-09/codegemma_7b/generico/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_parse_row_not_overridden_raises
+======================= 1 failed, 2246 passed in 16.37s ========================

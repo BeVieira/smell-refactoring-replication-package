@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-10",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Empty catch block:2;Long identifier:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "75f48a708a76a695",
+  "tokens_entrada": 807,
+  "tokens_saida": 370,
+  "total_duration": 7428476250,
+  "load_duration": 711425,
+  "prompt_eval_duration": 695930000,
+  "eval_duration": 6614812000,
+  "tempo_parede_s": 7.432,
+  "estado_proxima": {
+    "codigo": "def _get_truststore_context() -> ssl.SSLContext:\n    ctx = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)\n    try:\n        ctx.load_verify_locations(os.environ.get('SSL_CERT_FILE'), os.environ.get('SSL_CERT_DIR'))\n    except (OSError, ssl.SSLError) as e:\n        logger.debug('SSL_CERT_FILE / SSL_CERT_DIR not loaded: %s', e)\n    return ctx\n\ndef _get_default_context_with_certifi() -> ssl.SSLContext:\n    ctx = ssl.create_default_context()\n    try:\n        ctx.load_verify_locations(certifi.where())\n    except Exception as e:\n        logger.debug('certifi unavailable: %s', e)\n    return ctx\n\ndef new_tls_context() -> ssl.SSLContext:\n    try:\n        import truststore\n    except Exception:\n        return _get_default_context_with_certifi()\n\n    try:\n        import certifi\n    except Exception:\n        return _get_truststore_context()\n\n    ctx = _get_truststore_context()\n    if not ctx:\n        ctx = _get_default_context_with_certifi()\n    return ctx\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

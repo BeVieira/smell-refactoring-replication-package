@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-01",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "2b20534c1b33c37b",
+  "tokens_entrada": 1085,
+  "tokens_saida": 760,
+  "total_duration": 90414235500,
+  "load_duration": 649183,
+  "prompt_eval_duration": 1710577000,
+  "eval_duration": 88589565000,
+  "tempo_parede_s": 90.418,
+  "estado_proxima": {
+    "codigo": "class SelectorsGeneration:\n    \"\"\"\n    Functions for generating selectors\n    Trying to generate selectors like Firefox or maybe cleaner ones!? Ehm\n    Inspiration: https://searchfox.org/mozilla-central/source/devtools/shared/inspector/css-logic.js#591\n    \"\"\"\n\n    # Note: This is a mixin class meant to be used with Selector.\n    # The methods access Selector attributes (._root, .parent, .attrib, .tag, etc.)\n    # through self, which will be a Selector instance at runtime.\n\n    def _general_selection(self, selection: str = \"css\", full_path: bool = False) -> str:\n        \"\"\"Generate a selector for the current element.\n        :return: A string of the generated selector.\n        \"\"\"\n        if self._is_text_node(self._get_root()):\n            return \"\"\n\n        selectorPath = []\n        target = self\n        css = selection.lower() == \"css\"\n        while target is not None:\n            if target.parent:\n                if target.attrib.get(\"id\"):\n                    # id is enough\n                    if css:\n                        part = f\"#{target.attrib['id']}\"\n                    elif full_path:\n                        part = f\"*[@id='{target.attrib['id']}']\"\n                    else:\n                        part = f\"[@id='{target.attrib['id']}']\"\n                    selectorPath.append(part)\n                    if not full_path:\n                        return \" > \".join(reversed(selectorPath)) if css else \"//*\" + \"/\".join(reversed(selectorPath))\n                else:\n                    part = f\"{target.tag}\"\n                    # We won't use classes anymore because I some websites share exact classes between elements\n                    # classes = target.attrib.get('class', '').split()\n                    # if classes and css:\n                    #     part += f\".{'.'.join(classes)}\"\n                    # else:\n                    counter: Dict[str, int] = {}\n                    position = 1\n                    for child in target.parent.children:\n                        counter.setdefault(child.tag, 0)\n                        counter[child.tag] += 1\n                        if child._get_root() == target._get_root():\n                            position = counter[child.tag]\n\n                    if counter[target.tag] > 1:\n                        part += f\":nth-of-type({position})\" if css else f\"[{position}]\"\n\n                    selectorPath.append(part)\n                target = target.parent\n                if target is None or target.tag == \"html\":\n                    return \" > \".join(reversed(selectorPath)) if css else \"//\" + \"/\".join(reversed(selectorPath))\n            else:\n                break\n\n        return \" > \".join(reversed(selectorPath)) if css else \"//\" + \"/\".join(reversed(selectorPath))\n\n    def _get_root(self):\n        return self._root\n\n    @property\n    def generate_css_selector(self) -> str:\n        \"\"\"Generate a CSS selector for the current element\n        :return: A string of the generated selector.\n        \"\"\"\n        return self._general_selection()\n\n    @property\n    def generate_full_css_selector(self) -> str:\n        \"\"\"Generate a complete CSS selector for the current element\n        :return: A string of the generated selector.\n        \"\"\"\n        return self._general_selection(full_path=True)\n\n    @property\n    def generate_xpath_selector(self) -> str:\n        \"\"\"Generate an XPath selector for the current element\n        :return: A string of the generated selector.\n        \"\"\"\n        return self._general_selection(\"xpath\")\n\n    @property\n    def generate_full_xpath_selector(self) -> str:\n        \"\"\"Generate a complete XPath selector for the current element\n        :return: A string of the generated selector.\n        \"\"\"\n        return self._general_selection(\"xpath\", full_path=True)\n",
+    "relatorio": "Smell: Deficient encapsulation (line 50)\n- Finding: Class 'SelectorsGeneration' accesses non-public code elements _get_root from _general_selection\n- LOC: 61\n- WMC: 15\n- NOM: 6\n- NOPM: 4\n- NOF: 0\n- NOPF: 0\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 0\n\nSmell: Deficient encapsulation (line 50)\n- Finding: Class 'SelectorsGeneration' accesses non-public code elements _get_root from _general_selection\n- LOC: 61\n- WMC: 15\n- NOM: 6\n- NOPM: 4\n- NOF: 0\n- NOPF: 0\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 0"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

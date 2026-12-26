@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-06",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "5ffb40b2d2a96a7c",
+  "tokens_entrada": 1317,
+  "tokens_saida": 585,
+  "total_duration": 12169460721,
+  "load_duration": 1255925,
+  "prompt_eval_duration": 938906000,
+  "eval_duration": 11033656000,
+  "tempo_parede_s": 12.194,
+  "estado_proxima": {
+    "codigo": "EXIFTOOL_VER_MIN = (12, 24)\nJSON_OUTPUT_ENCODING = \"utf-8\"\nBUFFER_SIZE = 4096\n\ndef exiftool_metadata(\n    file_stream: BinaryIO,\n    *,\n    exiftool_path: Union[str, None],\n) -> Any:\n    if not exiftool_path:\n        return {}\n\n    try:\n        version_output = subprocess.run(\n            [exiftool_path, \"-ver\"],\n            capture_output=True,\n            text=True,\n            check=True,\n        ).stdout.strip()\n        version = _parse_version(version_output)\n        if version < EXIFTOOL_VER_MIN:\n            raise RuntimeError(\n                f\"ExifTool version {version_output} is vulnerable to CVE-2021-22204. \"\n                \"Please upgrade to version {EXIFTOOL_VER_MIN[0]}.{EXIFTOOL_VER_MIN[1]} or later.\"\n            )\n    except OSError as e:\n        raise RuntimeError(f\"Failed to invoke exiftool at {exiftool_path}: {e}\") from e\n    except (subprocess.CalledProcessError, ValueError) as e:\n        raise RuntimeError(\"Failed to verify ExifTool version.\") from e\n\n    cur_pos = file_stream.tell()\n    try:\n        output = subprocess.run(\n            [exiftool_path, \"-json\", \"-\"],\n            input=file_stream.read(BUFFER_SIZE),\n            capture_output=True,\n            text=False,\n        ).stdout\n\n        return json.loads(\n            output.decode(JSON_OUTPUT_ENCODING),\n        )[0]\n    except OSError as e:\n        raise RuntimeError(f\"Failed to invoke exiftool at {exiftool_path}: {e}\") from e\n    finally:\n        file_stream.seek(cur_pos)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

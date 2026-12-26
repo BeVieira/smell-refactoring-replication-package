@@ -1,0 +1,67 @@
+--- a/browser_use/agent/service.py
++++ b/browser_use/agent/service.py
+@@ -626,28 +626,42 @@
+ 		usage = {'input': 0, 'output': 0, 'cache_read': 0, 'cache_write': 0, 'requests': 0}
+ 		return AgentHistoryList('error', '', None, 0, time.monotonic() - started, usage, 0.0, None, error, [], None)
+ 
+-	def run_sync(self, max_steps: int = 100, timeout: float = 1700, **kwargs: Any) -> AgentHistoryList:
+-		"""run() without async. One event loop serves every run_sync() while the REPL lives (Browser(keep_alive=True)),
+-		because the REPL worker's pipes belong to the loop that started it; close_sync() ends it."""
+-		if kwargs:
+-			raise _unsupported(kwargs, 'Agent.run_sync')
+-		try:
+-			asyncio.get_running_loop()
+-		except RuntimeError:
+-			pass  # no loop running here: run_sync() is the right call
+-		else:
+-			raise RuntimeError(
+-				'run_sync() cannot run inside a running event loop (async code, Jupyter): use `await agent.run()` there.'
+-			)
+-		self._runner = self._runner or asyncio.Runner()
+-		self._sync = True
+-		try:
+-			return self._runner.run(self.run(max_steps=max_steps, timeout=timeout))
+-		finally:
+-			self._sync = False
+-			if self._repl is None:
+-				self._runner.close()
+-				self._runner = None
++	from typing import Any, Callable, List
++	import asyncio
++
++	class Agent:
++	    def __init__(self):
++	        self._runner = None
++	        self._sync = False
++	        self._repl = None
++
++	    async def _run(self, max_steps: int = 100, timeout: float = 1700, **kwargs: Any) -> List[Any]:
++	        if kwargs:
++	            raise RuntimeError(f'Unsupported kwargs: {kwargs}', 'Agent.run_sync')
++	        return self.run(max_steps=max_steps, timeout=timeout)
++
++	    def _ensure_loop_not_running(self):
++	        try:
++	            asyncio.get_running_loop()
++	        except RuntimeError:
++	            pass
++	        else:
++	            raise RuntimeError(
++	                'run_sync() cannot run inside a running event loop (async code, Jupyter): use `await agent.run()` there.'
++	            )
++
++	    def run_sync(self, max_steps: int = 100, timeout: float = 1700, **kwargs: Any) -> List[Any]:
++	        self._ensure_loop_not_running()
++	        self._sync = True
++	        self._runner = self._runner or asyncio.Runner()
++	        try:
++	            result = self._runner.run(self._run(max_steps, timeout))
++	        finally:
++	            self._sync = False
++	            if self._repl is None:
++	                self._runner.close()
++	                self._runner = None
++	        return list(result)
+ 
+ 	def _launched(self) -> bool:
+ 		"""A local Chrome the Browser launches, whose downloads land in workspace/downloads (Browser('chrome') saves to

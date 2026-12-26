@@ -1,0 +1,15 @@
+ ```python
+def _pre_process_math(content: bytes) -> bytes:
+    soup = BeautifulSoup(content.decode(), features="xml")
+
+    def _replace_tag(tag):
+        if tag.name in ("oMathPara", "oMath"):
+            _replace_equations(tag)
+
+    for tag in soup.find_all(recursive=True):
+        _replace_tag(tag)
+
+    return str(soup).encode()
+```
+
+In this refactored code, I added a helper function `_replace_tag` to handle the recursive traversal of the XML tree and replaced the direct calls to `find_all` with a recursive call to `find_all` with the `recursive=True` parameter. This way, the function will traverse the entire XML tree and replace the OMML elements in a more readable and maintainable way.

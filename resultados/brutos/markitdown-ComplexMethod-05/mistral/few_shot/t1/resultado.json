@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-05",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Empty catch block:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "5ff2522448491d60",
+  "tokens_entrada": 1787,
+  "tokens_saida": 509,
+  "total_duration": 10748481628,
+  "load_duration": 1250609,
+  "prompt_eval_duration": 1305370000,
+  "eval_duration": 9282338000,
+  "tempo_parede_s": 10.753,
+  "estado_proxima": {
+    "codigo": "def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:\n    input_docx.seek(0)\n    raw = bytearray(input_docx.read())\n\n    def _get_cd_entries(raw):\n        try:\n            with zipfile.ZipFile(BytesIO(raw), \"r\") as zf:\n                return {zi.header_offset: (zi.orig_filename, zi.flag_bits) for zi in zf.infolist()}\n        except zipfile.BadZipFile:\n            return {}\n\n    cd_entries = _get_cd_entries(raw)\n    patched = False\n\n    def _patch_filename(offset, cd_name, flag_bits):\n        # Verify local file header signature\n        if offset + 30 > len(raw) or raw[offset : offset + 4] != b\"PK\\x03\\x04\":\n            return\n\n        local_fname_len = struct.unpack_from(\"<H\", raw, offset + 26)[0]\n        if offset + 30 + local_fname_len > len(raw):\n            return\n\n        local_name = bytes(raw[offset + 30 : offset + 30 + local_fname_len])\n        central_name = cd_name.encode(\"utf-8\" if flag_bits & 0x800 else \"cp437\")\n\n        if (\n            local_name != central_name\n            and len(local_name) == len(central_name)\n            and local_name.lower() == central_name.lower()\n        ):\n            raw[offset + 30 : offset + 30 + local_fname_len] = central_name\n            patched = True\n\n    for offset, (cd_name, flag_bits) in cd_entries.items():\n        _patch_filename(offset, cd_name, flag_bits)\n\n    if patched:\n        return BytesIO(bytes(raw))\n    input_docx.seek(0)\n    return input_docx\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

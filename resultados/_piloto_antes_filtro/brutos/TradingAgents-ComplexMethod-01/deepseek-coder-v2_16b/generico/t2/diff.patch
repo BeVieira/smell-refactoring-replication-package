@@ -1,0 +1,169 @@
+--- a/cli/display.py
++++ b/cli/display.py
+@@ -198,16 +198,16 @@
+         show_header=True,
+         header_style="bold magenta",
+         show_footer=False,
+-        box=box.SIMPLE_HEAD,  # Use simple header with horizontal lines
+-        title=None,  # Remove the redundant Progress title
+-        padding=(0, 2),  # Add horizontal padding
+-        expand=True,  # Make table expand to fill available space
++        box=box.SIMPLE_HEAD,
++        title=None,
++        padding=(0, 2),
++        expand=True,
+     )
+     progress_table.add_column("Team", style="cyan", justify="center", width=20)
+     progress_table.add_column("Agent", style="green", justify="center", width=20)
+     progress_table.add_column("Status", style="yellow", justify="center", width=20)
+ 
+-    # Group agents by team - filter to only include agents in agent_status
++    # Group agents by team
+     all_teams = {
+         "Analyst Team": [
+             "Market Analyst",
+@@ -221,46 +221,19 @@
+         "Portfolio Management": ["Portfolio Manager"],
+     }
+ 
+-    teams = {}
+-    for team, agents in all_teams.items():
+-        active_agents = [a for a in agents if a in message_buffer.agent_status]
+-        if active_agents:
+-            teams[team] = active_agents
++    teams = {team: [agent for agent in agents if agent in message_buffer.agent_status] for team, agents in all_teams.items()}
+ 
+     for team, agents in teams.items():
+-        first_agent = agents[0]
+-        status = message_buffer.agent_status.get(first_agent, "pending")
+-        if status == "in_progress":
+-            spinner = Spinner(
+-                "dots", text="[blue]in_progress[/blue]", style="bold cyan"
+-            )
+-            status_cell = spinner
+-        else:
+-            status_color = {
+-                "pending": "yellow",
+-                "completed": "green",
+-                "error": "red",
+-            }.get(status, "white")
+-            status_cell = f"[{status_color}]{status}[/{status_color}]"
+-        progress_table.add_row(team, first_agent, status_cell)
+-
+-        for agent in agents[1:]:
+-            status = message_buffer.agent_status.get(agent, "pending")
+-            if status == "in_progress":
+-                spinner = Spinner(
+-                    "dots", text="[blue]in_progress[/blue]", style="bold cyan"
+-                )
+-                status_cell = spinner
+-            else:
+-                status_color = {
+-                    "pending": "yellow",
+-                    "completed": "green",
+-                    "error": "red",
+-                }.get(status, "white")
+-                status_cell = f"[{status_color}]{status}[/{status_color}]"
+-            progress_table.add_row("", agent, status_cell)
+-
+-        progress_table.add_row("─" * 20, "─" * 20, "─" * 20, style="dim")
++        if agents:
++            first_agent = agents[0]
++            status = message_buffer.agent_status.get(first_agent, "pending")
++            status_cell = get_status_cell(status)
++            progress_table.add_row(team, first_agent, status_cell)
++            for agent in agents[1:]:
++                status = message_buffer.agent_status.get(agent, "pending")
++                status_cell = get_status_cell(status)
++                progress_table.add_row("", agent, status_cell)
++            progress_table.add_row("─" * 20, "─" * 20, "─" * 20, style="dim")
+ 
+     layout["progress"].update(
+         Panel(progress_table, title="Progress", border_style="cyan", padding=(1, 2))
+@@ -271,16 +244,14 @@
+         show_header=True,
+         header_style="bold magenta",
+         show_footer=False,
+-        expand=True,  # Make table expand to fill available space
+-        box=box.MINIMAL,  # Use minimal box style for a lighter look
+-        show_lines=True,  # Keep horizontal lines
+-        padding=(0, 1),  # Add some padding between columns
++        expand=True,
++        box=box.MINIMAL,
++        show_lines=True,
++        padding=(0, 1),
+     )
+     messages_table.add_column("Time", style="cyan", width=8, justify="center")
+     messages_table.add_column("Type", style="green", width=10, justify="center")
+-    messages_table.add_column(
+-        "Content", style="white", no_wrap=False, ratio=1
+-    )  # Make content column expand
++    messages_table.add_column("Content", style="white", no_wrap=False, ratio=1)
+ 
+     # Combine tool calls and messages
+     all_messages = []
+@@ -299,7 +270,6 @@
+     all_messages.sort(key=lambda x: x[0], reverse=True)
+ 
+     max_messages = 12
+-
+     recent_messages = all_messages[:max_messages]
+ 
+     for timestamp, msg_type, content in recent_messages:
+@@ -336,34 +306,26 @@
+         )
+ 
+     # Footer with statistics
+-    # Agent progress - derived from agent_status dict
+-    agents_completed = sum(
+-        1 for status in message_buffer.agent_status.values() if status == "completed"
+-    )
++    agents_completed = sum(1 for status in message_buffer.agent_status.values() if status == "completed")
+     agents_total = len(message_buffer.agent_status)
+-
+-    # Report progress - based on agent completion (not just content existence)
+     reports_completed = message_buffer.get_completed_reports_count()
+     reports_total = len(message_buffer.report_sections)
+ 
+     stats_parts = [f"Agents: {agents_completed}/{agents_total}"]
+ 
+-    # LLM and tool stats from callback handler
+     if stats_handler:
+         stats = stats_handler.get_stats()
+         stats_parts.append(f"LLM: {stats['llm_calls']}")
+         stats_parts.append(f"Tools: {stats['tool_calls']}")
+ 
+-        # Token display with graceful fallback
+         if stats["tokens_in"] > 0 or stats["tokens_out"] > 0:
+             tokens_str = f"Tokens: {format_tokens(stats['tokens_in'])}\u2191 {format_tokens(stats['tokens_out'])}\u2193"
+         else:
+             tokens_str = "Tokens: --"
+         stats_parts.append(tokens_str)
+ 
+-    stats_parts.append(f"Reports: {reports_completed}/{reports_total}")
+-
+-    # Elapsed time
++        stats_parts.append(f"Reports: {reports_completed}/{reports_total}")
++
+     if start_time:
+         elapsed = time.time() - start_time
+         elapsed_str = f"\u23f1 {int(elapsed // 60):02d}:{int(elapsed % 60):02d}"
+@@ -374,6 +336,18 @@
+     stats_table.add_row(" | ".join(stats_parts))
+ 
+     layout["footer"].update(Panel(stats_table, border_style="grey50"))
++
++def get_status_cell(status):
++    if status == "in_progress":
++        spinner = Spinner("dots", text="[blue]in_progress[/blue]", style="bold cyan")
++        return spinner
++    else:
++        status_color = {
++            "pending": "yellow",
++            "completed": "green",
++            "error": "red",
++        }.get(status, "white")
++        return f"[{status_color}]{status}[/{status_color}]"
+ 
+ 
+ def display_complete_report(final_state):

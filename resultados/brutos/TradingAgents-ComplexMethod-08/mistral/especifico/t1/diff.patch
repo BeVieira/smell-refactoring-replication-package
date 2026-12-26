@@ -1,0 +1,58 @@
+--- a/tradingagents/dataflows/symbols.py
++++ b/tradingagents/dataflows/symbols.py
+@@ -100,30 +100,16 @@
+     return f"{base}-USD" if base else None
+ 
+ 
+-def normalize_symbol(raw: str) -> str:
+-    """Map a user/broker symbol to its canonical Yahoo Finance symbol.
+-
+-    Resolution order (first match wins):
+-      1. Explicit alias table (metals, energy, index CFDs).
+-      2. Crypto rule: a known crypto base quoted in USD/USDT/USDC (dashed or
+-         not) -> ``BASE-USD``.
+-      3. Forex rule: six letters that are two ISO currency codes -> ``PAIR=X``.
+-      4. HK rule: a numeric ``.HK`` code -> Yahoo's 4-digit padding
+-         (``09992.HK`` -> ``9992.HK``, ``700.HK`` -> ``0700.HK``).
+-      5. Shanghai rule: ``600519.SH`` -> ``600519.SS``.
+-      6. Otherwise the upper-cased symbol is returned unchanged (plain
+-         equities, ETFs, Yahoo-native symbols like ``GC=F`` or ``^GSPC``).
+-
+-    A trailing ``+`` (broker CFD marker, e.g. ``XAUUSD+``) is stripped before
+-    matching. The function is purely syntactic — it performs no network
+-    calls — so it is safe to apply on every request.
+-    """
++def _get_canonical_symbol(raw):
+     if not isinstance(raw, str) or not raw.strip():
+         return raw
+ 
+-    s = raw.strip().upper()
+-    # Broker CFD/qualifier suffixes Yahoo never uses.
+-    s = s.rstrip("+")
++    s = raw.strip().upper().rstrip("+")
++
++    def _normalize_crypto(symbol):
++        base, quote = symbol.split("-")
++        if base in _CRYPTO_BASES:
++            return f"{base}-USD"
+ 
+     crypto = _normalize_crypto(s)
+     if s in _ALIASES:
+@@ -139,9 +125,15 @@
+     else:
+         canonical = s
+ 
+-    if canonical != raw.strip().upper():
+-        logger.info("Resolved symbol %r to Yahoo symbol %r", raw, canonical)
++    def _log_if_changed(raw, canonical):
++        if canonical != raw.strip().upper():
++            logger.info("Resolved symbol %r to Yahoo symbol %r", raw, canonical)
++
++    _log_if_changed(raw, canonical)
+     return canonical
++
++def normalize_symbol(raw):
++    return _get_canonical_symbol(raw)
+ 
+ 
+ # Tickers can contain letters, digits, dot, dash, underscore, caret

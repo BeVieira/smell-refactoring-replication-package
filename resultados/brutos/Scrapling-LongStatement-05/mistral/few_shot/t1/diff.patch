@@ -1,0 +1,36 @@
+--- a/scrapling/core/storage.py
++++ b/scrapling/core/storage.py
+@@ -77,22 +77,18 @@
+     > It's optimized for threaded applications, but running it without threads shouldn't make it slow."""
+ 
+     def __init__(self, storage_file: str, url: Optional[str] = None):
+-        """
+-        :param storage_file: File to be used to store elements' data.
+-        :param url: URL of the website we are working on to separate it from other websites data
++        super().__init__(url)
++        self.lock = RLock()
++        self._storage_file = storage_file
++        self._connection = db_connect(self._storage_file, check_same_thread=False)
++        self._connection.execute("PRAGMA journal_mode=WAL")
++        self._cursor = self._connection.cursor()
++        self._setup_database()
++        log.debug(f'Storage system loaded with arguments (storage_file="{self._storage_file}", url="{url}")')
+ 
+-        """
+-        super().__init__(url)
+-        self.storage_file = storage_file
+-        self.lock = RLock()  # Better than Lock for reentrancy
+-        # >SQLite default mode in the earlier version is 1 not 2 (1=thread-safe 2=serialized)
+-        # `check_same_thread=False` to allow it to be used across different threads.
+-        self.connection = db_connect(self.storage_file, check_same_thread=False)
+-        # WAL (Write-Ahead Logging) allows for better concurrency.
+-        self.connection.execute("PRAGMA journal_mode=WAL")
+-        self.cursor = self.connection.cursor()
+-        self._setup_database()
+-        log.debug(f'Storage system loaded with arguments (storage_file="{storage_file}", url="{url}")')
++    def db_connect(file: str, check_same_thread: bool = False) -> sqlite3.Connection:
++        # Your implementation here
++        pass
+ 
+     def _setup_database(self) -> None:
+         self.cursor.execute("""

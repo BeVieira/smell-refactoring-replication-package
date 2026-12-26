@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-04",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "96b6e7cf4a47fcbe",
+  "tokens_entrada": 863,
+  "tokens_saida": 583,
+  "total_duration": 9810338808,
+  "load_duration": 1009250,
+  "prompt_eval_duration": 553746000,
+  "eval_duration": 9159571000,
+  "tempo_parede_s": 9.815,
+  "estado_proxima": {
+    "codigo": "def _offer_reports(final_state, graph, ticker, save=None, show=None, html=None):\n    should_save = save is None\n    save_path = _get_save_path(should_save, graph, ticker)\n    should_html = html is None\n    save_report = should_save and _ask_save(save_path)\n    save_and_display_report(save_report, save_path, graph, ticker, html, should_html)\n    should_display = show is None\n    display_report = should_display and _ask_display()\n    display_complete_report(final_state) if display_report else None\n\ndef _get_save_path(should_save, graph, ticker):\n    if should_save:\n        save_path = typer.prompt(\"Save path (press Enter for default)\", default=str(graph.default_report_path(ticker))).strip()\n        save_path = Path(save_path)\n    return save_path\n\ndef _ask_save(save_path):\n    save = typer.prompt(\"Save report?\", default=\"Y\").strip().upper() in (\"Y\", \"YES\", \"\")\n    return save\n\ndef _ask_display():\n    return typer.prompt(\"\\nDisplay full report on screen?\", default=\"Y\").strip().upper() in (\"Y\", \"YES\", \"\")\n\ndef save_and_display_report(save_report, save_path, graph, ticker, html, should_html):\n    if save_report:\n        try:\n            report_file = graph.save_reports(final_state, ticker, save_path, html=html)\n            console.print(f\"\\n[green]✓ Report saved to:[/green] {save_path.resolve()}\")\n            console.print(f\"  [dim]Complete report:[/dim] {report_file.name}\")\n        except Exception as e:\n            console.print(f\"[red]Error saving report: {e}[/red]\")\n        if should_html:\n            page = (save_path / \"complete_report.html\").resolve()\n            console.print(f\"  [dim]HTML report:[/dim] {page.name}\")\n            _open_page(page)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

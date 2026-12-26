@@ -1,0 +1,36 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Complex method (line 666)
+- Finding: Method 'ensure_signed_in' has a cyclomatic complexity of 7, exceeding the max of 6.
+- LOC: 14
+- CC: 7
+- PC: 1
+
+Code:
+```python
+def ensure_signed_in(provider: str) -> None:
+    """Make sure a plan provider's sign-in works before the run."""
+    if provider.lower() not in SIGNED_IN_PROVIDERS:
+        return
+
+    try:
+        chatgpt_auth.access_token()
+    except chatgpt_auth.ChatGPTUnreachable as exc:
+        raise typer.Exit(code=1) from exc
+    except chatgpt_auth.ChatGPTAuthError as exc:
+        if not sys.stdin.isatty():
+            raise typer.Exit(code=1) from exc
+        login = [sys.executable, "-P", "-m", "cli.main", "login", "chatgpt"]
+        if subprocess.run(login).returncode != 0:
+            raise typer.Exit(code=1) from None
+
+    console.print(f"[green]✓ Using your ChatGPT plan:[/green] {escape(chatgpt_auth.signed_in_as() or '')}")
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

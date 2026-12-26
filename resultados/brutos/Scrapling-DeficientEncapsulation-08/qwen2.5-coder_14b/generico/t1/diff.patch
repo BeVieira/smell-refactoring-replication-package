@@ -1,0 +1,30 @@
+--- a/scrapling/spiders/templates/feed.py
++++ b/scrapling/spiders/templates/feed.py
+@@ -28,6 +28,13 @@
+ 
+ __all__ = ["XMLFeedSpider", "CSVFeedSpider"]
+ 
++
++from typing import AsyncGenerator, Dict, Any, Tuple, Union, Iterator, Optional
++from lxml import etree
++from copy import deepcopy
++from scrapy import Spider
++from scrapy.http import Response
++from scrapy.Request import Request
+ 
+ class XMLFeedSpider(Spider):
+     """A Spider that iterates over the nodes of an XML feed (RSS, Atom, product feeds, etc.).
+@@ -102,6 +109,13 @@
+         etree.cleanup_namespaces(node)
+         return node
+ 
++def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
++    """Decompress the body if it is gzipped."""
++    if content_type and "gzip" in content_type:
++        import gzip
++        return gzip.decompress(body)
++    return body
++
+ 
+ class CSVFeedSpider(Spider):
+     """A Spider that iterates over the rows of a CSV feed.

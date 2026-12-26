@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "12ba1438439ce013",
+  "tokens_entrada": 1154,
+  "tokens_saida": 760,
+  "total_duration": 18549545183,
+  "load_duration": 744975,
+  "prompt_eval_duration": 867418000,
+  "eval_duration": 16965401999,
+  "tempo_parede_s": 18.555,
+  "estado_proxima": {
+    "codigo": "class BaseSessionMixin:\n    _config: \"PlaywrightConfig | StealthConfig\"\n\n    def __validate_routine__(self, params: Dict) -> PlaywrightConfig | StealthConfig:\n        self._context_options = {\"color_scheme\": \"dark\", \"device_scale_factor\": 2}\n        self._browser_options = {\n            \"args\": DEFAULT_ARGS,\n            \"ignore_default_args\": HARMFUL_ARGS,\n        }\n\n        if \"__max_pages\" in params:\n            params[\"max_pages\"] = params.pop(\"__max_pages\")\n\n        config = validate(params, model=self._config.__class__)\n        self._headers_keys = (\n            {header.lower() for header in config.extra_headers.keys()} if config.extra_headers else set()\n        )\n\n        return config\n\n    def __generate_context_options__(self) -> None:\n        config = self._config\n        self._context_options.update(\n            {\n                \"proxy\": config.proxy,\n                \"timezone_id\": config.timezone_id,\n                \"extra_http_headers\": config.extra_headers,\n            }\n        )\n\n        if config.useragent:\n            self._context_options[\"user_agent\"] = config.useragent\n        else:\n            self._context_options[\"user_agent\"] = (\n                getattr(config, \"__default_chrome_useragent__\", None)\n                if config.real_chrome\n                else getattr(config, \"__default_useragent__\", None)\n            )\n\n        self._context_options.update(config.additional_args or {})\n\n    def __generate_options__(self, extra_flags: Tuple | None = None) -> None:\n        self.__generate_context_options__()\n        config = self._config\n        flags = self._browser_options[\"args\"]\n\n        if config.extra_flags or extra_flags:\n            flags = list(set(tuple(flags) + tuple(extra_flags or ()) + tuple(config.extra_flags or ())))\n\n        if config.dns_over_https:\n            flags.append(\"--dns-over-https-templates=https://cloudflare-dns.com/dns-query\")\n\n        if config.locale:\n            base_lang = config.locale.split(\"-\")[0].lower()\n            accept_lang = f\"{config.locale},{base_lang}\" if base_lang != config.locale.lower() else config.locale\n            flags.extend([f\"--lang={config.locale}\", f\"--accept-lang={accept_lang}\"])\n\n        self._browser_options.update(\n            {\n                \"args\": flags,\n                \"headless\": config.headless,\n                \"channel\": \"chrome\" if config.real_chrome else \"chromium\",\n            }\n        )\n\n        if config.executable_path:\n            self._browser_options[\"executable_path\"] = config.executable_path\n\n        self._user_data_dir = config.user_data_dir\n\n    def _build_context_with_proxy(self, proxy: Optional[ProxyType] = None) -> Dict[str, Any]:\n        context_options = self._context_options.copy()\n\n        if proxy:\n            context_options[\"proxy\"] = construct_proxy_dict(proxy)\n\n        return context_options\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

@@ -1,0 +1,1750 @@
+[2026-12-18 22:30:16,342] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:30:17,317] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:30:17,437] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:30:17,477] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:30:17,546] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:30:17,576] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:30:17,585] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:30:17,902] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:30:18,061] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+.........................................F.....F........................ [ 19%]
+............................................................127.0.0.1 - - [18/Dec/2026 22:30:30] "GET /get?tag=a&tag=b HTTP/1.1" 200 1101
+............ [ 22%]
+.....127.0.0.1 - - [18/Dec/2026 22:30:30] "POST /post HTTP/1.1" 200 1173
+................................................................... [ 25%]
+........................................................................ [ 28%]
+............................F..F........................................ [ 32%]
+........................................................................ [ 35%]
+.....................F........F...F..................................... [ 38%]
+...................................F.............F...................... [ 41%]
+.F............................F.................F.......FF.F..FF........ [ 44%]
+....FF...F...F.....................................F..................F. [ 48%]
+.............................F.....FF..F...........F..................F. [ 51%]
+........................F............................................... [ 54%]
+.......................F................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+.........................F........F...............F......F.............. [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+.......................F................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+__ TestSessionSettingsReceipt.test_session_settings_extracts_json_safe_fields __
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestSessionSettingsReceipt object at 0x7979e9c83f80>
+
+    def test_session_settings_extracts_json_safe_fields(self):
+        """The helper keeps JSON primitives and drops the rest (callables, structs, sequences)"""
+>       settings = _session_settings(AsyncStealthySession(headless=True))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+ai/test_ai_mcp.py:1074: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.AsyncStealthySession object at 0x7979e6773170>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+__ TestSessionSettingsReceipt.test_remote_session_reports_context_mode[True] ___
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestSessionSettingsReceipt object at 0x7979e9c84080>
+new_context = True
+
+    @pytest.mark.parametrize("new_context", [True, False])
+    def test_remote_session_reports_context_mode(self, new_context):
+>       session = AsyncRemoteSession("ws://127.0.0.1:9222/devtools/browser/x", new_context=new_context)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+ai/test_ai_mcp.py:1082: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:66: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.AsyncRemoteSession object at 0x7979e64586b0>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+____________ test_sync_network_disabled_by_default[StealthySession] ____________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._stealth.StealthySession'>
+
+    @pytest.mark.parametrize("session_type", [StealthySession])
+    def test_sync_network_disabled_by_default(session_type: Any) -> None:
+>       session = session_type()
+                  ^^^^^^^^^^^^^^
+
+fetchers/test_network_browser.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.StealthySession object at 0x7979e5b3b950>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+_________ test_async_network_disabled_by_default[AsyncStealthySession] _________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._stealth.AsyncStealthySession'>
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("session_type", [AsyncStealthySession])
+    async def test_async_network_disabled_by_default(session_type: Any) -> None:
+>       session = session_type()
+                  ^^^^^^^^^^^^^^
+
+fetchers/test_network_browser.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.AsyncStealthySession object at 0x7979e6085490>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+____________ TestLocaleLaunchFlags.test_locale_becomes_launch_flags ____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.fetchers.test_cloudflare_solver.TestLocaleLaunchFlags object at 0x7daee996c320>
+
+    def test_locale_becomes_launch_flags(self):
+        """The locale must be set browser-wide via launch flags, not the detectable context override"""
+>       session = StealthySession(locale="fr-FR")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_cloudflare_solver.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.StealthySession object at 0x7daee85703d0>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+______________ TestLocaleLaunchFlags.test_no_locale_adds_no_flags ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.fetchers.test_cloudflare_solver.TestLocaleLaunchFlags object at 0x7daee996c110>
+
+    def test_no_locale_adds_no_flags(self):
+>       session = StealthySession()
+                  ^^^^^^^^^^^^^^^^^
+
+fetchers/test_cloudflare_solver.py:156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.StealthySession object at 0x7daee8339050>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+___________ TestLocaleLaunchFlags.test_cdp_url_keeps_context_locale ____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.fetchers.test_cloudflare_solver.TestLocaleLaunchFlags object at 0x7daee996c2f0>
+
+    def test_cdp_url_keeps_context_locale(self):
+        """Remote browsers can't take launch flags, so the context option is the best effort left"""
+>       session = RemoteSession(locale="fr-FR", cdp_url="ws://127.0.0.1:9222/devtools/browser/x")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_cloudflare_solver.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:37: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.RemoteSession object at 0x7daee8474050>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+___________ test_remote_accepts_endpoint_schemes[http-RemoteSession] ___________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._remote.RemoteSession'>
+scheme = 'http'
+
+    @pytest.mark.parametrize("session_type", [RemoteSession, AsyncRemoteSession])
+    @pytest.mark.parametrize("scheme", ["http", "https", "ws", "wss"])
+    def test_remote_accepts_endpoint_schemes(session_type: Any, scheme: str) -> None:
+        endpoint = f"{scheme}://localhost:9222"
+>       assert session_type(endpoint)._config.cdp_url == endpoint
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:37: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.RemoteSession object at 0x7daee9352ed0>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+________ test_remote_accepts_endpoint_schemes[http-AsyncRemoteSession] _________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._remote.AsyncRemoteSession'>
+scheme = 'http'
+
+    @pytest.mark.parametrize("session_type", [RemoteSession, AsyncRemoteSession])
+    @pytest.mark.parametrize("scheme", ["http", "https", "ws", "wss"])
+    def test_remote_accepts_endpoint_schemes(session_type: Any, scheme: str) -> None:
+        endpoint = f"{scheme}://localhost:9222"
+>       assert session_type(endpoint)._config.cdp_url == endpoint
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:66: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.AsyncRemoteSession object at 0x7daee8497230>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+__________ test_remote_accepts_endpoint_schemes[https-RemoteSession] ___________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._remote.RemoteSession'>
+scheme = 'https'
+
+    @pytest.mark.parametrize("session_type", [RemoteSession, AsyncRemoteSession])
+    @pytest.mark.parametrize("scheme", ["http", "https", "ws", "wss"])
+    def test_remote_accepts_endpoint_schemes(session_type: Any, scheme: str) -> None:
+        endpoint = f"{scheme}://localhost:9222"
+>       assert session_type(endpoint)._config.cdp_url == endpoint
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:37: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.RemoteSession object at 0x7daee823f9d0>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+________ test_remote_accepts_endpoint_schemes[https-AsyncRemoteSession] ________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._remote.AsyncRemoteSession'>
+scheme = 'https'
+
+    @pytest.mark.parametrize("session_type", [RemoteSession, AsyncRemoteSession])
+    @pytest.mark.parametrize("scheme", ["http", "https", "ws", "wss"])
+    def test_remote_accepts_endpoint_schemes(session_type: Any, scheme: str) -> None:
+        endpoint = f"{scheme}://localhost:9222"
+>       assert session_type(endpoint)._config.cdp_url == endpoint
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:66: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.AsyncRemoteSession object at 0x7daee88aeed0>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+____________ test_remote_accepts_endpoint_schemes[ws-RemoteSession] ____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._remote.RemoteSession'>
+scheme = 'ws'
+
+    @pytest.mark.parametrize("session_type", [RemoteSession, AsyncRemoteSession])
+    @pytest.mark.parametrize("scheme", ["http", "https", "ws", "wss"])
+    def test_remote_accepts_endpoint_schemes(session_type: Any, scheme: str) -> None:
+        endpoint = f"{scheme}://localhost:9222"
+>       assert session_type(endpoint)._config.cdp_url == endpoint
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:37: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.RemoteSession object at 0x7daee823eb50>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+_________ test_remote_accepts_endpoint_schemes[ws-AsyncRemoteSession] __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._remote.AsyncRemoteSession'>
+scheme = 'ws'
+
+    @pytest.mark.parametrize("session_type", [RemoteSession, AsyncRemoteSession])
+    @pytest.mark.parametrize("scheme", ["http", "https", "ws", "wss"])
+    def test_remote_accepts_endpoint_schemes(session_type: Any, scheme: str) -> None:
+        endpoint = f"{scheme}://localhost:9222"
+>       assert session_type(endpoint)._config.cdp_url == endpoint
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:66: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.AsyncRemoteSession object at 0x7daee88af0b0>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+_________ test_local_sessions_keep_real_chrome[False-StealthySession] __________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._stealth.StealthySession'>
+real_chrome = False
+
+    @pytest.mark.parametrize("session_type", [StealthySession, AsyncStealthySession])
+    @pytest.mark.parametrize("real_chrome", [False, True])
+    def test_local_sessions_keep_real_chrome(session_type: Any, real_chrome: bool) -> None:
+>       assert session_type(real_chrome=real_chrome)._config.real_chrome is real_chrome
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.StealthySession object at 0x7d531286ef50>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+___________ test_remote_accepts_endpoint_schemes[wss-RemoteSession] ____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._remote.RemoteSession'>
+scheme = 'wss'
+
+    @pytest.mark.parametrize("session_type", [RemoteSession, AsyncRemoteSession])
+    @pytest.mark.parametrize("scheme", ["http", "https", "ws", "wss"])
+    def test_remote_accepts_endpoint_schemes(session_type: Any, scheme: str) -> None:
+        endpoint = f"{scheme}://localhost:9222"
+>       assert session_type(endpoint)._config.cdp_url == endpoint
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:37: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.RemoteSession object at 0x7daee81a54d0>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+_______ test_local_sessions_keep_real_chrome[False-AsyncStealthySession] _______
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._stealth.AsyncStealthySession'>
+real_chrome = False
+
+    @pytest.mark.parametrize("session_type", [StealthySession, AsyncStealthySession])
+    @pytest.mark.parametrize("real_chrome", [False, True])
+    def test_local_sessions_keep_real_chrome(session_type: Any, real_chrome: bool) -> None:
+>       assert session_type(real_chrome=real_chrome)._config.real_chrome is real_chrome
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.AsyncStealthySession object at 0x7d5310b9ae70>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+_________ test_remote_accepts_endpoint_schemes[wss-AsyncRemoteSession] _________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._remote.AsyncRemoteSession'>
+scheme = 'wss'
+
+    @pytest.mark.parametrize("session_type", [RemoteSession, AsyncRemoteSession])
+    @pytest.mark.parametrize("scheme", ["http", "https", "ws", "wss"])
+    def test_remote_accepts_endpoint_schemes(session_type: Any, scheme: str) -> None:
+        endpoint = f"{scheme}://localhost:9222"
+>       assert session_type(endpoint)._config.cdp_url == endpoint
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:66: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.AsyncRemoteSession object at 0x7daee88ae930>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+__________ test_local_sessions_keep_real_chrome[True-StealthySession] __________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._stealth.StealthySession'>
+real_chrome = True
+
+    @pytest.mark.parametrize("session_type", [StealthySession, AsyncStealthySession])
+    @pytest.mark.parametrize("real_chrome", [False, True])
+    def test_local_sessions_keep_real_chrome(session_type: Any, real_chrome: bool) -> None:
+>       assert session_type(real_chrome=real_chrome)._config.real_chrome is real_chrome
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.StealthySession object at 0x7d531155aa50>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+_______ test_local_sessions_keep_real_chrome[True-AsyncStealthySession] ________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._stealth.AsyncStealthySession'>
+real_chrome = True
+
+    @pytest.mark.parametrize("session_type", [StealthySession, AsyncStealthySession])
+    @pytest.mark.parametrize("real_chrome", [False, True])
+    def test_local_sessions_keep_real_chrome(session_type: Any, real_chrome: bool) -> None:
+>       assert session_type(real_chrome=real_chrome)._config.real_chrome is real_chrome
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.AsyncStealthySession object at 0x7d53111b1b50>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+___ test_remote_requires_endpoint_and_keyword_context_option[RemoteSession] ____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._remote.RemoteSession'>
+
+    @pytest.mark.parametrize("session_type", [RemoteSession, AsyncRemoteSession])
+    def test_remote_requires_endpoint_and_keyword_context_option(session_type: Any) -> None:
+        with pytest.raises(TypeError, match="cdp_url"):
+            session_type()
+        with pytest.raises(TypeError):
+            session_type(ENDPOINT, False)
+>       assert session_type(ENDPOINT)._config.new_context is True
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:37: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.RemoteSession object at 0x7d5311668dd0>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+_ test_remote_requires_endpoint_and_keyword_context_option[AsyncRemoteSession] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._remote.AsyncRemoteSession'>
+
+    @pytest.mark.parametrize("session_type", [RemoteSession, AsyncRemoteSession])
+    def test_remote_requires_endpoint_and_keyword_context_option(session_type: Any) -> None:
+        with pytest.raises(TypeError, match="cdp_url"):
+            session_type()
+        with pytest.raises(TypeError):
+            session_type(ENDPOINT, False)
+>       assert session_type(ENDPOINT)._config.new_context is True
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:66: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.AsyncRemoteSession object at 0x7d53111b1730>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+__________ test_remote_context_ownership_and_page_cleanup[True-False] __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7daee80a2090>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-441/popen-gw4/test_remote_context_ownership_2')
+asynchronous = False, new_context = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("new_context", [False, True])
+    async def test_remote_context_ownership_and_page_cleanup(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path, asynchronous: bool, new_context: bool
+    ) -> None:
+        driver, browser, existing, created, original, page = _browser(monkeypatch, asynchronous)
+        script = tmp_path / "init.js"
+        script.write_text("window.remoteSession = true;")
+        cookies = [{"name": "session", "value": "kept", "url": "https://example.test"}]
+        session_type: Any = AsyncRemoteSession if asynchronous else RemoteSession
+>       session = session_type(
+            ENDPOINT,
+            new_context=new_context,
+            locale="fr-FR",
+            cookies=cookies,
+            init_script=str(script),
+            record_requests=True,
+        )
+
+fetchers/test_remote_session.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:37: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.RemoteSession object at 0x7daee9882f50>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+__________ test_remote_context_ownership_and_page_cleanup[True-True] ___________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7daee88025a0>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-441/popen-gw4/test_remote_context_ownership_3')
+asynchronous = True, new_context = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("new_context", [False, True])
+    async def test_remote_context_ownership_and_page_cleanup(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path, asynchronous: bool, new_context: bool
+    ) -> None:
+        driver, browser, existing, created, original, page = _browser(monkeypatch, asynchronous)
+        script = tmp_path / "init.js"
+        script.write_text("window.remoteSession = true;")
+        cookies = [{"name": "session", "value": "kept", "url": "https://example.test"}]
+        session_type: Any = AsyncRemoteSession if asynchronous else RemoteSession
+>       session = session_type(
+            ENDPOINT,
+            new_context=new_context,
+            locale="fr-FR",
+            cookies=cookies,
+            init_script=str(script),
+            record_requests=True,
+        )
+
+fetchers/test_remote_session.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:66: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.AsyncRemoteSession object at 0x7daee89ad670>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+_____ test_failed_context_setup_cleans_up_only_owned_resources[True-False] _____
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7daee7d26f60>
+asynchronous = False, new_context = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("new_context", [False, True])
+    async def test_failed_context_setup_cleans_up_only_owned_resources(
+        monkeypatch: pytest.MonkeyPatch, asynchronous: bool, new_context: bool
+    ) -> None:
+        driver, browser, existing, created, original, page = _browser(monkeypatch, asynchronous)
+        context = created if new_context else existing
+        context.add_cookies.side_effect = RuntimeError("Cookie setup failed")
+        session_type: Any = AsyncRemoteSession if asynchronous else RemoteSession
+>       session = session_type(
+            ENDPOINT, new_context=new_context, cookies=[{"name": "test", "value": "value", "url": "https://example.test"}]
+        )
+
+fetchers/test_remote_session.py:220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:37: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.RemoteSession object at 0x7daee842cbd0>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+________________ test_sync_state_before_start[StealthySession] _________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._stealth.StealthySession'>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-441/popen-gw2/test_sync_state_before_start_S0')
+
+    @pytest.mark.parametrize("session_type", [StealthySession])
+    def test_sync_state_before_start(session_type: Any, tmp_path: Path) -> None:
+>       session = session_type(**_options())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_session_state.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.StealthySession object at 0x7d53115b2450>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+_____ test_failed_context_setup_cleans_up_only_owned_resources[True-True] ______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7daee7f0a210>
+asynchronous = True, new_context = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("new_context", [False, True])
+    async def test_failed_context_setup_cleans_up_only_owned_resources(
+        monkeypatch: pytest.MonkeyPatch, asynchronous: bool, new_context: bool
+    ) -> None:
+        driver, browser, existing, created, original, page = _browser(monkeypatch, asynchronous)
+        context = created if new_context else existing
+        context.add_cookies.side_effect = RuntimeError("Cookie setup failed")
+        session_type: Any = AsyncRemoteSession if asynchronous else RemoteSession
+>       session = session_type(
+            ENDPOINT, new_context=new_context, cookies=[{"name": "test", "value": "value", "url": "https://example.test"}]
+        )
+
+fetchers/test_remote_session.py:220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:66: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.AsyncRemoteSession object at 0x7daee89ace90>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+_____________ test_async_state_before_start[AsyncStealthySession] ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._stealth.AsyncStealthySession'>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-441/popen-gw2/test_async_state_before_start_0')
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("session_type", [AsyncStealthySession])
+    async def test_async_state_before_start(session_type: Any, tmp_path: Path) -> None:
+>       session = session_type(**_options())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_session_state.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.AsyncStealthySession object at 0x7d5310fd4cb0>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+_____________ test_owned_remote_fetch_keeps_proxy_rotation[False] ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7daee7d26cc0>
+asynchronous = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    async def test_owned_remote_fetch_keeps_proxy_rotation(monkeypatch: pytest.MonkeyPatch, asynchronous: bool) -> None:
+        driver, browser, existing, created, original, page = _browser(monkeypatch, asynchronous)
+        factory = AsyncMock() if asynchronous else Mock()
+        monkeypatch.setattr(
+            _stealth.ResponseFactory,
+            "from_async_playwright_response" if asynchronous else "from_playwright_response",
+            factory,
+        )
+        session_type: Any = AsyncRemoteSession if asynchronous else RemoteSession
+>       session = session_type(ENDPOINT, proxy_rotator=ProxyRotator(["http://localhost:1"]), retries=1)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:270: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:37: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.RemoteSession object at 0x7daee85737d0>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+______________ test_owned_remote_fetch_keeps_proxy_rotation[True] ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7daee7f0a300>
+asynchronous = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    async def test_owned_remote_fetch_keeps_proxy_rotation(monkeypatch: pytest.MonkeyPatch, asynchronous: bool) -> None:
+        driver, browser, existing, created, original, page = _browser(monkeypatch, asynchronous)
+        factory = AsyncMock() if asynchronous else Mock()
+        monkeypatch.setattr(
+            _stealth.ResponseFactory,
+            "from_async_playwright_response" if asynchronous else "from_playwright_response",
+            factory,
+        )
+        session_type: Any = AsyncRemoteSession if asynchronous else RemoteSession
+>       session = session_type(ENDPOINT, proxy_rotator=ProxyRotator(["http://localhost:1"]), retries=1)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:270: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:66: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.AsyncRemoteSession object at 0x7daee89af890>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+________ test_remote_disconnects_when_owned_context_close_fails[False] _________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7daee879b770>
+asynchronous = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    async def test_remote_disconnects_when_owned_context_close_fails(
+        monkeypatch: pytest.MonkeyPatch, asynchronous: bool
+    ) -> None:
+        driver, browser, existing, created, original, page = _browser(monkeypatch, asynchronous)
+        session_type: Any = AsyncRemoteSession if asynchronous else RemoteSession
+>       session = session_type(ENDPOINT)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:37: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.RemoteSession object at 0x7daee842d850>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+_________ test_remote_disconnects_when_owned_context_close_fails[True] _________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7daee83a5520>
+asynchronous = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    async def test_remote_disconnects_when_owned_context_close_fails(
+        monkeypatch: pytest.MonkeyPatch, asynchronous: bool
+    ) -> None:
+        driver, browser, existing, created, original, page = _browser(monkeypatch, asynchronous)
+        session_type: Any = AsyncRemoteSession if asynchronous else RemoteSession
+>       session = session_type(ENDPOINT)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_remote_session.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_remote.py:66: in __init__
+    super().__init__(**params)
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_remote.py:17: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._remote.AsyncRemoteSession object at 0x7daee89add90>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+______ test_sessions_configure_one_network_history[False-StealthySession] ______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._stealth.StealthySession'>
+enabled = False
+
+    @pytest.mark.parametrize("session_type", [StealthySession, AsyncStealthySession])
+    @pytest.mark.parametrize("enabled", [False, True])
+    def test_sessions_configure_one_network_history(session_type: Any, enabled: bool) -> None:
+>       session = session_type(record_requests=enabled, max_recorded_requests=7)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_network_config.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.StealthySession object at 0x7476a698e550>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+___ test_sessions_configure_one_network_history[False-AsyncStealthySession] ____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._stealth.AsyncStealthySession'>
+enabled = False
+
+    @pytest.mark.parametrize("session_type", [StealthySession, AsyncStealthySession])
+    @pytest.mark.parametrize("enabled", [False, True])
+    def test_sessions_configure_one_network_history(session_type: Any, enabled: bool) -> None:
+>       session = session_type(record_requests=enabled, max_recorded_requests=7)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_network_config.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.AsyncStealthySession object at 0x7476a6713ad0>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+______ test_sessions_configure_one_network_history[True-StealthySession] _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._stealth.StealthySession'>
+enabled = True
+
+    @pytest.mark.parametrize("session_type", [StealthySession, AsyncStealthySession])
+    @pytest.mark.parametrize("enabled", [False, True])
+    def test_sessions_configure_one_network_history(session_type: Any, enabled: bool) -> None:
+>       session = session_type(record_requests=enabled, max_recorded_requests=7)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_network_config.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.StealthySession object at 0x7476a66930d0>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+____ test_sessions_configure_one_network_history[True-AsyncStealthySession] ____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+session_type = <class 'scrapling.engines._browsers._stealth.AsyncStealthySession'>
+enabled = True
+
+    @pytest.mark.parametrize("session_type", [StealthySession, AsyncStealthySession])
+    @pytest.mark.parametrize("enabled", [False, True])
+    def test_sessions_configure_one_network_history(session_type: Any, enabled: bool) -> None:
+>       session = session_type(record_requests=enabled, max_recorded_requests=7)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+fetchers/test_network_config.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/engines/_browsers/_stealth.py:388: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.AsyncStealthySession object at 0x7476a6ecb290>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+__________ TestLaunchFlags.test_extra_flags_extend_the_stealth_bundle __________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.fetchers.sync.test_stealth_session.TestLaunchFlags object at 0x7ff37f7f5460>
+
+    def test_extra_flags_extend_the_stealth_bundle(self):
+        """`config.extra_flags or extra_flags` returned whichever came first, so passing
+        one flag of your own dropped all 53 STEALTH_ARGS and every conditional flag."""
+>       without = self._args()
+                  ^^^^^^^^^^^^
+
+fetchers/sync/test_stealth_session.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+fetchers/sync/test_stealth_session.py:47: in _args
+    session = StealthySession(headless=True, block_webrtc=True, allow_webgl=False, hide_canvas=True, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/engines/_browsers/_stealth.py:77: in __init__
+    self.__validate__(**kwargs)
+../scrapling/engines/_browsers/_base.py:587: in __validate__
+    self.__generate_stealth_options()
+../scrapling/engines/_browsers/_base.py:598: in __generate_stealth_options
+    self.__generate_options__(flags)
+../scrapling/engines/_browsers/_base.py:543: in __generate_options__
+    self.__generate_context_options__()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.engines._browsers._stealth.StealthySession object at 0x7ff37d882e50>
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        self._context_options.update(
+            {
+                "proxy": config.proxy,
+                "timezone_id": config.timezone_id,
+                "extra_http_headers": config.extra_headers,
+            }
+        )
+        if config.useragent:
+            self._context_options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+>           self._context_options["user_agent"] = self._get_default_useragent(config.real_chrome)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: BaseSessionMixin._get_default_useragent() takes 1 positional argument but 2 were given
+
+../scrapling/engines/_browsers/_base.py:528: TypeError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-DeficientEncapsulation-04/qwen2.5-coder_14b/generico/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED ai/test_ai_mcp.py::TestSessionSettingsReceipt::test_session_settings_extracts_json_safe_fields
+FAILED ai/test_ai_mcp.py::TestSessionSettingsReceipt::test_remote_session_reports_context_mode[True]
+FAILED fetchers/test_network_browser.py::test_sync_network_disabled_by_default[StealthySession]
+FAILED fetchers/test_network_browser.py::test_async_network_disabled_by_default[AsyncStealthySession]
+FAILED fetchers/test_cloudflare_solver.py::TestLocaleLaunchFlags::test_locale_becomes_launch_flags
+FAILED fetchers/test_cloudflare_solver.py::TestLocaleLaunchFlags::test_no_locale_adds_no_flags
+FAILED fetchers/test_cloudflare_solver.py::TestLocaleLaunchFlags::test_cdp_url_keeps_context_locale
+FAILED fetchers/test_remote_session.py::test_remote_accepts_endpoint_schemes[http-RemoteSession]
+FAILED fetchers/test_remote_session.py::test_remote_accepts_endpoint_schemes[http-AsyncRemoteSession]
+FAILED fetchers/test_remote_session.py::test_remote_accepts_endpoint_schemes[https-RemoteSession]
+FAILED fetchers/test_remote_session.py::test_remote_accepts_endpoint_schemes[https-AsyncRemoteSession]
+FAILED fetchers/test_remote_session.py::test_remote_accepts_endpoint_schemes[ws-RemoteSession]
+FAILED fetchers/test_remote_session.py::test_remote_accepts_endpoint_schemes[ws-AsyncRemoteSession]
+FAILED fetchers/test_remote_session.py::test_local_sessions_keep_real_chrome[False-StealthySession]
+FAILED fetchers/test_remote_session.py::test_remote_accepts_endpoint_schemes[wss-RemoteSession]
+FAILED fetchers/test_remote_session.py::test_local_sessions_keep_real_chrome[False-AsyncStealthySession]
+FAILED fetchers/test_remote_session.py::test_remote_accepts_endpoint_schemes[wss-AsyncRemoteSession]
+FAILED fetchers/test_remote_session.py::test_local_sessions_keep_real_chrome[True-StealthySession]
+FAILED fetchers/test_remote_session.py::test_local_sessions_keep_real_chrome[True-AsyncStealthySession]
+FAILED fetchers/test_remote_session.py::test_remote_requires_endpoint_and_keyword_context_option[RemoteSession]
+FAILED fetchers/test_remote_session.py::test_remote_requires_endpoint_and_keyword_context_option[AsyncRemoteSession]
+FAILED fetchers/test_remote_session.py::test_remote_context_ownership_and_page_cleanup[True-False]
+FAILED fetchers/test_remote_session.py::test_remote_context_ownership_and_page_cleanup[True-True]
+FAILED fetchers/test_remote_session.py::test_failed_context_setup_cleans_up_only_owned_resources[True-False]
+FAILED fetchers/test_session_state.py::test_sync_state_before_start[StealthySession]
+FAILED fetchers/test_remote_session.py::test_failed_context_setup_cleans_up_only_owned_resources[True-True]
+FAILED fetchers/test_session_state.py::test_async_state_before_start[AsyncStealthySession]
+FAILED fetchers/test_remote_session.py::test_owned_remote_fetch_keeps_proxy_rotation[False]
+FAILED fetchers/test_remote_session.py::test_owned_remote_fetch_keeps_proxy_rotation[True]
+FAILED fetchers/test_remote_session.py::test_remote_disconnects_when_owned_context_close_fails[False]
+FAILED fetchers/test_remote_session.py::test_remote_disconnects_when_owned_context_close_fails[True]
+FAILED fetchers/test_network_config.py::test_sessions_configure_one_network_history[False-StealthySession]
+FAILED fetchers/test_network_config.py::test_sessions_configure_one_network_history[False-AsyncStealthySession]
+FAILED fetchers/test_network_config.py::test_sessions_configure_one_network_history[True-StealthySession]
+FAILED fetchers/test_network_config.py::test_sessions_configure_one_network_history[True-AsyncStealthySession]
+FAILED fetchers/sync/test_stealth_session.py::TestLaunchFlags::test_extra_flags_extend_the_stealth_bundle
+======================= 36 failed, 2211 passed in 23.48s =======================

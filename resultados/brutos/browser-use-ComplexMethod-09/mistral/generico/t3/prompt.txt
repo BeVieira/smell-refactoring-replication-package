@@ -1,0 +1,39 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Complex method (line 255)
+- Finding: Method 'name_download' has a cyclomatic complexity of 7, exceeding the max of 6.
+- LOC: 16
+- CC: 7
+- PC: 1
+
+Code:
+```python
+	def name_download(self, params: dict) -> None:
+	    guid = str(params.get('guid') or '')
+	    if not guid or os.environ.get('BU_REMOTE_BROWSER') == '1':
+	        return
+
+	    path = Path(params['filePath']) if params.get('filePath') else self.state.absolute().parent / 'downloads' / guid
+
+	    if path.name != guid:
+	        return
+
+	    with self.lock:
+	        name = self.names.get(guid)
+	        if name is None:
+	            try:
+	                name = next((json.loads(line)['name'] for line in (self.state / 'downloads.jsonl').read_text(encoding='utf-8').splitlines() if json.loads(line).get('guid') == guid), None)
+	            except (ValueError, AttributeError):
+	                pass
+
+	    if name:
+	        path.rename(path.with_name(name))
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

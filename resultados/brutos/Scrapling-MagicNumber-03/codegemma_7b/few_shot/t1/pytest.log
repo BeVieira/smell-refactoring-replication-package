@@ -1,0 +1,180 @@
+[2026-12-18 22:15:50,189] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:15:50,900] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:15:50,952] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:15:51,014] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:15:51,062] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:15:51,127] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:15:51,148] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:15:51,233] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:15:51,289] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+.......................................F................................ [  6%]
+........................................................................ [  9%]
+..................................................F..................... [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_ TestServerToolRegistration.test_one_shot_schemas_keep_original_options_and_defaults _
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestServerToolRegistration object at 0x70f2d5a977a0>
+
+    @pytest.mark.asyncio
+    async def test_one_shot_schemas_keep_original_options_and_defaults(self):
+        async with Client(ScraplingMCPServer()._build_server("127.0.0.1", 8000)) as client:
+            tools = {tool.name: tool for tool in (await client.list_tools()).tools}
+        for name in ("make_request", "browser_fetch_once"):
+            props = tools[name].input_schema["properties"]
+            assert props["url"]["type"] == "string"
+            assert {"urls", "session_id"}.isdisjoint(props)
+            assert tools[name].input_schema["required"] == ["url"]
+            assert props["extraction_type"]["default"] == "markdown"
+            assert set(props["extraction_type"]["enum"]) == {"markdown", "html", "text"}
+            assert tools[name].output_schema == tools["session_make_request"].output_schema
+        request_props = tools["make_request"].input_schema["properties"]
+        assert request_props["method"]["default"] == "GET"
+        assert {"data", "json", "proxy", "impersonate"} <= request_props.keys()
+        assert request_props["timeout"]["default"] == 30
+        assert request_props["follow_redirects"]["default"] == "safe"
+        props = tools["browser_fetch_once"].input_schema["properties"]
+        assert {"cdp_url", "new_context"}.isdisjoint(props)
+>       assert props["timeout"]["default"] == 30000
+E       assert 15.0 == 30000
+
+ai/test_ai_mcp.py:1523: AssertionError
+_ TestOneShotBrowserForwarding.test_each_call_uses_a_closed_stealth_session_with_all_options[defaults] _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestOneShotBrowserForwarding object at 0x739d3209db80>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x739d2f9c8e60>
+options = {}
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "options",
+        [
+            {},
+            {
+                "headless": False,
+                "google_search": False,
+                "real_chrome": True,
+                "wait": 250,
+                "proxy": {"server": "http://host:8080", "username": "user", "password": "pass"},
+                "timezone_id": "Europe/London",
+                "locale": "en-GB",
+                "extra_headers": {"X-Test": "value"},
+                "useragent": "test-agent",
+                "hide_canvas": True,
+                "executable_path": "/tmp/chromium",
+                "timeout": 45000,
+                "disable_resources": True,
+                "wait_selector": "#main",
+                "cookies": [{"name": "theme", "value": "dark", "url": "https://example.com"}],
+                "network_idle": True,
+                "wait_selector_state": "visible",
+                "block_webrtc": True,
+                "allow_webgl": False,
+                "solve_cloudflare": True,
+                "additional_args": {"viewport": {"width": 1024, "height": 768}},
+                "pierce_shadow": True,
+            },
+        ],
+        ids=["defaults", "overrides"],
+    )
+    async def test_each_call_uses_a_closed_stealth_session_with_all_options(self, monkeypatch, options):
+        monkeypatch.delenv("SCRAPLING_EXECUTABLE_PATH", raising=False)
+        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
+        _FakeStealthySession.instances = []
+        server = ScraplingMCPServer()
+        existing = _SessionEntry(Mock(_is_alive=True), "stealthy")
+        server._sessions["existing"] = existing
+        expected = {
+            "headless": True,
+            "google_search": True,
+            "real_chrome": False,
+            "wait": 0,
+            "proxy": None,
+            "timezone_id": None,
+            "locale": None,
+            "extra_headers": None,
+            "useragent": None,
+            "hide_canvas": False,
+            "executable_path": None,
+            "timeout": 30000,
+            "disable_resources": False,
+            "wait_selector": None,
+            "cookies": None,
+            "network_idle": False,
+            "wait_selector_state": "attached",
+            "block_webrtc": False,
+            "allow_webgl": True,
+            "solve_cloudflare": False,
+            "additional_args": None,
+            "pierce_shadow": False,
+            **options,
+            "block_ads": True,
+            "max_pages": 1,
+        }
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            for _ in range(2):
+                result = await client.call_tool("browser_fetch_once", {"url": "https://example.com/1", **options})
+                assert not result.is_error
+                assert server._sessions == {"existing": existing}
+                assert existing.session.mock_calls == []
+        assert len(_FakeStealthySession.instances) == 2
+        for session in _FakeStealthySession.instances:
+>           assert session.kwargs == expected
+E           AssertionError: assert {'additional_...': False, ...} == {'additional_...': False, ...}
+E             
+E             Omitting 23 identical items, use -vv to show
+E             Differing items:
+E             {'timeout': 15.0} != {'timeout': 30000}
+E             Use -v to get more diff
+
+ai/test_ai_mcp.py:805: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:15:58] INFO: Fetched (200) <GET https://example.com/1> (referer: None)
+[2026-12-18 22:15:58] INFO: Fetched (200) <GET https://example.com/1> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/1> (referer: None)
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/1> (referer: None)
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-MagicNumber-03/codegemma_7b/few_shot/t1/junit.xml -
+=========================== short test summary info ============================
+FAILED ai/test_ai_mcp.py::TestServerToolRegistration::test_one_shot_schemas_keep_original_options_and_defaults
+FAILED ai/test_ai_mcp.py::TestOneShotBrowserForwarding::test_each_call_uses_a_closed_stealth_session_with_all_options[defaults]
+======================= 2 failed, 2245 passed in 17.13s ========================

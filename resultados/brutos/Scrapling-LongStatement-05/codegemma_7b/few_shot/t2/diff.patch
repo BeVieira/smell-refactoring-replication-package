@@ -1,0 +1,20 @@
+--- a/scrapling/core/storage.py
++++ b/scrapling/core/storage.py
+@@ -85,13 +85,13 @@
+         super().__init__(url)
+         self.storage_file = storage_file
+         self.lock = RLock()  # Better than Lock for reentrancy
+-        # >SQLite default mode in the earlier version is 1 not 2 (1=thread-safe 2=serialized)
+-        # `check_same_thread=False` to allow it to be used across different threads.
++
++        self._setup_database()
++
+         self.connection = db_connect(self.storage_file, check_same_thread=False)
+-        # WAL (Write-Ahead Logging) allows for better concurrency.
+         self.connection.execute("PRAGMA journal_mode=WAL")
+         self.cursor = self.connection.cursor()
+-        self._setup_database()
++
+         log.debug(f'Storage system loaded with arguments (storage_file="{storage_file}", url="{url}")')
+ 
+     def _setup_database(self) -> None:

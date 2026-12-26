@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-03",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "bc55f8be61c20f39",
+  "tokens_entrada": 640,
+  "tokens_saida": 603,
+  "total_duration": 52920121086,
+  "load_duration": 937841,
+  "prompt_eval_duration": 1276902000,
+  "eval_duration": 51486631000,
+  "tempo_parede_s": 52.924,
+  "estado_proxima": {
+    "codigo": "    from typing import Any, Dict, List\n    from time import monotonic\n    from asyncio import sleep\n    from pydantic import Annotated, Field\n    from some_module import ImageContent, TextContent, Image, dumps, _stop_screencast\n\n    class BrowserObserver:\n        async def browser_observe(\n            self,\n            session_id: Annotated[str, Field(description=\"Browser session ID\")],\n            duration_ms: Annotated[int, Field(ge=100, le=5000, description=\"Observation window in milliseconds.\")] = 1500,\n            max_frames: Annotated[int, Field(ge=2, le=20, description=\"Maximum number of sampled frames.\")] = 12,\n        ) -> List[ImageContent | TextContent]:\n            \"\"\"Inspect browser page motion through a short sequence of timestamped viewport images. The page keeps running during and after capture.\n            Use this tool when you get any challenge that require timed actions like games, appearing/disappearing CAPTCHAs, or interacting with any moving elements.\n            \"\"\"\n            with self._browser_page(session_id) as (_, page):\n                frames: Dict[int, Dict[str, Any]] = {}\n                started = monotonic()\n\n                def capture(frame: Dict[str, Any]) -> None:\n                    elapsed = (monotonic() - started) * 1000\n                    if elapsed < duration_ms:\n                        frames[int(elapsed * max_frames / duration_ms)] = frame\n\n                try:\n                    await page.screencast.start(on_frame=capture, quality=60, size={\"width\": 800, \"height\": 800})\n                    await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))\n                except BaseException as error:\n                    await self._cleanup_screencast(page, error)\n                    raise\n                await _stop_screencast(page)\n                if not frames:\n                    raise RuntimeError(\"No frames were captured. Try browser_screenshot or a longer observation window.\")\n                return self._process_frames(frames)\n\n        async def _cleanup_screencast(self, page, error):\n            try:\n                await _stop_screencast(page)\n            except Exception as cleanup_error:\n                raise error from cleanup_error\n\n        def _process_frames(self, frames: Dict[int, Dict[str, Any]]) -> List[ImageContent | TextContent]:\n            return [\n                content\n                for frame in frames.values()\n                for content in (\n                    TextContent(\n                        type=\"text\",\n                        text=dumps(\n                            {\n                                \"timestamp_ms\": frame[\"timestamp\"],\n                                \"viewport_width\": frame[\"viewportWidth\"],\n                                \"viewport_height\": frame[\"viewportHeight\"],\n                            },\n                            separators=(\",\", \":\"),\n                        ),\n                    ),\n                    Image(data=frame[\"data\"], format=\"jpeg\").to_image_content(),\n                )\n            ]\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

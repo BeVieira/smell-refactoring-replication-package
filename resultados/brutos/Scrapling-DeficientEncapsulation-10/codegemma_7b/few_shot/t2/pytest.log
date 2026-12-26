@@ -1,0 +1,385 @@
+[2026-12-18 22:08:17,045] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:08:17,779] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:08:17,821] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:08:17,889] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:08:17,933] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:08:17,982] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:08:18,019] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:08:18,068] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:08:18,124] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+................F...F.F......FF.FF.F.F.FF.F.FF.F..F...........F......... [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+__________ TestSitemapSpiderFlow.test_urlset_dispatched_through_rules __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7ce815945100>
+
+    @pytest.mark.asyncio
+    async def test_urlset_dispatched_through_rules(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(allow=r"/posts/"), callback=self.parse_post)]
+    
+            async def parse_post(self, response):
+                yield {"post": response.url}
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:95: TypeError
+_______ TestSitemapSpiderFlow.test_no_rules_means_all_urls_fall_through ________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7ce8159450a0>
+
+    @pytest.mark.asyncio
+    async def test_no_rules_means_all_urls_fall_through(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:110: TypeError
+_ TestSitemapSpiderFlow.test_rule_without_callback_goes_to_parse_not_sitemap_parser _
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x72686c972840>
+
+    @pytest.mark.asyncio
+    async def test_rule_without_callback_goes_to_parse_not_sitemap_parser(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+            def rules(self):
+                return [
+                    CrawlRule(LinkExtractor(allow=r"/posts/"), callback=self.parse_post),
+                    CrawlRule(LinkExtractor(allow=r"/about")),
+                ]
+    
+            async def parse_post(self, response):
+                yield {"post": response.url}
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:146: TypeError
+__________ TestSitemapSpiderFlow.test_comments_in_sitemap_are_skipped __________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x72686c971340>
+
+    @pytest.mark.asyncio
+    async def test_comments_in_sitemap_are_skipped(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:163: TypeError
+___ TestSitemapSpiderFlow.test_no_rules_urls_go_to_parse_not_sitemap_parser ____
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7ce815946630>
+
+    @pytest.mark.asyncio
+    async def test_no_rules_urls_go_to_parse_not_sitemap_parser(self):
+        """In a real crawl, the sitemap response's request carries `_parse_sitemap` as its callback,
+        which the page requests must not inherit."""
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:124: TypeError
+________ TestSitemapSpiderFlow.test_sitemapindex_descends_into_children ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x72686c970680>
+
+    @pytest.mark.asyncio
+    async def test_sitemapindex_descends_into_children(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:173: TypeError
+______ TestSitemapSpiderFlow.test_gzipped_sitemap_handled_via_magic_bytes ______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7ce815946600>
+
+    @pytest.mark.asyncio
+    async def test_gzipped_sitemap_handled_via_magic_bytes(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:217: TypeError
+_______ TestSitemapSpiderFlow.test_sitemap_follow_filters_child_sitemaps _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x72686c9712e0>
+
+    @pytest.mark.asyncio
+    async def test_sitemap_follow_filters_child_sitemaps(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+            sitemap_follow = LinkExtractor(allow=r"posts-sitemap")
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:191: TypeError
+______ TestSitemapSpiderFlow.test_invalid_gzip_yields_nothing[truncated] _______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7ce815946900>
+damage = 'truncated'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the sitemap's existing error handling."""
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+        body = gzip.compress(URLSET_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(S()._parse_sitemap(_make_response(body))) == []
+                              ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:234: TypeError
+______ TestSitemapSpiderFlow.test_alternate_links_dispatched_when_enabled ______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x72686c971bb0>
+
+    @pytest.mark.asyncio
+    async def test_alternate_links_dispatched_when_enabled(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+            sitemap_alternate_links = True
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:202: TypeError
+_______ TestSitemapSpiderFlow.test_invalid_gzip_yields_nothing[deflate] ________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7ce815946a80>
+damage = 'deflate'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the sitemap's existing error handling."""
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+        body = gzip.compress(URLSET_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(S()._parse_sitemap(_make_response(body))) == []
+                              ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:234: TypeError
+_ TestSitemapSpiderStartRequests.test_start_requests_raises_when_nothing_configured _
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderStartRequests object at 0x72686c972d20>
+
+    @pytest.mark.asyncio
+    async def test_start_requests_raises_when_nothing_configured(self):
+        class S(SitemapSpider):
+            name = "s"
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:254: TypeError
+_____ TestSitemapSpiderStartRequests.test_start_requests_uses_sitemap_urls _____
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderStartRequests object at 0x7ce815946ff0>
+
+    @pytest.mark.asyncio
+    async def test_start_requests_uses_sitemap_urls(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://a.com/s.xml", "https://b.com/s.xml"]
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:244: TypeError
+___ TestRobotsTxt.test_parse_sitemap_yields_requests_from_robots_directives ____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestRobotsTxt object at 0x72686c9732c0>
+
+    @pytest.mark.asyncio
+    async def test_parse_sitemap_yields_requests_from_robots_directives(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/robots.txt"]
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:266: TypeError
+_ TestSitemapSpiderPickle.test_pickle_request_with_bound_method_callback_via_rules _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderPickle object at 0x7ce815946b10>
+
+    @pytest.mark.asyncio
+    async def test_pickle_request_with_bound_method_callback_via_rules(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(allow=r"/posts/"), callback=self.parse_post)]
+    
+            async def parse_post(self, response):
+                yield {"post": response.url}
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:324: TypeError
+_____ TestRobotsTxt.test_parse_sitemap_robots_with_leading_byte_order_mark _____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestRobotsTxt object at 0x72686c973500>
+
+    @pytest.mark.asyncio
+    async def test_parse_sitemap_robots_with_leading_byte_order_mark(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/robots.txt"]
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:280: TypeError
+_______ TestRobotsTxt.test_parse_sitemap_robots_with_no_directives_warns _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestRobotsTxt object at 0x72686c973380>
+
+    @pytest.mark.asyncio
+    async def test_parse_sitemap_robots_with_no_directives_warns(self):
+        # Spider's logger has propagate=False, so we attach our own handler to it.
+        import logging
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/robots.txt"]
+    
+>       spider = S()
+                 ^^^
+E       TypeError: Can't instantiate abstract class S without an implementation for abstract method 'parse'
+
+spiders/test_sitemap.py:295: TypeError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-DeficientEncapsulation-10/codegemma_7b/few_shot/t2/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_urlset_dispatched_through_rules
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_no_rules_means_all_urls_fall_through
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_rule_without_callback_goes_to_parse_not_sitemap_parser
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_comments_in_sitemap_are_skipped
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_no_rules_urls_go_to_parse_not_sitemap_parser
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_sitemapindex_descends_into_children
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_gzipped_sitemap_handled_via_magic_bytes
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_sitemap_follow_filters_child_sitemaps
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_invalid_gzip_yields_nothing[truncated]
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_alternate_links_dispatched_when_enabled
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_invalid_gzip_yields_nothing[deflate]
+FAILED spiders/test_sitemap.py::TestSitemapSpiderStartRequests::test_start_requests_raises_when_nothing_configured
+FAILED spiders/test_sitemap.py::TestSitemapSpiderStartRequests::test_start_requests_uses_sitemap_urls
+FAILED spiders/test_sitemap.py::TestRobotsTxt::test_parse_sitemap_yields_requests_from_robots_directives
+FAILED spiders/test_sitemap.py::TestSitemapSpiderPickle::test_pickle_request_with_bound_method_callback_via_rules
+FAILED spiders/test_sitemap.py::TestRobotsTxt::test_parse_sitemap_robots_with_leading_byte_order_mark
+FAILED spiders/test_sitemap.py::TestRobotsTxt::test_parse_sitemap_robots_with_no_directives_warns
+======================= 17 failed, 2230 passed in 17.47s =======================

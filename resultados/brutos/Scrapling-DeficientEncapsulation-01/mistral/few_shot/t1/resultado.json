@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-01",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d4b6afe18866ce27",
+  "tokens_entrada": 1754,
+  "tokens_saida": 864,
+  "total_duration": 17057159233,
+  "load_duration": 952966,
+  "prompt_eval_duration": 1180846000,
+  "eval_duration": 15771295000,
+  "tempo_parede_s": 17.063,
+  "estado_proxima": {
+    "codigo": "class SelectorsGeneration:\n    \"\"\"\n    Functions for generating selectors\n    Trying to generate selectors like Firefox or maybe cleaner ones!? Ehm\n    Inspiration: https://searchfox.org/mozilla-central/source/devtools/shared/inspector/css-logic.js#591\n    \"\"\"\n\n    def __init__(self, selector: \"Selector\"):\n        self.selector = selector\n\n    def _general_selection(self, selection: str = \"css\", full_path: bool = False) -> str:\n        \"\"\"Generate a selector for the current element.\n        :return: A string of the generated selector.\n        \"\"\"\n        if self.selector.is_text_node():\n            return \"\"\n\n        selectorPath = []\n        target = self.selector\n        css = selection.lower() == \"css\"\n        while target is not None:\n            if target.parent:\n                if target.attrib.get(\"id\"):\n                    # id is enough\n                    if css:\n                        part = f\"#{target.attrib['id']}\"\n                    elif full_path:\n                        part = f\"*[@id='{target.attrib['id']}']\"\n                    else:\n                        part = f\"[@id='{target.attrib['id']}']\"\n                    selectorPath.append(part)\n                    if not full_path:\n                        return \" > \".join(reversed(selectorPath)) if css else \"//*\" + \"/\".join(reversed(selectorPath))\n                else:\n                    part = f\"{target.tag}\"\n                    counter: Dict[str, int] = {}\n                    position = 1\n                    for child in target.parent.children:\n                        counter.setdefault(child.tag, 0)\n                        counter[child.tag] += 1\n                        if child == self.selector:\n                            position = counter[child.tag]\n\n                    if counter[target.tag] > 1:\n                        part += f\":nth-of-type({position})\" if css else f\"[{position}]\"\n\n                    selectorPath.append(part)\n                target = target.parent\n                if target is None or target.tag == \"html\":\n                    return \" > \".join(reversed(selectorPath)) if css else \"//\" + \"/\".join(reversed(selectorPath))\n            else:\n                break\n\n        return \" > \".join(reversed(selectorPath)) if css else \"//\" + \"/\".join(reversed(selectorPath))\n\n    @property\n    def generate_css_selector(self) -> str:\n        \"\"\"Generate a CSS selector for the current element\n        :return: A string of the generated selector.\n        \"\"\"\n        return self._general_selection()\n\n    @property\n    def generate_full_css_selector(self) -> str:\n        \"\"\"Generate a complete CSS selector for the current element\n        :return: A string of the generated selector.\n        \"\"\"\n        return self._general_selection(full_path=True)\n\n    @property\n    def generate_xpath_selector(self) -> str:\n        \"\"\"Generate an XPath selector for the current element\n        :return: A string of the generated selector.\n        \"\"\"\n        return self._general_selection(\"xpath\")\n\n    @property\n    def generate_full_xpath_selector(self) -> str:\n        \"\"\"Generate a complete XPath selector for the current element\n        :return: A string of the generated selector.\n        \"\"\"\n        return self._general_selection(\"xpath\", full_path=True)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

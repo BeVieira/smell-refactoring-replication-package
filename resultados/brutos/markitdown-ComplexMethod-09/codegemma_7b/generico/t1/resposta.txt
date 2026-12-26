@@ -1,0 +1,32 @@
+```python
+def _convert(self, notebook_content: dict) -> DocumentConverterResult:
+    """Helper function that converts notebook JSON content to Markdown."""
+
+    def extract_title(lines):
+        for line in lines:
+            if line.startswith("# "):
+                return line.removeprefix("# ").strip()
+
+    md_output = []
+    title = None
+
+    for cell in notebook_content.get("cells", []):
+        cell_type = cell.get("cell_type", "")
+        source_lines = cell.get("source", [])
+
+        if cell_type == "markdown":
+            md_output.append("".join(source_lines))
+            title = extract_title(source_lines) or title
+
+        elif cell_type in ["code", "raw"]:
+            md_output.append(f"```{cell_type}\n{''.join(source_lines)}\n```")
+
+    md_text = "\n\n".join(md_output)
+
+    title = notebook_content.get("metadata", {}).get("title", title)
+
+    return DocumentConverterResult(
+        markdown=md_text,
+        title=title,
+    )
+```

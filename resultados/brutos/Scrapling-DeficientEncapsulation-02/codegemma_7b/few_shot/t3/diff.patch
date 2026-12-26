@@ -1,0 +1,115 @@
+--- a/scrapling/core/shell.py
++++ b/scrapling/core/shell.py
+@@ -624,34 +624,8 @@
+     }
+ 
+     @classmethod
+-    def _convert_to_markdown(cls, body: TextHandler) -> str:
+-        """Convert HTML content to Markdown"""
+-        try:
+-            from markdownify import markdownify
+-        except (ImportError, ModuleNotFoundError) as e:
+-            raise ModuleNotFoundError(
+-                'Markdown conversion requires the "markdownify" package. Install it with: pip install "scrapling[rag]"'
+-            ) from e
+-
+-        return markdownify(body)
+-
+-    @classmethod
+-    def _strip_noise_tags(cls, page: Selector) -> Selector:
+-        """Return a copy of the Selector with noise tags removed."""
+-        clean_root = deepcopy(page._root)
+-        # Collect first: dropping a match mid-walk sends the iterator into the detached subtree, where it ends
+-        for element in list(clean_root.iter(*{"script", "style", "noscript", "svg"})):
+-            element.drop_tree()
+-        return Selector(root=clean_root, url=page.url)
+-
+-    @classmethod
+-    def _sanitize_for_ai(cls, page: Selector) -> Selector:
+-        """Strip hidden content that could be used for prompt injection.
+-
+-        Removes CSS-hidden elements, hidden slots, aria-hidden elements, <template> tags,
+-        HTML comments, zero-width Unicode characters, and XML-incompatible
+-        control characters.
+-        """
++    def sanitize_for_ai(cls, page: Selector) -> Selector:
++        """Strip hidden content that could be used for prompt injection."""
+         clean_root = deepcopy(page._root)
+         for element in cast(list, _HIDDEN_XPATH(clean_root)):
+             if _is_hidden_element(element):
+@@ -664,13 +638,13 @@
+         return Selector(root=clean_root, url=page.url, keep_comments=False)
+ 
+     @classmethod
+-    def _extract_content(
++    def extract_content(
+         cls,
+         page: Selector,
+         extraction_type: extraction_types = "markdown",
+         css_selector: Optional[str] = None,
+         main_content_only: bool = False,
+-    ) -> Generator[str, None, None]:
++    ) -> str:
+         """Extract the content of a Selector"""
+         if not page or not isinstance(page, Selector):  # pragma: no cover
+             raise TypeError("Input must be of type `Selector`")
+@@ -679,30 +653,26 @@
+         else:
+             if main_content_only:
+                 page = cast(Selector, page.css("body").first) or page
+-                page = cls._strip_noise_tags(page)
+-                page = cls._sanitize_for_ai(page)
+-
+-            pages = [page] if not css_selector else cast(Selectors, page.css(css_selector))
+-            for page in pages:
+-                match extraction_type:
+-                    case "markdown":
+-                        yield cls._convert_to_markdown(page.html_content)
+-                    case "html":
+-                        yield page.html_content
+-                    case "text":
+-                        txt_content = page.get_all_text(
+-                            strip=True, ignore_tags=("script", "style", "noscript", "svg", "iframe")
+-                        )
+-                        for s in (
+-                            "\n",
+-                            "\r",
+-                            "\t",
+-                            " ",
+-                        ):
+-                            # Remove consecutive white-spaces
+-                            txt_content = TextHandler(re_sub(f"[{s}]+", s, txt_content))
+-                        yield txt_content
+-            yield ""
++                page = cls.sanitize_for_ai(page)
++
++            match extraction_type:
++                case "markdown":
++                    return cls.convert_to_markdown(page.html_content)
++                case "html":
++                    return page.html_content
++                case "text":
++                    txt_content = page.get_all_text(
++                        strip=True, ignore_tags=("script", "style", "noscript", "svg", "iframe")
++                    )
++                    for s in (
++                        "\n",
++                        "\r",
++                        "\t",
++                        " ",
++                    ):
++                        # Remove consecutive white-spaces
++                        txt_content = TextHandler(re_sub(f"[{s}]+", s, txt_content))
++                    return txt_content
+ 
+     @classmethod
+     def write_content_to_file(
+@@ -717,7 +687,7 @@
+             raise ValueError("Unknown file type: filename must end with '.md', '.html', or '.txt'")
+         else:
+             extension = filename.split(".")[-1]
+-            content = cls._extract_content(
++            content = cls.extract_content(
+                 page,
+                 cls._extension_map[extension],
+                 css_selector=css_selector,

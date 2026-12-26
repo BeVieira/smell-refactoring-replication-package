@@ -1,0 +1,50 @@
+--- a/browser_use/ax.py
++++ b/browser_use/ax.py
+@@ -405,7 +405,16 @@
+ 	def _probe(self) -> dict:
+ 		return self._evaluate(PROBE_JS)
+ 
+-	def settle(self, cap_ms: float = 800, quiet_ms: float = 80, since: float = 0) -> dict:
++	MAGIC_NUMBER_800 = 800
++	MAGIC_NUMBER_80 = 80
++	MAGIC_NUMBER_1500 = 1500
++	MAGIC_NUMBER_3000 = 3000
++	MAGIC_NUMBER_20 = 20
++	MAGIC_NUMBER_40 = 40
++	MAGIC_NUMBER_0_02 = 0.02
++
++
++	def settle(self, cap_ms: float = MAGIC_NUMBER_800, quiet_ms: float = MAGIC_NUMBER_80, since: float = 0) -> dict:
+ 		"""Event-based wait, never a fixed sleep: document parsed, no fresh in-flight requests
+ 		(older than 1.5 s are treated as long-poll/analytics), and no DOM mutation for quiet_ms. Bounded by cap_ms."""
+ 		cap, quiet, start = cap_ms, quiet_ms, now()
+@@ -419,7 +428,7 @@
+ 			if not session:
+ 				return 0
+ 			with self._lock:
+-				return sum(now() - t < 1500 for t in self.inflight.get(session, {}).values())
++				return sum(now() - t < MAGIC_NUMBER_1500 for t in self.inflight.get(session, {}).values())
+ 
+ 		def net_busy() -> bool:
+ 			nonlocal pending
+@@ -434,7 +443,7 @@
+ 			try:
+ 				probe = self._probe()
+ 				if probe['ready'] == 'loading':
+-					limit = max(cap, 3000)  # navigations need longer than in-page updates
++					limit = max(cap, MAGIC_NUMBER_3000)  # navigations need longer than in-page updates
+ 				probe['idle'] = min(probe['idle'], now() - (since or start))  # quiet must be observed after this action began
+ 				if probe['ready'] != 'loading' and probe['idle'] >= quiet and not net_busy():
+ 					return {'why': 'quiet', 'pending': pending, 'ms': now() - start, 'probe': probe}
+@@ -444,9 +453,9 @@
+ 					return {'why': 'error', 'pending': pending, 'ms': now() - start}
+ 				probe = None
+ 			# Probe again once the DOM can have been quiet for quiet_ms; wait out in-flight requests here, not in the page.
+-			time.sleep((max(20, quiet - probe['idle']) if probe and probe['ready'] != 'loading' else 40) / 1000)
++			time.sleep((max(MAGIC_NUMBER_20, quiet - probe['idle']) if probe and probe['ready'] != 'loading' else MAGIC_NUMBER_40) / 1000)
+ 			while probe and probe['idle'] >= quiet and net_busy() and now() - start < limit:
+-				time.sleep(0.02)
++				time.sleep(MAGIC_NUMBER_0_02)
+ 		return {'why': 'cap', 'pending': inflight(), 'ms': now() - start}
+ 
+ 	def _flush_dialogs(self) -> str:

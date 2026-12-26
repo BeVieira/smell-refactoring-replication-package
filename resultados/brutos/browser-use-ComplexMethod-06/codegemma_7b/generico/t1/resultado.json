@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f852b81fc71b2792",
+  "tokens_entrada": 694,
+  "tokens_saida": 287,
+  "total_duration": 7224298740,
+  "load_duration": 889166,
+  "prompt_eval_duration": 674009000,
+  "eval_duration": 6225712000,
+  "tempo_parede_s": 7.228,
+  "estado_proxima": {
+    "codigo": "\tasync def _start_locked(self, replace_gone_cloud: bool = False) -> dict[str, str]:\n\t    \"\"\"start() under self._lock. replace_gone_cloud: a kept-alive cloud browser that ended between runs (cloud_timeout,\n\t    a stop from the dashboard) is replaced by a new one, as a dead local Chrome is; mid-run (reattach) it raises.\"\"\"\n\t    await self._stopped()\n\t    if self._env is None or not self.name:\n\t        env = await self._start()\n\t        self._env = env\n\t    elif self._local is not None and self._local.proc is not None and self._local.proc.poll() is not None:\n\t        await self._stop()\n\t        return await self._start_locked()\n\t    else:\n\t        try:\n\t            await asyncio.to_thread(self._reattach)\n\t        except RuntimeError:\n\t            if not (replace_gone_cloud and self.use_cloud):\n\t                raise\n\t            await self._stop()\n\t            return await self._start_locked()\n\t    if self._local is not None and self._downloads_dir:\n\t        await asyncio.to_thread(self._send_downloads, self._downloads_dir)\n\t    return self._env\n",
+    "relatorio": "Smell: Complex method (line 701)\n- Finding: Method '_start_locked' has a cyclomatic complexity of 8, exceeding the max of 6.\n- LOC: 19\n- CC: 8\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

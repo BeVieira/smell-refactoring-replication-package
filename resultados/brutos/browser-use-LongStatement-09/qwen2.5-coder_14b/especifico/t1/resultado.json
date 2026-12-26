@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-09",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "6c00013942fc5d9f",
+  "tokens_entrada": 715,
+  "tokens_saida": 346,
+  "total_duration": 28701997920,
+  "load_duration": 673110,
+  "prompt_eval_duration": 1443905000,
+  "eval_duration": 27123215000,
+  "tempo_parede_s": 28.705,
+  "estado_proxima": {
+    "codigo": "def _install_browser_use_tool() -> None:\n    uv = shutil.which('uv')\n    if not uv:\n        raise RuntimeError('Installing the Browser Use skill requires `uv`. Install uv, then rerun `browser-use skill install`.')\n\n    from browser_use.utils import get_browser_use_version\n\n    version = get_browser_use_version()\n    if version == 'unknown':\n        raise RuntimeError('Cannot tell which browser-use version is running; rerun without --install-cli.')\n\n    tool_dir = _get_tool_dir(uv)\n    if tool_dir is None:\n        raise RuntimeError('Cannot tell where uv keeps its tools (`uv tool dir` failed); rerun without --install-cli.')\n\n    if Path(sys.prefix).resolve() == (Path(tool_dir) / 'browser-use').resolve():\n        print(f'browser-use {version} is already installed as a uv tool (this one); not reinstalling it.')\n        return\n\n    python_version = f'{sys.version_info[0]}.{sys.version_info[1]}'\n    args = ['tool', 'install', '--python', python_version, '--upgrade', '--force', f'browser-use=={version}']\n    result = subprocess.run([uv, *args])\n    if result.returncode != 0:\n        raise RuntimeError(f'Failed to install browser-use with `uv {\" \".join(args)}`.')\n\ndef _get_tool_dir(uv: str) -> str:\n    probe = subprocess.run([uv, 'tool', 'dir'], capture_output=True, text=True)\n    tool_dir = probe.stdout.strip()\n    if probe.returncode != 0 or not tool_dir:\n        return None\n    return tool_dir\n",
+    "relatorio": "Smell: Long statement (line 59)\n- Finding: A line with 121 chars in _install_browser_use_tool exceeds the maximum length of 120 characters.\n- LOC: 19\n- CC: 6\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

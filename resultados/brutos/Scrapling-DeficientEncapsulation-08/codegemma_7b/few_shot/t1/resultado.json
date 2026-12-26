@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-08",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "a208e16f6e4aa3aa",
+  "tokens_entrada": 1615,
+  "tokens_saida": 957,
+  "total_duration": 23849497955,
+  "load_duration": 749008,
+  "prompt_eval_duration": 1228913000,
+  "eval_duration": 21557108000,
+  "tempo_parede_s": 23.855,
+  "estado_proxima": {
+    "codigo": "class XMLFeedSpider(Spider):\n    \"\"\"A Spider that iterates over the nodes of an XML feed (RSS, Atom, product feeds, etc.).\n\n    Override `parse_node()` to process each node matching `itertag`. Gzipped feeds are decompressed automatically.\n\n    Each node is passed as a namespace-stripped `lxml` element, so `node.findtext(\"title\")` and case-sensitive\n    `node.xpath(...)` work on any feed without namespace maps.\n\n    :cvar itertag: Name of the node to iterate over. A plain name (\"item\") matches regardless of namespace;\n        a prefixed name (\"media:content\") matches only the namespace the prefix maps to in `namespaces`.\n    :cvar namespaces: Tuple of `(prefix, uri)` pairs defining the prefixes usable in `itertag`.\n    \"\"\"\n\n    itertag: str = \"item\"\n    namespaces: Tuple[Tuple[str, str], ...] = ()\n\n    async def parse(self, response: \"Response\") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:\n        \"\"\"Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`.\"\"\"\n        content_type = response.headers.get(\"content-type\") if response.headers else None\n        try:\n            body = _decompress(response.body, content_type)\n        except OSError as e:\n            self.logger.warning(f\"Failed to decompress feed: {e}\")\n            return\n\n        try:\n            root = etree.fromstring(body)\n        except etree.XMLSyntaxError as e:\n            self.logger.warning(f\"Failed to parse XML feed from {response.url}: {e}\")\n            return\n\n        for node in self._iter_nodes(root):\n            async for result in self.parse_node(response, node):\n                yield result\n\n    async def parse_node(\n        self, response: \"Response\", node: _Element\n    ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:\n        \"\"\"Override to process one feed node; `node` is a namespace-stripped `lxml` element.\"\"\"\n        return self._process_node(response, node)\n\n    def _process_node(self, response: \"Response\", node: _Element) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:\n        \"\"\"Process one feed node.\"\"\"\n        raise NotImplementedError(f\"{self.__class__.__name__} must implement parse_node() method\")\n        yield  # Make this a generator for type checkers\n\n    def _wanted_tag(self) -> Tuple[Optional[str], str]:\n        \"\"\"Resolve `itertag` into a `(namespace uri or None, localname)` pair.\"\"\"\n        prefix, _, name = self.itertag.rpartition(\":\")\n        if not prefix:\n            return None, name\n        uri = dict(self.namespaces).get(prefix)\n        if not uri:\n            raise ValueError(f\"`itertag` prefix {prefix!r} is not defined in `namespaces`\")\n        return uri, name\n\n    def _iter_nodes(self, root: _Element) -> Iterator[_Element]:\n        uri, name = self._wanted_tag()\n        for el in root.iter():\n            if isinstance(el.tag, str):\n                qname = etree.QName(el.tag)\n                if qname.localname == name and (uri is None or qname.namespace == uri):\n                    yield self._strip_namespaces(el)\n\n    @staticmethod\n    def _strip_namespaces(node: _Element) -> _Element:\n        \"\"\"Return a copy of `node` with namespaces removed from every tag and attribute.\"\"\"\n        node = deepcopy(node)\n        for el in node.iter():\n            if isinstance(el.tag, str):\n                el.tag = etree.QName(el.tag).localname\n            for key in list(el.attrib):\n                if isinstance(key, str) and key.startswith(\"{\"):\n                    el.attrib[etree.QName(key).localname] = el.attrib.pop(key)\n        etree.cleanup_namespaces(node)\n        return node\n",
+    "relatorio": "Smell: Deficient encapsulation (line 52)\n- Finding: Class 'XMLFeedSpider' accesses non-public code elements _decompress from parse\n- LOC: 46\n- WMC: 19\n- NOM: 6\n- NOPM: 2\n- NOF: 0\n- NOPF: 0\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 1\n\nSmell: Deficient encapsulation (line 68)\n- Finding: Class 'XMLFeedSpider' accesses non-public code elements _Element from parse_node\n- LOC: 46\n- WMC: 19\n- NOM: 6\n- NOPM: 2\n- NOF: 0\n- NOPF: 0\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 1"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

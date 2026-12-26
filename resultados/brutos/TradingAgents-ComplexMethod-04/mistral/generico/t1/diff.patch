@@ -1,0 +1,69 @@
+--- a/cli/run.py
++++ b/cli/run.py
+@@ -423,42 +423,39 @@
+         console.print(f"  [dim]Could not open a browser; the page is at:[/dim] {page}")
+ 
+ 
+-def _offer_reports(final_state, graph, ticker, save=None, show=None, html=None):
+-    """Save the report tree and show it; ``save``/``show``/``html`` answer the questions when given.
+-
+-    A saved report includes the HTML page unless ``html`` is False. Someone
+-    answering the save question at the prompt is also asked about the page and
+-    offered to open it; a run whose flags answer the save question asks neither.
+-    """
+-    asked = save is None
+-    if asked:
+-        save = typer.prompt("Save report?", default="Y").strip().upper() in ("Y", "YES", "")
+-    if save:
+-        # Under results_dir, not the working directory: in Docker the working
+-        # directory is inside the container and the report goes with it, while
+-        # results_dir is the mounted volume the rest of the run already writes to.
++from pathlib import Path
++from typing import Optional
++import typer
++from colorama import Fore, Style
++
++def _offer_reports(final_state, graph, ticker, save: Optional[bool] = None, show: Optional[bool] = None, html: Optional[bool] = None):
++    should_ask = save is None or show is None
++    save_flag = save if should_ask else True
++    show_flag = show if should_ask else False
++
++    if save_flag:
+         save_path = graph.default_report_path(ticker)
+-        if asked:   # someone at the prompt may pick another folder
++        if should_ask:
+             save_path = Path(typer.prompt(
+                 "Save path (press Enter for default)", default=str(save_path)
+             ).strip())
+-        if html is None:
+-            html = _yes("Also save it as an HTML page?") if asked else True
++        html_flag = html if should_ask else _yes("Also save as HTML?")
+         saved = False
+         try:
+-            report_file = graph.save_reports(final_state, ticker, save_path, html=html)
++            report_file = graph.save_reports(final_state, ticker, save_path, html=html_flag)
+             saved = True
+-            console.print(f"\n[green]✓ Report saved to:[/green] {save_path.resolve()}")
+-            console.print(f"  [dim]Complete report:[/dim] {report_file.name}")
++            console.print(f"{Fore.GREEN}✓ Report saved to: {Style.BRIGHT}[/green]{save_path.resolve()}")
++            console.print(f"  {Fore.DIM}Complete report:[/dim] {report_file.name}")
+         except Exception as e:
+-            console.print(f"[red]Error saving report: {e}[/red]")
+-        if saved and html:
++            console.print(f"{Fore.RED}Error saving report: {e}[/red]")
++        if saved and html_flag:
+             page = (save_path / "complete_report.html").resolve()
+-            console.print(f"  [dim]HTML report:[/dim] {page.name}")
+-            if asked:
++            console.print(f"  {Fore.DIM}HTML report:[/dim] {page.name}")
++            if should_ask:
+                 _open_page(page)
+ 
+-    if show is None:
+-        show = typer.prompt("\nDisplay full report on screen?", default="Y").strip().upper() in ("Y", "YES", "")
+-    if show:
++    if show_flag:
+         display_complete_report(final_state)
++
++def _yes(question: str) -> bool:
++    return typer.prompt(question, default="Y").strip().upper() in ("Y", "YES", "")

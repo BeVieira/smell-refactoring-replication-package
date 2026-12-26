@@ -1,0 +1,59 @@
+--- a/packages/markitdown/src/markitdown/converters/_doc_intel_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_doc_intel_converter.py
+@@ -271,42 +271,22 @@
+     return f"{pad}{_yaml_scalar(value)}"
+ 
+ 
+-def _fields_to_front_matter(documents: Any, model_id: Optional[str] = None) -> str:
+-    """
+-    Build a YAML front matter block from ``AnalyzeResult.documents[*].fields``.
+-
+-    Returns an empty string when there are no documents or no non-empty fields.
+-    A single document uses a ``fields`` mapping. Multiple documents use an
+-    ordered ``documents`` list, each with its own ``fields`` mapping, so values
+-    from different documents cannot overwrite or be combined with one another.
+-
+-    A single document has the following shape:
+-
+-        ---
+-        modelId: prebuilt-invoice
+-        fields:
+-          VendorName: Contoso Ltd.
+-          InvoiceTotal: 1250.0
+-        ---
+-    """
+-    if not documents:
++def _get_document_fields(doc: Any) -> dict:
++    fields = getattr(doc, "fields", {})
++    result = {}
++    for name, field in fields.items():
++        value = _field_value(field)
++        if value is None or value == "" or value == [] or value == {}:
++            continue
++        result[name] = value
++    return result
++
++def _fields_to_front_matter(documents: List[Any], model_id: Optional[str] = None) -> str:
++    document_fields = [_get_document_fields(doc) for doc in documents]
++    if not document_fields:
+         return ""
+ 
+-    document_fields: List[dict] = []
+-    for doc in documents:
+-        extracted: dict = {}
+-        fields = getattr(doc, "fields", None) or {}
+-        for name, field in fields.items():
+-            value = _field_value(field)
+-            if value is None or value == "" or value == [] or value == {}:
+-                continue
+-            extracted[name] = value
+-        document_fields.append(extracted)
+-
+-    if not any(document_fields):
+-        return ""
+-
+-    payload: dict = {}
++    payload = {}
+     if model_id:
+         payload["modelId"] = model_id
+     if len(document_fields) == 1:

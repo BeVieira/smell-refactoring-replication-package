@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-03",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "dbca920a9666cd85",
+  "tokens_entrada": 812,
+  "tokens_saida": 863,
+  "total_duration": 15567783010,
+  "load_duration": 750384,
+  "prompt_eval_duration": 648430000,
+  "eval_duration": 14839746000,
+  "tempo_parede_s": 15.573,
+  "estado_proxima": {
+    "codigo": "from collections.abc import MutableMapping\nimport os\nfrom typing import Dict, Any\nimport console\n\nclass ConfigurableDict(MutableMapping):\n    def __init__(self, config: Dict[str, Any]):\n        self._config = config.copy()\n\n    def __getitem__(self, key: str) -> Any:\n        return self._config[key]\n\n    def __setitem__(self, key: str, value: Any):\n        self._config[key] = value\n\n    def __delitem__(self, key: str):\n        del self._config[key]\n\n    def __len__(self) -> int:\n        return len(self._config)\n\n    def items(self) -> Dict[str, Any]:\n        return self._config.items()\n\nDEFAULT_CONFIG = ConfigurableDict({\n    \"max_debate_rounds\": None,\n    \"max_risk_discuss_rounds\": None,\n    \"quick_think_llm\": None,\n    \"deep_think_llm\": None,\n    \"backend_url\": None,\n    \"llm_provider\": None,\n    \"google_thinking_level\": None,\n    \"openai_reasoning_effort\": None,\n    \"anthropic_effort\": None,\n    \"output_language\": \"English\",\n    \"checkpoint_enabled\": False,\n})\n\ndef _env_var_precedence(selections: Dict[str, Any], key: str) -> Any:\n    env_var = f\"TRADINGAGENTS_{key.upper()}_ENABLED\"\n    if os.environ.get(env_var):\n        return os.environ.get(env_var)\n    return selections.get(key)\n\ndef _build_run_config(selections: Dict[str, Any], checkpoint: bool | None) -> Dict[str, Any]:\n    config = DEFAULT_CONFIG.copy()\n\n    rounds = [\n        (\"max_debate_rounds\", \"TRADINGAGENTS_MAX_DEBATE_ROUNDS\"),\n        (\"max_risk_discuss_rounds\", \"TRADINGAGENTS_MAX_RISK_ROUNDS\"),\n    ]\n\n    depth_was_asked = not depth_from_env()\n\n    for key, env_var in rounds:\n        config[key] = _env_var_precedence(selections, key) if not depth_was_asked else selections[\"research_depth\"]\n\n    config[\"quick_think_llm\"] = selections[\"quick_think_llm\"]\n    config[\"deep_think_llm\"] = selections[\"deep_think_llm\"]\n    config[\"backend_url\"] = selections[\"backend_url\"]\n    config[\"llm_provider\"] = selections[\"llm_provider\"].lower()\n\n    for key in (\"google_thinking_level\", \"openai_reasoning_effort\", \"anthropic_effort\"):\n        config[key] = selections.get(key) if selections.get(key) is not None else config[key]\n\n    config[\"output_language\"] = selections.get(\"output_language\", \"English\")\n\n    if checkpoint is not None:\n        config[\"checkpoint_enabled\"] = checkpoint\n\n    return config\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

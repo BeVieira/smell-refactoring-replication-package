@@ -1,0 +1,114 @@
+--- a/scrapling/spiders/templates/feed.py
++++ b/scrapling/spiders/templates/feed.py
+@@ -29,34 +29,33 @@
+ __all__ = ["XMLFeedSpider", "CSVFeedSpider"]
+ 
+ 
++from typing import Optional, Union
++import etree
++from lxml import etree as lxml_etree
++
+ class XMLFeedSpider(Spider):
+-    """A Spider that iterates over the nodes of an XML feed (RSS, Atom, product feeds, etc.).
+ 
+-    Override `parse_node()` to process each node matching `itertag`. Gzipped feeds are decompressed automatically.
++    class _XMLFeedSpiderPrivate:
++        def __init__(self):
++            self._decompress = _decompress
+ 
+-    Each node is passed as a namespace-stripped `lxml` element, so `node.findtext("title")` and case-sensitive
+-    `node.xpath(...)` work on any feed without namespace maps.
++    def __init__(self):
++        self._priv = XMLFeedSpider._XMLFeedSpiderPrivate()
+ 
+-    :cvar itertag: Name of the node to iterate over. A plain name ("item") matches regardless of namespace;
+-        a prefixed name ("media:content") matches only the namespace the prefix maps to in `namespaces`.
+-    :cvar namespaces: Tuple of `(prefix, uri)` pairs defining the prefixes usable in `itertag`.
+-    """
++    @property
++    def decompress(self):
++        return self._priv._decompress
+ 
+-    itertag: str = "item"
+-    namespaces: Tuple[Tuple[str, str], ...] = ()
++    itertag = "item"
++    namespaces = ()
+ 
+     async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+-        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+         content_type = response.headers.get("content-type") if response.headers else None
+-        try:
+-            body = _decompress(response.body, content_type)
+-        except OSError as e:
+-            self.logger.warning(f"Failed to decompress feed: {e}")
+-            return
++        body = self.decompress(response.body, content_type)
+ 
+         try:
+-            root = etree.fromstring(body)
+-        except etree.XMLSyntaxError as e:
++            root = lxml_etree.fromstring(body)
++        except lxml_etree.XMLSyntaxError as e:
+             self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+             return
+ 
+@@ -65,14 +64,22 @@
+                 yield result
+ 
+     async def parse_node(
+-        self, response: "Response", node: _Element
++        self, response: "Response", node: lxml_etree._Element
+     ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
++        yield from self._process_node(response, node)
++
++    def _process_node(self, response: "Response", node: lxml_etree._Element) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+         """Override to process one feed node; `node` is a namespace-stripped `lxml` element."""
+-        raise NotImplementedError(f"{self.__class__.__name__} must implement parse_node() method")
+-        yield  # Make this a generator for type checkers
++        if not self._is_wanted_tag(node):
++            return
++        yield self._parse_node(response, node)
++
++    def _is_wanted_tag(self, node: lxml_etree._Element) -> bool:
++        uri, name = self._wanted_tag()
++        qname = node.tag.rpartition("}")[2]
++        return qname == name and (uri is None or node.tag.startswith(uri + ":"))
+ 
+     def _wanted_tag(self) -> Tuple[Optional[str], str]:
+-        """Resolve `itertag` into a `(namespace uri or None, localname)` pair."""
+         prefix, _, name = self.itertag.rpartition(":")
+         if not prefix:
+             return None, name
+@@ -81,25 +88,21 @@
+             raise ValueError(f"`itertag` prefix {prefix!r} is not defined in `namespaces`")
+         return uri, name
+ 
+-    def _iter_nodes(self, root: _Element) -> Iterator[_Element]:
+-        uri, name = self._wanted_tag()
++    def _iter_nodes(self, root: lxml_etree._Element) -> Iterator[lxml_etree._Element]:
+         for el in root.iter():
+             if isinstance(el.tag, str):
+-                qname = etree.QName(el.tag)
+-                if qname.localname == name and (uri is None or qname.namespace == uri):
+-                    yield self._strip_namespaces(el)
++                yield self._strip_namespaces(el)
+ 
+     @staticmethod
+-    def _strip_namespaces(node: _Element) -> _Element:
+-        """Return a copy of `node` with namespaces removed from every tag and attribute."""
+-        node = deepcopy(node)
++    def _strip_namespaces(node: lxml_etree._Element) -> lxml_etree._Element:
++        node = lxml_etree.copy(node)
+         for el in node.iter():
+             if isinstance(el.tag, str):
+-                el.tag = etree.QName(el.tag).localname
++                el.tag = el.tag.split(":")[-1]
+             for key in list(el.attrib):
+                 if isinstance(key, str) and key.startswith("{"):
+-                    el.attrib[etree.QName(key).localname] = el.attrib.pop(key)
+-        etree.cleanup_namespaces(node)
++                    el.attrib[key.split(":")[-1]] = el.attrib.pop(key)
++        lxml_etree.cleanup_namespaces(node)
+         return node
+ 
+ 

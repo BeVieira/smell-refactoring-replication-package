@@ -1,0 +1,196 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Deficient encapsulation (line 125)
+- Finding: Class 'SessionManager' accesses non-public code elements _session_kwargs from _fetch_with_session
+- LOC: 100
+- WMC: 39
+- NOM: 15
+- NOPM: 9
+- NOF: 2
+- NOPF: 0
+- LCOM: 0.4
+- Fan-In: 14
+- Fan-Out: 0
+- DIT: 0
+
+Smell: Deficient encapsulation (line 130)
+- Finding: Class 'SessionManager' accesses non-public code elements _make_request from _fetch_with_session
+- LOC: 100
+- WMC: 39
+- NOM: 15
+- NOPM: 9
+- NOF: 2
+- NOPF: 0
+- LCOM: 0.4
+- Fan-In: 14
+- Fan-Out: 0
+- DIT: 0
+
+Smell: Deficient encapsulation (line 124)
+- Finding: Class 'SessionManager' accesses non-public code elements _ASyncSessionLogic from _fetch_with_session
+- LOC: 100
+- WMC: 39
+- NOM: 15
+- NOPM: 9
+- NOF: 2
+- NOPF: 0
+- LCOM: 0.4
+- Fan-In: 14
+- Fan-Out: 0
+- DIT: 0
+
+Code:
+```python
+class SessionManager:
+    """Manages pre-configured session instances."""
+
+    def __init__(self) -> None:
+        self._sessions: dict[str, Session] = {}
+        self._default_session_id: str | None = None
+        self._started: bool = False
+        self._lazy_sessions: Set[str] = set()
+        self._lazy_lock = Lock()
+
+    def add(self, session_id: str, session: Session, *, default: bool = False, lazy: bool = False) -> "SessionManager":
+        """Register a session instance.
+
+        :param session_id: Name to reference this session in requests
+        :param session: Your pre-configured session instance
+        :param default: If True, this becomes the default session
+        :param lazy: If True, the session will be started only when a request uses its ID.
+        """
+        if session_id in self._sessions:
+            raise ValueError(f"Session '{session_id}' already registered")
+
+        self._sessions[session_id] = session
+
+        if default or self._default_session_id is None:
+            self._default_session_id = session_id
+
+        if lazy:
+            self._lazy_sessions.add(session_id)
+
+        return self
+
+    def remove(self, session_id: str) -> None:
+        """Removes a session.
+
+        :param session_id: ID of session to remove
+        """
+        _ = self.pop(session_id)
+
+    def pop(self, session_id: str) -> Session:
+        """Remove and returns a session.
+
+        :param session_id: ID of session to remove
+        """
+        if session_id not in self._sessions:
+            raise KeyError(f"Session '{session_id}' not found")
+
+        session = self._sessions.pop(session_id)
+        if session_id in self._lazy_sessions:
+            self._lazy_sessions.remove(session_id)
+
+        if session and self._default_session_id == session_id:
+            self._default_session_id = next(iter(self._sessions), None)
+
+        return session
+
+    @property
+    def default_session_id(self) -> str:
+        if self._default_session_id is None:
+            raise RuntimeError("No sessions registered")
+        return self._default_session_id
+
+    @property
+    def session_ids(self) -> list[str]:
+        return list(self._sessions.keys())
+
+    def get(self, session_id: str) -> Session:
+        if session_id not in self._sessions:
+            available = ", ".join(self._sessions.keys())
+            raise KeyError(f"Session '{session_id}' not found. Available: {available}")
+        return self._sessions[session_id]
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+
+        for sid, session in self._sessions.items():
+            if sid not in self._lazy_sessions and not session.is_alive:
+                await session.start()
+
+        self._started = True
+
+    async def close(self) -> None:
+        """Close all registered sessions."""
+        for sid, session in self._sessions.items():
+            if sid in self._lazy_sessions and not session.is_alive:
+                continue
+            await session.close()
+
+        self._started = False
+
+    async def fetch(self, request: Request) -> Response:
+        sid = request.sid if request.sid else self.default_session_id
+        session = self.get(sid)
+
+        if session:
+            if sid in self._lazy_sessions and not session.is_alive:
+                async with self._lazy_lock:
+                    if not session.is_alive:
+                        await session.start()
+
+            response = await self._fetch_with_session(session, request)
+            response.request = request
+            # Merge request meta into response meta (response meta takes priority)
+            response.meta = {**request.meta, **response.meta}
+            return response
+        raise RuntimeError("No session found with the request session id")
+
+    async def _fetch_with_session(self, session: Session, request: Request) -> Response:
+        if isinstance(session, FetcherSession):
+            client = session.client
+
+            if isinstance(client, _ASyncSessionLogic):
+                kwargs = request._session_kwargs.copy()
+                method = cast(SUPPORTED_HTTP_METHODS, kwargs.pop("method", "GET"))
+                if "stealthy_headers" in kwargs:
+                    # Same mapping as the public session methods (`get`, `post`, ...), so it doesn't reach curl_cffi
+                    kwargs["stealth"] = kwargs.pop("stealthy_headers")
+                response = await client._make_request(
+                    method=method,
+                    url=request.url,
+                    **kwargs,
+                )
+            else:
+                # Sync session or other types - shouldn't happen in async context
+                raise TypeError(f"Session type {type(client)} not supported for async fetch")
+        else:
+            response = await session.fetch(url=request.url, **request._session_kwargs)
+        return response
+
+    async def __aenter__(self) -> "SessionManager":
+        await self.start()
+        return self
+
+    async def __aexit__(self, *exc) -> None:
+        await self.close()
+
+    def __contains__(self, session_id: str) -> bool:
+        """Check if a session ID is registered."""
+        return session_id in self._sessions
+
+    def __len__(self) -> int:
+        """Number of registered sessions."""
+        return len(self._sessions)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

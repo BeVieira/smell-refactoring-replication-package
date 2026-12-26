@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-09",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b905b2631a5db364",
+  "tokens_entrada": 666,
+  "tokens_saida": 895,
+  "total_duration": 16270639110,
+  "load_duration": 739170,
+  "prompt_eval_duration": 552581000,
+  "eval_duration": 15548224000,
+  "tempo_parede_s": 16.274,
+  "estado_proxima": {
+    "codigo": "from typing import Optional, List, Dict, Any, Union, AsyncGenerator\nimport io\nimport gzip\nimport csv\nfrom urllib.error import URLError, ContentDecodingError\nfrom scrapy.exceptions import NotImplemented\nfrom scrapy.utils.response import get_content_charset\nfrom scrapy.utils.python import to_bytes\nfrom scrapy.utils.log import configure_logging\n\nconfigure_logging()\n\nclass CSVFeedSpider:\n    delimiter = \",\"\n    quotechar = '\"'\n    headers: Optional[List[str]] = None\n\n    async def parse(self, response: \"Response\", **kwargs) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:\n        content_type = response.headers.get(\"content-type\") if response.headers else None\n        try:\n            if content_type and content_type.startswith(\"gzip\"):\n                body = gzip.decompress(to_bytes(response.body))\n            else:\n                body = response.body\n        except (OSError, URLError, ContentDecodingError) as e:\n            self.logger.warning(f\"Failed to decompress feed: {e}\")\n            return\n\n        text = body.decode(get_content_charset(response), errors=\"replace\").removeprefix(\"\\N{BYTE ORDER MARK}\").replace(b\"\\n\", b\"\\r\\n\")\n        reader = csv.DictReader(io.BytesIO(text), delimiter=self.delimiter, quotechar=self.quotechar)\n        if self.headers is None:\n            self.headers = next(reader)\n        for row in reader:\n            async for result in self.parse_row(response, dict(row)):\n                yield result\n\n    async def parse_row(self, response: \"Response\", row: Dict[str, Any]) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:\n        yield from (self._parse_row(row) for _ in range(response.follow_allows))\n\n    async def _parse_row(self, row: Dict[str, Any]) -> Union[Dict[str, Any], Request]:\n        if not self._can_yield_request():\n            return row\n\n        for request in self._get_requests_from_row(row):\n            yield request\n        return row\n\n    def _can_yield_request(self) -> bool:\n        return hasattr(self, \"_rules\") and self._rules\n\n    def _get_requests_from_row(self, row: Dict[str, Any]) -> Iterable[Request]:\n        for rule in self._rules:\n            yield rule.follow(response=None, **row)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

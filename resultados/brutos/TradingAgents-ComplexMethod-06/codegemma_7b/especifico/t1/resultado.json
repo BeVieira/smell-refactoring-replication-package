@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "2b03d52a9389ae94",
+  "tokens_entrada": 1117,
+  "tokens_saida": 440,
+  "total_duration": 11649241673,
+  "load_duration": 657159,
+  "prompt_eval_duration": 885545000,
+  "eval_duration": 10478001000,
+  "tempo_parede_s": 11.656,
+  "estado_proxima": {
+    "codigo": "def run_backtest(\n    tickers: list[str],\n    dates: list[str],\n    config: dict,\n    asset_type: str = \"stock\",\n    portfolio=None,\n    selected_analysts=(\"market\", \"social\", \"news\", \"fundamentals\"),\n    run_id: str | None = None,\n    progress: Callable[[int, int, str, str], None] | None = None,\n) -> BacktestResult:\n    \"\"\"Analyze every ticker on every date, into a memory log of this run's own.\"\"\"\n    # Extract helper functions for complexity reduction\n    def run_cell(ticker, date):\n        try:\n            graph.propagate(ticker, date, asset_type, portfolio=portfolio)\n            result.cells_run += 1\n        except Exception as exc:\n            logger.warning(\"Backtest cell %s %s failed: %s\", ticker, date, exc)\n            result.failures.append((ticker, date, str(exc)))\n\n    def settle_ticker(ticker):\n        try:\n            settlement = graph.settle_pending(ticker)\n            result.settlement_failures.extend(\n                (failed_ticker, f\"{date}: {reason}\")\n                for failed_ticker, date, reason in settlement.failed\n            )\n        except Exception as exc:\n            logger.warning(\"Settling %s failed: %s\", ticker, exc)\n            result.settlement_failures.append((ticker, str(exc)))\n\n    # Initialize variables and objects\n    runs = Path(config[\"results_dir\"]) / \"backtest\"\n    # ... (remaining code remains unchanged)\n\n    # Run cells and settle tickers\n    for ticker, date in todo:\n        if progress:\n            progress(index, len(todo), ticker, date)\n        run_cell(ticker, date)\n\n    for ticker in tickers:\n        settle_ticker(ticker)\n\n    return result\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

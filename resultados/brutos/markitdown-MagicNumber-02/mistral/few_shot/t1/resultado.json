@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-02",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "Complex method:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "8ef46752184e463d",
+  "tokens_entrada": 1144,
+  "tokens_saida": 478,
+  "total_duration": 9976137572,
+  "load_duration": 783108,
+  "prompt_eval_duration": 820967000,
+  "eval_duration": 9042016000,
+  "tempo_parede_s": 9.984,
+  "estado_proxima": {
+    "codigo": "UNC_OR_DEVICE_PATH_PREFIXES = (b\"//\",)\nMAX_PATH_LENGTH = 260\n\ndef file_uri_to_path(file_uri: str) -> Tuple[str | None, str]:\n    parsed = urlparse(file_uri)\n    if parsed.scheme != \"file\":\n        raise ValueError(f\"Not a file URL: {file_uri}\")\n\n    decoded_path = unquote_to_bytes(parsed.path).replace(b\"\\\\\", b\"/\")\n    if any(decoded_path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES):\n        raise ValueError(\n            f\"Unsupported file URI: {file_uri}. \"\n            \"UNC and Windows device paths are not supported.\"\n        )\n\n    if len(decoded_path) > MAX_PATH_LENGTH:\n        raise ValueError(\n            f\"Unsupported file URI: {file_uri}. \"\n            \"The maximum path length is {MAX_PATH_LENGTH} bytes.\"\n        )\n\n    netloc = parsed.netloc if parsed.netloc else None\n    path = url2pathname(parsed.path)\n    if os.name == \"nt\" and path[:1] in \"/\\\\\" and path[2:3] == \":\":\n        path = path[1:]\n    path = os.path.abspath(path)\n\n    if _is_unc_or_device_path(path):\n        raise ValueError(\n            f\"Unsupported file URI: {file_uri}. \"\n            \"UNC and Windows device paths are not supported.\"\n        )\n    return netloc, path\n",
+    "relatorio": "Smell: Magic number (line 38)\n- Finding: Magic number 2 used in file_uri_to_path.\n- LOC: 26\n- CC: 7\n- PC: 1\n\nSmell: Magic number (line 38)\n- Finding: Magic number 3 used in file_uri_to_path.\n- LOC: 26\n- CC: 7\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

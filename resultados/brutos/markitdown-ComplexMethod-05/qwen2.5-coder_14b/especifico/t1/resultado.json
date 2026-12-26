@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-05",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "daf08a32185e401e",
+  "tokens_entrada": 851,
+  "tokens_saida": 689,
+  "total_duration": 47643392790,
+  "load_duration": 942480,
+  "prompt_eval_duration": 1440990000,
+  "eval_duration": 46003764000,
+  "tempo_parede_s": 47.647,
+  "estado_proxima": {
+    "codigo": "def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:\n    \"\"\"\n    Fix ZIP files where local file header filenames differ in casing\n    from the central directory filenames.\n\n    Some document generators (e.g. certain Microsoft Word versions,\n    legal document systems) produce .docx/.pptx files where the central\n    directory records one casing (e.g. 'customXml/item2.xml') but\n    the local file headers record another (e.g. 'customXML/item2.xml').\n    Python's zipfile module raises BadZipFile when reading such files.\n\n    This function patches local file header filenames to match the\n    central directory, which is the authoritative source used by\n    zipfile.ZipFile.\n    \"\"\"\n    input_docx.seek(0)\n    raw = bytearray(input_docx.read())\n\n    # Read the central directory to get authoritative filenames\n    try:\n        with zipfile.ZipFile(BytesIO(raw), \"r\") as zf:\n            cd_entries = {\n                zi.header_offset: (zi.orig_filename, zi.flag_bits)\n                for zi in zf.infolist()\n            }\n    except zipfile.BadZipFile:\n        # Can't even read central directory — return as-is, let it fail later\n        input_docx.seek(0)\n        return input_docx\n\n    patched = False\n    for offset, (cd_name, flag_bits) in cd_entries.items():\n        if not _is_valid_local_file_header(raw, offset):\n            continue\n\n        local_name = _get_local_filename(raw, offset)\n        central_name = _get_central_filename(cd_name, flag_bits)\n\n        if _should_patch_filenames(local_name, central_name):\n            _patch_filename(raw, offset, central_name)\n            patched = True\n\n    if patched:\n        return BytesIO(bytes(raw))\n    input_docx.seek(0)\n    return input_docx\n\ndef _is_valid_local_file_header(raw: bytearray, offset: int) -> bool:\n    return (\n        offset + 30 <= len(raw)\n        and raw[offset : offset + 4] == b\"PK\\x03\\x04\"\n        and offset + 30 + struct.unpack_from(\"<H\", raw, offset + 26)[0] <= len(raw)\n    )\n\ndef _get_local_filename(raw: bytearray, offset: int) -> bytes:\n    local_fname_len = struct.unpack_from(\"<H\", raw, offset + 26)[0]\n    return bytes(raw[offset + 30 : offset + 30 + local_fname_len])\n\ndef _get_central_filename(cd_name: str, flag_bits: int) -> bytes:\n    return cd_name.encode(\"utf-8\" if flag_bits & 0x800 else \"cp437\")\n\ndef _should_patch_filenames(local_name: bytes, central_name: bytes) -> bool:\n    return (\n        local_name != central_name\n        and len(local_name) == len(central_name)\n        and local_name.lower() == central_name.lower()\n    )\n\ndef _patch_filename(raw: bytearray, offset: int, central_name: bytes) -> None:\n    local_fname_len = struct.unpack_from(\"<H\", raw, offset + 26)[0]\n    raw[offset + 30 : offset + 30 + local_fname_len] = central_name\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,43 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 190)
+- Finding: A line with 170 chars in _image_to_html exceeds the maximum length of 120 characters.
+- LOC: 9
+- CC: 0
+- PC: 2
+
+Code:
+```python
+    class StreamInfo:
+        def __init__(self, *, image_format: str, image_name: str):
+            self.image_format = image_format
+            self.image_name = image_name
+
+        def __repr__(self):
+            return f"StreamInfo(image_format={self.image_format}, image_name={self.image_name})"
+
+    def _image_to_html(
+        image_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,
+    ) -> Optional[str]:
+        image_format, image_name = stream_info.image_format, stream_info.image_name
+
+        def escape_html(text: str) -> str:
+            return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+        html_template = f"""
+        <img src="data:{image_format};base64,{base64.b64encode(image_stream.read()).decode()}"
+        alt="{escape_html(image_name)}" />
+        """
+
+        return None if not html_template else html_template
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

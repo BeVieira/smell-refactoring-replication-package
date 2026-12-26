@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-09",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "2a037530bec89cf7",
+  "tokens_entrada": 748,
+  "tokens_saida": 377,
+  "total_duration": 9972105688,
+  "load_duration": 843608,
+  "prompt_eval_duration": 643132000,
+  "eval_duration": 9020097000,
+  "tempo_parede_s": 9.977,
+  "estado_proxima": {
+    "codigo": "def build_llm_kwargs(config: dict) -> dict[str, Any]:\n    \"\"\"Keyword arguments for `create_llm_client` from a TradingAgents config.\"\"\"\n\n    kwargs = {}\n\n    def set_kwargs(provider, key):\n        value = config.get(key)\n        if value:\n            kwargs[key] = value\n\n    set_kwargs(\"google\", \"thinking_level\")\n    set_kwargs(\"openai\", \"reasoning_effort\")\n    set_kwargs(\"anthropic\", \"effort\")\n\n    # Sampling temperature is cross-provider: forward it whenever set.\n    temperature = config.get(\"temperature\")\n    if temperature is not None and temperature != \"\":\n        kwargs[\"temperature\"] = float(temperature)\n\n    # SDK retry budget is cross-provider. Forward it only when explicitly set\n    # so each provider keeps its own default (usually 2) otherwise (#1091).\n    max_retries = config.get(\"llm_max_retries\")\n    if max_retries is not None and max_retries != \"\":\n        kwargs[\"max_retries\"] = _coerce_max_retries(max_retries)\n\n    # Output-token cap is cross-provider, but Gemini names it\n    # `max_output_tokens`; forward under the right key when set (#1204).\n    max_tokens = config.get(\"max_tokens\")\n    if max_tokens is not None and max_tokens != \"\":\n        key = \"max_output_tokens\" if provider == \"google\" else \"max_tokens\"\n        kwargs[key] = _coerce_max_tokens(max_tokens)\n\n    return kwargs\n",
+    "relatorio": "Smell: Complex method (line 94)\n- Finding: Method 'build_llm_kwargs' has a cyclomatic complexity of 8, exceeding the max of 6.\n- LOC: 20\n- CC: 8\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

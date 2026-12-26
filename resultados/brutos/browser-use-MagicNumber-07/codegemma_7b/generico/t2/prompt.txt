@@ -1,0 +1,46 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 357)
+- Finding: Magic number 401 used in _read_api_key_stdin.
+- LOC: 18
+- CC: 9
+- PC: 0
+
+Code:
+```python
+def _read_api_key_stdin() -> str:
+    """
+    Reads the API key from stdin and validates it.
+
+    Raises:
+        auth.AuthError: If the key is invalid or cannot be used.
+    """
+
+    key = auth._read_manual_api_key()
+
+    if not key.startswith('bu_'):
+        raise auth.AuthError(f'Invalid API key. Keys must start with "bu_".')
+
+    if not key.isascii() or any(c.isspace() or not c.isprintable() for c in key):
+        raise auth.AuthError('Invalid API key. Keys cannot contain spaces, line breaks, control characters, or non-ASCII characters.')
+
+    try:
+        urlopen_keyed(urllib.request.Request(f'{auth.auth_base()}/api/v4/browsers?pageSize=1', headers={'X-Browser-Use-API-Key': key}), 15).close()
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            raise auth.AuthError('Invalid API key.') from None
+    except OSError as e:
+        reason = getattr(e, 'reason', e)
+        if isinstance(reason, ssl.SSLError):
+            raise auth.AuthError('Could not connect to the API server. Please check your internet connection.') from None
+
+    return key
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

@@ -1,0 +1,84 @@
+--- a/packages/markitdown-ocr/src/markitdown_ocr/_ocr_service.py
++++ b/packages/markitdown-ocr/src/markitdown_ocr/_ocr_service.py
+@@ -47,40 +47,24 @@
+         )
+ 
+     def extract_text(
+-        self,
+-        image_stream: BinaryIO,
+-        prompt: str | None = None,
+-        stream_info: StreamInfo | None = None,
+-        **kwargs: Any,
+-    ) -> OCRResult:
+-        """Extract text using LLM vision."""
+-        if self.client is None:
+-            return OCRResult(
+-                text="",
+-                backend_used="llm_vision",
+-                error="LLM client not configured",
+-            )
++            self,
++            image_stream: BinaryIO,
++            prompt: str | None = None,
++            stream_info: StreamInfo | None = None,
++            **kwargs: Any,
++        ) -> OCRResult:
++            if self.client is None:
++                return OCRResult(
++                    text="",
++                    backend_used="llm_vision",
++                    error="LLM client not configured",
++                )
+ 
+-        try:
+             image_stream.seek(0)
+ 
+-            content_type: str | None = None
+-            if stream_info:
+-                content_type = stream_info.mimetype
++            content_type = get_content_type(stream_info)
+ 
+-            if not content_type:
+-                try:
+-                    from PIL import Image
+-
+-                    image_stream.seek(0)
+-                    img = Image.open(image_stream)
+-                    fmt = img.format.lower() if img.format else "png"
+-                    content_type = f"image/{fmt}"
+-                except Exception:
+-                    content_type = "image/png"
+-
+-            image_stream.seek(0)
+-            base64_image = base64.b64encode(image_stream.read()).decode("utf-8")
++            base64_image = base64_encode_and_decode(image_stream.read())
+             data_uri = f"data:{content_type};base64,{base64_image}"
+ 
+             actual_prompt = prompt or self.default_prompt
+@@ -105,10 +89,22 @@
+                 text=text.strip() if text else "",
+                 backend_used="llm_vision",
+             )
+-        except Exception as e:
+-            return OCRResult(text="", backend_used="llm_vision", error=str(e))
+-        finally:
+-            image_stream.seek(0)
++
++    def get_content_type(stream_info: StreamInfo) -> str | None:
++        if stream_info:
++            return stream_info.mimetype
++
++        try:
++            from PIL import Image
++
++            img = Image.open(io.BytesIO(stream_info.data))
++            fmt = img.format.lower() if img.format else "png"
++            return f"image/{fmt}"
++        except Exception:
++            return "image/png"
++
++    def base64_encode_and_decode(data: bytes) -> str:
++        return base64.b64encode(data).decode("utf-8")
+ 
+ 
+ def _extract_text_with_metadata(

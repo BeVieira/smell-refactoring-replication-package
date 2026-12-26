@@ -1,0 +1,44 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Magic number
+Smell description: An unexplained numeric literal is used directly in the code. The value should be replaced by a named constant that explains its meaning.
+
+Metrics reported by the tool:
+- Finding: Magic number 30 used in get_verified_market_snapshot.
+- LOC: 8
+- CC: 1
+- PC: 4
+
+Code:
+```python
+@tool
+def get_verified_market_snapshot(
+    symbol: Annotated[str, InjectedState("company_of_interest")],
+    curr_date: Annotated[str, "the current trading date, YYYY-mm-dd"],
+    look_back_days: Annotated[
+        int, "number of recent trading rows to include for sanity-checking"
+    ] = 30,
+    trade_date: Annotated[str, InjectedState("trade_date")] = "",
+) -> str:
+    """Deterministic verification snapshot for exact market-data claims.
+
+    Returns the latest OHLCV row on or before curr_date, common technical
+    indicators, and recent closes. Call this before making exact claims about
+    price levels, Bollinger bands, RSI, MACD, moving averages, support /
+    resistance, or historical comparisons, and treat it as the source of truth.
+    """
+    # An exception out of a tool would end the run.
+    try:
+        return build_verified_market_snapshot(symbol, as_of(curr_date, trade_date), look_back_days)
+    except VendorUnavailableError as exc:
+        return vendor_unavailable("get_verified_market_snapshot", exc)
+    except NoMarketDataError as exc:
+        return no_data_available(exc)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

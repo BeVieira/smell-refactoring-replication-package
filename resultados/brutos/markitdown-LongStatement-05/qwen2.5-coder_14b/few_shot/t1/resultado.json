@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-05",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "4f3e13b50cb5f689",
+  "tokens_entrada": 1064,
+  "tokens_saida": 410,
+  "total_duration": 29982425711,
+  "load_duration": 1395349,
+  "prompt_eval_duration": 1763196000,
+  "eval_duration": 27901086000,
+  "tempo_parede_s": 29.986,
+  "estado_proxima": {
+    "codigo": "    def convert_uri(\n        self,\n        uri: str,\n        *,\n        stream_info: Optional[StreamInfo] = None,\n        file_extension: Optional[str] = None,  # Deprecated -- use stream_info\n        mock_url: Optional[\n            str\n        ] = None,  # Mock the request as if it came from a different URL\n        **kwargs: Any,\n    ) -> DocumentConverterResult:\n        uri = uri.strip()\n        scheme = urlparse(uri).scheme.lower()\n\n        # File URIs\n        if scheme == \"file\":\n            netloc, path = file_uri_to_path(uri)\n            if netloc and netloc != \"localhost\":\n                raise ValueError(\n                    f\"Unsupported file URI: {uri}. Netloc must be empty or localhost.\"\n                )\n            return self.convert_local(\n                path,\n                stream_info=stream_info,\n                file_extension=file_extension,\n                url=mock_url,\n                **kwargs,\n            )\n        # Data URIs\n        elif scheme == \"data\":\n            mimetype, attributes, data = parse_data_uri(uri)\n\n            base_guess = StreamInfo(\n                mimetype=mimetype,\n                charset=attributes.get(\"charset\"),\n            )\n            if stream_info is not None:\n                base_guess = base_guess.copy_and_update(stream_info)\n\n            return self.convert_stream(\n                io.BytesIO(data),\n                stream_info=base_guess,\n                file_extension=file_extension,\n                url=mock_url,\n                **kwargs,\n            )\n        # HTTP/HTTPS URIs\n        elif scheme in (\"http\", \"https\"):\n            response = self._requests_session.get(uri, stream=True)\n            response.raise_for_status()\n            return self.convert_response(\n                response,\n                stream_info=stream_info,\n                file_extension=file_extension,\n                url=mock_url,\n                **kwargs,\n            )\n        else:\n            raise ValueError(\n                f\"Unsupported URI scheme: {uri.split(':')[0]}. Supported schemes are: file:, data:, http:, https:\"\n            )\n",
+    "relatorio": "Smell: Long statement (line 520)\n- Finding: A line with 123 chars in convert_uri exceeds the maximum length of 120 characters.\n- LOC: 49\n- CC: 5\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

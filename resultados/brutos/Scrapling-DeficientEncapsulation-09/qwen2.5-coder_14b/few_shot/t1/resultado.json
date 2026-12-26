@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-09",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "7986b2a57f94f1aa",
+  "tokens_entrada": 1070,
+  "tokens_saida": 466,
+  "total_duration": 34385388804,
+  "load_duration": 765416,
+  "prompt_eval_duration": 1901436000,
+  "eval_duration": 32152986000,
+  "tempo_parede_s": 34.389,
+  "estado_proxima": {
+    "codigo": "class CSVFeedSpider(Spider):\n    \"\"\"A Spider that iterates over the rows of a CSV feed.\n\n    Override `parse_row()` to process each row as a dictionary. Gzipped feeds are decompressed automatically.\n\n    :cvar delimiter: The character separating fields.\n    :cvar quotechar: The character enclosing fields that contain special characters.\n    :cvar headers: The column names. When left unset, the first row of the feed is used as the header.\n    \"\"\"\n\n    delimiter: str = \",\"\n    quotechar: str = '\"'\n    headers: Optional[List[str]] = None\n\n    async def parse(self, response: \"Response\") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:\n        \"\"\"Read the feed's rows and dispatch each one to `parse_row`.\"\"\"\n        content_type = response.headers.get(\"content-type\") if response.headers else None\n        try:\n            body = self._decompress(response.body, content_type)\n        except OSError as e:\n            self.logger.warning(f\"Failed to decompress feed: {e}\")\n            return\n\n        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name\n        text = body.decode(response.encoding or \"utf-8\", errors=\"replace\").removeprefix(\"\\N{BYTE ORDER MARK}\")\n        reader = DictReader(\n            StringIO(text, newline=\"\"), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar\n        )\n        for row in reader:\n            async for result in self.parse_row(response, dict(row)):\n                yield result\n\n    async def parse_row(\n        self, response: \"Response\", row: Dict[str, Any]\n    ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:\n        \"\"\"Override to process one feed row as a `{column: value}` dictionary.\"\"\"\n        raise NotImplementedError(f\"{self.__class__.__name__} must implement parse_row() method\")\n        yield  # Make this a generator for type checkers\n\n    def _decompress(self, data: bytes, content_type: Optional[str]) -> bytes:\n        if content_type and \"gzip\" in content_type:\n            return gzip.decompress(data)\n        return data\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

@@ -1,0 +1,28 @@
+--- a/browser_use/browser/local.py
++++ b/browser_use/browser/local.py
+@@ -580,13 +580,21 @@
+ 		from websockets.sync.client import connect
+ 
+ 		with connect(ws, open_timeout=3, close_timeout=1, max_size=None) as c:
+-			c.send(json.dumps({'id': 1, 'method': 'Browser.close'}))
+-			with contextlib.suppress(Exception):  # Chrome may close the socket before it answers
+-				c.recv(timeout=3)
++			_send_close_message(c)
++			_wait_for_response(c)
+ 		return True
+-	except Exception as e:  # - fall back to a signal
++	except Exception as e:
+ 		logger.debug('Browser.close over CDP failed: %s', e)
+ 		return False
++
++def _send_close_message(c):
++	c.send(json.dumps({'id': 1, 'method': 'Browser.close'}))
++
++def _wait_for_response(c):
++	try:
++		c.recv(timeout=3)
++	except Exception:  # Chrome may close the socket before it answers
++		pass
+ 
+ 
+ def _kill(proc: subprocess.Popen, ws: str | None = None) -> None:

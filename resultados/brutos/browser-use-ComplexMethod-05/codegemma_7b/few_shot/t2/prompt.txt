@@ -1,0 +1,30 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Complex method (line 501)
+- Finding: Method '_install_cleanup' has a cyclomatic complexity of 7, exceeding the max of 6.
+- LOC: 10
+- CC: 7
+- PC: 0
+
+Code:
+```python
+def _install_cleanup() -> None:
+	"""atexit + SIGTERM + SIGHUP (terminal closed): never leave a billed browser or a running REPL worker behind."""
+	if not _atexit_installed:
+		_atexit_installed = True
+		atexit.register(_stop_all)
+	if _signals_installed or threading.current_thread() is not threading.main_thread():
+		return
+	_signals_installed = True
+	for sig in (signal.SIGTERM, getattr(signal, 'SIGHUP', None)):  # no SIGHUP on Windows
+		if sig is not None and signal.getsignal(sig) is signal.SIG_DFL:
+			signal.signal(sig, _on_signal)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

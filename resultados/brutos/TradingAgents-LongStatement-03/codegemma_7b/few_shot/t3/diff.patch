@@ -1,0 +1,37 @@
+--- a/cli/prompts.py
++++ b/cli/prompts.py
+@@ -559,24 +559,23 @@
+     Zhipu serves the same GLM models under two brands with separate
+     accounts; keys aren't interchangeable. Returns (provider_key, backend_url).
+     """
+-    return questionary.select(
++    choices = {
++        "glm": ("ZHIPU_API_KEY", "api.z.ai"),
++        "glm-cn": ("ZHIPU_CN_API_KEY", "open.bigmodel.cn"),
++    }
++    selected_choice = questionary.select(
+         "Select GLM platform:",
+-        choices=[
+-            questionary.Choice(
+-                "Z.AI — api.z.ai (international, uses ZHIPU_API_KEY)",
+-                value=("glm", "https://api.z.ai/api/paas/v4/"),
+-            ),
+-            questionary.Choice(
+-                "BigModel — open.bigmodel.cn (China, uses ZHIPU_CN_API_KEY)",
+-                value=("glm-cn", "https://open.bigmodel.cn/api/paas/v4/"),
+-            ),
+-        ],
++        choices=list(choices.keys()),
+         style=questionary.Style([
+             ("selected", "fg:cyan noinherit"),
+             ("highlighted", "fg:cyan noinherit"),
+             ("pointer", "fg:cyan noinherit"),
+         ]),
+     ).ask()
++
++    provider_key, backend_url = choices[selected_choice]
++
++    return provider_key, backend_url
+ 
+ 
+ def ask_qwen_region() -> tuple[str, str]:

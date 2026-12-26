@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-02",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "c3284f6a823627e5",
+  "tokens_entrada": 725,
+  "tokens_saida": 522,
+  "total_duration": 45256294414,
+  "load_duration": 10377810943,
+  "prompt_eval_duration": 1508941000,
+  "eval_duration": 33360785000,
+  "tempo_parede_s": 45.259,
+  "estado_proxima": {
+    "codigo": "def usage_and_cost(messages: list[ModelMessage], model_ref: str) -> tuple[dict[str, int], float | None]:\n    \"\"\"Tokens and USD cost of these messages. A gateway response's cost is what the gateway charged (browser_use.charge_usd);\n    others are priced by genai-prices. Cost is None when any request has no known price, and for a gateway model\n    ('browser-use:...') when any response has no charge: never a retail estimate in place of the charge.\"\"\"\n    \n    def parse_provider_and_model(model_ref: str) -> tuple[str, str]:\n        if ':' in model_ref:\n            provider, model_ref = model_ref.split(':', 1)\n            provider = provider.removesuffix('-responses').removesuffix('-chat')\n        else:\n            provider = 'openai'\n        return provider, model_ref\n\n    def calculate_total_usage(messages: list[ModelMessage]) -> dict[str, int]:\n        total = {'input': 0, 'output': 0, 'cache_read': 0, 'cache_write': 0, 'requests': 0}\n        for m in messages:\n            if isinstance(m, ModelResponse):\n                u = m.usage\n                total['input'] += u.input_tokens\n                total['output'] += u.output_tokens\n                total['cache_read'] += u.cache_read_tokens\n                total['cache_write'] += u.cache_write_tokens\n                total['requests'] += 1\n        return total\n\n    def calculate_cost(messages: list[ModelMessage], provider: str, model_ref: str) -> float | None:\n        cost = 0.0\n        for m in messages:\n            if isinstance(m, ModelResponse):\n                if (charge := gateway_charge(m)) is not None:\n                    cost += charge\n                    continue\n                if provider == 'browser-use':\n                    return None\n                served = m.model_name\n                names = [served] if served and not served.startswith(model_ref) else [served, model_ref]\n                for name in dict.fromkeys(filter(None, names)):\n                    try:\n                        cost += float(calc_price(m.usage, model_ref=name, provider_id=provider).total_price)\n                        break\n                    except Exception:\n                        continue\n                else:\n                    return None\n        return cost\n\n    provider, model_ref = parse_provider_and_model(model_ref)\n    total_usage = calculate_total_usage(messages)\n    cost = calculate_cost(messages, provider, model_ref)\n    return total_usage, cost\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

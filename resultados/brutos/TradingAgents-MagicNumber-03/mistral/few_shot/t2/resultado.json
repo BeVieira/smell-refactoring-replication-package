@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-03",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 4,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "05cae2931e7de072",
+  "tokens_entrada": 1003,
+  "tokens_saida": 886,
+  "total_duration": 14989107328,
+  "load_duration": 911625,
+  "prompt_eval_duration": 734386000,
+  "eval_duration": 14005780000,
+  "tempo_parede_s": 14.994,
+  "estado_proxima": {
+    "codigo": "import os\nimport time\nimport random\nimport requests\nfrom typing import Dict\nfrom exceptions import TimeoutError\n\nclass RetryStrategy:\n    _ATTEMPTS = 5\n    _TIMEOUT = 10\n    _DEFAULT_MODEL = \"default_model\"\n    _RETRY_STATUSES = [408, 429, 500, 502, 503, 504]\n    _TRANSIENT = (Exception, requests.ConnectionError, requests.Timeout, requests.HTTPError)\n\n    _RETRY_BACKOFF = 1.0\n    _RETRY_MAX_ATTEMPTS = 5\n    _RETRY_MAX_BACKOFF = 32\n    _RETRY_SLEEP_FACTOR = 0.8\n    _RETRY_SLEEP_MULTIPLIER = 1.2\n\n    _RETRY_AFTER_429 = 60\n    _RETRY_AFTER_503 = 60\n\n    @staticmethod\n    def _backoff_factor(attempt: int) -> float:\n        return attempt * RetryStrategy._RETRY_SLEEP_FACTOR * RetryStrategy._RETRY_SLEEP_MULTIPLIER\n\n    @staticmethod\n    def _sleep_time(backoff: float) -> float:\n        return backoff * random.uniform(1.0 - RetryStrategy._RETRY_SLEEP_FACTOR, 1.0 + RetryStrategy._RETRY_SLEEP_MULTIPLIER)\n\n    @staticmethod\n    def _retry_after(response) -> float:\n        if response.status_code == 429:\n            return RetryStrategy._RETRY_AFTER_429\n        elif response.status_code == 503:\n            return RetryStrategy._RETRY_AFTER_503\n        return None\n\ndef system_one(state, questions: dict) -> Dict[str, dict]:\n    body = {\n        \"state\": state,\n        \"model\": os.environ.get(\"TYPESAFE_DEFAULT_MODEL\") or RetryStrategy._DEFAULT_MODEL,\n        \"questions\": questions,\n    }\n    headers = {\"Authorization\": f\"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}\"}\n    backoff = RetryStrategy._RETRY_BACKOFF\n    for attempt in range(RetryStrategy._RETRY_MAX_ATTEMPTS):\n        time.sleep(RetryStrategy._sleep_time(backoff))\n        backoff = RetryStrategy._backoff_factor(attempt + 1)\n        try:\n            response = requests.post(_url(), json=body, headers=headers, timeout=RetryStrategy._TIMEOUT)\n        except TimeoutError:\n            raise RetryStrategy._TRANSIENT[2]\n        except RetryStrategy._TRANSIENT as exc:\n            if isinstance(exc, requests.HTTPError) and response.status_code in RetryStrategy._RETRY_STATUSES:\n                retry_after = RetryStrategy._retry_after(response)\n                if retry_after is not None:\n                    continue\n            break\n        if response.status_code == 200:\n            return _answers(response, questions)\n        retry_after = RetryStrategy._retry_after(response)\n        if response.status_code not in RetryStrategy._RETRY_STATUSES:\n            break\n    raise TypeSafeError(f\"HTTP {response.status_code}\")\n",
+    "relatorio": "Smell: Magic number (line 128)\n- Finding: Magic number 200 used in system_one.\n- LOC: 27\n- CC: 10\n- PC: 2\n\nSmell: Magic number (line 121)\n- Finding: Magic number 2 used in system_one.\n- LOC: 27\n- CC: 10\n- PC: 2\n\nSmell: Magic number (line 101)\n- Finding: Magic number 429 used in _retry_after.\n- LOC: 6\n- CC: 1\n- PC: 1\n\nSmell: Magic number (line 103)\n- Finding: Magic number 503 used in _retry_after.\n- LOC: 6\n- CC: 1\n- PC: 1"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

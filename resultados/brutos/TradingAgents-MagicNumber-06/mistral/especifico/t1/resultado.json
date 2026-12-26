@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-06",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "990109a4663e2a96",
+  "tokens_entrada": 619,
+  "tokens_saida": 463,
+  "total_duration": 7920953937,
+  "load_duration": 640750,
+  "prompt_eval_duration": 560090000,
+  "eval_duration": 7249595000,
+  "tempo_parede_s": 7.924,
+  "estado_proxima": {
+    "codigo": "CONST_DAYS_LATEST_100 = 100\n\ndef get_stock(\n    symbol: str,\n    start_date: str,\n    end_date: str\n) -> str:\n    \"\"\"\n    Returns raw daily OHLCV values, adjusted close values, and historical split/dividend events\n    filtered to the specified date range.\n\n    Args:\n        symbol: The name of the equity. For example: symbol=IBM\n        start_date: Start date in yyyy-mm-dd format\n        end_date: End date in yyyy-mm-dd format\n\n    Returns:\n        CSV string containing the daily adjusted time series data filtered to the date range.\n    \"\"\"\n    start_dt = datetime.strptime(start_date, \"%Y-%m-%d\")\n    today = datetime.now()\n\n    # Choose outputsize based on whether the requested range is within the latest CONST_DAYS_LATEST_100 days\n    # Compact returns latest 100 data points, so check if start_date is recent enough\n    days_from_today_to_start = (today - start_dt).days\n    outputsize = \"compact\" if days_from_today_to_start < CONST_DAYS_LATEST_100 else \"full\"\n\n    params = {\n        \"symbol\": symbol,\n        \"outputsize\": outputsize,\n        \"datatype\": \"csv\",\n    }\n\n    response = _make_api_request(\"TIME_SERIES_DAILY_ADJUSTED\", params)\n\n    return _filter_csv_by_date_range(response, start_date, end_date)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

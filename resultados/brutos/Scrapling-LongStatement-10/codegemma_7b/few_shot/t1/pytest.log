@@ -1,0 +1,85 @@
+[2026-12-18 22:14:24,899] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:14:25,739] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:14:25,802] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:14:25,855] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:14:25,921] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:14:25,973] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:14:26,031] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:14:26,083] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:14:26,136] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+...............................................127.0.0.1 - - [18/Dec/2026 22:14:36] "GET /get?tag=a&tag=b HTTP/1.1" 200 1101
+......................... [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+.F...................................................................... [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_______________ TestSpiderLogging.test_log_file_creates_handler ________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderLogging object at 0x78b4ba05d820>
+
+    def test_log_file_creates_handler(self):
+        """Test spider with log file creates file handler."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            log_path = Path(tmpdir) / "spider.log"
+    
+            class FileLogSpider(Spider):
+                name = "file_log"
+                log_file = str(log_path)
+                start_urls = ["https://example.com"]
+    
+                async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                    yield None
+    
+            spider = FileLogSpider()
+    
+            # Should have a file handler
+            file_handlers = [
+                h for h in spider.logger.handlers if isinstance(h, logging.FileHandler)
+            ]
+>           assert len(file_handlers) == 1
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+spiders/test_spider.py:548: AssertionError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-LongStatement-10/codegemma_7b/few_shot/t1/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_spider.py::TestSpiderLogging::test_log_file_creates_handler
+======================= 1 failed, 2246 passed in 17.85s ========================

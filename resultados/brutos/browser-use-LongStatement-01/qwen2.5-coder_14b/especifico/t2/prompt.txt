@@ -1,0 +1,26 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 446)
+- Finding: A line with 198 chars in prepare_model_request exceeds the maximum length of 120 characters.
+- LOC: 5
+- CC: 2
+- PC: 2
+
+Code:
+```python
+	async def prepare_model_request(self, ctx: RunContext[Session], request_context: ModelRequestContext):
+	    """The request's deadline, per attempt: a retry after the provider's Retry-After kept the deadline computed
+	    before the sleep and ran past the delivery turn's start (status timeout, no answer)."""
+	    settings = dict(request_context.model_settings or {})
+	    _deadlines(ctx.deps, settings, request_context.model, MODEL_TIMEOUT_S)
+	    request_context.model_settings = cast(Any, settings)
+	    return request_context
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

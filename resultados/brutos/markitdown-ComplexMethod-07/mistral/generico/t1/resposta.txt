@@ -1,0 +1,24 @@
+ ```python
+def _trim_outer_blank_rows(rows: list[list[str]]) -> None:
+    start, end = 0, len(rows)
+
+    def find_next_nonempty(index: int) -> int:
+        for i in range(index, len(rows)):
+            if rows[i]:
+                return i
+        return len(rows)
+
+    start = find_next_nonempty(start)
+
+    if start == len(rows):
+        rows.clear()
+        return
+
+    header_index = start
+    start += 1
+    end = find_next_nonempty(end)
+
+    rows = rows[end:] + rows[:header_index] + rows[header_index + 1:end]
+```
+
+This refactored code uses a helper function `find_next_nonempty` to find the index of the first non-empty row, which simplifies the original code and makes it more readable. The external behavior of the function remains the same.

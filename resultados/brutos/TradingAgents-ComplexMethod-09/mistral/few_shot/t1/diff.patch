@@ -1,0 +1,63 @@
+--- a/tradingagents/llm_clients/factory.py
++++ b/tradingagents/llm_clients/factory.py
+@@ -92,46 +92,25 @@
+ 
+ 
+ def build_llm_kwargs(config: dict) -> dict[str, Any]:
+-    """Keyword arguments for ``create_llm_client`` from a TradingAgents config."""
+     kwargs = {}
++
+     provider = config.get("llm_provider", "").lower()
++    _set_kwargs_if_provider(kwargs, provider, "thinking_level", "google")
++    _set_kwargs_if_provider(kwargs, provider, "reasoning_effort", REASONING_EFFORT_PROVIDERS)
++    _set_kwargs_if_provider(kwargs, provider, "effort", "anthropic")
+ 
+-    if provider == "google":
+-        thinking_level = config.get("google_thinking_level")
+-        if thinking_level:
+-            kwargs["thinking_level"] = thinking_level
++    _set_kwargs_if_set(kwargs, "temperature")
++    _set_kwargs_if_set(kwargs, "llm_max_retries")
++    _set_kwargs_if_set(kwargs, "max_tokens")
+ 
+-    elif provider in REASONING_EFFORT_PROVIDERS:
+-        reasoning_effort = config.get("openai_reasoning_effort")
+-        if reasoning_effort:
+-            kwargs["reasoning_effort"] = reasoning_effort
++    def _set_kwargs_if_provider(kwargs, provider, key, provider_value=None):
++        if provider == provider_value:
++            kwargs[key] = config.get(key)
+ 
+-    elif provider == "anthropic":
+-        effort = config.get("anthropic_effort")
+-        if effort:
+-            kwargs["effort"] = effort
+-
+-    # Sampling temperature is cross-provider: forward it whenever set.
+-    # float() here so a value coming from a TRADINGAGENTS_TEMPERATURE env
+-    # string ("0.2") works the same as a programmatic float.
+-    temperature = config.get("temperature")
+-    if temperature is not None and temperature != "":
+-        kwargs["temperature"] = float(temperature)
+-
+-    # SDK retry budget is cross-provider. Forward it only when explicitly set
+-    # so each provider keeps its own default (usually 2) otherwise (#1091).
+-    max_retries = config.get("llm_max_retries")
+-    if max_retries is not None and max_retries != "":
+-        kwargs["max_retries"] = _coerce_max_retries(max_retries)
+-
+-    # Output-token cap is cross-provider, but Gemini names it
+-    # ``max_output_tokens``; forward under the right key when set (#1204).
+-    max_tokens = config.get("max_tokens")
+-    if max_tokens is not None and max_tokens != "":
+-        key = "max_output_tokens" if provider == "google" else "max_tokens"
+-        kwargs[key] = _coerce_max_tokens(max_tokens)
+-
+-    return kwargs
++    def _set_kwargs_if_set(kwargs, key):
++        value = config.get(key)
++        if value is not None and value != "":
++            kwargs[key] = value
+ 
+ 
+ def tier_provider(config: dict, tier: str) -> str:

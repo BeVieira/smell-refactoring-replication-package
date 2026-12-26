@@ -1,0 +1,52 @@
+--- a/scrapling/core/storage.py
++++ b/scrapling/core/storage.py
+@@ -76,23 +76,33 @@
+     Mainly built, so the library can run in threaded frameworks like scrapy or threaded tools
+     > It's optimized for threaded applications, but running it without threads shouldn't make it slow."""
+ 
+-    def __init__(self, storage_file: str, url: Optional[str] = None):
+-        """
+-        :param storage_file: File to be used to store elements' data.
+-        :param url: URL of the website we are working on to separate it from other websites data
++    from concurrent.futures import ThreadPoolExecutor
++    from sqlite3 import connect, OperationalError
++    from typing import Optional
++    import logging
+ 
+-        """
+-        super().__init__(url)
+-        self.storage_file = storage_file
+-        self.lock = RLock()  # Better than Lock for reentrancy
+-        # >SQLite default mode in the earlier version is 1 not 2 (1=thread-safe 2=serialized)
+-        # `check_same_thread=False` to allow it to be used across different threads.
+-        self.connection = db_connect(self.storage_file, check_same_thread=False)
+-        # WAL (Write-Ahead Logging) allows for better concurrency.
+-        self.connection.execute("PRAGMA journal_mode=WAL")
+-        self.cursor = self.connection.cursor()
+-        self._setup_database()
+-        log.debug(f'Storage system loaded with arguments (storage_file="{storage_file}", url="{url}")')
++    class DBManager:
++        def __init__(self, storage_file: str, url: Optional[str] = None):
++            self.storage_file = storage_file
++            self.url = url
++            self.lock = ThreadPoolExecutor(max_workers=1)
++            self._connect()
++            self._setup_database()
++            logging.debug(f'Storage system loaded with arguments (storage_file="{storage_file}", url="{url}")')
++
++        def _connect(self):
++            try:
++                self.connection = connect(self.storage_file, check_same_thread=False, isolation_level="NONE")
++                self.connection.execute("PRAGMA journal_mode=WAL")
++                self.cursor = self.connection.cursor()
++            except OperationalError as e:
++                logging.error(f'Error connecting to database: {e}')
++                self.connection = None
++                self.cursor = None
++
++        def _setup_database(self):
++            # Your setup database logic here
++            pass
+ 
+     def _setup_database(self) -> None:
+         self.cursor.execute("""

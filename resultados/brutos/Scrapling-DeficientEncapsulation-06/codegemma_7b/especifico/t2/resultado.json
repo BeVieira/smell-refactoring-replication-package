@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f99306ec57f3bec1",
+  "tokens_entrada": 1866,
+  "tokens_saida": 300,
+  "total_duration": 9206627338,
+  "load_duration": 716559,
+  "prompt_eval_duration": 1445865000,
+  "eval_duration": 6741881000,
+  "tempo_parede_s": 9.212,
+  "estado_proxima": {
+    "codigo": "class LinkExtractor:\n    def _extract(self, root):\n        out: List[str] = []\n        search_selector = \"| \".join([f\"descendant-or-self::{tag}/@{attr}\" for tag in self.tags for attr in self.attrs])\n        for url in root.xpath(search_selector):\n            if not url:\n                continue\n            url = str(url)\n            if self.strip:\n                url = strip_html5_whitespace(url)\n                if not url:\n                    continue\n            try:\n                url = str(response.urljoin(url))\n            except ValueError:\n                log.debug(f\"Skipping the extraction of bad URL {url!r}\")\n                continue\n            url = self.process(url)\n            if not url:\n                continue\n\n            try:\n                if self.canonicalize:\n                    url = canonicalize_url(url, keep_fragments=self.keep_fragment)\n                url = safe_url_string(url, encoding=response.encoding)\n            except ValueError:\n                log.debug(f\"Skipping the extraction of bad URL {url!r}\")\n                continue\n\n            if self._url_passes(url):\n                out.append(url)\n\n        return list(dict.fromkeys(out))\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

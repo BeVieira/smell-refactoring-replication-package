@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-07",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "058be0673f4cf3f5",
+  "tokens_entrada": 533,
+  "tokens_saida": 306,
+  "total_duration": 18753784922,
+  "load_duration": 731592,
+  "prompt_eval_duration": 88945000,
+  "eval_duration": 18660779000,
+  "tempo_parede_s": 18.756,
+  "estado_proxima": {
+    "codigo": "def _resolve_series_id(indicator: str) -> str:\n    \"\"\"Map a friendly alias to a FRED series ID, or pass a raw ID through.\n\n    Raises ``ValueError`` when the input is neither a known alias nor a plausible\n    series ID — typically a descriptive phrase the LLM passed instead (e.g.\n    \"bank of japan rate\"). FRED IDs are short and alphanumeric, so this rejects\n    it up front with guidance rather than letting it 400 the API.\n    \"\"\"\n    MAX_FRED_ID_LENGTH = 30\n\n    key = indicator.strip().lower().replace(\" \", \"_\").replace(\"-\", \"_\")\n    if key in MACRO_SERIES:\n        return MACRO_SERIES[key]\n    candidate = indicator.strip().upper()\n    # FRED series IDs never contain whitespace and are short; reject anything\n    # else (a descriptive phrase the LLM passed) rather than 400ing the API.\n    if not candidate or len(candidate) > MAX_FRED_ID_LENGTH or any(c.isspace() for c in candidate):\n        raise ValueError(\n            f\"'{indicator}' is not a known macro alias or a valid FRED series ID. \"\n            f\"Use an alias (e.g. 'cpi', 'unemployment', '10y_treasury') or a raw \"\n            f\"FRED series ID (e.g. 'CPIAUCSL').\"\n        )\n    return candidate\n",
+    "relatorio": "Smell: Magic number (line 121)\n- Finding: Magic number 30 used in _resolve_series_id.\n- LOC: 14\n- CC: 3\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

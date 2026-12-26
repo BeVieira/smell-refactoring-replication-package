@@ -1,0 +1,28 @@
+--- a/packages/markitdown/src/markitdown/_uri_utils.py
++++ b/packages/markitdown/src/markitdown/_uri_utils.py
+@@ -27,8 +27,10 @@
+ 
+     netloc = parsed.netloc if parsed.netloc else None
+     path = url2pathname(parsed.path)
+-    if os.name == "nt" and path[:1] in "/\\" and path[2:3] == ":":
+-        path = path[1:]
++
++    if os.name == "nt":
++        path = path[1:] if path[:1] in "/\\" and path[2:3] == ":" else path
++
+     path = os.path.abspath(path)
+ 
+     if _is_unc_or_device_path(path):
+@@ -36,7 +38,12 @@
+             f"Unsupported file URI: {file_uri}. "
+             "UNC and Windows device paths are not supported."
+         )
++
+     return netloc, path
++
++def _is_unc_or_device_path(path: str) -> bool:
++    """Checks if a path is an UNC or Windows device path."""
++    return path.startswith("\\\\") or path.startswith("/") and ":" in path[1:3]
+ 
+ 
+ def parse_data_uri(uri: str) -> Tuple[str | None, Dict[str, str], bytes]:

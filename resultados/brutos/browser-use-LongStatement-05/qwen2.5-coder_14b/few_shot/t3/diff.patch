@@ -1,0 +1,39 @@
+--- a/browser_use/ax.py
++++ b/browser_use/ax.py
+@@ -389,7 +389,13 @@
+ 	# --- page probes ---
+ 
+ 	def _evaluate(self, fn: str) -> Any:
+-		r = self.cdp(
++		evaluation_result = self._run_cdp_command(fn)
++		if self._has_exception(evaluation_result):
++			self._raise_exception(evaluation_result)
++		return self._get_result_value(evaluation_result)
++
++	def _run_cdp_command(self, fn: str) -> dict:
++		return self.cdp(
+ 			'Runtime.evaluate',
+ 			expression=f'({fn})()',
+ 			timeout=CDP_TIMEOUT_MS,
+@@ -397,10 +403,17 @@
+ 			returnByValue=True,
+ 			userGesture=True,
+ 		)
+-		if r.get('exceptionDetails'):
+-			d = r['exceptionDetails']
+-			raise RuntimeError((d.get('exception') or {}).get('description') or d.get('text'))
+-		return (r.get('result') or {}).get('value')
++
++	def _has_exception(self, evaluation_result: dict) -> bool:
++		return 'exceptionDetails' in evaluation_result
++
++	def _raise_exception(self, evaluation_result: dict) -> None:
++		exception_details = evaluation_result['exceptionDetails']
++		exception_description = (exception_details.get('exception') or {}).get('description') or exception_details.get('text')
++		raise RuntimeError(exception_description)
++
++	def _get_result_value(self, evaluation_result: dict) -> Any:
++		return (evaluation_result.get('result') or {}).get('value')
+ 
+ 	def _probe(self) -> dict:
+ 		return self._evaluate(PROBE_JS)

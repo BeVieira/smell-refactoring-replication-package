@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-05",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='? (linha 35)",
+  "arquivo_valido": false,
+  "hash_prompt": "2dc87794bf92d7f1",
+  "tokens_entrada": 879,
+  "tokens_saida": 792,
+  "total_duration": 15184649921,
+  "load_duration": 754967,
+  "prompt_eval_duration": 760201000,
+  "eval_duration": 14234319000,
+  "tempo_parede_s": 15.188,
+  "estado_proxima": {
+    "codigo": "def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:\n    \"\"\"\n    Fix ZIP files where local file header filenames differ in casing\n    from the central directory filenames.\n\n    Some document generators (e.g. certain Microsoft Word versions,\n    legal document systems) produce .docx/.pptx files where the central\n    directory records one casing (e.g. 'customXml/item2.xml') but\n    the local file headers record another (e.g. 'customXML/item2.xml').\n    Python's zipfile module raises BadZipFile when reading such files.\n\n    This function patches local file header filenames to match the\n    central directory, which is the authoritative source used by\n    zipfile.ZipFile.\n    \"\"\"\n    input_docx.seek(0)\n    raw = bytearray(input_docx.read())\n\n    # Read the central directory to get authoritative filenames\n    try:\n        with zipfile.ZipFile(BytesIO(raw), \"r\") as zf:\n            cd_entries = {\n                zi.header_offset: (zi.orig_filename, zi.flag_bits)\n                for zi in zf.infolist()\n            }\n    except zipfile.BadZipFile:\n        # Can't even read central directory — return as-is, let it fail later\n        input_docx.seek(0)\n        return input_docx\n\n    patched = False\n    for offset, (cd_name, flag_bits) in cd_entries.items():\n        # Verify local file header signature\n        if offset + 30 > len(raw) or raw[offset : offset + 4] != b\"PK\\x03\\x04\":\n            continue\n\n        local_fname_len = struct.unpack_from(\"<H\", raw, offset + 26)[0]\n        if offset + 30 + local_fname_len > len(raw):\n            continue\n\n        local_name = bytes(raw[offset + 30 : offset + 30 + local_fname_len])\n        # ZIP filenames are cp437 unless flag bit 11 marks them as UTF-8, which is\n        # how zipfile decoded orig_filename in the first place.\n        central_name = cd_name.encode(\"utf-8\" if flag_bits & 0x800 else \"cp437\")\n\n        # Only patch if lengths match but content differs (casing mismatch)\n        if (\n            local_name != central_name\n            and len(local_name) == len(central_name)\n            and local_name.lower() == central_name.lower()\n        ):\n            raw[offset + 30 : offset + 30 + local_fname_len] = central_name\n            patched = True\n\n    if patched:\n        return BytesIO(bytes(raw))\n    input_docx.seek(0)\n    return input_docx\n",
+    "relatorio": "SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='? (linha 35)",
+    "por_sintaxe": true
+  }
+}

@@ -1,0 +1,168 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Complex method
+Smell description: The method has a cyclomatic complexity above the recommended limit (6), i.e., it has too many execution paths (conditionals, loops, exception handling). It is usually fixed by extracting pieces into helper methods, simplifying conditionals, or using guard clauses.
+
+Metrics reported by the tool:
+- Finding: Method '_build' has a cyclomatic complexity of 11, exceeding the max of 6.
+- LOC: 48
+- CC: 11
+- PC: 0
+
+Here are examples of refactorings that eliminate this same kind of smell:
+
+### Example 1
+
+Input code:
+```python
+def classify_ticket(ticket):
+    if ticket is None:
+        return "invalid"
+    if ticket.get("status") == "closed":
+        return "archived"
+    if ticket.get("priority") == "high":
+        if ticket.get("age_days", 0) > 7:
+            return "escalate"
+        else:
+            return "urgent"
+    elif ticket.get("priority") == "medium":
+        if ticket.get("assignee"):
+            return "in_progress"
+        else:
+            return "triage"
+    else:
+        return "backlog"
+```
+
+Refactored code:
+```python
+def classify_ticket(ticket):
+    if ticket is None:
+        return "invalid"
+    if ticket.get("status") == "closed":
+        return "archived"
+    priority = ticket.get("priority")
+    if priority == "high":
+        return _classify_high_priority(ticket)
+    if priority == "medium":
+        return "in_progress" if ticket.get("assignee") else "triage"
+    return "backlog"
+
+
+def _classify_high_priority(ticket):
+    return "escalate" if ticket.get("age_days", 0) > 7 else "urgent"
+```
+
+### Example 2
+
+Input code:
+```python
+class OrderProcessor:
+    def process(self, orders):
+        results = []
+        for order in orders:
+            if order.items:
+                total = 0
+                for item in order.items:
+                    if item.available:
+                        total += item.price * item.qty
+                    else:
+                        self.log.append(f"unavailable: {item.sku}")
+                if total > 0:
+                    if order.coupon and order.coupon.valid:
+                        total -= total * order.coupon.rate
+                    results.append((order.id, total))
+        return results
+```
+
+Refactored code:
+```python
+class OrderProcessor:
+    def process(self, orders):
+        results = []
+        for order in orders:
+            if not order.items:
+                continue
+            total = self._available_items_total(order)
+            if total > 0:
+                results.append((order.id, self._apply_coupon(order, total)))
+        return results
+
+    def _available_items_total(self, order):
+        total = 0
+        for item in order.items:
+            if item.available:
+                total += item.price * item.qty
+            else:
+                self.log.append(f"unavailable: {item.sku}")
+        return total
+
+    def _apply_coupon(self, order, total):
+        if order.coupon and order.coupon.valid:
+            return total - total * order.coupon.rate
+        return total
+```
+
+Now refactor the following code.
+
+Code:
+```python
+	def _build(self) -> None:
+		model, settings = resolve_model(self.llm)  # raises here, before any browser: missing key or extra
+		self._model = model
+		self._model_name = getattr(model, 'model_name', str(model))
+		system = getattr(model, 'system', None)  # 'anthropic', 'google-gla', ...: prices are looked up per provider
+		base_url = str(getattr(model, 'base_url', '') or '')
+		if system == 'openai' and base_url and urlparse(base_url).hostname != 'api.openai.com':
+			# ChatOpenAI(base_url=...) to DeepSeek, OpenRouter, xAI: the price is the provider's at that URL, not OpenAI's
+			with contextlib.suppress(Exception):  # a backend genai-prices does not know: no price, cost_usd None
+				system = calc_price(RequestUsage(), model_ref=self._model_name, provider_api_url=base_url).provider.id
+		self._model_ref = f'{system}:{self._model_name}' if system and ':' not in self._model_name else self._model_name
+		self._gateway = gateway_llm(model)  # any form: ChatBrowserUse, ChatOpenAI(base_url=gateway), pydantic_model()
+		if self._gateway:  # cost is only what the gateway charged (charge_usd), never a retail estimate
+			self._model_ref = f'browser-use:{self._model_name}'
+		self._provider = getattr(self.llm, 'provider', None) or getattr(model, 'system', '')
+		self._search = self._web_search()
+		if self.reasoning is not None and not reasoning_supported(model):
+			logger.warning(
+				f'reasoning={self.reasoning!r} is ignored: {self._model_name} gets no reasoning setting. For an '
+				'OpenAI-compatible server pass ChatOpenAI(..., reasoning_effort=...) instead.'
+			)
+		# A bu-* alias carries its own effort (bu-fast medium, bu-ultrafast low, bu-smart high): send none. A listed OpenAI
+		# model on the gateway has none of its own: without 'medium' it ran at the upstream default (live: gpt-6-luna
+		# high, gpt-6.1-sol xhigh), not at the 'medium' ChatOpenAI sends for the same model.
+		alias = bool(self._gateway and self._gateway.model.startswith('bu-'))
+		self._agent = build_agent(
+			model,
+			output_type=self.output_model_schema,
+			reasoning_effort=self.reasoning or (None if alias else 'medium'),
+			instructions='\n'.join(
+				filter(
+					None,
+					[
+						f'{CLOUD_PROMPT} {CAPTCHA_PROMPT if self.browser.captcha_solver else NO_CAPTCHA_PROMPT}'
+						if self.browser.use_cloud
+						else LOCAL_PROMPT
+						if self._launched()
+						else '',
+						SEARCH_PROMPT if self._search else '',  # off: the default prompt stays byte-identical
+						self.browser.domains.prompt(
+							browser_blocks=not self.browser._attached()
+						),  # '' without restrictions: the default prompt stays byte-identical
+						redact(self.extend_system_message, self.sensitive_data),
+					],
+				)
+			),
+			max_context_chars=self.max_context_chars,
+			mode=self.mode,
+			tools=self.tools.functions if self.tools else (),
+			model_settings=settings,
+		)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

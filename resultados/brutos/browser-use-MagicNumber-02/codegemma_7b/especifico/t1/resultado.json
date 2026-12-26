@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-02",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "96a9510d420db601",
+  "tokens_entrada": 1237,
+  "tokens_saida": 1118,
+  "total_duration": 26489006829,
+  "load_duration": 687133,
+  "prompt_eval_duration": 884156000,
+  "eval_duration": 25227705000,
+  "tempo_parede_s": 26.494,
+  "estado_proxima": {
+    "codigo": "\tdef _config(self, max_steps: int, timeout: float) -> dict[str, Any]:\n\t\t\"\"\"The run's configuration fields: counts, bools, enums and names, never values or paths.\"\"\"\n\t\tfrom browser_use.telemetry.stats import cdp_category, host, is_internal, provider_name\n\n\t\tschema = self.output_model_schema\n\t\tfields = getattr(schema, 'model_fields', None)\n\t\tsecrets = scoped_secrets(self.sensitive_data)\n\t\tbrowser = self.browser\n\t\tmode = browser.kind  # cloud | chromium | chrome | cdp\n\t\tkind = model_kind(self._model)\n\t\tsystem = str(getattr(self._model, 'system', '') or '')\n\t\twindow = getattr(self._model, 'context_window', None)\n\t\texe = Path(str(browser.executable_path)).name.lower() if browser.executable_path else None\n\t\treturn {\n\t\t\t'model': model_id(self._model_name),\n\t\t\t'model_provider': provider_name(self._provider),\n\t\t\t'reasoning': self.reasoning,\n\t\t\t'mode': self.mode,\n\t\t\t'max_steps': max_steps,\n\t\t\t'timeout_s': timeout,\n\t\t\t'structured_output': schema is not str,\n\t\t\t'output_schema_fields': len(fields) if isinstance(fields, dict) else None,\n\t\t\t'custom_tools': sorted(t.name for t in self.tools.functions)[:MAX_CUSTOM_TOOLS] if self.tools else [],\n\t\t\t'sensitive_data_count': len({n for n, _, _ in secrets}),\n\t\t\t'sensitive_data_domain_scoped': sum(d is not None for _, _, d in secrets),\n\t\t\t'extend_system_message': bool(self.extend_system_message),\n\t\t\t'custom_workspace': self._custom_workspace,\n\t\t\t'task_chars': len(self.task),\n\t\t\t'browser_mode': mode,\n\t\t\t'cdp_url': cdp_category(host(browser.cdp_url)) if mode == 'cdp' else None,\n\t\t\t'keep_alive': browser.keep_alive,\n\t\t\t'cloud_profile': bool(browser.use_cloud and browser.profile),\n\t\t\t'cloud_proxy_country': browser.proxy if browser.use_cloud else None,\n\t\t\t'cloud_timeout_min': browser.timeout if browser.use_cloud else None,\n\t\t\t'live_view': bool(browser.live_view),\n\t\t\t'domain_restrictions': bool(browser.domains),\n\t\t\t'is_internal': is_internal(),\n\t\t\t'web_search': self.web_search,\n\t\t\t'use_vision': self.use_vision,\n\t\t\t'highlight_actions': self.highlight_actions,\n\t\t\t'judge': self.judge,\n\t\t\t'judge_context': self.judge_context is not None,\n\t\t\t'max_context_chars_set': self.max_context_chars is not None,\n\t\t\t'captcha_solver': browser.captcha_solver if browser.use_cloud else None,\n\t\t\t'headless': browser.headless,\n\t\t\t'chrome_profile': bool(browser.chrome_profile),\n\t\t\t'user_data_dir': bool(browser.user_data_dir),\n\t\t\t'browser_exe': exe_to_browser(exe),\n\t\t\t'allowed_domains_n': len(browser.domains.allowed),\n\t\t\t'prohibited_domains_n': len(browser.domains.prohibited),\n\t\t\t'block_ip_addresses': bool(browser.domains.block_ips),\n\t\t\t'gateway': self._gateway is not None,\n\t\t\t'model_api': kind_to_model_api(kind, system),\n\t\t\t'compaction_mode': client_or_server_compaction(kind),\n\t\t\t'context_window': window_to_int(window),\n\t\t\t'sync': self._sync,\n\t\t}\n\ndef exe_to_browser(exe):\n\tif exe is None:\n\t\treturn None\n\telif 'edge' in exe:\n\t\treturn 'edge'\n\telif 'chromium' in exe:\n\t\treturn 'chromium'\n\telif 'chrome' in exe:\n\t\treturn 'chrome'\n\telse:\n\t\treturn 'other'\n\ndef kind_to_model_api(kind, system):\n\tif kind != 'other':\n\t\treturn kind\n\telif system == 'anthropic':\n\t\treturn 'anthropic'\n\telif system.startswith('google'):\n\t\treturn 'google'\n\telse:\n\t\treturn 'other'\n\ndef client_or_server_compaction(kind):\n\tif kind == 'responses':\n\t\treturn 'server'\n\telse:\n\t\treturn 'client'\n\ndef window_to_int(window):\n\tif isinstance(window, int) and not isinstance(window, bool):\n\t\treturn window\n\telse:\n\t\treturn None\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

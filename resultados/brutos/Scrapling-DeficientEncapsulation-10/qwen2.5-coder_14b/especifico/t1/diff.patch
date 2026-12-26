@@ -1,0 +1,29 @@
+--- a/scrapling/spiders/templates/sitemap.py
++++ b/scrapling/spiders/templates/sitemap.py
+@@ -108,16 +108,19 @@
+             return ""
+         return etree.QName(el.tag).localname
+ 
++    def _decompress(self, body: bytes, content_type: Optional[str] = None) -> bytes:
++        """Decompress the sitemap body based on the content type."""
++        try:
++            return _decompress(body, content_type)
++        except OSError as e:
++            self.logger.warning(f"Failed to decompress sitemap: {e}")
++            return b""
++
+     def _sm_body(self, body: bytes, content_type: Optional[str] = None) -> SitemapResult:
+         """Parse a sitemap body and return its URLs and any child sitemaps."""
++        decompressed_body = self._decompress(body, content_type)
+         try:
+-            body = _decompress(body, content_type)
+-        except OSError as e:
+-            self.logger.warning(f"Failed to decompress sitemap: {e}")
+-            return SitemapResult()
+-
+-        try:
+-            root = etree.fromstring(body)
++            root = etree.fromstring(decompressed_body)
+         except etree.XMLSyntaxError as e:
+             self.logger.warning(f"Failed to parse sitemap XML: {e}")
+             return SitemapResult()

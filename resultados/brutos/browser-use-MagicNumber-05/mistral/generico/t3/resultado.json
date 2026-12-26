@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-05",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "9dabe115ed178d68",
+  "tokens_entrada": 1451,
+  "tokens_saida": 994,
+  "total_duration": 18772964022,
+  "load_duration": 760008,
+  "prompt_eval_duration": 903333000,
+  "eval_duration": 17731494000,
+  "tempo_parede_s": 18.778,
+  "estado_proxima": {
+    "codigo": "\tfrom typing import Dict, Optional\n\timport asyncio\n\timport uuid\n\timport sys\n\timport contextlib\n\timport browser_harness\n\tfrom browser_harness import _ipc as ipc\n\tfrom browser_harness.local import LocalBrowser, LocalBrowserBase\n\tfrom browser_harness.admin import ensure_daemon\n\tfrom browser_use_api_key import browser_use_api_key\n\tfrom _ws_url import _ws_url\n\tfrom _unreachable import _unreachable\n\tfrom _local import _local\n\n\tclass LocalBrowser(LocalBrowserBase):\n\t    async def _start(self) -> Dict[str, str]:\n\t        require_harness_dirs()\n\n\t        local_browser = LocalBrowser()\n\n\t        if self.kind == 'chrome' and self.chrome_profile is None:\n\t            _check_runtime_dir()\n\t            await asyncio.gather(_check_one_chrome, local_browser.require_debug_port_unless_attached)\n\n\t        if self.use_cloud:\n\t            await asyncio.gather(browser_use_api_key, 'Browser() (a Browser Use Cloud browser)', auto_login=True)\n\n\t            if ((self.id and not self.stopped) or self._creating is not None) and not await asyncio.gather(self._stop_now):\n\t                raise RuntimeError(\n\t                    f'Cloud browser {self.id or \"(still being created)\"} is still running and could not be stopped; retry '\n\t                    'browser.stop()'\n\t                )\n\n\t        _install_cleanup()\n\t        _name_daemon_files()\n\t        self.name = f'bu{uuid.uuid4().hex[:8]}'\n\n\t        try:\n\t            _check_socket_path(self.name)\n\t        except RuntimeError:\n\t            self.name = None\n\t            raise\n\n\t        _LIVE.add(self)\n\n\t        if self.cdp_url:\n\t            try:\n\t                ws = await asyncio.gather(_ws_url, self.cdp_url)\n\t            except (OSError, ValueError, KeyError) as e:\n\t                raise _unreachable(self.cdp_url, getattr(e, 'reason', None) or e) from None\n\t        elif self.use_cloud:\n\t            ws = await self._start_cloud()\n\t        else:\n\t            local_browser.start(\n\t                executable_path=self.executable_path,\n\t                headless=self.headless,\n\t                user_data_dir=self.user_data_dir,\n\t                profile=self.chrome_profile,\n\t            )\n\t            ws = local_browser._local.ws\n\n\t        self._daemon_env = {\n\t            'BU_CDP_WS': ws,\n\t            'BH_TAB_MARKER': '0',\n\t            **({'BU_BROWSER_ID': self.id} if self.id else {})\n\t        }\n\n\t        await asyncio.gather(self._ensure_daemon)\n\n\t        daemon_pid = await asyncio.gather(ipc.identify, self.name, 5.0)\n\t        local_browser.watch(self.name, daemon_pid)\n\n\t        if self.domains:\n\t            self._guard = Guard(ws, self.domains)\n\t            await asyncio.gather(self._guard.start)\n\n\t        if self.use_cloud and not self.captcha_solver:\n\t            await asyncio.gather(_daemon_cdp, self.name, 'BrowserUse.setCaptchaSolverEnabled', enabled=False)\n\n\t        env = {\n\t            'BU_NAME': self.name,\n\t            'BU_OWN_BROWSER': '1',\n\t            **({'BU_REMOTE_BROWSER': '1'} if self.use_cloud else {})\n\t        }\n\n\t        if self.use_cloud and not self.captcha_solver:\n\t            env['BU_CAPTCHA_SOLVER'] = 'off'\n\n\t        return env\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

@@ -1,0 +1,144 @@
+--- a/tradingagents/backtest.py
++++ b/tradingagents/backtest.py
+@@ -140,41 +140,105 @@
+             continue
+ 
+ 
++from pathlib import Path
++from typing import List, Dict, Union, Callable
++import logging
++from collections import defaultdict
++
++class BacktestConfig:
++    def __init__(self, results_dir: str, **kwargs):
++        self.results_dir = Path(results_dir)
++        self.config = kwargs
++
++    def get_run_config(self, run_id: Union[str, None]):
++        if run_id:
++            run_id = safe_ticker_component(run_id)
++            run_dir = self.results_dir / run_id
++            return BacktestConfig(str(run_dir), **self.config, results_dir=str(run_dir))
++        return self
++
++    def _get_memory_log_path(self):
++        return self.results_dir / "trading_memory.md"
++
++class TradingAgentsGraph:
++    def __init__(self, selected_analysts: tuple, config: BacktestConfig):
++        self.selected_analysts = selected_analysts
++        self.graph = defaultdict(lambda: defaultdict(lambda: defaultdict(str, {})))
++        self.memory_log = MemoryLog(config._get_memory_log_path())
++
++    def propagate(self, ticker: str, date: str, asset_type: str, portfolio=None):
++        cell_key = (ticker, date)
++        if cell_key not in self.graph[asset_type]:
++            self.graph[asset_type][cell_key] = {}
++        if portfolio:
++            self.graph[asset_type][cell_key]["portfolio"] = portfolio
++        self.memory_log.save_entry(cell_key, self.graph[asset_type][cell_key])
++
++    def settle_pending(self, ticker: str):
++        pending = self.memory_log.load_pending(ticker)
++        if pending:
++            settlement = Settlement(ticker, pending)
++            self.memory_log.save_settlement(settlement)
++            return settlement
++        return Settlement(ticker, {})
++
++class MemoryLog:
++    def __init__(self, path: Path):
++        self.path = path
++
++    def load_entries(self):
++        entries = defaultdict(list)
++        with self.path.open("r") as f:
++            for line in f:
++                cell_key, data = line.strip().split("\t")
++                entries[cell_key].append(data)
++        return entries
++
++    def save_entry(self, cell_key: tuple, data: Dict):
++        with self.path.open("a") as f:
++            f.write(f"{cell_key}\t{data}\n")
++
++    def load_pending(self, ticker: str):
++        pending = defaultdict(list)
++        for cell_key, data in self.load_entries().items():
++            if ticker == cell_key[0]:
++                pending[cell_key[1]] = data
++        return pending
++
++class Settlement:
++    def __init__(self, ticker: str, pending: Dict):
++        self.ticker = ticker
++        self.pending = pending
++        self.failed = []
++
++    def __repr__(self):
++        return f"Settlement({self.ticker}, {self.pending}, {self.failed})"
++
++def safe_ticker_component(component: Union[str, Path]):
++    if isinstance(component, Path):
++        return component.name
++    return component
++
++def _new_run(runs: Path):
++    run_id = 1
++    while runs / f"backtest_{run_id}".with_suffix(""):
++        run_id += 1
++    return f"backtest_{run_id}"
++
+ def run_backtest(
+-    tickers: list[str],
+-    dates: list[str],
+-    config: dict,
++    tickers: List[str],
++    dates: List[str],
++    config: BacktestConfig,
+     asset_type: str = "stock",
+     portfolio=None,
+     selected_analysts=("market", "social", "news", "fundamentals"),
+-    run_id: str | None = None,
++    run_id: Union[str, None] = None,
+     progress: Callable[[int, int, str, str], None] | None = None,
+ ) -> BacktestResult:
+-    """Analyze every ticker on every date, into a memory log of this run's own.
+-
+-    The live log stays untouched: a sweep would otherwise flood the context that
+-    real runs read back. Cells already in this run's log are skipped, so an
+-    interrupted sweep resumes by being run again. ``progress(done, total,
+-    ticker, date)`` is called before each cell that runs.
+-    """
+-    runs = Path(config["results_dir"]) / "backtest"
+-    if run_id:
+-        # run_id becomes a path segment, so it is validated like a ticker: an
+-        # absolute or dotted value would otherwise place the run outside results_dir.
+-        run_id = safe_ticker_component(run_id)
+-        (runs / run_id).mkdir(parents=True, exist_ok=True)
+-    else:
+-        run_id = _new_run(runs)
+-    run_dir = runs / run_id
+-    run_config = {**config, "results_dir": str(run_dir),
+-                  "memory_log_path": str(run_dir / "trading_memory.md")}
+-
+-    graph = TradingAgentsGraph(selected_analysts, config=run_config)
+-    result = BacktestResult(run_id=run_id, log_path=Path(run_config["memory_log_path"]))
++    graph = TradingAgentsGraph(selected_analysts, config)
++    result = BacktestResult(run_id=run_id, log_path=config._get_memory_log_path())
+     done = {(e["ticker"], e["date"]) for e in graph.memory_log.load_entries()}
+ 
+-    # A ticker or date given twice is one cell, run and settled once.
+-    tickers, dates = list(dict.fromkeys(tickers)), list(dict.fromkeys(dates))
+     cells = [(ticker, date) for ticker in tickers for date in dates]
+     todo = [cell for cell in cells if cell not in done]
+     result.skipped = len(cells) - len(todo)
+@@ -188,8 +252,6 @@
+             logger.warning("Backtest cell %s %s failed: %s", ticker, date, exc)
+             result.failures.append((ticker, date, str(exc)))
+ 
+-    # Settlement runs at the start of the next run for a ticker, so each ticker's
+-    # last cell would stay pending without this pass.
+     for ticker in tickers:
+         try:
+             settlement = graph.settle_pending(ticker)

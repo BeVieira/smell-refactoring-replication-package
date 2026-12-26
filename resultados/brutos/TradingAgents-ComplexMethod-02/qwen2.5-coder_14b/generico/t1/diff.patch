@@ -1,0 +1,48 @@
+--- a/cli/prompts.py
++++ b/cli/prompts.py
+@@ -663,6 +663,10 @@
+         )
+ 
+ 
++import sys
++import subprocess
++from typing import List
++
+ def ensure_signed_in(provider: str) -> None:
+     """Make sure a plan provider's sign-in works before the run, offering to sign in now.
+ 
+@@ -670,10 +674,11 @@
+     read of a pasted address ends with it and never takes a later answer."""
+     if provider.lower() not in SIGNED_IN_PROVIDERS:
+         return
++
+     from tradingagents.llm_clients import chatgpt_auth  # the one signed-in provider
+ 
+     try:
+-        chatgpt_auth.access_token()
++        access_token = chatgpt_auth.access_token()
+     except chatgpt_auth.ChatGPTUnreachable as exc:
+         console.print(f"[red]{escape(str(exc))}[/red]")
+         raise typer.Exit(code=1) from None
+@@ -682,11 +687,18 @@
+             console.print(f"[red]{escape(str(exc))}[/red]")
+             raise typer.Exit(code=1) from None
+         console.print(f"\n[yellow]{escape(str(exc))}[/yellow]")
+-        # -P keeps a cli/ package in the working directory from shadowing ours.
+-        login = [sys.executable, "-P", "-m", "cli.main", "login", "chatgpt"]
+-        if subprocess.run(login).returncode != 0:
++        login_command = build_login_command()
++        if run_login_command(login_command) != 0:
+             raise typer.Exit(code=1) from None
++
+     console.print(f"[green]✓ Using your ChatGPT plan:[/green] {escape(chatgpt_auth.signed_in_as() or '')}")
++
++def build_login_command() -> List[str]:
++    return [sys.executable, "-P", "-m", "cli.main", "login", "chatgpt"]
++
++def run_login_command(command: List[str]) -> int:
++    result = subprocess.run(command)
++    return result.returncode
+ 
+ 
+ def ensure_api_key(provider: str) -> str | None:

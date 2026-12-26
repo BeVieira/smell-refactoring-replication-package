@@ -1,0 +1,1445 @@
+[2026-12-18 18:20:47,355] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:20:48,060] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:20:48,096] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:20:48,131] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:20:48,199] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:20:48,256] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:20:48,304] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:20:48,348] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:20:48,391] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+.F.........F.......F......F.........F........F.......F.......F.......F.. [  6%]
+...F.........................................................F..F......F [  9%]
+..F..................................................................F.. [ 12%]
+...F.................................................................... [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+...................................F.................................... [ 96%]
+...F...F................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_____ test_browser_evaluate_returns_one_compact_json_text_block[None-null] _____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+value = None, expected = 'null'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            (None, "null"),
+            (True, "true"),
+            (False, "false"),
+            (42, "42"),
+            (1.25, "1.25"),
+            ("مرحبا\n", '"مرحبا\\n"'),
+            (["a", None], '["a",null]'),
+            ({"x": "☃", "nested": [1, False]}, '{"x":"☃","nested":[1,false]}'),
+        ],
+    )
+    async def test_browser_evaluate_returns_one_compact_json_text_block(value: Any, expected: str) -> None:
+        server, session, page = _server()
+    
+        async def evaluate(*args: Any, **kwargs: Any) -> Any:
+            assert session.page_pool.pages[0].state == "busy"
+            return value
+    
+        page.evaluate.side_effect = evaluate
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_evaluate", {"session_id": "browser", "expression": "document.title"})
+>       assert not result.is_error and result.structured_content is None
+E       AssertionError: assert (not True)
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5... tool browser_evaluate', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_browser_evaluate.py:77: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_evaluate' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 617, in browser_evaluate
+    return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                               ^^^^^^^^^^^^^^^^
+NameError: name '_evaluate_helper' is not defined. Did you mean: 'self._evaluate_helper'?
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_evaluate
+_____ test_browser_evaluate_returns_one_compact_json_text_block[True-true] _____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+value = True, expected = 'true'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            (None, "null"),
+            (True, "true"),
+            (False, "false"),
+            (42, "42"),
+            (1.25, "1.25"),
+            ("مرحبا\n", '"مرحبا\\n"'),
+            (["a", None], '["a",null]'),
+            ({"x": "☃", "nested": [1, False]}, '{"x":"☃","nested":[1,false]}'),
+        ],
+    )
+    async def test_browser_evaluate_returns_one_compact_json_text_block(value: Any, expected: str) -> None:
+        server, session, page = _server()
+    
+        async def evaluate(*args: Any, **kwargs: Any) -> Any:
+            assert session.page_pool.pages[0].state == "busy"
+            return value
+    
+        page.evaluate.side_effect = evaluate
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_evaluate", {"session_id": "browser", "expression": "document.title"})
+>       assert not result.is_error and result.structured_content is None
+E       AssertionError: assert (not True)
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5... tool browser_evaluate', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_browser_evaluate.py:77: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_evaluate' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 617, in browser_evaluate
+    return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                               ^^^^^^^^^^^^^^^^
+NameError: name '_evaluate_helper' is not defined. Did you mean: 'self._evaluate_helper'?
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_evaluate
+____ test_browser_evaluate_returns_one_compact_json_text_block[False-false] ____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+value = False, expected = 'false'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            (None, "null"),
+            (True, "true"),
+            (False, "false"),
+            (42, "42"),
+            (1.25, "1.25"),
+            ("مرحبا\n", '"مرحبا\\n"'),
+            (["a", None], '["a",null]'),
+            ({"x": "☃", "nested": [1, False]}, '{"x":"☃","nested":[1,false]}'),
+        ],
+    )
+    async def test_browser_evaluate_returns_one_compact_json_text_block(value: Any, expected: str) -> None:
+        server, session, page = _server()
+    
+        async def evaluate(*args: Any, **kwargs: Any) -> Any:
+            assert session.page_pool.pages[0].state == "busy"
+            return value
+    
+        page.evaluate.side_effect = evaluate
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_evaluate", {"session_id": "browser", "expression": "document.title"})
+>       assert not result.is_error and result.structured_content is None
+E       AssertionError: assert (not True)
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5... tool browser_evaluate', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_browser_evaluate.py:77: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_evaluate' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 617, in browser_evaluate
+    return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                               ^^^^^^^^^^^^^^^^
+NameError: name '_evaluate_helper' is not defined. Did you mean: 'self._evaluate_helper'?
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_evaluate
+_______ test_browser_evaluate_returns_one_compact_json_text_block[42-42] _______
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+value = 42, expected = '42'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            (None, "null"),
+            (True, "true"),
+            (False, "false"),
+            (42, "42"),
+            (1.25, "1.25"),
+            ("مرحبا\n", '"مرحبا\\n"'),
+            (["a", None], '["a",null]'),
+            ({"x": "☃", "nested": [1, False]}, '{"x":"☃","nested":[1,false]}'),
+        ],
+    )
+    async def test_browser_evaluate_returns_one_compact_json_text_block(value: Any, expected: str) -> None:
+        server, session, page = _server()
+    
+        async def evaluate(*args: Any, **kwargs: Any) -> Any:
+            assert session.page_pool.pages[0].state == "busy"
+            return value
+    
+        page.evaluate.side_effect = evaluate
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_evaluate", {"session_id": "browser", "expression": "document.title"})
+>       assert not result.is_error and result.structured_content is None
+E       AssertionError: assert (not True)
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5... tool browser_evaluate', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_browser_evaluate.py:77: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_evaluate' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 617, in browser_evaluate
+    return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                               ^^^^^^^^^^^^^^^^
+NameError: name '_evaluate_helper' is not defined. Did you mean: 'self._evaluate_helper'?
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_evaluate
+_____ test_browser_evaluate_returns_one_compact_json_text_block[1.25-1.25] _____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+value = 1.25, expected = '1.25'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            (None, "null"),
+            (True, "true"),
+            (False, "false"),
+            (42, "42"),
+            (1.25, "1.25"),
+            ("مرحبا\n", '"مرحبا\\n"'),
+            (["a", None], '["a",null]'),
+            ({"x": "☃", "nested": [1, False]}, '{"x":"☃","nested":[1,false]}'),
+        ],
+    )
+    async def test_browser_evaluate_returns_one_compact_json_text_block(value: Any, expected: str) -> None:
+        server, session, page = _server()
+    
+        async def evaluate(*args: Any, **kwargs: Any) -> Any:
+            assert session.page_pool.pages[0].state == "busy"
+            return value
+    
+        page.evaluate.side_effect = evaluate
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_evaluate", {"session_id": "browser", "expression": "document.title"})
+>       assert not result.is_error and result.structured_content is None
+E       AssertionError: assert (not True)
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5... tool browser_evaluate', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_browser_evaluate.py:77: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_evaluate' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 617, in browser_evaluate
+    return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                               ^^^^^^^^^^^^^^^^
+NameError: name '_evaluate_helper' is not defined. Did you mean: 'self._evaluate_helper'?
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_evaluate
+_ test_browser_evaluate_returns_one_compact_json_text_block[\u0645\u0631\u062d\u0628\u0627\n-"\u0645\u0631\u062d\u0628\u0627\\n"] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+value = 'مرحبا\n', expected = '"مرحبا\\n"'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            (None, "null"),
+            (True, "true"),
+            (False, "false"),
+            (42, "42"),
+            (1.25, "1.25"),
+            ("مرحبا\n", '"مرحبا\\n"'),
+            (["a", None], '["a",null]'),
+            ({"x": "☃", "nested": [1, False]}, '{"x":"☃","nested":[1,false]}'),
+        ],
+    )
+    async def test_browser_evaluate_returns_one_compact_json_text_block(value: Any, expected: str) -> None:
+        server, session, page = _server()
+    
+        async def evaluate(*args: Any, **kwargs: Any) -> Any:
+            assert session.page_pool.pages[0].state == "busy"
+            return value
+    
+        page.evaluate.side_effect = evaluate
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_evaluate", {"session_id": "browser", "expression": "document.title"})
+>       assert not result.is_error and result.structured_content is None
+E       AssertionError: assert (not True)
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5... tool browser_evaluate', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_browser_evaluate.py:77: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_evaluate' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 617, in browser_evaluate
+    return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                               ^^^^^^^^^^^^^^^^
+NameError: name '_evaluate_helper' is not defined. Did you mean: 'self._evaluate_helper'?
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_evaluate
+_ test_browser_evaluate_returns_one_compact_json_text_block[value6-["a",null]] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+value = ['a', None], expected = '["a",null]'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            (None, "null"),
+            (True, "true"),
+            (False, "false"),
+            (42, "42"),
+            (1.25, "1.25"),
+            ("مرحبا\n", '"مرحبا\\n"'),
+            (["a", None], '["a",null]'),
+            ({"x": "☃", "nested": [1, False]}, '{"x":"☃","nested":[1,false]}'),
+        ],
+    )
+    async def test_browser_evaluate_returns_one_compact_json_text_block(value: Any, expected: str) -> None:
+        server, session, page = _server()
+    
+        async def evaluate(*args: Any, **kwargs: Any) -> Any:
+            assert session.page_pool.pages[0].state == "busy"
+            return value
+    
+        page.evaluate.side_effect = evaluate
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_evaluate", {"session_id": "browser", "expression": "document.title"})
+>       assert not result.is_error and result.structured_content is None
+E       AssertionError: assert (not True)
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5... tool browser_evaluate', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_browser_evaluate.py:77: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_evaluate' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 617, in browser_evaluate
+    return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                               ^^^^^^^^^^^^^^^^
+NameError: name '_evaluate_helper' is not defined. Did you mean: 'self._evaluate_helper'?
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_evaluate
+_ test_browser_evaluate_returns_one_compact_json_text_block[value7-{"x":"\u2603","nested":[1,false]}] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+value = {'nested': [1, False], 'x': '☃'}
+expected = '{"x":"☃","nested":[1,false]}'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            (None, "null"),
+            (True, "true"),
+            (False, "false"),
+            (42, "42"),
+            (1.25, "1.25"),
+            ("مرحبا\n", '"مرحبا\\n"'),
+            (["a", None], '["a",null]'),
+            ({"x": "☃", "nested": [1, False]}, '{"x":"☃","nested":[1,false]}'),
+        ],
+    )
+    async def test_browser_evaluate_returns_one_compact_json_text_block(value: Any, expected: str) -> None:
+        server, session, page = _server()
+    
+        async def evaluate(*args: Any, **kwargs: Any) -> Any:
+            assert session.page_pool.pages[0].state == "busy"
+            return value
+    
+        page.evaluate.side_effect = evaluate
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_evaluate", {"session_id": "browser", "expression": "document.title"})
+>       assert not result.is_error and result.structured_content is None
+E       AssertionError: assert (not True)
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5... tool browser_evaluate', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_browser_evaluate.py:77: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_evaluate' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 617, in browser_evaluate
+    return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                               ^^^^^^^^^^^^^^^^
+NameError: name '_evaluate_helper' is not defined. Did you mean: 'self._evaluate_helper'?
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_evaluate
+________ test_browser_evaluate_forwards_argument_and_context[options0] _________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+options = {}
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("options", [{}, {"isolated_context": False}])
+    async def test_browser_evaluate_forwards_argument_and_context(options: dict[str, Any]) -> None:
+        server, session, page = _server()
+        expression = "({items}) => items.length"
+        arg = {"items": ["a", "b"], "enabled": True, "empty": None, "strings": ["null", "[1]", '{"x":1}']}
+        page.evaluate.return_value = 2
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool(
+                "browser_evaluate", {"session_id": "browser", "expression": expression, "arg": arg, **options}
+            )
+>       assert not result.is_error
+E       AssertionError: assert not True
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5... tool browser_evaluate', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_browser_evaluate.py:98: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_evaluate' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 617, in browser_evaluate
+    return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                               ^^^^^^^^^^^^^^^^
+NameError: name '_evaluate_helper' is not defined. Did you mean: 'self._evaluate_helper'?
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_evaluate
+________ test_browser_evaluate_forwards_argument_and_context[options1] _________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+options = {'isolated_context': False}
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("options", [{}, {"isolated_context": False}])
+    async def test_browser_evaluate_forwards_argument_and_context(options: dict[str, Any]) -> None:
+        server, session, page = _server()
+        expression = "({items}) => items.length"
+        arg = {"items": ["a", "b"], "enabled": True, "empty": None, "strings": ["null", "[1]", '{"x":1}']}
+        page.evaluate.return_value = 2
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool(
+                "browser_evaluate", {"session_id": "browser", "expression": expression, "arg": arg, **options}
+            )
+>       assert not result.is_error
+E       AssertionError: assert not True
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5... tool browser_evaluate', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_browser_evaluate.py:98: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_evaluate' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 617, in browser_evaluate
+    return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                               ^^^^^^^^^^^^^^^^
+NameError: name '_evaluate_helper' is not defined. Did you mean: 'self._evaluate_helper'?
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_evaluate
+___ test_browser_evaluate_serialization_error_releases_page[nan-ValueError] ____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+case = 'nan', error_type = <class 'ValueError'>
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "case, error_type",
+        [("nan", ValueError), ("infinite", ValueError), ("unsupported", TypeError), ("circular", ValueError)],
+    )
+    async def test_browser_evaluate_serialization_error_releases_page(case: str, error_type: type[Exception]) -> None:
+        server, session, page = _server()
+        value: Any = (
+            [] if case == "circular" else {"nan": float("nan"), "infinite": float("inf"), "unsupported": object()}[case]
+        )
+        if case == "circular":
+            value.append(value)
+        page.evaluate.return_value = value
+        with pytest.raises(error_type):
+>           await server.browser_evaluate("browser", "value")
+
+ai/test_browser_evaluate.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7b4e15a6b5c0>
+session_id = 'browser', expression = 'value', arg = None
+isolated_context = True
+
+    async def browser_evaluate(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        expression: Annotated[NonEmptyString, Field(description="JavaScript expression or function to invoke.")],
+        arg: Annotated[
+            Optional[Dict[str, Any]],
+            Field(
+                description="JSON object passed to the function; use properties for scalar or array values."
+            ),
+        ] = None,
+        isolated_context: Annotated[
+            bool,
+            Field(
+                description="False accesses the page's own JS variables; True uses a separate context with the same DOM."
+            ),
+        ] = True,
+    ):
+        with self._browser_page(session_id) as (_, page):
+>           return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                                       ^^^^^^^^^^^^^^^^
+E           NameError: name '_evaluate_helper' is not defined
+
+../scrapling/core/ai/server.py:617: NameError
+_ test_browser_evaluate_serialization_error_releases_page[infinite-ValueError] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+case = 'infinite', error_type = <class 'ValueError'>
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "case, error_type",
+        [("nan", ValueError), ("infinite", ValueError), ("unsupported", TypeError), ("circular", ValueError)],
+    )
+    async def test_browser_evaluate_serialization_error_releases_page(case: str, error_type: type[Exception]) -> None:
+        server, session, page = _server()
+        value: Any = (
+            [] if case == "circular" else {"nan": float("nan"), "infinite": float("inf"), "unsupported": object()}[case]
+        )
+        if case == "circular":
+            value.append(value)
+        page.evaluate.return_value = value
+        with pytest.raises(error_type):
+>           await server.browser_evaluate("browser", "value")
+
+ai/test_browser_evaluate.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7b4e15a69d00>
+session_id = 'browser', expression = 'value', arg = None
+isolated_context = True
+
+    async def browser_evaluate(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        expression: Annotated[NonEmptyString, Field(description="JavaScript expression or function to invoke.")],
+        arg: Annotated[
+            Optional[Dict[str, Any]],
+            Field(
+                description="JSON object passed to the function; use properties for scalar or array values."
+            ),
+        ] = None,
+        isolated_context: Annotated[
+            bool,
+            Field(
+                description="False accesses the page's own JS variables; True uses a separate context with the same DOM."
+            ),
+        ] = True,
+    ):
+        with self._browser_page(session_id) as (_, page):
+>           return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                                       ^^^^^^^^^^^^^^^^
+E           NameError: name '_evaluate_helper' is not defined
+
+../scrapling/core/ai/server.py:617: NameError
+_ test_browser_evaluate_serialization_error_releases_page[unsupported-TypeError] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+case = 'unsupported', error_type = <class 'TypeError'>
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "case, error_type",
+        [("nan", ValueError), ("infinite", ValueError), ("unsupported", TypeError), ("circular", ValueError)],
+    )
+    async def test_browser_evaluate_serialization_error_releases_page(case: str, error_type: type[Exception]) -> None:
+        server, session, page = _server()
+        value: Any = (
+            [] if case == "circular" else {"nan": float("nan"), "infinite": float("inf"), "unsupported": object()}[case]
+        )
+        if case == "circular":
+            value.append(value)
+        page.evaluate.return_value = value
+        with pytest.raises(error_type):
+>           await server.browser_evaluate("browser", "value")
+
+ai/test_browser_evaluate.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7b4e15a681d0>
+session_id = 'browser', expression = 'value', arg = None
+isolated_context = True
+
+    async def browser_evaluate(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        expression: Annotated[NonEmptyString, Field(description="JavaScript expression or function to invoke.")],
+        arg: Annotated[
+            Optional[Dict[str, Any]],
+            Field(
+                description="JSON object passed to the function; use properties for scalar or array values."
+            ),
+        ] = None,
+        isolated_context: Annotated[
+            bool,
+            Field(
+                description="False accesses the page's own JS variables; True uses a separate context with the same DOM."
+            ),
+        ] = True,
+    ):
+        with self._browser_page(session_id) as (_, page):
+>           return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                                       ^^^^^^^^^^^^^^^^
+E           NameError: name '_evaluate_helper' is not defined
+
+../scrapling/core/ai/server.py:617: NameError
+_ test_browser_evaluate_serialization_error_releases_page[circular-ValueError] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+case = 'circular', error_type = <class 'ValueError'>
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "case, error_type",
+        [("nan", ValueError), ("infinite", ValueError), ("unsupported", TypeError), ("circular", ValueError)],
+    )
+    async def test_browser_evaluate_serialization_error_releases_page(case: str, error_type: type[Exception]) -> None:
+        server, session, page = _server()
+        value: Any = (
+            [] if case == "circular" else {"nan": float("nan"), "infinite": float("inf"), "unsupported": object()}[case]
+        )
+        if case == "circular":
+            value.append(value)
+        page.evaluate.return_value = value
+        with pytest.raises(error_type):
+>           await server.browser_evaluate("browser", "value")
+
+ai/test_browser_evaluate.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7b4e15b1ae70>
+session_id = 'browser', expression = 'value', arg = None
+isolated_context = True
+
+    async def browser_evaluate(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        expression: Annotated[NonEmptyString, Field(description="JavaScript expression or function to invoke.")],
+        arg: Annotated[
+            Optional[Dict[str, Any]],
+            Field(
+                description="JSON object passed to the function; use properties for scalar or array values."
+            ),
+        ] = None,
+        isolated_context: Annotated[
+            bool,
+            Field(
+                description="False accesses the page's own JS variables; True uses a separate context with the same DOM."
+            ),
+        ] = True,
+    ):
+        with self._browser_page(session_id) as (_, page):
+>           return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                                       ^^^^^^^^^^^^^^^^
+E           NameError: name '_evaluate_helper' is not defined
+
+../scrapling/core/ai/server.py:617: NameError
+____ test_browser_evaluate_native_error_releases_page_without_retry[False] _____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+closed = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("closed", [False, True])
+    async def test_browser_evaluate_native_error_releases_page_without_retry(closed: bool) -> None:
+        server, session, page = _server()
+        native_error = PatchrightError("script failed")
+    
+        async def fail(*args: Any, **kwargs: Any) -> None:
+            page.is_closed.return_value = closed
+            raise native_error
+    
+        page.evaluate.side_effect = fail
+        with pytest.raises(PatchrightError) as error:
+>           await server.browser_evaluate("browser", "badScript()")
+
+ai/test_browser_evaluate.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7b4e17523380>
+session_id = 'browser', expression = 'badScript()', arg = None
+isolated_context = True
+
+    async def browser_evaluate(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        expression: Annotated[NonEmptyString, Field(description="JavaScript expression or function to invoke.")],
+        arg: Annotated[
+            Optional[Dict[str, Any]],
+            Field(
+                description="JSON object passed to the function; use properties for scalar or array values."
+            ),
+        ] = None,
+        isolated_context: Annotated[
+            bool,
+            Field(
+                description="False accesses the page's own JS variables; True uses a separate context with the same DOM."
+            ),
+        ] = True,
+    ):
+        with self._browser_page(session_id) as (_, page):
+>           return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                                       ^^^^^^^^^^^^^^^^
+E           NameError: name '_evaluate_helper' is not defined
+
+../scrapling/core/ai/server.py:617: NameError
+_____ test_browser_evaluate_native_error_releases_page_without_retry[True] _____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+closed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("closed", [False, True])
+    async def test_browser_evaluate_native_error_releases_page_without_retry(closed: bool) -> None:
+        server, session, page = _server()
+        native_error = PatchrightError("script failed")
+    
+        async def fail(*args: Any, **kwargs: Any) -> None:
+            page.is_closed.return_value = closed
+            raise native_error
+    
+        page.evaluate.side_effect = fail
+        with pytest.raises(PatchrightError) as error:
+>           await server.browser_evaluate("browser", "badScript()")
+
+ai/test_browser_evaluate.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7b4e161947a0>
+session_id = 'browser', expression = 'badScript()', arg = None
+isolated_context = True
+
+    async def browser_evaluate(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        expression: Annotated[NonEmptyString, Field(description="JavaScript expression or function to invoke.")],
+        arg: Annotated[
+            Optional[Dict[str, Any]],
+            Field(
+                description="JSON object passed to the function; use properties for scalar or array values."
+            ),
+        ] = None,
+        isolated_context: Annotated[
+            bool,
+            Field(
+                description="False accesses the page's own JS variables; True uses a separate context with the same DOM."
+            ),
+        ] = True,
+    ):
+        with self._browser_page(session_id) as (_, page):
+>           return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                                       ^^^^^^^^^^^^^^^^
+E           NameError: name '_evaluate_helper' is not defined
+
+../scrapling/core/ai/server.py:617: NameError
+___________ test_tool_discovery_keeps_parameter_help_in_input_fields ___________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+    @pytest.mark.asyncio
+    async def test_tool_discovery_keeps_parameter_help_in_input_fields() -> None:
+        async with Client(ScraplingMCPServer()._build_server("127.0.0.1", 8000)) as client:
+            tools = (await client.list_tools()).tools
+        assert tools
+        for tool in tools:
+>           assert tool.description and ":param" not in tool.description, tool.name
+E           AssertionError: browser_evaluate
+E           assert ('')
+E            +  where '' = Tool(name='browser_evaluate', title='Run JavaScript', description='', input_schema={'type': 'object', 'properties': {'...tions(title=None, read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True), meta=None).description
+
+ai/test_tool_descriptions.py:13: AssertionError
+__________ test_browser_evaluate_reserves_page_until_cancelled[task] ___________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+fut = <coroutine object Event.wait at 0x7b4e158ecd60>, timeout = 5
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Coroutine will be wrapped in Task.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels the task and raises TimeoutError.  To avoid the task
+        cancellation, wrap it in shield().
+    
+        If the wait is cancelled, the task is also cancelled.
+    
+        If the task suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout <= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout <= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+>           return await fut
+                   ^^^^^^^^^
+
+/usr/lib/python3.12/asyncio/tasks.py:520: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <asyncio.locks.Event object at 0x7b4e16126b40 [unset]>
+
+    async def wait(self):
+        """Block until the internal flag is true.
+    
+        If the internal flag is true on entry, return True
+        immediately.  Otherwise, block until another coroutine calls
+        set() to set the flag to true, then return True.
+        """
+        if self._value:
+            return True
+    
+        fut = self._get_loop().create_future()
+        self._waiters.append(fut)
+        try:
+>           await fut
+E           asyncio.exceptions.CancelledError
+
+/usr/lib/python3.12/asyncio/locks.py:212: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+cancel_mode = 'task'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("cancel_mode", ["task", "scope"])
+    async def test_browser_evaluate_reserves_page_until_cancelled(cancel_mode: str) -> None:
+        server, session, page = _server()
+        entered = asyncio.Event()
+        scope = CancelScope()
+    
+        async def pending(*args: Any, **kwargs: Any) -> None:
+            entered.set()
+            await asyncio.Event().wait()
+    
+        async def evaluate() -> None:
+            with scope:
+                await server.browser_evaluate("browser", "new Promise(() => {})")
+    
+        page.evaluate.side_effect = pending
+        task = asyncio.create_task(evaluate())
+        try:
+>           await asyncio.wait_for(entered.wait(), 5)
+
+ai/test_browser_evaluate.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/asyncio/tasks.py:519: in wait_for
+    async with timeouts.timeout(timeout):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7b4e164f0540>
+
+    async def __aexit__(
+        self,
+        exc_type: Optional[Type[BaseException]],
+        exc_val: Optional[BaseException],
+        exc_tb: Optional[TracebackType],
+    ) -> Optional[bool]:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is exceptions.CancelledError:
+                # Since there are no new cancel requests, we're
+                # handling this.
+>               raise TimeoutError from exc_val
+E               TimeoutError
+
+/usr/lib/python3.12/asyncio/timeouts.py:115: TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+cancel_mode = 'task'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("cancel_mode", ["task", "scope"])
+    async def test_browser_evaluate_reserves_page_until_cancelled(cancel_mode: str) -> None:
+        server, session, page = _server()
+        entered = asyncio.Event()
+        scope = CancelScope()
+    
+        async def pending(*args: Any, **kwargs: Any) -> None:
+            entered.set()
+            await asyncio.Event().wait()
+    
+        async def evaluate() -> None:
+            with scope:
+                await server.browser_evaluate("browser", "new Promise(() => {})")
+    
+        page.evaluate.side_effect = pending
+        task = asyncio.create_task(evaluate())
+        try:
+            await asyncio.wait_for(entered.wait(), 5)
+            assert session.page_pool.pages[0].state == "busy"
+            with pytest.raises(RuntimeError, match="busy"):
+                await server.browser_evaluate("browser", "1")
+            with pytest.raises(RuntimeError, match="busy"):
+                await server.browser_extract("browser")
+            scope.cancel() if cancel_mode == "scope" else task.cancel()
+            if cancel_mode == "scope":
+                await asyncio.wait_for(task, 5)
+                assert scope.cancelled_caught
+            else:
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+        finally:
+            if not task.done():
+                task.cancel()
+            with suppress(asyncio.CancelledError):
+>               await task
+
+ai/test_browser_evaluate.py:246: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ai/test_browser_evaluate.py:224: in evaluate
+    await server.browser_evaluate("browser", "new Promise(() => {})")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7b4e1603df70>
+session_id = 'browser', expression = 'new Promise(() => {})', arg = None
+isolated_context = True
+
+    async def browser_evaluate(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        expression: Annotated[NonEmptyString, Field(description="JavaScript expression or function to invoke.")],
+        arg: Annotated[
+            Optional[Dict[str, Any]],
+            Field(
+                description="JSON object passed to the function; use properties for scalar or array values."
+            ),
+        ] = None,
+        isolated_context: Annotated[
+            bool,
+            Field(
+                description="False accesses the page's own JS variables; True uses a separate context with the same DOM."
+            ),
+        ] = True,
+    ):
+        with self._browser_page(session_id) as (_, page):
+>           return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                                       ^^^^^^^^^^^^^^^^
+E           NameError: name '_evaluate_helper' is not defined
+
+../scrapling/core/ai/server.py:617: NameError
+__________ test_browser_evaluate_reserves_page_until_cancelled[scope] __________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+fut = <coroutine object Event.wait at 0x7b4e158ec4a0>, timeout = 5
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Coroutine will be wrapped in Task.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels the task and raises TimeoutError.  To avoid the task
+        cancellation, wrap it in shield().
+    
+        If the wait is cancelled, the task is also cancelled.
+    
+        If the task suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout <= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout <= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+>           return await fut
+                   ^^^^^^^^^
+
+/usr/lib/python3.12/asyncio/tasks.py:520: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <asyncio.locks.Event object at 0x7b4e166eb890 [unset]>
+
+    async def wait(self):
+        """Block until the internal flag is true.
+    
+        If the internal flag is true on entry, return True
+        immediately.  Otherwise, block until another coroutine calls
+        set() to set the flag to true, then return True.
+        """
+        if self._value:
+            return True
+    
+        fut = self._get_loop().create_future()
+        self._waiters.append(fut)
+        try:
+>           await fut
+E           asyncio.exceptions.CancelledError
+
+/usr/lib/python3.12/asyncio/locks.py:212: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+cancel_mode = 'scope'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("cancel_mode", ["task", "scope"])
+    async def test_browser_evaluate_reserves_page_until_cancelled(cancel_mode: str) -> None:
+        server, session, page = _server()
+        entered = asyncio.Event()
+        scope = CancelScope()
+    
+        async def pending(*args: Any, **kwargs: Any) -> None:
+            entered.set()
+            await asyncio.Event().wait()
+    
+        async def evaluate() -> None:
+            with scope:
+                await server.browser_evaluate("browser", "new Promise(() => {})")
+    
+        page.evaluate.side_effect = pending
+        task = asyncio.create_task(evaluate())
+        try:
+>           await asyncio.wait_for(entered.wait(), 5)
+
+ai/test_browser_evaluate.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/asyncio/tasks.py:519: in wait_for
+    async with timeouts.timeout(timeout):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7b4e15cc1d40>
+
+    async def __aexit__(
+        self,
+        exc_type: Optional[Type[BaseException]],
+        exc_val: Optional[BaseException],
+        exc_tb: Optional[TracebackType],
+    ) -> Optional[bool]:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is exceptions.CancelledError:
+                # Since there are no new cancel requests, we're
+                # handling this.
+>               raise TimeoutError from exc_val
+E               TimeoutError
+
+/usr/lib/python3.12/asyncio/timeouts.py:115: TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+cancel_mode = 'scope'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("cancel_mode", ["task", "scope"])
+    async def test_browser_evaluate_reserves_page_until_cancelled(cancel_mode: str) -> None:
+        server, session, page = _server()
+        entered = asyncio.Event()
+        scope = CancelScope()
+    
+        async def pending(*args: Any, **kwargs: Any) -> None:
+            entered.set()
+            await asyncio.Event().wait()
+    
+        async def evaluate() -> None:
+            with scope:
+                await server.browser_evaluate("browser", "new Promise(() => {})")
+    
+        page.evaluate.side_effect = pending
+        task = asyncio.create_task(evaluate())
+        try:
+            await asyncio.wait_for(entered.wait(), 5)
+            assert session.page_pool.pages[0].state == "busy"
+            with pytest.raises(RuntimeError, match="busy"):
+                await server.browser_evaluate("browser", "1")
+            with pytest.raises(RuntimeError, match="busy"):
+                await server.browser_extract("browser")
+            scope.cancel() if cancel_mode == "scope" else task.cancel()
+            if cancel_mode == "scope":
+                await asyncio.wait_for(task, 5)
+                assert scope.cancelled_caught
+            else:
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+        finally:
+            if not task.done():
+                task.cancel()
+            with suppress(asyncio.CancelledError):
+>               await task
+
+ai/test_browser_evaluate.py:246: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ai/test_browser_evaluate.py:224: in evaluate
+    await server.browser_evaluate("browser", "new Promise(() => {})")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7b4e18d53140>
+session_id = 'browser', expression = 'new Promise(() => {})', arg = None
+isolated_context = True
+
+    async def browser_evaluate(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        expression: Annotated[NonEmptyString, Field(description="JavaScript expression or function to invoke.")],
+        arg: Annotated[
+            Optional[Dict[str, Any]],
+            Field(
+                description="JSON object passed to the function; use properties for scalar or array values."
+            ),
+        ] = None,
+        isolated_context: Annotated[
+            bool,
+            Field(
+                description="False accesses the page's own JS variables; True uses a separate context with the same DOM."
+            ),
+        ] = True,
+    ):
+        with self._browser_page(session_id) as (_, page):
+>           return await page.evaluate(_evaluate_helper, expression, arg=arg, isolated_context=isolated_context)
+                                       ^^^^^^^^^^^^^^^^
+E           NameError: name '_evaluate_helper' is not defined
+
+../scrapling/core/ai/server.py:617: NameError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-LongStatement-02/mistral/especifico/t1/junit.xml -
+=========================== short test summary info ============================
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_returns_one_compact_json_text_block[None-null]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_returns_one_compact_json_text_block[True-true]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_returns_one_compact_json_text_block[False-false]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_returns_one_compact_json_text_block[42-42]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_returns_one_compact_json_text_block[1.25-1.25]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_returns_one_compact_json_text_block[\u0645\u0631\u062d\u0628\u0627\n-"\u0645\u0631\u062d\u0628\u0627\\n"]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_returns_one_compact_json_text_block[value6-["a",null]]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_returns_one_compact_json_text_block[value7-{"x":"\u2603","nested":[1,false]}]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_forwards_argument_and_context[options0]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_forwards_argument_and_context[options1]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_serialization_error_releases_page[nan-ValueError]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_serialization_error_releases_page[infinite-ValueError]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_serialization_error_releases_page[unsupported-TypeError]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_serialization_error_releases_page[circular-ValueError]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_native_error_releases_page_without_retry[False]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_native_error_releases_page_without_retry[True]
+FAILED ai/test_tool_descriptions.py::test_tool_discovery_keeps_parameter_help_in_input_fields
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_reserves_page_until_cancelled[task]
+FAILED ai/test_browser_evaluate.py::test_browser_evaluate_reserves_page_until_cancelled[scope]
+======================= 19 failed, 2228 passed in 19.60s =======================

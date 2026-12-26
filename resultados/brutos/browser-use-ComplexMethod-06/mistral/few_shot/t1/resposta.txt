@@ -1,0 +1,32 @@
+ ```python
+def _start_locked(self, replace_gone_cloud: bool = False) -> dict[str, str]:
+    self._stopped()
+    env = self._start()
+    if self._env is None or not self.name:
+        self.domains.apply(lambda d: env[f'BU_DOMAINS[{d}]'] = d)
+        if self._attached():
+            self._user_tabs = self._disallowed_tabs()
+            if self._tabs_file is None:
+                fd, self._tabs_file = tempfile.mkstemp(prefix='browser-use-tabs-')
+                os.close(fd)
+            env['BU_TABS_FILE'] = self._tabs_file
+    elif self._local is not None and self._local.proc is not None and self._local.proc.poll() is not None:
+        self._stop()
+        return self._start_locked()
+    self._reattach_helper()
+    if replace_gone_cloud and self.use_cloud:
+        self._stop()
+        return self._start_locked()
+    if self._local is not None and self._downloads_dir:
+        self._send_downloads(self._downloads_dir)
+    return self._env
+
+def _reattach_helper(self):
+    try:
+        asyncio.to_thread(self._reattach)
+    except RuntimeError:
+        if not self._local:
+            raise
+```
+
+This refactored code extracts the logic of reattaching the browser into a separate helper function, reducing the complexity of the original method.

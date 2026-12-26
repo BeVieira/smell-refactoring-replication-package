@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-LongStatement-07",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "154e188d4c7bb3a7",
+  "tokens_entrada": 968,
+  "tokens_saida": 970,
+  "total_duration": 18934496629,
+  "load_duration": 831050,
+  "prompt_eval_duration": 792604000,
+  "eval_duration": 17770317000,
+  "tempo_parede_s": 18.944,
+  "estado_proxima": {
+    "codigo": "    from typing import Dict\n\n    def get_bull_argument(state: Dict) -> Dict:\n        investment_debate_state = state[\"investment_debate_state\"]\n        history = investment_debate_state.get(\"history\", \"\")\n        bull_history = investment_debate_state.get(\"bull_history\", \"\")\n\n        current_response = opponent_argument_or_opening(\n            investment_debate_state.get(\"current_response\", \"\"), \"bear analyst\"\n        )\n\n        market_research_report = get_report_or_absent(state, \"market_report\", \"market\")\n        sentiment_report = get_report_or_absent(state, \"sentiment_report\", \"sentiment\")\n        news_report = get_report_or_absent(state, \"news_report\", \"news\")\n        fundamentals_report = get_report_or_absent(state, \"fundamentals_report\", \"fundamentals\")\n        asset_type = state.get(\"asset_type\", \"stock\")\n        target_label = \"stock\" if asset_type == \"stock\" else \"asset\"\n        fundamentals_label = (\n            \"Company fundamentals report\"\n            if asset_type == \"stock\"\n            else \"Asset fundamentals report (may be unavailable for crypto)\"\n        )\n\n        prompt = f\"\"\"\n    You are a Bull Analyst advocating for investing in the {target_label}. Your task is to build a strong, evidence-based case emphasizing growth potential, competitive advantages, and positive market indicators. Leverage the provided research and data to address concerns and counter bearish arguments effectively.\n\n    Key points to focus on:\n    - Growth Potential: Highlight the company's market opportunities, revenue projections, and scalability.\n    - Competitive Advantages: Emphasize factors like unique products, strong branding, or dominant market positioning.\n    - Positive Indicators: Use financial health, industry trends, and recent positive news as evidence.\n    - Bear Counterpoints: Critically analyze the bear argument with specific data and sound reasoning, addressing concerns thoroughly and showing why the bull perspective holds stronger merit.\n    - Engagement: Present your argument in a conversational style, engaging directly with the bear analyst's points and debating effectively rather than just listing data.\n\n    Resources available:\n    {get_instrument_context_from_state(state)}\n    {market_research_report}\n    {sentiment_report}\n    {news_report}\n    {fundamentals_label}: {fundamentals_report}\n    Conversation history of the debate: {history}\n    Last bear argument: {current_response}\n    Use this information to deliver a compelling bull argument, refute the bear's concerns, and engage in a dynamic debate that demonstrates the strengths of the bull position.\n    \"\"\" + get_language_instruction()\n\n        response = llm.invoke(prompt)\n\n        argument = f\"Bull Analyst: {response.content}\"\n\n        new_investment_debate_state = {\n            \"history\": history + \"\\n\" + argument,\n            \"bull_history\": bull_history + \"\\n\" + argument,\n            \"bear_history\": investment_debate_state.get(\"bear_history\", \"\"),\n            \"current_response\": argument,\n            \"count\": investment_debate_state[\"count\"] + 1,\n        }\n\n        return {\"investment_debate_state\": new_investment_debate_state}\n\n    def get_report_or_absent(state: Dict, report_key: str, report_type: str) -> str:\n        report = state.get(report_key, \"\")\n        if not report:\n            return f\"No {report_type} report available.\"\n        return report\n",
+    "relatorio": "Smell: Long statement (line 27)\n- Finding: A line with 144 chars in create_bull_researcher exceeds the maximum length of 120 characters.\n- LOC: 63\n- CC: -1\n- PC: 1\n\nSmell: Long statement (line 33)\n- Finding: A line with 1554 chars in create_bull_researcher exceeds the maximum length of 120 characters.\n- LOC: 63\n- CC: -1\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

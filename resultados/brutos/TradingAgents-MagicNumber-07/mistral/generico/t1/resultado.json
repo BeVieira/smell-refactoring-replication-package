@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-07",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b8d53756d814e010",
+  "tokens_entrada": 489,
+  "tokens_saida": 392,
+  "total_duration": 6671263216,
+  "load_duration": 3672992,
+  "prompt_eval_duration": 433853000,
+  "eval_duration": 6148130000,
+  "tempo_parede_s": 6.674,
+  "estado_proxima": {
+    "codigo": "from functools import cache\nfrom re import sub\n\nALIASES = {\n    'bank_of_japan_rate': 'TBILR019NWDB',\n    # Add more aliases as needed\n}\n\n@cache\ndef validate_fred_id(candidate):\n    return not (not candidate or len(candidate) > 30 or any(c.isspace() for c in candidate))\n\ndef _resolve_series_id(indicator):\n    indicator = indicator.strip().lower()\n    if indicator in ALIASES:\n        return ALIASES[indicator]\n    candidate = sub(r'\\s+', '_', indicator).upper()\n    if not validate_fred_id(candidate):\n        raise ValueError(\n            f\"'{indicator}' is not a known macro alias or a valid FRED series ID. \"\n            f\"Use an alias (e.g. 'cpi', 'unemployment', '10y_treasury') or a raw \"\n            f\"FRED series ID (e.g. 'CPIAUCSL').\"\n        )\n    return candidate\n",
+    "relatorio": "Smell: Magic number (line 123)\n- Finding: Magic number 30 used in validate_fred_id.\n- LOC: 2\n- CC: 2\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

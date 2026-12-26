@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-10",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "6ee1c1ecb6c05425",
+  "tokens_entrada": 1488,
+  "tokens_saida": 392,
+  "total_duration": 10500948702,
+  "load_duration": 813083,
+  "prompt_eval_duration": 1064922000,
+  "eval_duration": 8951709000,
+  "tempo_parede_s": 10.506,
+  "estado_proxima": {
+    "codigo": "def _install_browser_use_tool() -> None:\n\ttry:\n\t\tuv = shutil.which('uv')\n\t\tif not uv:\n\t\t\traise RuntimeError('Installing the Browser Use skill requires `uv`. Install uv, then rerun `browser-use skill install`.')\n\n\t\tfrom browser_use.utils import get_browser_use_version\n\n\t\tversion = get_browser_use_version()\n\t\tif version == 'unknown':\n\t\t\traise RuntimeError('Cannot tell which browser-use version is running; rerun without --install-cli.')\n\n\t\tprobe = subprocess.run([uv, 'tool', 'dir'], capture_output=True, text=True)\n\t\ttool_dir = probe.stdout.strip()\n\t\tif probe.returncode != 0 or not tool_dir:\n\t\t\traise RuntimeError('Cannot tell where uv keeps its tools (`uv tool dir` failed); rerun without --install-cli.')\n\n\t\tif Path(sys.prefix).resolve() == (Path(tool_dir) / 'browser-use').resolve():\n\t\t\tprint(f'browser-use {version} is already installed as a uv tool (this one); not reinstalling it.')\n\t\t\treturn\n\n\t\tpython = f'{sys.version_info[0]}.{sys.version_info[1]}'\n\t\targs = ['tool', 'install', '--python', python, '--upgrade', '--force', f'browser-use=={version}']\n\t\tresult = subprocess.run([uv, *args])\n\t\tif result.returncode != 0:\n\t\t\traise RuntimeError(f'Failed to install browser-use with `uv {\" \".join(args)}`.')\n\texcept Exception as e:\n\t\traise RuntimeError(f'Failed to install browser-use tool: {e}') from e\n",
+    "relatorio": "Smell: Complex method (line 56)\n- Finding: Method '_install_browser_use_tool' has a cyclomatic complexity of 8, exceeding the max of 6.\n- LOC: 28\n- CC: 8\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

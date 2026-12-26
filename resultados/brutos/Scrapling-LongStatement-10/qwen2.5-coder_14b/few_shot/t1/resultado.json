@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-10",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "97aa0c73ddf81bb3",
+  "tokens_entrada": 1103,
+  "tokens_saida": 456,
+  "total_duration": 33419986464,
+  "load_duration": 908508,
+  "prompt_eval_duration": 1871988000,
+  "eval_duration": 31464289000,
+  "tempo_parede_s": 33.425,
+  "estado_proxima": {
+    "codigo": "    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):\n        \"\"\"Initialize the spider.\n\n        :param crawldir: Directory for checkpoint files. If provided, enables pause/resume.\n        :param interval: Seconds between periodic checkpoint saves (default 5 minutes).\n        \"\"\"\n        if self.name is None:\n            raise ValueError(f\"{self.__class__.__name__} must have a name.\")\n\n        self.logger = logging.getLogger(f\"scrapling.spiders.{self.name}\")\n        self.logger.setLevel(self.logging_level)\n        self.logger.handlers.clear()\n        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger\n\n        formatter = logging.Formatter(\n            fmt=self.logging_format.format(spider_name=self.name), datefmt=self.logging_date_format\n        )\n\n        # Add a log counter handler to track log counts by level\n        self._log_counter = LogCounterHandler()\n        self.logger.addHandler(self._log_counter)\n\n        console_handler = logging.StreamHandler()\n        console_handler.setFormatter(formatter)\n        self.logger.addHandler(console_handler)\n\n        if self.log_file:\n            log_file_path = Path(self.log_file)\n            log_file_path.parent.mkdir(parents=True, exist_ok=True)\n            file_handler = logging.FileHandler(log_file_path, encoding=self.log_file_encoding)\n            file_handler.setFormatter(formatter)\n            self.logger.addHandler(file_handler)\n\n        self.crawldir: Optional[Path] = Path(crawldir) if crawldir else None\n        self._interval = interval\n        self._engine: Optional[CrawlerEngine] = None\n        self._original_sigint_handler: Any = None\n\n        self._session_manager = SessionManager()\n\n        try:\n            self.configure_sessions(self._session_manager)\n        except Exception as e:\n            raise SessionConfigurationError(f\"Error in {self.__class__.__name__}.configure_sessions(): {e}\") from e\n\n        if len(self._session_manager) == 0:\n            raise SessionConfigurationError(f\"{self.__class__.__name__}.configure_sessions() did not add any sessions\")\n\n        self.logger.info(\"Spider initialized\")\n",
+    "relatorio": "Smell: Long statement (line 108)\n- Finding: A line with 218 chars in __init__ exceeds the maximum length of 120 characters.\n- LOC: 34\n- CC: 5\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

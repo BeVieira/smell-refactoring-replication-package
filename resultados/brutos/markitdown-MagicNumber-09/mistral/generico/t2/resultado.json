@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-09",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: expected an indented block after class definition on line 10 (linha 13)",
+  "arquivo_valido": false,
+  "hash_prompt": "9a7c8374f09c7266",
+  "tokens_entrada": 1642,
+  "tokens_saida": 458,
+  "total_duration": 9962238157,
+  "load_duration": 791267,
+  "prompt_eval_duration": 1204173000,
+  "eval_duration": 8437376000,
+  "tempo_parede_s": 9.967,
+  "estado_proxima": {
+    "codigo": "from typing import List, Dict, Tuple\n\nclass WordPosition:\n    def __init__(self, x0, y, text):\n        self.x0 = x0\n        self.y = y\n        self.text = text\n\ndef _extract_tables_from_words(page):\n    words = page.extract_words(keep_blank_chars=True, x_tolerance=3, y_tolerance=3)\n\n    if not words:\n        return []\n\n    rows_by_y = group_by_y(words)\n    sorted_y_keys = sorted(rows_by_y.keys())\n\n    column_starts = find_column_starts(all_x_positions(words))\n\n    if len(column_starts) < 3 or len(column_starts) > 10:\n        return []\n\n    table_rows = []\n    for y_key in sorted_y_keys:\n        words_in_row = sorted(rows_by_y[y_key], key=lambda w: w.x0)\n        row_data = assign_words_to_columns(words_in_row, column_starts)\n        if has_content_in_multiple_columns(row_data):\n            table_rows.append(row_data)\n\n    validate_table_quality(table_rows)\n    return [table_rows]\n\ndef group_by_y(words: List[WordPosition]):\n    y_tolerance = 5\n    rows_by_y: Dict[float, List[WordPosition]] = {}\n    for word in words:\n        y_key = round(word.y / y_tolerance) * y_tolerance\n        if y_key not in rows_by_y:\n            rows_by_y[y_key] = []\n        rows_by_y[y_key].append(word)\n    return rows_by_y\n\ndef all_x_positions(words: List[WordPosition]):\n    all_x_positions = []\n    for word in words:\n        all_x_positions.append(word.x0)\n    return all_x_positions\n\ndef find_column_starts(all_x_positions: List[float]):\n    all_x_positions.sort()\n    x_tolerance_col = 20\n    column_starts: List[float] = []\n    for x in all_x_positions:\n        if not column_starts or x - column_starts[-1] > x_tolerance_col:\n            column_starts.append(x)\n    return column_starts\n\ndef assign_words_to_columns(words_in_row: List[WordPosition], column_starts: List[float]):\n    row_data = [\"\"] * len(column_starts)\n    for word in words_in_row:\n        best_col = find_closest_column(word, column_starts)\n        row_data[best_col] = word.text\n    return row_data\n\ndef find_closest_column(word: WordPosition, column_starts: List[float]):\n    best_col = 0\n    min_dist = float(\"inf\")\n    for i, col_x in enumerate(column_starts):\n        dist = abs(word.x0 - col_x)\n        if dist < min_dist:\n            min_dist = dist\n            best_col = i\n    return best_col\n\ndef has_content_in_multiple_columns(row_data: List[str]):\n    non_empty = sum(1 for cell in row_data if cell.strip())\n    return non_empty >= 2\n\ndef validate_table_quality(table_rows: List[List[str]]):\n    if len(table_rows) < 3:\n        return []\n\n    long_cell_count = 0\n    total_cell_count = 0\n    for row in table_rows:\n        for cell in row:\n            if cell.strip():\n                total_cell_count += 1\n                if len(cell.strip()) > 30:\n                    long_cell_count += 1\n\n    if total_cell_count > 0 and long_cell_count / total_cell_count > 0.3:\n        return []\n",
+    "relatorio": "SyntaxError: expected an indented block after class definition on line 10 (linha 13)",
+    "por_sintaxe": true
+  }
+}

@@ -1,0 +1,23 @@
+--- a/scrapling/core/utils/_shell.py
++++ b/scrapling/core/utils/_shell.py
+@@ -19,12 +19,14 @@
+     `http.cookies.SimpleCookie` isn't used here because it stops at the first value it considers invalid (a space,
+     a double quote, etc.) and silently drops that cookie and every one after it, while browsers send such values.
+     """
+-    for pair in cookie_string.split(";"):
+-        name, separator, value = pair.partition("=")
+-        name = name.strip()
+-        if not separator or not name or name.lower() in _COOKIE_ATTRIBUTES:
+-            continue
+-        yield name, value.strip()
++    pairs = [pair.strip() for pair in cookie_string.split(";")]
++    for pair in pairs:
++        try:
++            name, _, value = pair.partition("=")
++            if name and name.lower() not in _COOKIE_ATTRIBUTES:
++                yield name, value.strip()
++        except ValueError:
++            pass
+ 
+ 
+ def _ParseHeaders(header_lines: List[str], parse_cookies: bool = True) -> Tuple[Dict[str, str], Dict[str, str]]:

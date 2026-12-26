@@ -1,0 +1,34 @@
+--- a/packages/markitdown/src/markitdown/converters/_outlook_msg_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_outlook_msg_converter.py
+@@ -196,11 +196,19 @@
+             title=headers.get("Subject"),
+         )
+ 
++    PROPERTIES_STREAM = b'Properties'
++    PROPERTIES_HEADER_SIZE = 32
++    PROPERTY_ENTRY_SIZE = struct.calcsize("<QII")
++
++    PROPERTY_ENTRY_TAG_SIZE, PROPERTY_ENTRY_VALUE_SIZE = PROPERTY_ENTRY_SIZE - 8, PROPERTY_ENTRY_SIZE
++
++    PT_LONG = 0x00000002
++
+     def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+         """Helper to read the message's PT_LONG properties, keyed by property id.
+ 
+         Fixed-width properties carry no stream of their own: they sit in the
+-        message's property stream, whose entries are 16 bytes of tag, flags and
++        message's property stream, whose entries are 8 bytes of tag, flags and
+         value, following a 32-byte header for a top-level message.
+         """
+         assert olefile is not None
+@@ -218,8 +226,8 @@
+         while offset + PROPERTY_ENTRY_SIZE <= len(data):
+             entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+             offset += PROPERTY_ENTRY_SIZE
+-            tag, _flags, value = struct.unpack("<III", entry[:12])
+-            if tag & 0xFFFF == PT_LONG:
++            tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
++            if tag & 0xFFFF0000 == PT_LONG:
+                 properties[tag >> 16] = value
+         return properties
+ 

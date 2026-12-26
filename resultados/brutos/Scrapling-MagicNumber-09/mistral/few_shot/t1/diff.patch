@@ -1,0 +1,28 @@
+--- a/scrapling/spiders/checkpoint.py
++++ b/scrapling/spiders/checkpoint.py
+@@ -25,14 +25,17 @@
+ 
+     CHECKPOINT_FILE = "checkpoint.pkl"
+ 
+-    def __init__(self, crawldir: str | Path | AsyncPath, interval: float = 300.0):
+-        self.crawldir = AsyncPath(crawldir)
+-        self._checkpoint_path = self.crawldir / self.CHECKPOINT_FILE
+-        self.interval = interval
+-        if not isinstance(interval, (int, float)):
+-            raise TypeError("Checkpoints interval must be integer or float.")
+-        else:
+-            if interval < 0:
++    CHECKPOINT_FILE = "checkpoint.txt"
++    MIN_INTERVAL = 0.0
++
++    class Checkpointer:
++        def __init__(self, crawldir: str | Path | AsyncPath, interval: float = MIN_INTERVAL):
++            self.crawldir = AsyncPath(crawldir)
++            self._checkpoint_path = self.crawldir / CHECKPOINT_FILE
++            self.interval = interval
++            if not isinstance(self.interval, (int, float)):
++                raise TypeError(f"Checkpoints interval must be integer or float. Got type: {type(self.interval)}")
++            if self.interval < MIN_INTERVAL:
+                 raise ValueError("Checkpoints interval must be equal or greater than 0.")
+ 
+     async def has_checkpoint(self) -> bool:

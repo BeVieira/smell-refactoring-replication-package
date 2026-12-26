@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-05",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 5,
+  "n_ocorrencias_alvo_depois": 6,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e6cd45ad4fee6acc",
+  "tokens_entrada": 896,
+  "tokens_saida": 933,
+  "total_duration": 17705348542,
+  "load_duration": 880642,
+  "prompt_eval_duration": 609033000,
+  "eval_duration": 16891433000,
+  "tempo_parede_s": 17.71,
+  "estado_proxima": {
+    "codigo": "from zipfile import ZipFile, BadZipFile\nfrom io import BytesIO\nimport struct\nfrom functools import reduce\n\nclass ZipFilenameCasingFix:\n    def __init__(self):\n        self.get_cd_entries = self._get_cd_entries\n        self.is_zip_header = self._is_zip_header\n        self.get_local_filename_len = self._get_local_filename_len\n        self.get_local_filename = self._get_local_filename\n        self.get_local_filename_encoding = self._get_local_filename_encoding\n        self.patch_filename = self._patch_filename\n\n    def _get_cd_entries(self, raw: bytes) -> dict[int, tuple[str, int]]:\n        return {\n            zi.header_offset: (zi.orig_filename, zi.flag_bits)\n            for zi in ZipFile(BytesIO(raw), \"r\").infolist()\n        }\n\n    def _is_zip_header(self, raw: bytes, offset: int) -> bool:\n        return offset + 30 <= len(raw) and raw[offset : offset + 4] == b\"PK\\x03\\x04\"\n\n    def _get_local_filename_len(self, raw: bytes, offset: int) -> int:\n        return struct.unpack_from(\"<H\", raw, offset + 26)[0]\n\n    def _get_local_filename(self, raw: bytes, offset: int) -> bytes:\n        return raw[offset + 30 : offset + 30 + self._get_local_filename_len(raw, offset)]\n\n    def _get_local_filename_encoding(self, flag_bits: int) -> str:\n        return \"utf-8\" if flag_bits & 0x800 else \"cp437\"\n\n    def _patch_filename(self, raw: bytes, offset: int, central_name: bytes) -> bytes:\n        local_name = self._get_local_filename(raw, offset)\n        if (\n            local_name != central_name\n            and len(local_name) == len(central_name)\n            and local_name.lower() == central_name.lower()\n        ):\n            return raw[:offset] + central_name + raw[offset + len(local_name):]\n        return raw\n\n    def fix_zip_filename_casing(self, input_docx: BinaryIO) -> BinaryIO:\n        input_docx.seek(0)\n        raw = bytearray(input_docx.read())\n\n        cd_entries = self.get_cd_entries(raw)\n        patched = False\n        for offset in sorted(cd_entries.keys()):\n            if not self.is_zip_header(raw, offset):\n                continue\n\n            local_fname_len = self._get_local_filename_len(raw, offset)\n            if offset + 30 + local_fname_len > len(raw):\n                continue\n\n            local_name = self._get_local_filename(raw, offset)\n            central_name = cd_entries[offset][0].encode(self._get_local_filename_encoding(cd_entries[offset][1]))\n\n            raw = self._patch_filename(raw, offset, central_name)\n            patched = True\n\n        if patched:\n            return BytesIO(bytes(raw))\n        input_docx.seek(0)\n        return input_docx\n",
+    "relatorio": "Smell: Magic number (line 168)\n- Finding: Magic number 30 used in _is_zip_header.\n- LOC: 2\n- CC: 2\n- PC: 2\n\nSmell: Magic number (line 168)\n- Finding: Magic number 4 used in _is_zip_header.\n- LOC: 2\n- CC: 2\n- PC: 2\n\nSmell: Magic number (line 174)\n- Finding: Magic number 30 used in _get_local_filename.\n- LOC: 2\n- CC: 1\n- PC: 2\n\nSmell: Magic number (line 174)\n- Finding: Magic number 30 used in _get_local_filename.\n- LOC: 2\n- CC: 1\n- PC: 2\n\nSmell: Magic number (line 177)\n- Finding: Magic number 2048 used in _get_local_filename_encoding.\n- LOC: 2\n- CC: 1\n- PC: 1\n\nSmell: Magic number (line 200)\n- Finding: Magic number 30 used in fix_zip_filename_casing.\n- LOC: 22\n- CC: 4\n- PC: 1"
+  },
+  "dpy_modo": "projeto_fatiado"
+}

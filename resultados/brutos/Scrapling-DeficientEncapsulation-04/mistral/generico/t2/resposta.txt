@@ -1,0 +1,51 @@
+ ```python
+class BaseSessionMixin:
+    _config: Union[Type["PlaywrightConfig"], Type["StealthConfig"]]
+    _default_chrome_useragent = None
+    _default_useragent = None
+
+    def __validate_routine__(self, params: Dict, model: Type[Union["PlaywrightConfig", "StealthConfig"]]):
+        # ... (same as before)
+
+    def __generate_context_options__(self) -> None:
+        config = self._config
+        options = deepcopy(self._context_options)
+        options.update(self.__get_useragent_options(config))
+        # ... (same as before)
+
+    def __generate_options__(self, extra_flags: Tuple | None = None) -> None:
+        self.__generate_context_options__()
+        config = self._config
+        flags = self._browser_options["args"]
+        # ... (same as before)
+        self._browser_options.update(self.__get_options_from_config(config))
+        # ... (same as before)
+
+    def __get_useragent_options(self, config: Union[Type["PlaywrightConfig"], Type["StealthConfig"]]) -> Dict[str, Any]:
+        options = {}
+        if config.useragent:
+            options["user_agent"] = config.useragent
+        elif not config.useragent and config.headless:
+            options["user_agent"] = self._get_default_useragent(config)
+        return options
+
+    def __get_options_from_config(self, config: Union[Type["PlaywrightConfig"], Type["StealthConfig"]]) -> Dict[str, Any]:
+        options = {
+            "proxy": config.proxy,
+            "timezone_id": config.timezone_id,
+            "extra_http_headers": config.extra_headers,
+        }
+        if config.additional_args:
+            options.update(config.additional_args)
+        return options
+
+    @classmethod
+    def _get_default_useragent(cls, config: Union[Type["PlaywrightConfig"], Type["StealthConfig"]]) -> str:
+        return (__cls__._default_chrome_useragent if config.real_chrome else __cls__._default_useragent)
+
+    # Initialize default user agents
+    __default_chrome_useragent = None
+    __default_useragent = None
+```
+
+In this refactoring, I moved the default user agents to class level variables and added a class method to get the default user agent based on the config. This way, the BaseSessionMixin class no longer accesses non-public code elements directly.

@@ -1,0 +1,31 @@
+--- a/browser_use/agent/loop.py
++++ b/browser_use/agent/loop.py
+@@ -1259,17 +1259,19 @@
+ 
+ 
+ def described(e: BaseException) -> str:
+-	"""The run's error line. A connection failure names its transport cause: the OpenAI SDK says only 'Connection
+-	error.' for a refused connect, a DNS failure and running out of file descriptors alike (gwscale F1: 100 Agents
+-	on macOS's 256 open files read 'ModelConnectionError: Connection error.')."""
++	"""The run's error line."""
+ 	text = f'{type(e).__name__}: {e}'
+ 	if isinstance(e, ModelConnectionError):
+-		root, seen = e, {id(e)}
+-		while (cause := root.__cause__ or root.__context__) is not None and id(cause) not in seen:
+-			root = cause
+-			seen.add(id(root))
+-		if root is not e and str(root) and str(root) not in text:
+-			text += f' ({type(root).__name__}: {root})'
++		text = _describe_model_connection_error(e, text)
++	return text
++
++def _describe_model_connection_error(e: ModelConnectionError, text: str) -> str:
++	root, seen = e, {id(e)}
++	while (cause := root.__cause__ or root.__context__) is not None and id(cause) not in seen:
++		root = cause
++		seen.add(id(root))
++	if root is not e and str(root) and str(root) not in text:
++		text += f' ({type(root).__name__}: {root})'
+ 	return text
+ 
+ 

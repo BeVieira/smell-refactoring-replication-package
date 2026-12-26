@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-10",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b80652c7d628c569",
+  "tokens_entrada": 460,
+  "tokens_saida": 236,
+  "total_duration": 15309787020,
+  "load_duration": 736908,
+  "prompt_eval_duration": 754361000,
+  "eval_duration": 14487252000,
+  "tempo_parede_s": 15.312,
+  "estado_proxima": {
+    "codigo": "_GUNZIP_MAX_SIZE = 100 * 1024 * 1024  # 100 MB\n_GZIP_MAGIC = b'\\x1f\\x8b'\n_READ_CHUNK_SIZE = 8192  # 8 KB\n\n\ndef _decompress(body: bytes, content_type: Optional[str]) -> bytes:\n    \"\"\"Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs.\"\"\"\n    if (content_type and (\"gzip\" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):\n        out = bytearray()\n        try:\n            with GzipFile(fileobj=BytesIO(body)) as f:\n                while chunk := f.read1(_READ_CHUNK_SIZE):\n                    out.extend(chunk)\n                    if len(out) > _GUNZIP_MAX_SIZE:\n                        raise OSError(f\"gzip output exceeds {_GUNZIP_MAX_SIZE} bytes\")\n        except (EOFError, ZlibError) as e:\n            raise BadGzipFile(str(e)) from e\n        return bytes(out)\n    return body\n",
+    "relatorio": "Smell: Magic number (line 22)\n- Finding: Magic number 2 used in _decompress.\n- LOC: 13\n- CC: 6\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

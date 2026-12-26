@@ -1,0 +1,23 @@
+--- a/packages/markitdown/src/markitdown/_uri_utils.py
++++ b/packages/markitdown/src/markitdown/_uri_utils.py
+@@ -11,6 +11,9 @@
+     drive, _ = ntpath.splitdrive(path)
+     return drive.replace("\\", "/").startswith("//")
+ 
++
++from urllib.parse import urlparse, unquote_to_bytes, url2pathname
++import os
+ 
+ def file_uri_to_path(file_uri: str) -> Tuple[str | None, str]:
+     """Convert a file URI to a path, rejecting UNC and Windows device paths."""
+@@ -37,6 +40,10 @@
+             "UNC and Windows device paths are not supported."
+         )
+     return netloc, path
++
++def _is_unc_or_device_path(path: str) -> bool:
++    """Internal helper function to check for UNC or device paths."""
++    return path.startswith("\\\\") or path.startswith("/") and os.path.exists(path)
+ 
+ 
+ def parse_data_uri(uri: str) -> Tuple[str | None, Dict[str, str], bytes]:

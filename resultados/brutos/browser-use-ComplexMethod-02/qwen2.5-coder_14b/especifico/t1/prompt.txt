@@ -1,0 +1,61 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Complex method
+Smell description: The method has a cyclomatic complexity above the recommended limit (6), i.e., it has too many execution paths (conditionals, loops, exception handling). It is usually fixed by extracting pieces into helper methods, simplifying conditionals, or using guard clauses.
+
+Metrics reported by the tool:
+- Finding: Method 'usage_and_cost' has a cyclomatic complexity of 10, exceeding the max of 6.
+- LOC: 37
+- CC: 10
+- PC: 2
+
+Code:
+```python
+def usage_and_cost(messages: list[ModelMessage], model_ref: str) -> tuple[dict[str, int], float | None]:
+	"""Tokens and USD cost of these messages. A gateway response's cost is what the gateway charged (browser_use.charge_usd);
+	others are priced by genai-prices. Cost is None when any request has no known price, and for a gateway model
+	('browser-use:...') when any response has no charge: never a retail estimate in place of the charge."""
+	total = {'input': 0, 'output': 0, 'cache_read': 0, 'cache_write': 0, 'requests': 0}
+	cost: float | None = 0.0
+	provider = 'openai'
+	if ':' in model_ref:  # 'anthropic:claude-...'; the eval passes a bare OpenAI name
+		provider, model_ref = model_ref.split(':', 1)
+		provider = provider.removesuffix('-responses').removesuffix('-chat')
+	for m in messages:
+		if isinstance(m, ModelResponse):
+			u = m.usage
+			total['input'] += u.input_tokens
+			total['output'] += u.output_tokens
+			total['cache_read'] += u.cache_read_tokens
+			total['cache_write'] += u.cache_write_tokens
+			total['requests'] += 1
+			if cost is None:
+				continue
+			if (charge := gateway_charge(m)) is not None:
+				cost += charge
+				continue
+			if provider == 'browser-use':
+				cost = None
+				continue
+			# Priced as the model that answered (m.model_name): an alias can be served by another model (requested
+			# gemini-3.5-flash, served and billed as gemini-3.6-flash). The requested name only when the answer names no
+			# model or a snapshot of the requested one (gpt-4.1 -> gpt-4.1-2025-04-14): another model's price is a guess.
+			served = m.model_name
+			names = [served] if served and not served.startswith(model_ref) else [served, model_ref]
+			for name in dict.fromkeys(filter(None, names)):
+				try:
+					cost += float(calc_price(u, model_ref=name, provider_id=provider).total_price)  # cache writes too
+					break
+				except Exception:  # - unknown price: try the next name
+					continue
+			else:  # no known price: report tokens, not a made-up cost
+				cost = None
+	return total, cost
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

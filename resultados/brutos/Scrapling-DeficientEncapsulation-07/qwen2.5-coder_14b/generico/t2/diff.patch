@@ -1,0 +1,82 @@
+--- a/scrapling/spiders/session.py
++++ b/scrapling/spiders/session.py
+@@ -9,12 +9,15 @@
+ Session = FetcherSession | AsyncStealthySession
+ 
+ 
++from typing import Set, cast, Optional
++from threading import Lock
++
+ class SessionManager:
+     """Manages pre-configured session instances."""
+ 
+     def __init__(self) -> None:
+         self._sessions: dict[str, Session] = {}
+-        self._default_session_id: str | None = None
++        self._default_session_id: Optional[str] = None
+         self._started: bool = False
+         self._lazy_sessions: Set[str] = set()
+         self._lazy_lock = Lock()
+@@ -86,17 +89,17 @@
+             return
+ 
+         for sid, session in self._sessions.items():
+-            if sid not in self._lazy_sessions and not session._is_alive:
+-                await session.__aenter__()
++            if sid not in self._lazy_sessions and not session.is_alive:
++                await session.start()
+ 
+         self._started = True
+ 
+     async def close(self) -> None:
+         """Close all registered sessions."""
+         for sid, session in self._sessions.items():
+-            if sid in self._lazy_sessions and not session._is_alive:
++            if sid in self._lazy_sessions and not session.is_alive:
+                 continue
+-            _ = await session.__aexit__(None, None, None)
++            await session.close()
+ 
+         self._started = False
+ 
+@@ -105,33 +108,30 @@
+         session = self.get(sid)
+ 
+         if session:
+-            if sid in self._lazy_sessions and not session._is_alive:
++            if sid in self._lazy_sessions and not session.is_alive:
+                 async with self._lazy_lock:
+-                    if not session._is_alive:
+-                        await session.__aenter__()
++                    if not session.is_alive:
++                        await session.start()
+ 
+             if isinstance(session, FetcherSession):
+-                client = session._client
++                client = session.client
+ 
+                 if isinstance(client, _ASyncSessionLogic):
+-                    kwargs = request._session_kwargs.copy()
++                    kwargs = request.session_kwargs.copy()
+                     method = cast(SUPPORTED_HTTP_METHODS, kwargs.pop("method", "GET"))
+                     if "stealthy_headers" in kwargs:
+-                        # Same mapping as the public session methods (`get`, `post`, ...), so it doesn't reach curl_cffi
+                         kwargs["stealth"] = kwargs.pop("stealthy_headers")
+-                    response = await client._make_request(
++                    response = await client.make_request(
+                         method=method,
+                         url=request.url,
+                         **kwargs,
+                     )
+                 else:
+-                    # Sync session or other types - shouldn't happen in async context
+                     raise TypeError(f"Session type {type(client)} not supported for async fetch")
+             else:
+-                response = await session.fetch(url=request.url, **request._session_kwargs)
++                response = await session.fetch(url=request.url, **request.session_kwargs)
+ 
+             response.request = request
+-            # Merge request meta into response meta (response meta takes priority)
+             response.meta = {**request.meta, **response.meta}
+             return response
+         raise RuntimeError("No session found with the request session id")

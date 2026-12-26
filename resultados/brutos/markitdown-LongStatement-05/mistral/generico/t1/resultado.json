@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-05",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "2b8a332055d12dcc",
+  "tokens_entrada": 720,
+  "tokens_saida": 952,
+  "total_duration": 18753086107,
+  "load_duration": 886142,
+  "prompt_eval_duration": 609378000,
+  "eval_duration": 17882028000,
+  "tempo_parede_s": 18.759,
+  "estado_proxima": {
+    "codigo": "    from urllib.parse import urlparse\n    from io import BytesIO\n    from urllib.error import HTTPError\n    import requests\n    from typing import Optional, Any, Dict\n\n    class StreamInfo:\n        def __init__(self, mimetype: str, charset: str = None):\n            self.mimetype = mimetype\n            self.charset = charset\n\n        def copy_and_update(self, other: 'StreamInfo') -> 'StreamInfo':\n            result = self.__class__(__dict__)\n            result.update(__dict__)\n            return result\n\n    def file_uri_to_path(uri: str) -> tuple[str, str]:\n        netloc, path, _, _ = urlparse(uri)\n        if netloc and netloc != \"localhost\":\n            raise ValueError(\n                f\"Unsupported file URI: {uri}. Netloc must be empty or localhost.\"\n            )\n        return \"\", path\n\n    def parse_data_uri(uri: str) -> tuple[str, Dict[str, str], bytes]:\n        base64_index = uri.find(\",base64\")\n        mimetype, attributes, data = uri[:base64_index], {}, {}\n        for key, value in dict(map(lambda x: x.split(\"=\"), uri[base64_index + len(\",base64\") + 1:].split(\";\"))).items():\n            attributes[key] = value\n        data = base64_decode(data[\"data\"])\n        return mimetype, attributes, data\n\n    def base64_decode(data: str) -> bytes:\n        import base64\n        return base64.b64decode(data)\n\n    def convert_uri(\n        self,\n        uri: str,\n        *,\n        stream_info: Optional[StreamInfo] = None,\n        mock_url: Optional[str] = None,\n        **kwargs: Any,\n    ) -> DocumentConverterResult:\n        uri = uri.strip()\n        scheme = urlparse(uri).scheme.lower()\n\n        if scheme == \"file\":\n            netloc, path = file_uri_to_path(uri)\n            return self.convert_local(\n                path,\n                stream_info=stream_info,\n                file_extension=None,  # Deprecated -- use stream_info\n                url=mock_url,\n                **kwargs,\n            )\n        elif scheme == \"data\":\n            mimetype, attributes, data = parse_data_uri(uri)\n            base_guess = StreamInfo(mimetype=mimetype, charset=attributes.get(\"charset\"))\n            if stream_info is not None:\n                base_guess = base_guess.copy_and_update(stream_info)\n            return self.convert_stream(\n                io.BytesIO(data),\n                stream_info=base_guess,\n                file_extension=None,  # Deprecated -- use stream_info\n                url=mock_url,\n                **kwargs,\n            )\n        elif scheme in (\"http\", \"https\"):\n            try:\n                response = self._requests_session.get(uri, stream=True)\n                response.raise_for_status()\n            except HTTPError as e:\n                raise ValueError(f\"HTTP error occurred: {e}\")\n            return self.convert_response(\n                response,\n                stream_info=stream_info,\n                file_extension=None,  # Deprecated -- use stream_info\n                url=mock_url,\n                **kwargs,\n            )\n        else:\n            raise ValueError(\n                f\"Unsupported URI scheme: {uri.split(':')[0]}. Supported schemes are: file:, data:, http:, https:\"\n            )\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

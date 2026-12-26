@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-09",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "52a58f9c5108ec85",
+  "tokens_entrada": 736,
+  "tokens_saida": 443,
+  "total_duration": 10370505328,
+  "load_duration": 893933,
+  "prompt_eval_duration": 246874000,
+  "eval_duration": 9794563000,
+  "tempo_parede_s": 10.375,
+  "estado_proxima": {
+    "codigo": "class CSVFeedSpider(Spider):\n    \"\"\"A Spider that iterates over the rows of a CSV feed.\n\n    Override `parse_row()` to process each row as a dictionary. Gzipped feeds are decompressed automatically.\n\n    :cvar delimiter: The character separating fields.\n    :cvar quotechar: The character enclosing fields that contain special characters.\n    :cvar headers: The column names. When left unset, the first row of the feed is used as the header.\n    \"\"\"\n\n    delimiter: str = \",\"\n    quotechar: str = '\"'\n    headers: Optional[List[str]] = None\n\n    async def parse(self, response: \"Response\") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:\n        \"\"\"Read the feed's rows and dispatch each one to `parse_row`.\"\"\"\n        content_type = response.headers.get(\"content-type\") if response.headers else None\n        try:\n            body = _decompress(response.body, content_type)\n        except OSError as e:\n            self.logger.warning(f\"Failed to decompress feed: {e}\")\n            return\n\n        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name\n        text = body.decode(response.encoding or \"utf-8\", errors=\"replace\").removeprefix(\"\\N{BYTE ORDER MARK}\")\n        reader = DictReader(\n            StringIO(text, newline=\"\"), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar\n        )\n        for row in reader:\n            async for result in self.process_row(row):\n                yield result\n\n    async def process_row(self, row: Dict[str, Any]) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:\n        \"\"\"Process one feed row as a `{column: value}` dictionary.\"\"\"\n        return await self.parse_row(None, row)\n",
+    "relatorio": "Smell: Deficient encapsulation (line 124)\n- Finding: Class 'CSVFeedSpider' accesses non-public code elements _decompress from parse\n- LOC: 17\n- WMC: 5\n- NOM: 2\n- NOPM: 2\n- NOF: 0\n- NOPF: 0\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 1"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

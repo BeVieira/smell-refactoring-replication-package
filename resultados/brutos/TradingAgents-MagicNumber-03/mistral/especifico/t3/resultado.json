@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-03",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "parcial",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d766e82ccaa22bff",
+  "tokens_entrada": 755,
+  "tokens_saida": 597,
+  "total_duration": 10929100089,
+  "load_duration": 690158,
+  "prompt_eval_duration": 564157000,
+  "eval_duration": 10267631000,
+  "tempo_parede_s": 10.937,
+  "estado_proxima": {
+    "codigo": "_BACKOFF_INITIAL = 1.0\n_RETRY_AFTER_MULTIPLIER = 2\n_RETRY_AFTER_RANGE = (0.8, 1.2)\n_RETRY_AFTER_DEFAULT = None\n_RETRY_STATUSES = (200,)\n\nRETRY_AFTER_DEFAULT = None\n\ndef calculate_retry_after(response):\n    global RETRY_AFTER_DEFAULT\n    RETRY_AFTER_DEFAULT = retry_after(response)\n    return RETRY_AFTER_DEFAULT\n\ndef system_one(state, questions: dict) -> dict[str, dict]:\n    BODY = {\n        \"state\": state,\n        \"model\": os.environ.get(\"TYPESAFE_DEFAULT_MODEL\") or _DEFAULT_MODEL,\n        \"questions\": questions,\n    }\n    HEADERS = {\"Authorization\": f\"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}\"}\n    backoff = _BACKOFF_INITIAL\n    for attempt in range(_ATTEMPTS):\n        if attempt:\n            time.sleep(backoff * random.uniform(*_RETRY_AFTER_RANGE))\n            backoff *= _RETRY_AFTER_MULTIPLIER\n        try:\n            response = requests.post(_url(), json=BODY, headers=HEADERS, timeout=_TIMEOUT)\n        except requests.RequestException as exc:\n            failure, retry_after = _get_failure_and_retry_after(exc)\n            if isinstance(exc, _TRANSIENT):\n                continue\n            break\n        if response.status_code == 200:\n            return _answers(response, questions)\n        failure, retry_after = _get_failure_and_retry_after(response)\n        if response.status_code not in _RETRY_STATUSES:\n            break\n    raise TypeSafeError(failure)\n\ndef _get_failure_and_retry_after(obj):\n    if isinstance(obj, requests.Response):\n        return f\"HTTP {obj.status_code}\", calculate_retry_after(obj)\n    return type(obj).__name__, None\n",
+    "relatorio": "Smell: Magic number (line 100)\n- Finding: Magic number 200 used in system_one.\n- LOC: 25\n- CC: 8\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

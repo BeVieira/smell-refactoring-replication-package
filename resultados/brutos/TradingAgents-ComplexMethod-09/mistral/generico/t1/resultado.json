@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-09",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: invalid syntax (linha 17)",
+  "arquivo_valido": false,
+  "hash_prompt": "0e15acb8c5eabcc7",
+  "tokens_entrada": 680,
+  "tokens_saida": 608,
+  "total_duration": 10433021565,
+  "load_duration": 759000,
+  "prompt_eval_duration": 620683000,
+  "eval_duration": 9636442000,
+  "tempo_parede_s": 10.437,
+  "estado_proxima": {
+    "codigo": "def build_llm_kwargs(config: dict) -> dict[str, Any]:\n    \"\"\"Keyword arguments for ``create_llm_client`` from a TradingAgents config.\"\"\"\n    kwargs = {}\n    provider = config.get(\"llm_provider\", \"\").lower()\n\n    if provider == \"google\":\n        thinking_level = config.get(\"google_thinking_level\")\n        if thinking_level:\n            kwargs[\"thinking_level\"] = thinking_level\n\n    elif provider in REASONING_EFFORT_PROVIDERS:\n        reasoning_effort = config.get(\"openai_reasoning_effort\")\n        if reasoning_effort:\n            kwargs[\"reasoning_effort\"] = reasoning_effort\n\n    elif provider == \"anthropic\":\n        effort = config.get(\"anthropic_effort\")\n        if effort:\n            kwargs[\"effort\"] = effort\n\n    # Sampling temperature is cross-provider: forward it whenever set.\n    # float() here so a value coming from a TRADINGAGENTS_TEMPERATURE env\n    # string (\"0.2\") works the same as a programmatic float.\n    temperature = config.get(\"temperature\")\n    if temperature is not None and temperature != \"\":\n        kwargs[\"temperature\"] = float(temperature)\n\n    # SDK retry budget is cross-provider. Forward it only when explicitly set\n    # so each provider keeps its own default (usually 2) otherwise (#1091).\n    max_retries = config.get(\"llm_max_retries\")\n    if max_retries is not None and max_retries != \"\":\n        kwargs[\"max_retries\"] = _coerce_max_retries(max_retries)\n\n    # Output-token cap is cross-provider, but Gemini names it\n    # ``max_output_tokens``; forward under the right key when set (#1204).\n    max_tokens = config.get(\"max_tokens\")\n    if max_tokens is not None and max_tokens != \"\":\n        key = \"max_output_tokens\" if provider == \"google\" else \"max_tokens\"\n        kwargs[key] = _coerce_max_tokens(max_tokens)\n\n    return kwargs\n",
+    "relatorio": "SyntaxError: invalid syntax (linha 17)",
+    "por_sintaxe": true
+  }
+}

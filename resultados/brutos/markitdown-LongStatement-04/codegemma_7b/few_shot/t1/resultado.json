@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 3,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "dab04191201d2697",
+  "tokens_entrada": 2040,
+  "tokens_saida": 871,
+  "total_duration": 23475445050,
+  "load_duration": 925191,
+  "prompt_eval_duration": 1653531000,
+  "eval_duration": 21576435000,
+  "tempo_parede_s": 23.492,
+  "estado_proxima": {
+    "codigo": "    def enable_builtins(self, **kwargs) -> None:\n        \"\"\"\n        Enable and register built-in converters.\n        Built-in converters are enabled by default.\n        This method should only be called once, if built-ins were initially disabled.\n        \"\"\"\n        if not self._builtins_enabled:\n            self._llm_client = kwargs.get(\"llm_client\")\n            self._llm_model = kwargs.get(\"llm_model\")\n            self._llm_prompt = kwargs.get(\"llm_prompt\")\n            self._exiftool_path = kwargs.get(\"exiftool_path\")\n            self._style_map = kwargs.get(\"style_map\")\n\n            if self._exiftool_path is None:\n                self._exiftool_path = os.getenv(\"EXIFTOOL_PATH\")\n\n            if self._exiftool_path is None:\n                candidate = shutil.which(\"exiftool\")\n                if candidate:\n                    candidate = os.path.abspath(candidate)\n                    candidate_dir = os.path.normcase(os.path.dirname(candidate))\n                    if any(\n                        os.path.normcase(d) == candidate_dir\n                        for d in [\n                            \"/usr/bin\",\n                            \"/usr/local/bin\",\n                            \"/opt\",\n                            \"/opt/bin\",\n                            \"/opt/local/bin\",\n                            \"/opt/homebrew/bin\",\n                            \"C:\\\\Windows\\\\System32\",\n                            \"C:\\\\Program Files\",\n                            \"C:\\\\Program Files (x86)\",\n                        ]\n                    ):\n                        self._exiftool_path = candidate\n\n            self.register_converter(\n                PlainTextConverter(), priority=PRIORITY_GENERIC_FILE_FORMAT\n            )\n            self.register_converter(\n                ZipConverter(markitdown=self), priority=PRIORITY_GENERIC_FILE_FORMAT\n            )\n            self.register_converter(\n                HtmlConverter(), priority=PRIORITY_GENERIC_FILE_FORMAT\n            )\n            self.register_converter(RssConverter())\n            self.register_converter(WikipediaConverter())\n            self.register_converter(YouTubeConverter())\n            self.register_converter(BingSerpConverter())\n            self.register_converter(DocxConverter())\n            self.register_converter(XlsxConverter())\n            self.register_converter(XlsConverter())\n            self.register_converter(PptxConverter())\n            self.register_converter(AudioConverter())\n            self.register_converter(ImageConverter())\n            self.register_converter(IpynbConverter())\n            self.register_converter(PdfConverter())\n            self.register_converter(OutlookMsgConverter())\n            self.register_converter(EpubConverter())\n            self.register_converter(CsvConverter())\n\n            docintel_endpoint = kwargs.get(\"docintel_endpoint\")\n            if docintel_endpoint is not None:\n                self.register_converter(\n                    DocumentIntelligenceConverter(\n                        endpoint=docintel_endpoint,\n                        credential=kwargs.get(\"docintel_credential\"),\n                        model_id=kwargs.get(\"docintel_model_id\"),\n                        features=kwargs.get(\"docintel_features\"),\n                        query_fields=kwargs.get(\"docintel_query_fields\"),\n                    ),\n                )\n\n            cu_endpoint = kwargs.get(\"cu_endpoint\")\n            if cu_endpoint is not None:\n                self.register_converter(\n                    ContentUnderstandingConverter(\n                        endpoint=cu_endpoint,\n                        credential=kwargs.get(\"cu_credential\"),\n                        analyzer_id=kwargs.get(\"cu_analyzer_id\"),\n                        file_types=kwargs.get(\"cu_file_types\"),\n                    ),\n                )\n\n            self._builtins_enabled = True\n        else:\n            warn(\"Built-in converters are already enabled.\", RuntimeWarning)\n",
+    "relatorio": "Smell: Long statement (line 189)\n- Finding: A line with 202 chars in enable_builtins exceeds the maximum length of 120 characters.\n- LOC: 85\n- CC: 8\n- PC: 0\n\nSmell: Long statement (line 252)\n- Finding: A line with 262 chars in enable_builtins exceeds the maximum length of 120 characters.\n- LOC: 85\n- CC: 8\n- PC: 0\n\nSmell: Long statement (line 264)\n- Finding: A line with 198 chars in enable_builtins exceeds the maximum length of 120 characters.\n- LOC: 85\n- CC: 8\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

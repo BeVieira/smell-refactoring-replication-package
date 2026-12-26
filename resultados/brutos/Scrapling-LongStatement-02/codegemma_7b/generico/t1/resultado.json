@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-02",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "48767498ec08679e",
+  "tokens_entrada": 436,
+  "tokens_saida": 351,
+  "total_duration": 7969245339,
+  "load_duration": 785400,
+  "prompt_eval_duration": 427240000,
+  "eval_duration": 7339042000,
+  "tempo_parede_s": 7.973,
+  "estado_proxima": {
+    "codigo": "    from typing import Any, Dict, Optional\n\n    from playwright.async_api import Page\n    from pydantic import Annotated, Field, NonEmptyString\n    from json import dumps\n\n\n    class BrowserEvaluator:\n        async def browser_evaluate(\n            self,\n            session_id: Annotated[str, Field(description=\"Browser session ID\")],\n            expression: Annotated[NonEmptyString, Field(description=\"JavaScript expression or function to invoke.\")],\n            arg: Annotated[\n                Optional[Dict[str, Any]],\n                Field(description=\"JSON object passed to the function; use properties for scalar or array values.\"),\n            ] = None,\n            isolated_context: Annotated[\n                bool,\n                Field(\n                    description=\"False accesses the page's own JS variables; True uses a separate context with the same DOM.\"\n                ),\n            ] = True,\n        ) -> str:\n            \"\"\"Run JavaScript on the current page, await promises, and return JSON text without a snapshot.\n            Return JSON-compatible values; null/undefined become null. Script effects are not undone on failure.\n            Cancellation stops waiting, but may not stop the script.\"\"\"\n            page = await self._browser_page(session_id)\n            result = await page.evaluate(expression, arg=arg, isolated_context=isolated_context)\n            return dumps(result, ensure_ascii=False, allow_nan=False, separators=(\",\", \":\"))\n\n        async def _browser_page(self, session_id: str) -> Page:\n            # Logic to retrieve the Page object based on session_id\n            pass\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

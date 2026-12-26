@@ -1,0 +1,76 @@
+--- a/tradingagents/dataflows/symbols.py
++++ b/tradingagents/dataflows/symbols.py
+@@ -100,48 +100,42 @@
+     return f"{base}-USD" if base else None
+ 
+ 
+-def normalize_symbol(raw: str) -> str:
+-    """Map a user/broker symbol to its canonical Yahoo Finance symbol.
+-
+-    Resolution order (first match wins):
+-      1. Explicit alias table (metals, energy, index CFDs).
+-      2. Crypto rule: a known crypto base quoted in USD/USDT/USDC (dashed or
+-         not) -> ``BASE-USD``.
+-      3. Forex rule: six letters that are two ISO currency codes -> ``PAIR=X``.
+-      4. HK rule: a numeric ``.HK`` code -> Yahoo's 4-digit padding
+-         (``09992.HK`` -> ``9992.HK``, ``700.HK`` -> ``0700.HK``).
+-      5. Shanghai rule: ``600519.SH`` -> ``600519.SS``.
+-      6. Otherwise the upper-cased symbol is returned unchanged (plain
+-         equities, ETFs, Yahoo-native symbols like ``GC=F`` or ``^GSPC``).
+-
+-    A trailing ``+`` (broker CFD marker, e.g. ``XAUUSD+``) is stripped before
+-    matching. The function is purely syntactic — it performs no network
+-    calls — so it is safe to apply on every request.
+-    """
++def _get_canonical_symbol(raw):
+     if not isinstance(raw, str) or not raw.strip():
+         return raw
+ 
+-    s = raw.strip().upper()
+-    # Broker CFD/qualifier suffixes Yahoo never uses.
+-    s = s.rstrip("+")
++    s = raw.strip().upper().rstrip("+")
+ 
+-    crypto = _normalize_crypto(s)
++    def _normalize_crypto():
++        base, quote = s.split("-") if s.split("-") else (None, None)
++        return f"{base}-USD" if base in _CRYPTO_BASES else None
++
++    crypto = _normalize_crypto()
++    canonical = _get_canonical(s, crypto)
++
++    def _log_if_changed(raw, canonical):
++        if canonical != raw.strip().upper():
++            logger.info("Resolved symbol %r to Yahoo symbol %r", raw, canonical)
++
++    _log_if_changed(raw, canonical)
++    return canonical
++
++def _get_canonical(s, crypto):
+     if s in _ALIASES:
+-        canonical = _ALIASES[s]
++        return _ALIASES[s]
+     elif crypto is not None:
+-        canonical = crypto
++        return crypto
+     elif len(s) == 6 and s[:3] in _FOREX_CURRENCIES and s[3:] in _FOREX_CURRENCIES:
+-        canonical = f"{s}=X"
++        return f"{s}=X"
+     elif hk := _HK_CODE.match(s):
+-        canonical = f"{int(hk.group(1)):04d}.HK"
++        return f"{int(hk.group(1)):04d}.HK"
+     elif sh := _SHANGHAI_SH.match(s):
+-        canonical = f"{sh.group(1)}.SS"
++        return f"{sh.group(1)}.SS"
+     else:
+-        canonical = s
++        return s
+ 
+-    if canonical != raw.strip().upper():
+-        logger.info("Resolved symbol %r to Yahoo symbol %r", raw, canonical)
+-    return canonical
++def normalize_symbol(raw):
++    return _get_canonical_symbol(raw)
+ 
+ 
+ # Tickers can contain letters, digits, dot, dash, underscore, caret

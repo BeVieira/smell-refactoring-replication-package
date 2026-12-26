@@ -1,0 +1,31 @@
+--- a/cli/display.py
++++ b/cli/display.py
+@@ -549,9 +549,7 @@
+     content = extract_content_string(getattr(message, 'content', None))
+ 
+     if isinstance(message, HumanMessage):
+-        if content and content.strip() == "Continue":
+-            return ("Control", content)
+-        return ("User", content)
++        return ("User", content) if content and content.strip() != "Continue" else ("Control", content)
+ 
+     if isinstance(message, ToolMessage):
+         return ("Data", content)
+@@ -559,8 +557,15 @@
+     if isinstance(message, AIMessage):
+         return ("Agent", content)
+ 
+-    # Fallback for unknown types
+-    return ("System", content)
++    message_type = message.__class__.__name__
++
++    type_mapping = {
++        "HumanMessage": "User",
++        "AIMessage": "Agent",
++        "ToolMessage": "Data",
++    }
++
++    return (type_mapping.get(message_type, message_type), content)
+ 
+ 
+ def format_tool_args(args, max_length=80) -> str:

@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-07",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: expected an indented block after function definition on line 19 (linha 22)",
+  "arquivo_valido": false,
+  "hash_prompt": "b225441c0f4da4e1",
+  "tokens_entrada": 697,
+  "tokens_saida": 975,
+  "total_duration": 16301589321,
+  "load_duration": 780542,
+  "prompt_eval_duration": 523208999,
+  "eval_duration": 15474156000,
+  "tempo_parede_s": 16.307,
+  "estado_proxima": {
+    "codigo": "def summarize(source: BacktestResult | str | Path) -> BacktestSummary:\n    \"\"\"Score the settled decisions of a backtest, or of a memory log at a path, by rating.\"\"\"\n    if isinstance(source, BacktestResult):\n        path = source.log_path      # a run whose cells all failed wrote no log: nothing to score\n    elif Path(source).is_file():\n        path = Path(source)\n    else:\n        raise FileNotFoundError(f\"no memory log at {source}\")\n    entries = TradingMemoryLog({\"memory_log_path\": str(path)}).load_entries()\n    # A decision with no readable rating has no direction, so it can neither\n    # count for nor against the system; it is reported as unscored instead.\n    resolved = [(e, _alpha(e)) for e in entries\n                if not e[\"pending\"] and e[\"rating\"] != RATING_REVIEW]\n    resolved = [(e, a) for e, a in resolved if a is not None]\n    by_rating: dict[str, RatingScore] = {}\n    for rating in dict.fromkeys(e[\"rating\"] for e, _ in resolved):\n        alphas = [a for e, a in resolved if e[\"rating\"] == rating]\n        direction = _DIRECTION.get(rating, 0)\n        by_rating[rating] = RatingScore(\n            count=len(alphas),\n            hit_rate=(sum(a * direction > 0 for a in alphas) / len(alphas)) if direction else None,\n            mean_alpha=sum(alphas) / len(alphas),\n        )\n    unscored = sum(1 for e in entries if e[\"rating\"] == RATING_REVIEW)\n    # Report the window the outcomes were actually measured over, from the log.\n    windows = {f\"{e['holding'][:-1]} trading days\" for e, _ in resolved\n               if (e.get(\"holding\") or \"\").endswith(\"d\")}\n    return BacktestSummary(resolved=len(resolved),\n                           pending=len(entries) - len(resolved) - unscored,\n                           by_rating=by_rating, unscored=unscored,\n                           holding=\", \".join(sorted(windows)) or \"the configured window\")\n",
+    "relatorio": "SyntaxError: expected an indented block after function definition on line 19 (linha 22)",
+    "por_sintaxe": true
+  }
+}

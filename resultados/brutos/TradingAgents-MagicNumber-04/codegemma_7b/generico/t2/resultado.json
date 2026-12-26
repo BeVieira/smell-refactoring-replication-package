@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "a31a614c55cc4c20",
+  "tokens_entrada": 614,
+  "tokens_saida": 404,
+  "total_duration": 10330811209,
+  "load_duration": 810608,
+  "prompt_eval_duration": 568732000,
+  "eval_duration": 9391572000,
+  "tempo_parede_s": 10.34,
+  "estado_proxima": {
+    "codigo": "from typing import Annotated, List\n\nclass TechnicalIndicatorAnalyzer:\n    DEFAULT_LOOK_BACK_DAYS = 30\n\n    def __init__(self, technical_indicators_vendor):\n        self.technical_indicators_vendor = technical_indicators_vendor\n\n    def get_indicators(\n        self,\n        symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n        indicators: Annotated[List[str], \"technical indicators to get the analysis and report of\"],\n        curr_date: Annotated[str, \"The current trading date you are trading on, YYYY-mm-dd\"],\n        look_back_days: Annotated[int, \"how many days to look back\"] = DEFAULT_LOOK_BACK_DAYS,\n        trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n    ) -> str:\n        \"\"\"\n        Retrieve technical indicators for the instrument under analysis.\n        Args:\n            indicators (List[str]): A list of technical indicator names, e.g. ['rsi', 'macd']\n            curr_date (str): The current trading date you are trading on, YYYY-mm-dd\n            look_back_days (int): How many days to look back, default is 30\n        Returns:\n            str: A formatted dataframe containing the technical indicators for the instrument and indicators.\n        \"\"\"\n        curr_date = as_of(curr_date, trade_date)\n        results = []\n        for indicator in indicators:\n            try:\n                results.append(\n                    self.technical_indicators_vendor.get_indicators(symbol, indicator, curr_date, look_back_days)\n                )\n            except ValueError as e:\n                results.append(str(e))\n        return \"\\n\\n\".join(results)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

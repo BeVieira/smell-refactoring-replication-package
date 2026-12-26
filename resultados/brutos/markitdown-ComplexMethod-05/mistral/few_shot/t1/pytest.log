@@ -1,0 +1,511 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+......s................................................................. [ 30%]
+...............................F.....................................sss [ 36%]
+sssssssssss.....................................................F....... [ 42%]
+........................................F.F.....s....................... [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_hook_reads_images_from_the_preprocessed_archive _____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_hook_reads_images_from_the_preprocessed_archive() -> None:
+        import struct
+    
+        stream = _docx()
+        data = bytearray(stream.getvalue())
+        with zipfile.ZipFile(stream) as archive:
+            offset = archive.getinfo("word/media/image.png").header_offset
+        length = struct.unpack_from("<H", data, offset + 26)[0]
+        data[offset + 30 : offset + 30 + length] = b"WORD/MEDIA/IMAGE.PNG"
+        with pytest.raises(zipfile.BadZipFile), zipfile.ZipFile(
+            io.BytesIO(data)
+        ) as archive:
+            archive.read("word/media/image.png")
+        observed = []
+    
+        def render(image_stream, stream_info, **kwargs):
+            observed.append(image_stream.read())
+            return "<span>image</span>"
+    
+>       result = _ImageConverter(render).convert(io.BytesIO(data), _INFO)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_docx.py:1012: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/converters/_docx_converter.py:90: in convert
+    pre_process_stream = pre_process_docx(file_stream)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/converter_utils/docx/pre_process.py:259: in pre_process_docx
+    files = {name: zip_input.read(name) for name in zip_input.namelist()}
+                   ^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/zipfile/__init__.py:1605: in read
+    with self.open(name, "r", pwd) as fp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zipfile.ZipFile [closed]>, name = 'word/media/image.png', mode = 'r'
+pwd = None, force_zip64 = False
+
+    def open(self, name, mode="r", pwd=None, *, force_zip64=False):
+        """Return file-like object for 'name'.
+    
+        name is a string for the file name within the ZIP file, or a ZipInfo
+        object.
+    
+        mode should be 'r' to read a file already in the ZIP file, or 'w' to
+        write to a file newly added to the archive.
+    
+        pwd is the password to decrypt files (only used for reading).
+    
+        When writing, if the file size is not known in advance but may exceed
+        2 GiB, pass force_zip64 to use the ZIP64 format, which can handle large
+        files.  If the size is known in advance, it is best to pass a ZipInfo
+        instance for name, with zinfo.file_size set.
+        """
+        if mode not in {"r", "w"}:
+            raise ValueError('open() requires mode "r" or "w"')
+        if pwd and (mode == "w"):
+            raise ValueError("pwd is only supported for reading files")
+        if not self.fp:
+            raise ValueError(
+                "Attempt to use ZIP archive that was already closed")
+    
+        # Make sure we have an info object
+        if isinstance(name, ZipInfo):
+            # 'name' is already an info object
+            zinfo = name
+        elif mode == 'w':
+            zinfo = ZipInfo(name)
+            zinfo.compress_type = self.compression
+            zinfo._compresslevel = self.compresslevel
+        else:
+            # Get info object for name
+            zinfo = self.getinfo(name)
+    
+        if mode == 'w':
+            return self._open_to_write(zinfo, force_zip64=force_zip64)
+    
+        if self._writing:
+            raise ValueError("Can't read from the ZIP file while there "
+                    "is an open writing handle on it. "
+                    "Close the writing handle before trying to read.")
+    
+        # Open for reading:
+        self._fileRefCnt += 1
+        zef_file = _SharedFile(self.fp, zinfo.header_offset,
+                               self._fpclose, self._lock, lambda: self._writing)
+        try:
+            # Skip the file header:
+            fheader = zef_file.read(sizeFileHeader)
+            if len(fheader) != sizeFileHeader:
+                raise BadZipFile("Truncated file header")
+            fheader = struct.unpack(structFileHeader, fheader)
+            if fheader[_FH_SIGNATURE] != stringFileHeader:
+                raise BadZipFile("Bad magic number for file header")
+    
+            fname = zef_file.read(fheader[_FH_FILENAME_LENGTH])
+            if fheader[_FH_EXTRA_FIELD_LENGTH]:
+                zef_file.seek(fheader[_FH_EXTRA_FIELD_LENGTH], whence=1)
+    
+            if zinfo.flag_bits & _MASK_COMPRESSED_PATCH:
+                # Zip 2.7: compressed patched data
+                raise NotImplementedError("compressed patched data (flag bit 5)")
+    
+            if zinfo.flag_bits & _MASK_STRONG_ENCRYPTION:
+                # strong encryption
+                raise NotImplementedError("strong encryption (flag bit 6)")
+    
+            if fheader[_FH_GENERAL_PURPOSE_FLAG_BITS] & _MASK_UTF_FILENAME:
+                # UTF-8 filename
+                fname_str = fname.decode("utf-8")
+            else:
+                fname_str = fname.decode(self.metadata_encoding or "cp437")
+    
+            if fname_str != zinfo.orig_filename:
+>               raise BadZipFile(
+                    'File name in directory %r and header %r differ.'
+                    % (zinfo.orig_filename, fname))
+E                   zipfile.BadZipFile: File name in directory 'word/media/image.png' and header b'WORD/MEDIA/IMAGE.PNG' differ.
+
+/usr/lib/python3.12/zipfile/__init__.py:1684: BadZipFile
+__________________________ test_speech_transcription ___________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+>           result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7d81b07bf6b0>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3'>
+stream_info_guesses = [StreamInfo(mimetype='audio/mpeg', extension='.mp3', charset=None, filename='test.mp3', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - AudioConverter threw FileNotFoundError with message: [Errno 2] No such file or directory: 'ffprobe'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+____________________ test_docx_zip_filename_casing_mismatch ____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_docx_zip_filename_casing_mismatch() -> None:
+        """Test that DOCX files with inconsistent ZIP filename casing are handled.
+    
+        Some document generators produce .docx files where the central directory
+        records one casing (e.g. 'word/document.xml') but the local file headers
+        record another (e.g. 'Word/Document.XML'). Python's zipfile module raises
+        BadZipFile when reading such files. This test verifies that MarkItDown
+        handles this gracefully.
+    
+        See: https://github.com/microsoft/markitdown/issues/1812
+        """
+        import struct
+    
+        markitdown = MarkItDown()
+        docx_file = os.path.join(TEST_FILES_DIR, "test.docx")
+    
+        # Read the original docx and get its expected content
+        original_result = markitdown.convert(docx_file)
+        assert original_result.markdown.strip(), "Original DOCX should have content"
+    
+        # Read raw bytes and corrupt the local file header filenames
+        with open(docx_file, "rb") as f:
+            raw = bytearray(f.read())
+    
+        # Find all local file headers and uppercase their filenames
+        corrupted = bytearray(raw)
+        offset = 0
+        patched_count = 0
+        while offset + 30 <= len(corrupted):
+            if corrupted[offset : offset + 4] != b"PK\x03\x04":
+                break
+            fname_len = struct.unpack_from("<H", corrupted, offset + 26)[0]
+            extra_len = struct.unpack_from("<H", corrupted, offset + 28)[0]
+            if offset + 30 + fname_len > len(corrupted):
+                break
+            # Uppercase the filename in the local header
+            old_name = corrupted[offset + 30 : offset + 30 + fname_len]
+            new_name = old_name.upper()
+            if old_name != new_name:
+                corrupted[offset + 30 : offset + 30 + fname_len] = new_name
+                patched_count += 1
+            comp_size = struct.unpack_from("<I", corrupted, offset + 18)[0]
+            offset = offset + 30 + fname_len + extra_len + comp_size
+    
+        assert patched_count > 0, "Should have patched at least one local file header"
+    
+        # Verify the corrupted file would fail with plain zipfile
+        with pytest.raises(zipfile.BadZipFile):
+            with zipfile.ZipFile(io.BytesIO(bytes(corrupted)), "r") as zf:
+                for name in zf.namelist():
+                    zf.read(name)
+    
+        # Verify MarkItDown can still convert it
+>       corrupted_result = markitdown.convert_stream(
+            io.BytesIO(bytes(corrupted)),
+            file_extension=".docx",
+        )
+
+tests/test_docx.py:1242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7a55b15073b0>
+file_stream = <_io.BytesIO object at 0x7a55dbc26480>
+stream_info_guesses = [StreamInfo(mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document', extension='.docx', charset=None, filename=None, local_path=None, url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - DocxConverter threw BadZipFile with message: File name in directory '[Content_Types].xml' and header b'[CONTENT_TYPES].XML' differ.
+
+src/markitdown/_markitdown.py:704: FileConversionException
+__________ test_docx_zip_filename_non_casing_mismatch_still_rejected ___________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_docx_zip_filename_non_casing_mismatch_still_rejected() -> None:
+        """Only case-only local/central filename disagreements are repaired.
+    
+        Equal encoded length does not imply two names differ only in case, so the
+        repair must not be used to wave through archives whose local and central
+        directory names genuinely disagree -- zipfile rejects those for good
+        reason, and honouring that keeps the workaround scoped to issue #1812.
+        """
+        import struct
+    
+        from markitdown.converter_utils.docx.pre_process import (
+            _fix_zip_filename_casing,
+        )
+    
+        def build_zip(first_name: str) -> bytes:
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as zf:
+                zf.writestr(first_name, b"payload-a")
+                zf.writestr("word/document.xml", b"payload-b")
+            return buf.getvalue()
+    
+        def replace_first_local_name(data: bytes, new_name: bytes) -> bytes:
+            """Rewrite only the first local file header's name, leaving the central
+            directory -- the authoritative copy -- untouched."""
+            raw = bytearray(data)
+            fname_len = struct.unpack_from("<H", raw, 26)[0]
+            assert len(new_name) == fname_len, "mutation must preserve the length"
+            raw[30 : 30 + fname_len] = new_name
+            return bytes(raw)
+    
+        def reads_cleanly(data: bytes) -> bool:
+            try:
+                with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
+                    for name in zf.namelist():
+                        zf.read(name)
+            except zipfile.BadZipFile:
+                return False
+            return True
+    
+        original = "[Content_Types].xml"
+    
+        # A case-only mismatch is repaired ...
+        case_only = replace_first_local_name(build_zip(original), original.upper().encode())
+        assert not reads_cleanly(case_only)
+        repaired = _fix_zip_filename_casing(io.BytesIO(case_only))
+>       assert reads_cleanly(repaired.read())
+E       AssertionError: assert False
+E        +  where False = <function test_docx_zip_filename_non_casing_mismatch_still_rejected.<locals>.reads_cleanly at 0x7a55b1b2f240>(b'PK\x03\x04\x14\x00\x00\x00\x00\x00\x94z\x93]\xa05\x94\xc1\t\x00\x00\x00\t\x00\x00\x00\x13\x00\x00\x00[CONTENT_TYPES]...0\x80\x01:\x00\x00\x00word/document.xmlPK\x05\x06\x00\x00\x00\x00\x02\x00\x02\x00\x80\x00\x00\x00r\x00\x00\x00\x00\x00')
+E        +    where b'PK\x03\x04\x14\x00\x00\x00\x00\x00\x94z\x93]\xa05\x94\xc1\t\x00\x00\x00\t\x00\x00\x00\x13\x00\x00\x00[CONTENT_TYPES]...0\x80\x01:\x00\x00\x00word/document.xmlPK\x05\x06\x00\x00\x00\x00\x02\x00\x02\x00\x80\x00\x00\x00r\x00\x00\x00\x00\x00' = <built-in method read of _io.BytesIO object at 0x7a55b1b71a30>()
+E        +      where <built-in method read of _io.BytesIO object at 0x7a55b1b71a30> = <_io.BytesIO object at 0x7a55b1b71a30>.read
+
+tests/test_docx.py:1300: AssertionError
+=============================== warnings summary ===============================
+tests/test_module_misc.py::test_speech_transcription
+  /home/bernardo/tcc_work/venvs/markitdown/lib/python3.12/site-packages/pydub/utils.py:198: RuntimeWarning: Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work
+    warn("Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work", RuntimeWarning)
+
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_http_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_data_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_file_uri[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_docx.py::test_hook_reads_images_from_the_preprocessed_archive
+FAILED tests/test_module_misc.py::test_speech_transcription - markitdown._exc...
+FAILED tests/test_docx.py::test_docx_zip_filename_casing_mismatch - markitdow...
+FAILED tests/test_docx.py::test_docx_zip_filename_non_casing_mismatch_still_rejected
+4 failed, 1165 passed, 16 skipped, 9 warnings in 107.24s (0:01:47)

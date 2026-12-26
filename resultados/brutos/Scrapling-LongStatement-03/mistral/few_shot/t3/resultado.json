@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-03",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f215ca8a94e2149a",
+  "tokens_entrada": 877,
+  "tokens_saida": 715,
+  "total_duration": 13283098560,
+  "load_duration": 878130,
+  "prompt_eval_duration": 709590000,
+  "eval_duration": 12456302000,
+  "tempo_parede_s": 13.287,
+  "estado_proxima": {
+    "codigo": "    def _capture_frame(frame_data: Dict[str, Any], duration_ms: int, max_frames: int) -> None:\n        elapsed = (monotonic() - started) * 1000\n        if elapsed < duration_ms:\n            frames[int(elapsed * max_frames / duration_ms)] = frame_data\n\n    def _format_frame_data_part1(frame_data: Dict[str, Any]) -> Dict[str, Any]:\n        return {\n            \"timestamp_ms\": frame_data[\"timestamp\"],\n            \"viewport_width\": frame_data[\"viewportWidth\"],\n            \"viewport_height\": frame_data[\"viewportHeight\"],\n        }\n\n    def _format_frame_data_part2(frame_data: Dict[str, Any]) -> TextContent | ImageContent:\n        formatted_data = _format_frame_data_part1(frame_data)\n        return TextContent(\n            type=\"text\",\n            text=dumps(formatted_data, separators=(\",\", \":\")),\n        ) if isinstance(frame_data[\"data\"], str) else Image(data=frame_data[\"data\"], format=\"jpeg\").to_image_content()\n\n    async def browser_observe(\n        self,\n        session_id: Annotated[str, Field(description=\"Browser session ID\")],\n        duration_ms: Annotated[int, Field(ge=100, le=5000, description=\"Observation window in milliseconds.\")] = 1500,\n        max_frames: Annotated[int, Field(ge=2, le=20, description=\"Maximum number of sampled frames.\")] = 12,\n    ) -> List[TextContent | ImageContent]:\n        started = monotonic()\n        frames: Dict[int, Dict[str, Any]] = {}\n        try:\n            await page.screencast.start(on_frame=_capture_frame, quality=60, size={\"width\": 800, \"height\": 800})\n            await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))\n        except BaseException as error:\n            try:\n                await _stop_screencast(page)\n            except Exception as cleanup_error:\n                raise error from cleanup_error\n            raise\n        await _stop_screencast(page)\n        content_list = []\n        for frame in frames.values():\n            content_list.append(_format_frame_data_part2(frame))\n        if not content_list:\n            raise RuntimeError(\"No frames were captured. Try browser_screenshot or a longer observation window.\")\n        return content_list\n",
+    "relatorio": "Smell: Long statement (line 675)\n- Finding: A line with 144 chars in _format_frame_data_part1 exceeds the maximum length of 120 characters.\n- LOC: 6\n- CC: 1\n- PC: 1\n\nSmell: Long statement (line 683)\n- Finding: A line with 193 chars in _format_frame_data_part2 exceeds the maximum length of 120 characters.\n- LOC: 6\n- CC: 1\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

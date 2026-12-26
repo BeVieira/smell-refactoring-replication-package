@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-04",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "febb60370eb8ac45",
+  "tokens_entrada": 1449,
+  "tokens_saida": 1069,
+  "total_duration": 21389461729,
+  "load_duration": 850025,
+  "prompt_eval_duration": 1095948000,
+  "eval_duration": 20130461000,
+  "tempo_parede_s": 21.395,
+  "estado_proxima": {
+    "codigo": "    def _get_stream_info_guesses(\n            self, file_stream: BinaryIO, base_guess: StreamInfo\n    ) -> List[StreamInfo]:\n        guesses = []\n        enhanced_guess = base_guess.copy_and_update()\n\n        _get_extension_mimetype(enhanced_guess, file_stream)\n        _get_mimetype_extension(enhanced_guess, file_stream)\n\n        _guess_from_magika(enhanced_guess, file_stream, guesses)\n\n        return guesses\n\n    def _get_extension_mimetype(enhanced_guess: StreamInfo, file_stream: BinaryIO):\n        if enhanced_guess.mimetype is None and enhanced_guess.extension is not None:\n            _m, _ = mimetypes.guess_type(\n                \"placeholder\" + enhanced_guess.extension, strict=False\n            )\n            if _m is not None:\n                enhanced_guess = enhanced_guess.copy_and_update(mimetype=_m)\n\n    def _get_mimetype_extension(enhanced_guess: StreamInfo, file_stream: BinaryIO):\n        if enhanced_guess.mimetype is not None and enhanced_guess.extension is None:\n            _e = mimetypes.guess_all_extensions(enhanced_guess.mimetype, strict=False)\n            if len(_e) > 0:\n                enhanced_guess = enhanced_guess.copy_and_update(extension=_e[0])\n\n    def _guess_from_magika(enhanced_guess: StreamInfo, file_stream: BinaryIO, guesses: List[StreamInfo]):\n        cur_pos = file_stream.tell()\n        try:\n            result = self._magika.identify_stream(file_stream)\n            if result.status == \"ok\" and result.prediction.output.label != \"unknown\":\n                _guess_charset(result, enhanced_guess, guesses)\n                _add_compatible_guess(result, enhanced_guess, guesses)\n                _add_incompatible_guess(result, enhanced_guess, guesses)\n        finally:\n            file_stream.seek(cur_pos)\n\n    def _guess_charset(result, enhanced_guess: StreamInfo, guesses: List[StreamInfo]):\n            if result.prediction.output.is_text:\n                file_stream.seek(cur_pos)\n                stream_page = _read_charset_sample(file_stream)\n                charset_result = charset_normalizer.from_bytes(stream_page).best()\n\n                if charset_result is not None:\n                    enhanced_guess = enhanced_guess.copy_and_update(charset=self._normalize_charset(charset_result.encoding))\n\n    def _add_compatible_guess(result, enhanced_guess: StreamInfo, guesses: List[StreamInfo]):\n            if result.prediction.output.mime_type == enhanced_guess.mimetype:\n                guesses.append(\n                    StreamInfo(\n                        mimetype=result.prediction.output.mime_type,\n                        extension=enhanced_guess.extension,\n                        charset=enhanced_guess.charset,\n                        filename=enhanced_guess.filename,\n                        local_path=enhanced_guess.local_path,\n                        url=enhanced_guess.url,\n                    )\n                )\n\n    def _add_incompatible_guess(result, enhanced_guess: StreamInfo, guesses: List[StreamInfo]):\n            if enhanced_guess.extension is not None:\n                guessed_extension = \".\" + result.prediction.output.extensions[0]\n                guesses.append(\n                    StreamInfo(\n                        mimetype=result.prediction.output.mime_type,\n                        extension=guessed_extension,\n                        charset=enhanced_guess.charset,\n                        filename=enhanced_guess.filename,\n                        local_path=enhanced_guess.local_path,\n                        url=enhanced_guess.url,\n                    )\n                )\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

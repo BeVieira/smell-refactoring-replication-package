@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-10",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d9ea3bdb44e32869",
+  "tokens_entrada": 692,
+  "tokens_saida": 467,
+  "total_duration": 10685200648,
+  "load_duration": 973500,
+  "prompt_eval_duration": 553334000,
+  "eval_duration": 9769423000,
+  "tempo_parede_s": 10.69,
+  "estado_proxima": {
+    "codigo": "DEFAULT_PACKAGE_OUTPUT_PATH = Path(str(importlib.resources.files('browser_use').joinpath('skills/browser-use/SKILL.md')))\nDEFAULT_REPO_OUTPUT_PATH = Path('repo_output.txt')\n\nclass OutputPathChecker:\n    def __init__(self, output_paths):\n        self.output_paths = output_paths\n\n    def check(self, expected):\n        stale = False\n        for output_path in self.output_paths:\n            actual = output_path.read_text(encoding='utf-8') if output_path.exists() else ''\n            if actual == expected:\n                continue\n            stale = True\n            diff = ''.join(\n                difflib.unified_diff(\n                    actual.splitlines(keepends=True),\n                    expected.splitlines(keepends=True),\n                    fromfile=str(output_path),\n                    tofile=f'{output_path} (expected)',\n                )\n            )\n            print(diff, file=sys.stderr)\n        return stale\n\ndef main(argv: list[str] | None = None) -> int:\n    args = _build_parser().parse_args(argv)\n    try:\n        expected = _to_browser_use_skill(_read_source(args.source))\n    except HarnessMismatch as exc:\n        print(exc, file=sys.stderr)\n        return 2\n\n    output_paths = args.output or [DEFAULT_REPO_OUTPUT_PATH, DEFAULT_PACKAGE_OUTPUT_PATH]\n    checker = OutputPathChecker(output_paths)\n\n    if args.check:\n        return 1 if checker.check(expected) else 0\n\n    for output_path in output_paths:\n        output_path.parent.mkdir(parents=True, exist_ok=True)\n        output_path.write_text(expected, encoding='utf-8')\n        print(f'Synced {output_path} from {args.source or \"the pinned browser-harness\"}')\n    return 0\n",
+    "relatorio": "Smell: Magic number (line 112)\n- Finding: Magic number 2 used in main.\n- LOC: 16\n- CC: 4\n- PC: 1"
+  },
+  "dpy_modo": "projeto_fatiado"
+}

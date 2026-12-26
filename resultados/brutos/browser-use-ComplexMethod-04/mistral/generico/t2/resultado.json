@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-04",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Empty catch block:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "ea014c9a87493d9a",
+  "tokens_entrada": 1203,
+  "tokens_saida": 507,
+  "total_duration": 10013140569,
+  "load_duration": 828391,
+  "prompt_eval_duration": 882098000,
+  "eval_duration": 8955127000,
+  "tempo_parede_s": 10.017,
+  "estado_proxima": {
+    "codigo": "\tdef _build(self) -> None:\n\t    model, settings = resolve_model(self.llm)\n\t    self._model = model\n\t    self._model_name = self._get_model_name(model)\n\n\t    system = self._get_system(model)\n\t    base_url = self._get_base_url(model)\n\n\t    self._model_ref = self._get_model_ref(self._get_system_and_price(system, base_url), self._model_name)\n\t    self._gateway = gateway_llm(model)\n\t    self._provider = self._get_provider(self.llm, model)\n\t    self._search = self._web_search()\n\n\t    if self.reasoning is not None and not reasoning_supported(model):\n\t        warn(\n\t            f'reasoning={self.reasoning!r} is ignored: {self._model_name} gets no reasoning setting. For an '\n\t            'OpenAI-compatible server pass ChatOpenAI(..., reasoning_effort=...) instead.'\n\t        )\n\n\t    self._agent = build_agent(\n\t        model,\n\t        output_type=self.output_model_schema,\n\t        reasoning_effort=self._get_reasoning_effort(self._gateway),\n\t        instructions=self._get_instructions(model),\n\t        max_context_chars=self.max_context_chars,\n\t        mode=self.mode,\n\t        tools=self.tools.functions if self.tools else (),\n\t        model_settings=settings,\n\t    )\n\n\tdef _get_system_and_price(self, system: Optional[str], base_url: Optional[str]) -> Optional[str]:\n\t    if system and base_url and urlparse(base_url).hostname != 'api.openai.com':\n\t        try:\n\t            system = calc_price(RequestUsage(), model_ref=self._model_name, provider_api_url=base_url).provider.id\n\t        except Exception:\n\t            pass\n\t    return system\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

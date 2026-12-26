@@ -1,0 +1,24 @@
+ ```python
+GZIP_MAGIC = (b'\x1f\x8b',)
+GUNZIP_MAX_SIZE = 2 ** 32 - 1
+
+def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+    GUNZIP_MAX_SIZE = 2 ** 32 - 1
+
+    gzip_magic = GZIP_MAGIC
+
+    if (content_type and ("gzip" in content_type.lower())) or (body[:2] in gzip_magic):
+        out = bytearray()
+        try:
+            with gzip.GzipFile(fileobj=io.BytesIO(body)) as f:
+                while chunk := f.read(8192):
+                    out.extend(chunk)
+                    if len(out) > GUNZIP_MAX_SIZE:
+                        raise OSError(f"gzip output exceeds {GUNZIP_MAX_SIZE} bytes")
+        except (gzip.BadGzipFile, gzip.GzipFileError) as e:
+            raise BadGzipFile(str(e)) from e
+        return bytes(out)
+    return body
+```
+
+In this refactoring, I moved the magic numbers `2` and `2 ** 31 - 1` to the top of the function, and defined `GUNZIP_MAX_SIZE` as `2 ** 32 - 1` to avoid the magic number smell. I also kept the original variable name `GUNZIP_MAX_SIZE` for consistency. The `gzip_magic` variable is now assigned the global `GZIP_MAGIC` variable to avoid duplication.

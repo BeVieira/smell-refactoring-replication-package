@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-09",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: unindent does not match any outer indentation level (linha 48)",
+  "arquivo_valido": false,
+  "hash_prompt": "672c19948a68c28a",
+  "tokens_entrada": 1000,
+  "tokens_saida": 753,
+  "total_duration": 13309743866,
+  "load_duration": 983767,
+  "prompt_eval_duration": 655281000,
+  "eval_duration": 12440247000,
+  "tempo_parede_s": 13.314,
+  "estado_proxima": {
+    "codigo": "    def __init__(\n        self,\n        selected_analysts=(\"market\", \"social\", \"news\", \"fundamentals\"),\n        debug=False,\n        config: dict[str, Any] = None,\n        callbacks: list | None = None,\n    ):\n        \"\"\"Initialize the trading agents graph and components.\n\n        Args:\n            selected_analysts: List of analyst types to include\n            debug: Whether to run in debug mode\n            config: Configuration dictionary. If None, uses default config\n            callbacks: Optional list of callback handlers (e.g., for tracking LLM/tool stats)\n        \"\"\"\n        self.debug = debug\n        self.config = config or DEFAULT_CONFIG\n        self.callbacks = callbacks or []\n\n        set_config(self.config)\n\n        os.makedirs(self.config[\"data_cache_dir\"], exist_ok=True)\n        os.makedirs(self.config[\"results_dir\"], exist_ok=True)\n\n        extra = {\"callbacks\": self.callbacks} if self.callbacks else {}\n        self.deep_thinking_llm = create_tier_client(self.config, \"deep\", **extra).get_llm()\n        self.quick_thinking_llm = create_tier_client(self.config, \"quick\", **extra).get_llm()\n\n        self.memory_log = TradingMemoryLog(self.config)\n\n        self.conditional_logic = ConditionalLogic(\n            max_debate_rounds=self.config[\"max_debate_rounds\"],\n            max_risk_discuss_rounds=self.config[\"max_risk_discuss_rounds\"],\n        )\n        # An analyst takes two graph steps per tool round, plus its first turn\n        # and its wrap-up; a limit past the recursion limit would end the run\n        # there instead.\n        max_tool_rounds, max_recur_limit = self.config[\"max_tool_rounds\"], self.config[\"max_recur_limit\"]\n        if 2 * max_tool_rounds + 2 >= max_recur_limit:\n            raise ValueError(\n                f\"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}\"\n            )\n        self.graph_setup = GraphSetup(\n            self.quick_thinking_llm,\n            self.deep_thinking_llm,\n            self.conditional_logic,\n            max_tool_rounds,\n        )\n\n        self.propagator = Propagator(\n            max_recur_limit=max_recur_limit,\n        )\n        self.reflector = Reflector(self.quick_thinking_llm)\n\n        # Graph-shape-affecting run choices, kept for the checkpoint signature.\n        self.selected_analysts = tuple(selected_analysts)\n\n        # Set up the graph: keep the workflow for recompilation with a checkpointer.\n        self.workflow = self.graph_setup.setup_graph(selected_analysts, memory_node=self._memory_step)\n        self.graph = self.workflow.compile()\n        self._checkpointer_ctx = None\n        self._resuming = False\n",
+    "relatorio": "SyntaxError: unindent does not match any outer indentation level (linha 48)",
+    "por_sintaxe": true
+  }
+}

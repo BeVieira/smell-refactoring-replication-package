@@ -1,0 +1,43 @@
+--- a/packages/markitdown/src/markitdown/_markitdown.py
++++ b/packages/markitdown/src/markitdown/_markitdown.py
+@@ -492,21 +492,15 @@
+         uri = uri.strip()
+         scheme = urlparse(uri).scheme.lower()
+ 
+-        # File URIs
+         if scheme == "file":
+-            netloc, path = file_uri_to_path(uri)
+-            if netloc and netloc != "localhost":
+-                raise ValueError(
+-                    f"Unsupported file URI: {uri}. Netloc must be empty or localhost."
+-                )
+             return self.convert_local(
+-                path,
++                file_uri_to_path(uri),
+                 stream_info=stream_info,
+                 file_extension=file_extension,
+                 url=mock_url,
+                 **kwargs,
+             )
+-        # Data URIs
++
+         elif scheme == "data":
+             mimetype, attributes, data = parse_data_uri(uri)
+ 
+@@ -524,7 +518,7 @@
+                 url=mock_url,
+                 **kwargs,
+             )
+-        # HTTP/HTTPS URIs
++
+         elif scheme in ("http", "https"):
+             response = self._requests_session.get(uri, stream=True)
+             response.raise_for_status()
+@@ -535,6 +529,7 @@
+                 url=mock_url,
+                 **kwargs,
+             )
++
+         else:
+             raise ValueError(
+                 f"Unsupported URI scheme: {uri.split(':')[0]}. Supported schemes are: file:, data:, http:, https:"

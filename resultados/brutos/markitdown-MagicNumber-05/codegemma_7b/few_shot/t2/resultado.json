@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-05",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 5,
+  "n_ocorrencias_alvo_depois": 5,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "691fdd731f187922",
+  "tokens_entrada": 917,
+  "tokens_saida": 497,
+  "total_duration": 12712602960,
+  "load_duration": 873180,
+  "prompt_eval_duration": 775934000,
+  "eval_duration": 11170587000,
+  "tempo_parede_s": 12.718,
+  "estado_proxima": {
+    "codigo": "import struct\nimport zipfile\nfrom io import BytesIO, BinaryIO\n\nZIP_HEADER_SIGNATURE = b\"PK\\x03\\x04\"\nZIP_FILENAME_ENCODING = \"utf-8\" if 0x800 else \"cp437\"\n\ndef _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:\n    \"\"\"\n    Fix ZIP files where local file header filenames differ in casing\n    from the central directory filenames.\n    \"\"\"\n    input_docx.seek(0)\n    raw = bytearray(input_docx.read())\n\n    try:\n        with zipfile.ZipFile(BytesIO(raw), \"r\") as zf:\n            cd_entries = {\n                zi.header_offset: (zi.orig_filename, zi.flag_bits)\n                for zi in zf.infolist()\n            }\n    except zipfile.BadZipFile:\n        input_docx.seek(0)\n        return input_docx\n\n    def fix_filename(offset):\n        if offset + 30 > len(raw) or raw[offset : offset + 4] != ZIP_HEADER_SIGNATURE:\n            return False\n\n        local_fname_len = struct.unpack_from(\"<H\", raw, offset + 26)[0]\n        if offset + 30 + local_fname_len > len(raw):\n            return False\n\n        local_name = bytes(raw[offset + 30 : offset + 30 + local_fname_len])\n        central_name = cd_entries[offset][0].encode(ZIP_FILENAME_ENCODING)\n\n        if local_name != central_name and len(local_name) == len(central_name) and local_name.lower() == central_name.lower():\n            raw[offset + 30 : offset + 30 + local_fname_len] = central_name\n            return True\n\n        return False\n\n    patched = False\n    for offset in cd_entries:\n        patched |= fix_filename(offset)\n\n    if patched:\n        return BytesIO(bytes(raw))\n    input_docx.seek(0)\n    return input_docx\n",
+    "relatorio": "Smell: Magic number (line 173)\n- Finding: Magic number 30 used in _fix_zip_filename_casing.\n- LOC: 37\n- CC: 3\n- PC: 1\n\nSmell: Magic number (line 177)\n- Finding: Magic number 30 used in _fix_zip_filename_casing.\n- LOC: 37\n- CC: 3\n- PC: 1\n\nSmell: Magic number (line 184)\n- Finding: Magic number 30 used in _fix_zip_filename_casing.\n- LOC: 37\n- CC: 3\n- PC: 1\n\nSmell: Magic number (line 173)\n- Finding: Magic number 4 used in _fix_zip_filename_casing.\n- LOC: 37\n- CC: 3\n- PC: 1\n\nSmell: Magic number (line 184)\n- Finding: Magic number 30 used in _fix_zip_filename_casing.\n- LOC: 37\n- CC: 3\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

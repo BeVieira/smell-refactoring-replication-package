@@ -1,0 +1,75 @@
+--- a/scrapling/core/mixins.py
++++ b/scrapling/core/mixins.py
+@@ -1,5 +1,7 @@
+ from scrapling.core._types import Any, Dict
+ 
++
++from typing import Any, Dict
+ 
+ class SelectorsGeneration:
+     """
+@@ -19,48 +21,37 @@
+         if self._is_text_node(self._root):
+             return ""
+ 
+-        selectorPath = []
++        selector_path = []
+         target = self
+         css = selection.lower() == "css"
+         while target is not None:
+             if target.parent:
+                 if target.attrib.get("id"):
+                     # id is enough
+-                    if css:
+-                        part = f"#{target.attrib['id']}"
+-                    elif full_path:
+-                        part = f"*[@id='{target.attrib['id']}']"
+-                    else:
+-                        part = f"[@id='{target.attrib['id']}']"
+-                    selectorPath.append(part)
++                    part = f"#{target.attrib['id']}" if css else f"[@id='{target.attrib['id']}']"
++                    selector_path.append(part)
+                     if not full_path:
+-                        return " > ".join(reversed(selectorPath)) if css else "//*" + "/".join(reversed(selectorPath))
++                        return " > ".join(reversed(selector_path)) if css else "//*" + "/".join(reversed(selector_path))
+                 else:
+                     part = f"{target.tag}"
+-                    # We won't use classes anymore because I some websites share exact classes between elements
+-                    # classes = target.attrib.get('class', '').split()
+-                    # if classes and css:
+-                    #     part += f".{'.'.join(classes)}"
+-                    # else:
+-                    counter: Dict[str, int] = {}
+-                    position = 1
+-                    for child in target.parent.children:
+-                        counter.setdefault(child.tag, 0)
+-                        counter[child.tag] += 1
+-                        if child._root == target._root:
+-                            position = counter[child.tag]
+-
++                    counter = self._count_siblings(target)
+                     if counter[target.tag] > 1:
+-                        part += f":nth-of-type({position})" if css else f"[{position}]"
+-
+-                    selectorPath.append(part)
++                        part += f":nth-of-type({counter[target.tag]})" if css else f"[{counter[target.tag]}]"
++                    selector_path.append(part)
+                 target = target.parent
+                 if target is None or target.tag == "html":
+-                    return " > ".join(reversed(selectorPath)) if css else "//" + "/".join(reversed(selectorPath))
++                    return " > ".join(reversed(selector_path)) if css else "//" + "/".join(reversed(selector_path))
+             else:
+                 break
+ 
+-        return " > ".join(reversed(selectorPath)) if css else "//" + "/".join(reversed(selectorPath))
++        return " > ".join(reversed(selector_path)) if css else "//" + "/".join(reversed(selector_path))
++
++    def _count_siblings(self, target: Any) -> Dict[str, int]:
++        counter = {}
++        for child in target.parent.children:
++            counter.setdefault(child.tag, 0)
++            counter[child.tag] += 1
++        return counter
+ 
+     @property
+     def generate_css_selector(self: Any) -> str:

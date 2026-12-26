@@ -1,0 +1,32 @@
+--- a/browser_use/cli.py
++++ b/browser_use/cli.py
+@@ -335,8 +335,10 @@
+ )
+ 
+ 
++API_KEY_VALIDATION_PAGE_SIZE = 1
++API_KEY_REJECT_CODE = 401
++
+ def _read_api_key_stdin() -> str:
+-	"""The key for `login --api-key-stdin`, checked before anything is stored."""
+ 	import ssl
+ 	import urllib.error
+ 	import urllib.request
+@@ -353,13 +355,13 @@
+ 		raise auth.AuthError(
+ 			f'the key has a space, line break, control or non-ASCII character inside it; copy it again from {KEYS_URL} and paste it whole'
+ 		)
+-	request = urllib.request.Request(f'{auth.auth_base()}/api/v4/browsers?pageSize=1', headers={'X-Browser-Use-API-Key': key})
++	request = urllib.request.Request(f'{auth.auth_base()}/api/v4/browsers?pageSize={API_KEY_VALIDATION_PAGE_SIZE}', headers={'X-Browser-Use-API-Key': key})
+ 	try:  # one read-only call, so a mistyped or revoked key is never stored and "Signed in" is true
+-		urlopen_keyed(request, 15).close()
++		urlopen_keyed(request).close()
+ 	except urllib.error.HTTPError as e:
+-		if e.code == 401:  # a 403 is a real key without the browser scope: it still works for the bu-* models
++		if e.code == API_KEY_REJECT_CODE:  # a 403 is a real key without the browser scope: it still works for the bu-* models
+ 			raise auth.AuthError(
+-				f'Browser Use Cloud rejected that key (HTTP 401); create one at {KEYS_URL} and paste it'
++				f'Browser Use Cloud rejected that key (HTTP {e.code}); create one at {KEYS_URL} and paste it'
+ 			) from None
+ 	except OSError as e:
+ 		reason = getattr(e, 'reason', e)  # urllib wraps the handshake's error in URLError

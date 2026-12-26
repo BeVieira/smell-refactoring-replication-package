@@ -1,0 +1,12 @@
+--- a/browser_use/agent/service.py
++++ b/browser_use/agent/service.py
+@@ -639,7 +639,8 @@
+ 			raise RuntimeError(
+ 				'run_sync() cannot run inside a running event loop (async code, Jupyter): use `await agent.run()` there.'
+ 			)
+-		self._runner = self._runner or asyncio.Runner()
++		if self._runner is None:
++			self._runner = asyncio.Runner()
+ 		self._sync = True
+ 		try:
+ 			return self._runner.run(self.run(max_steps=max_steps, timeout=timeout))

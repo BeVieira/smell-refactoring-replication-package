@@ -1,0 +1,40 @@
+--- a/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
++++ b/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
+@@ -125,22 +125,22 @@
+     return str(soup).encode()
+ 
+ 
++from bs4 import BeautifulSoup
++
+ def _pre_process_math(content: bytes) -> bytes:
+-    """
+-    Pre-processes the math content in a DOCX -> XML file by converting OMML (Office Math Markup Language) elements to LaTeX.
+-    This preprocessed content can be directly replaced in the DOCX file -> XMLs.
+-
+-    Args:
+-        content (bytes): The XML content of the DOCX file as bytes.
+-
+-    Returns:
+-        bytes: The processed content with OMML elements replaced by their LaTeX equivalents, encoded as bytes.
+-    """
+-    soup = BeautifulSoup(content.decode(), features="xml")
+-    for tag in soup.find_all("oMathPara"):
+-        _replace_equations(tag)
+-    for tag in soup.find_all("oMath"):
+-        _replace_equations(tag)
++    soup = BeautifulSoup(content, "xml")
++
++    def _replace_equations(tag):
++        if tag.name in ("oMathPara", "oMath"):
++            tag.replace_with(_convert_to_latex(tag))
++
++    def _convert_to_latex(tag):
++        # Implement the conversion logic here
++        pass
++
++    _replace_equations(soup.find_all("oMathPara"))
++    _replace_equations(soup.find_all("oMath"))
++
+     return str(soup).encode()
+ 
+ 

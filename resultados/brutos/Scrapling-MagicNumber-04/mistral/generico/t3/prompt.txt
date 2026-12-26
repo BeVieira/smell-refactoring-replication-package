@@ -1,0 +1,64 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 905)
+- Finding: Magic number 30000 used in browser_fetch.
+- LOC: 24
+- CC: 1
+- PC: 17
+
+Code:
+```python
+    async def browser_fetch(
+        self,
+        url,
+        session_id,
+        extraction_type="markdown",
+        css_selector=None,
+        main_content_only=True,
+        wait=0,
+        timeout=30000,
+        google_search=True,
+        network_idle=False,
+        load_dom=True,
+        disable_resources=False,
+        wait_selector=None,
+        wait_selector_state="attached",
+        extra_headers=None,
+        blocked_domains=None,
+        solve_cloudflare=False,
+        pierce_shadow=False,
+    ):
+        entry = self._get_session(session_id, expected_type=["stealthy"])
+        fetch_params = {
+            "wait": wait,
+            "timeout": timeout,
+            "google_search": google_search,
+            "network_idle": network_idle,
+            "pierce_shadow": pierce_shadow,
+            "load_dom": load_dom,
+            "disable_resources": disable_resources,
+            "wait_selector": wait_selector,
+            "wait_selector_state": wait_selector_state,
+            "extra_headers": extra_headers,
+            "blocked_domains": blocked_domains,
+            "solve_cloudflare": solve_cloudflare,
+        }
+
+        if extraction_type == "snapshot":
+            return ResponseModel(
+                status=page.status, content=[await self._browser_snapshot(session_id, css_selector)], url=page.url
+            )
+
+        page = await entry.session.fetch(
+            url, **{name: value for name, value in fetch_params.items() if name in _STEALTH_FETCH_KEYS}
+        )
+        return _translate_response(page, extraction_type, css_selector, main_content_only)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

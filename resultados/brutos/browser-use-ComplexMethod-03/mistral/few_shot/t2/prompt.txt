@@ -1,0 +1,40 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Complex method (line 1261)
+- Finding: Method 'described' has a cyclomatic complexity of 7, exceeding the max of 6.
+- LOC: 12
+- CC: 7
+- PC: 1
+
+Code:
+```python
+def described(e: BaseException) -> str:
+    text = f'{type(e).__name__}: {e}'
+    if isinstance(e, ModelConnectionError):
+        root = e
+        seen = {id(e)}
+        while (cause := root.__cause__ or root.__context__) is not None:
+            if id(cause) not in seen:
+                root = cause
+                seen.add(id(root))
+        if root is not e and str(root) and str(root) not in text:
+            text += f' ({type(root).__name__}: {root})'
+    return text
+
+def _get_root_cause(e: BaseException) -> BaseException:
+    root = e
+    seen = {id(e)}
+    while (cause := root.__cause__ or root.__context__) is not None:
+        if id(cause) not in seen:
+            root = cause
+            seen.add(id(root))
+    return root
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

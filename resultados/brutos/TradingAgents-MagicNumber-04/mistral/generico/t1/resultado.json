@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-04",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "a4f63752b2ff81d0",
+  "tokens_entrada": 578,
+  "tokens_saida": 493,
+  "total_duration": 10024740536,
+  "load_duration": 686584,
+  "prompt_eval_duration": 566441000,
+  "eval_duration": 9242235000,
+  "tempo_parede_s": 10.029,
+  "estado_proxima": {
+    "codigo": "from typing import Annotated, List\nfrom collections import defaultdict\nfrom dataclasses import asdict\nfrom functools import reduce\nfrom datetime import datetime\nfrom dateutil.relativedelta import relativedelta\n\nclass TechnicalIndicator:\n    def __init__(self, symbol: str, look_back_days: int = 30):\n        self.symbol = symbol\n        self.look_back_days = look_back_days\n\n    def get_indicators(self, indicators: List[str]):\n        curr_date = as_of(datetime.now().strftime(\"%Y-%m-%d\"), self.trade_date)\n        results = defaultdict(list)\n\n        for ind in indicators:\n            try:\n                results[ind] = route_to_vendor(\"get_indicators\", self.symbol, ind, curr_date, self.look_back_days)\n            except ValueError as e:\n                results[ind] = str(e)\n\n        return {k: \"\\n\\n\".join(v) for k, v in results.items()}\n\n@tool\ndef get_indicators(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    indicator: Annotated[str, \"technical indicator to get the analysis and report of\"],\n    curr_date: Annotated[str, \"The current trading date you are trading on, YYYY-mm-dd\"],\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> Annotated[Dict[str, str], \"A formatted dataframe containing the technical indicators for the instrument and indicator.\"]:\n    return TechnicalIndicator(symbol, look_back_days=int(look_back_days)).get_indicators([indicator])\n",
+    "relatorio": "Smell: Magic number (line 49)\n- Finding: Magic number 30 used in __init__.\n- LOC: 3\n- CC: 1\n- PC: 2"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

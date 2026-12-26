@@ -1,0 +1,20 @@
+--- a/packages/markitdown/src/markitdown/converters/_pptx_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_pptx_converter.py
+@@ -273,12 +273,16 @@
+         part = self._find_svg_blip_part(shape)
+         if part is not None:
+             try:
+-                filename = os.path.basename(getattr(part, "partname", "") or "") or None
++                filename = self._get_filename_from_part(part)
+                 return part.blob, "image/svg+xml", filename
+             except Exception:
+                 pass
+ 
+         return None, None, None
++
++    def _get_filename_from_part(self, part):
++        partname = getattr(part, "partname", "")
++        return os.path.basename(partname) if partname else None
+ 
+     def _is_picture(self, shape):
+         if shape.shape_type == pptx.enum.shapes.MSO_SHAPE_TYPE.PICTURE:

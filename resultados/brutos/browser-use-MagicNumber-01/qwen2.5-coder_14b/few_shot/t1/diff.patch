@@ -1,0 +1,37 @@
+--- a/browser_use/agent/loop.py
++++ b/browser_use/agent/loop.py
+@@ -242,6 +242,11 @@
+ 	)
+ 
+ 
++MAX_PREVIEW_LENGTH = 20
++MAX_MISSING_FILES_TO_LOG = 10
++MAX_STEPS = 34
++
++
+ def check_delivery(ctx: RunContext[Session], value: Any) -> None:
+ 	"""One-shot repair: a placeholder or links to unwritten files. Not on the run's last request (the repair after the
+ 	delivery-only turn): nothing can follow it, and the refused result was lost (status max_steps, ''). There the
+@@ -254,7 +259,7 @@
+ 	# '...', '' (a one-character answer like '7' is fine); a structured result with no value in it: Sonnet 5.5 sent
+ 	# finish({"authors": []}, success=False) with 34 authors in the REPL
+ 	if not re.search(r'[^\W_]', text) or (not isinstance(value, str) and _holds_nothing(json.loads(text))):
+-		problem = (f'The result {text[:20]!r} is a placeholder, not the answer.', 'delivery_placeholder')
++		problem = (f'The result {text[:MAX_PREVIEW_LENGTH]!r} is a placeholder, not the answer.', 'delivery_placeholder')
+ 	else:
+ 		missing = sorted(
+ 			{
+@@ -266,11 +271,11 @@
+ 			}
+ 		)
+ 		if missing:
+-			problem = (f'These linked files do not exist in the workspace: {", ".join(missing[:10])}.', 'delivery_missing_files')
++			problem = (f'These linked files do not exist in the workspace: {", ".join(missing[:MAX_MISSING_FILES_TO_LOG])}.', 'delivery_missing_files')
+ 	if problem is None:
+ 		return
+ 	what, cause = problem
+-	if ctx.run_step > s.max_steps:
++	if ctx.run_step > MAX_STEPS:
+ 		logger.warning(printable(f'Delivered as it is on the last request: {redact(what, s.repl.secrets)}'))
+ 		return
+ 	s.checked_delivery = True

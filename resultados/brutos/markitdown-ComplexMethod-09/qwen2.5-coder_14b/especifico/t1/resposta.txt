@@ -1,0 +1,53 @@
+```python
+class NotebookConverter:
+    def _convert(self, notebook_content: dict) -> DocumentConverterResult:
+        """Helper function that converts notebook JSON content to Markdown."""
+        try:
+            md_output = []
+            title = self._extract_title_from_cells(notebook_content)
+
+            for cell in notebook_content.get("cells", []):
+                cell_type = cell.get("cell_type", "")
+                source_lines = cell.get("source", [])
+
+                if cell_type == "markdown":
+                    md_output.append("".join(source_lines))
+                elif cell_type == "code":
+                    md_output.append(self._format_code_cell(source_lines))
+                elif cell_type == "raw":
+                    md_output.append(self._format_raw_cell(source_lines))
+
+            md_text = "\n\n".join(md_output)
+            title = self._get_title_from_metadata(notebook_content, title)
+
+            return DocumentConverterResult(
+                markdown=md_text,
+                title=title,
+            )
+
+        except Exception as e:
+            raise FileConversionException(
+                f"Error converting .ipynb file: {str(e)}"
+            ) from e
+
+    def _extract_title_from_cells(self, notebook_content: dict) -> str:
+        title = None
+        for cell in notebook_content.get("cells", []):
+            if cell.get("cell_type") == "markdown":
+                for line in cell.get("source", []):
+                    if line.startswith("# "):
+                        title = line.removeprefix("# ").strip()
+                        break
+                if title:
+                    break
+        return title
+
+    def _format_code_cell(self, source_lines: list) -> str:
+        return f"```python\n{''.join(source_lines)}\n```"
+
+    def _format_raw_cell(self, source_lines: list) -> str:
+        return f"```\n{''.join(source_lines)}\n```"
+
+    def _get_title_from_metadata(self, notebook_content: dict, title: str) -> str:
+        return notebook_content.get("metadata", {}).get("title", title)
+```

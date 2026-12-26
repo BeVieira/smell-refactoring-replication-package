@@ -1,0 +1,341 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+............................F........................................... [ 24%]
+........................................................................ [ 30%]
+......................................................sss............... [ 36%]
+.................ssssss.................................sssss........... [ 42%]
+..........................................F..F...................s...... [ 48%]
+.................................F..F..s................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+................................F....................................... [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+_________ test_hook_errors_propagate_and_close_the_image_stream[True] __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+via_dispatcher = True
+
+    @pytest.mark.parametrize("via_dispatcher", [False, True])
+    def test_hook_errors_propagate_and_close_the_image_stream(via_dispatcher: bool) -> None:
+        streams = []
+        error = RuntimeError("Image service failed")
+    
+        def render(stream, info, **kwargs):
+            streams.append(stream)
+            raise error
+    
+        converter = _ImageConverter(render)
+        if via_dispatcher:
+            markitdown = MarkItDown(enable_builtins=False)
+            markitdown.register_converter(converter, priority=-1)
+            with pytest.raises(FileConversionException) as caught:
+>               markitdown.convert_stream(_docx(), stream_info=_INFO)
+
+tests/test_docx.py:884: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:704: in _convert
+    raise FileConversionException(attempts=failed_attempts)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = FileConversionException()
+message = 'File conversion failed after 1 attempts:\n'
+attempts = [<markitdown._exceptions.FailedConversionAttempt object at 0x7ae11bfd52b0>]
+
+    def __init__(self, message: Optional[str] = None, attempts: Optional[List[FailedConversionAttempt]] = None):
+        self._attempts = attempts
+    
+        if message is None:
+            if attempts is None:
+                message = "File conversion failed."
+            else:
+                message = f"File conversion failed after {len(attempts)} attempts:\n"
+>               self._process_attempts(attempts)
+                ^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: 'FileConversionException' object has no attribute '_process_attempts'
+
+src/markitdown/_exceptions.py:66: AttributeError
+_____________ test_image_caption_errors_propagate[True-metadata0] ______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+metadata = {}, use_dispatcher = True
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff7fb85280>
+
+    @pytest.mark.parametrize("metadata", [{}, {"Title": "Image title"}])
+    @pytest.mark.parametrize("use_dispatcher", [False, True])
+    def test_image_caption_errors_propagate(
+        metadata: dict[str, str],
+        use_dispatcher: bool,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setattr(
+            image_module, "exiftool_metadata", MagicMock(return_value=metadata)
+        )
+        error = RuntimeError("Caption request failed after client retries")
+        client = MagicMock()
+        client.chat.completions.create.side_effect = error
+    
+        if use_dispatcher:
+            md = MarkItDown(llm_client=client, llm_model="test-model")
+            with pytest.raises(FileConversionException, match=str(error)) as conversion_exc:
+>               md.convert(IMAGE_FILE)
+
+tests/test_image.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:366: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:704: in _convert
+    raise FileConversionException(attempts=failed_attempts)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = FileConversionException()
+message = 'File conversion failed after 1 attempts:\n'
+attempts = [<markitdown._exceptions.FailedConversionAttempt object at 0x79ff7fba1910>]
+
+    def __init__(self, message: Optional[str] = None, attempts: Optional[List[FailedConversionAttempt]] = None):
+        self._attempts = attempts
+    
+        if message is None:
+            if attempts is None:
+                message = "File conversion failed."
+            else:
+                message = f"File conversion failed after {len(attempts)} attempts:\n"
+>               self._process_attempts(attempts)
+                ^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: 'FileConversionException' object has no attribute '_process_attempts'
+
+src/markitdown/_exceptions.py:66: AttributeError
+_____________ test_image_caption_errors_propagate[True-metadata1] ______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+metadata = {'Title': 'Image title'}, use_dispatcher = True
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff7f72f650>
+
+    @pytest.mark.parametrize("metadata", [{}, {"Title": "Image title"}])
+    @pytest.mark.parametrize("use_dispatcher", [False, True])
+    def test_image_caption_errors_propagate(
+        metadata: dict[str, str],
+        use_dispatcher: bool,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setattr(
+            image_module, "exiftool_metadata", MagicMock(return_value=metadata)
+        )
+        error = RuntimeError("Caption request failed after client retries")
+        client = MagicMock()
+        client.chat.completions.create.side_effect = error
+    
+        if use_dispatcher:
+            md = MarkItDown(llm_client=client, llm_model="test-model")
+            with pytest.raises(FileConversionException, match=str(error)) as conversion_exc:
+>               md.convert(IMAGE_FILE)
+
+tests/test_image.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:366: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:704: in _convert
+    raise FileConversionException(attempts=failed_attempts)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = FileConversionException()
+message = 'File conversion failed after 1 attempts:\n'
+attempts = [<markitdown._exceptions.FailedConversionAttempt object at 0x79ff7f9c6270>]
+
+    def __init__(self, message: Optional[str] = None, attempts: Optional[List[FailedConversionAttempt]] = None):
+        self._attempts = attempts
+    
+        if message is None:
+            if attempts is None:
+                message = "File conversion failed."
+            else:
+                message = f"File conversion failed after {len(attempts)} attempts:\n"
+>               self._process_attempts(attempts)
+                ^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: 'FileConversionException' object has no attribute '_process_attempts'
+
+src/markitdown/_exceptions.py:66: AttributeError
+__________________________ test_speech_transcription ___________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+>           result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:704: in _convert
+    raise FileConversionException(attempts=failed_attempts)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = FileConversionException()
+message = 'File conversion failed after 1 attempts:\n'
+attempts = [<markitdown._exceptions.FailedConversionAttempt object at 0x7ae11c190d10>]
+
+    def __init__(self, message: Optional[str] = None, attempts: Optional[List[FailedConversionAttempt]] = None):
+        self._attempts = attempts
+    
+        if message is None:
+            if attempts is None:
+                message = "File conversion failed."
+            else:
+                message = f"File conversion failed after {len(attempts)} attempts:\n"
+>               self._process_attempts(attempts)
+                ^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: 'FileConversionException' object has no attribute '_process_attempts'
+
+src/markitdown/_exceptions.py:66: AttributeError
+_______________________________ test_exceptions ________________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_exceptions() -> None:
+        # Check that an exception is raised when trying to convert an unsupported format
+        markitdown = MarkItDown()
+        with pytest.raises(UnsupportedFormatException):
+            markitdown.convert(os.path.join(TEST_FILES_DIR, "random.bin"))
+    
+        # Check that an exception is raised when trying to convert a file that is corrupted
+        with pytest.raises(FileConversionException) as exc_info:
+>           markitdown.convert(
+                os.path.join(TEST_FILES_DIR, "random.bin"), file_extension=".pptx"
+            )
+
+tests/test_module_misc.py:385: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:704: in _convert
+    raise FileConversionException(attempts=failed_attempts)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = FileConversionException()
+message = 'File conversion failed after 1 attempts:\n'
+attempts = [<markitdown._exceptions.FailedConversionAttempt object at 0x7ae11be31430>]
+
+    def __init__(self, message: Optional[str] = None, attempts: Optional[List[FailedConversionAttempt]] = None):
+        self._attempts = attempts
+    
+        if message is None:
+            if attempts is None:
+                message = "File conversion failed."
+            else:
+                message = f"File conversion failed after {len(attempts)} attempts:\n"
+>               self._process_attempts(attempts)
+                ^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: 'FileConversionException' object has no attribute '_process_attempts'
+
+src/markitdown/_exceptions.py:66: AttributeError
+_____ test_hook_errors_propagate_close_stream_and_use_dispatcher_fallback ______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_hook_errors_propagate_close_stream_and_use_dispatcher_fallback() -> None:
+        streams = []
+        error = RuntimeError("image renderer failed")
+    
+        def render(stream, info, **kwargs):
+            streams.append(stream)
+            raise error
+    
+        converter = _ImageConverter(render)
+        with pytest.raises(RuntimeError) as caught:
+            converter.convert(_presentation(), _INFO)
+        assert caught.value is error
+        without_fallback = MarkItDown(enable_builtins=False)
+        without_fallback.register_converter(converter)
+        with pytest.raises(FileConversionException) as aggregate:
+>           without_fallback.convert_stream(_presentation(), stream_info=_INFO)
+
+tests/test_pptx.py:683: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:704: in _convert
+    raise FileConversionException(attempts=failed_attempts)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = FileConversionException()
+message = 'File conversion failed after 1 attempts:\n'
+attempts = [<markitdown._exceptions.FailedConversionAttempt object at 0x79ff7f5e8680>]
+
+    def __init__(self, message: Optional[str] = None, attempts: Optional[List[FailedConversionAttempt]] = None):
+        self._attempts = attempts
+    
+        if message is None:
+            if attempts is None:
+                message = "File conversion failed."
+            else:
+                message = f"File conversion failed after {len(attempts)} attempts:\n"
+>               self._process_attempts(attempts)
+                ^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: 'FileConversionException' object has no attribute '_process_attempts'
+
+src/markitdown/_exceptions.py:66: AttributeError
+=============================== warnings summary ===============================
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_data_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_http_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_file_uri[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+tests/test_module_misc.py::test_speech_transcription
+  /home/bernardo/tcc_work/venvs/markitdown/lib/python3.12/site-packages/pydub/utils.py:198: RuntimeWarning: Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work
+    warn("Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work", RuntimeWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_docx.py::test_hook_errors_propagate_and_close_the_image_stream[True]
+FAILED tests/test_image.py::test_image_caption_errors_propagate[True-metadata0]
+FAILED tests/test_image.py::test_image_caption_errors_propagate[True-metadata1]
+FAILED tests/test_module_misc.py::test_speech_transcription - AttributeError:...
+FAILED tests/test_module_misc.py::test_exceptions - AttributeError: 'FileConv...
+FAILED tests/test_pptx.py::test_hook_errors_propagate_close_stream_and_use_dispatcher_fallback
+6 failed, 1163 passed, 16 skipped, 9 warnings in 108.35s (0:01:48)

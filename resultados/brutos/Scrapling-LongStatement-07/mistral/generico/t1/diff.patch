@@ -1,0 +1,34 @@
+--- a/scrapling/engines/_browsers/_base.py
++++ b/scrapling/engines/_browsers/_base.py
+@@ -284,14 +284,23 @@
+             raise RuntimeError("Session state requires a started browser session without proxy rotation")
+         await self.context.storage_state(path=Path(path), indexed_db=True)
+ 
+-    async def load_state(self, path: str | Path) -> None:
+-        """Replace cookies, local storage and IndexedDB from a Playwright-compatible JSON file.
+-
+-        Requires a started session without proxy rotation. Fetch or reload pages to use the restored login.
+-        """
+-        if not self._is_alive or self.context is None:
+-            raise RuntimeError("Session state requires a started browser session without proxy rotation")
+-        await self.context.set_storage_state(path)
++    from pathlib import Path
++    from typing import Union
++    import asyncio
++
++    class Session:
++        def __init__(self):
++            self._is_alive = True
++            self.context = None
++
++        async def ensure_context(self):
++            if not self._is_alive or self.context is None:
++                raise RuntimeError("Session state requires a started browser session without proxy rotation")
++
++        async def load_state(self, path: Union[str, Path]) -> None:
++            await self.ensure_context()
++            path = Path(path) if isinstance(path, str) else path
++            await self.context.set_storage_state(path)
+ 
+     async def close_pages(self) -> None:
+         """Close every open tab in the session's pool. The next request opens a fresh tab."""

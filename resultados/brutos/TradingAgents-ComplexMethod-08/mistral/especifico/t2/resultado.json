@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-08",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "38548c18b264662b",
+  "tokens_entrada": 612,
+  "tokens_saida": 485,
+  "total_duration": 8155430382,
+  "load_duration": 684200,
+  "prompt_eval_duration": 546427000,
+  "eval_duration": 7492344000,
+  "tempo_parede_s": 8.158,
+  "estado_proxima": {
+    "codigo": "def _get_canonical_symbol(raw):\n    if not isinstance(raw, str) or not raw.strip():\n        return raw\n\n    s = raw.strip().upper().rstrip(\"+\")\n\n    def _normalize_crypto():\n        base, quote = s.split(\"-\") if s.split(\"-\") else (None, None)\n        return f\"{base}-USD\" if base in _CRYPTO_BASES else None\n\n    crypto = _normalize_crypto()\n    canonical = _get_canonical(s, crypto)\n\n    def _log_if_changed(raw, canonical):\n        if canonical != raw.strip().upper():\n            logger.info(\"Resolved symbol %r to Yahoo symbol %r\", raw, canonical)\n\n    _log_if_changed(raw, canonical)\n    return canonical\n\ndef _get_canonical(s, crypto):\n    if s in _ALIASES:\n        return _ALIASES[s]\n    elif crypto is not None:\n        return crypto\n    elif len(s) == 6 and s[:3] in _FOREX_CURRENCIES and s[3:] in _FOREX_CURRENCIES:\n        return f\"{s}=X\"\n    elif hk := _HK_CODE.match(s):\n        return f\"{int(hk.group(1)):04d}.HK\"\n    elif sh := _SHANGHAI_SH.match(s):\n        return f\"{sh.group(1)}.SS\"\n    else:\n        return s\n\ndef normalize_symbol(raw):\n    return _get_canonical_symbol(raw)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

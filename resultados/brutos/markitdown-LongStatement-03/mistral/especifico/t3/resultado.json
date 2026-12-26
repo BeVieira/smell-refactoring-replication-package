@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-03",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "Complex method:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "150c12d08b0885b4",
+  "tokens_entrada": 760,
+  "tokens_saida": 561,
+  "total_duration": 11169340870,
+  "load_duration": 2163333,
+  "prompt_eval_duration": 691431000,
+  "eval_duration": 10312433000,
+  "tempo_parede_s": 11.179,
+  "estado_proxima": {
+    "codigo": "    def __init__(self, message: Optional[str] = None, attempts: Optional[List[FailedConversionAttempt]] = None):\n        self._attempts = []\n\n        if message is None and attempts is None:\n            message = \"File conversion failed.\"\n        elif attempts is not None:\n            self._attempts = attempts\n            message = f\"File conversion failed after {len(attempts)} attempts:\\n\"\n            self._process_attempts(attempts)\n\n        super().__init__(message)\n\n        def _process_attempts(self, attempts):\n            for attempt in attempts:\n                self._process_attempt(attempt)\n\n        def _process_attempt(self, attempt):\n            if attempt.exc_info is None:\n                self._append_message(f\" -  {type(attempt.converter).__name__} provided no execution info.\\n\")\n            else:\n                self._append_message(f\" - {type(attempt.converter).__name__} threw {attempt.exc_info[0].__name__} with message: {attempt.exc_info[1]}\\n\")\n\n                if isinstance(attempt.exc_info[1], UnicodeDecodeError):\n                    self._append_message(\n                        \"The charset may have been automatically guessed incorrectly. \"\n                        \"If you didn't specify the charset, please retry with an explicitly defined one.\\n\"\n                    )\n\n        def _append_message(self, message):\n            attempt = FailedConversionAttempt(message)\n            self._attempts.append(attempt)\n            self._update_message()\n\n        def _update_message(self):\n            self.message = self._format_message()\n\n        def _format_message(self):\n            formatted_message = self.message\n            for attempt in self._attempts:\n                formatted_message += attempt.message\n            return formatted_message\n\n    class FailedConversionAttempt:\n        def __init__(self, message):\n            self.message = message\n",
+    "relatorio": "Smell: Long statement (line 78)\n- Finding: A line with 140 chars in __init__ exceeds the maximum length of 120 characters.\n- LOC: 34\n- CC: 8\n- PC: 2\n\nSmell: Long statement (line 81)\n- Finding: A line with 166 chars in __init__ exceeds the maximum length of 120 characters.\n- LOC: 34\n- CC: 8\n- PC: 2"
+  },
+  "dpy_modo": "projeto_fatiado"
+}

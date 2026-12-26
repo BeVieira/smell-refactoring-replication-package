@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-01",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d1234699b89b60b9",
+  "tokens_entrada": 478,
+  "tokens_saida": 252,
+  "total_duration": 17957238300,
+  "load_duration": 696960,
+  "prompt_eval_duration": 889005000,
+  "eval_duration": 16981783000,
+  "tempo_parede_s": 17.96,
+  "estado_proxima": {
+    "codigo": "import codecs\nfrom typing import BinaryIO\n\ndef _read_charset_sample(file_stream: BinaryIO) -> bytes:\n    \"\"\"Read a 64 KiB sample, completing a trailing split UTF-8 character.\"\"\"\n    SAMPLE_SIZE = 65536\n    sample = file_stream.read(SAMPLE_SIZE)\n    if len(sample) < SAMPLE_SIZE:\n        return sample\n\n    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"strict\")\n    try:\n        decoder.decode(sample, final=False)\n        if not decoder.getstate()[0]:\n            return sample\n\n        suffix = _complete_trailing_utf8(file_stream, decoder)\n        if suffix:\n            return sample + suffix\n    except UnicodeDecodeError:\n        # Leave invalid UTF-8 unchanged for the existing charset detector.\n        pass\n\n    return sample\n\ndef _complete_trailing_utf8(file_stream: BinaryIO, decoder) -> bytes:\n    suffix = b\"\"\n    for _ in range(3):\n        chunk = file_stream.read(1)\n        if not chunk:\n            break\n        suffix += chunk\n        decoder.decode(chunk, final=False)\n        if not decoder.getstate()[0]:\n            return suffix\n    return b\"\"\n",
+    "relatorio": "Smell: Magic number (line 78)\n- Finding: Magic number 65536 used in _read_charset_sample.\n- LOC: 18\n- CC: 2\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

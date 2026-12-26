@@ -1,0 +1,689 @@
+[2026-12-18 18:04:18,740] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:04:19,400] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:04:19,477] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:04:19,487] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:04:19,568] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:04:19,601] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:04:19,641] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:04:19,703] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:04:19,752] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+.........F...F..F....................................................... [ 19%]
+........................................................................ [ 22%]
+........................................F.F.FFF......................... [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+.....................................F.................................. [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+..........................F........F.....F........F..................... [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+____________________ TestCurlParser.test_curl_with_cookies _____________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+header_lines = ['Cookie: session=abc123; user=john'], parse_cookies = True
+
+    def _ParseHeaders(header_lines: List[str], parse_cookies: bool = True) -> Tuple[Dict[str, str], Dict[str, str]]:
+        """Parses headers into separate header and cookie dictionaries."""
+        header_dict = dict()
+        cookie_dict = dict()
+    
+        for header_line in header_lines:
+            if ":" not in header_line:
+                if header_line.endswith(";"):
+                    header_key = header_line[:-1].strip()
+                    header_value = ""
+                    header_dict[header_key] = header_value
+                else:
+                    raise ValueError(f"Could not parse header without colon: '{header_line}'.")
+            else:
+                header_key, header_value = header_line.split(":", 1)
+                header_key = header_key.strip()
+                header_value = header_value.strip()
+    
+                if parse_cookies:
+                    if header_key.lower() == "cookie":
+                        try:
+>                           cookie_dict = {key: value for key, value in _CookieParser(header_value)}
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../scrapling/core/utils/_shell.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cookie_string = 'session=abc123; user=john'
+
+    def _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:
+        def _parse_pair(pair: str) -> Tuple[str, str]:
+            name, separator, value = pair.partition("=")
+            name = name.strip()
+            value = value.strip()
+            return name, value
+    
+        for pair in cookie_string.split(";"):
+            name, value = _parse_pair(pair)
+>           if not separator or not name or _is_valid_name(name):
+                   ^^^^^^^^^
+E           NameError: name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:30: NameError
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.cli.test_shell_functionality.TestCurlParser object at 0x7f94f4e795e0>
+parser = <scrapling.core.shell.CurlParser object at 0x7f94f4e168a0>
+
+    def test_curl_with_cookies(self, parser):
+        """Test parsing curl with cookies"""
+        curl_cmd = '''curl https://example.com \
+            -H "Cookie: session=abc123; user=john" \
+            -b "extra=cookie"'''
+    
+>       request = parser.parse(curl_cmd)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+cli/test_shell_functionality.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/core/shell.py:237: in parse
+    headers, cookies = _ParseHeaders(parsed_args.header)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+header_lines = ['Cookie: session=abc123; user=john'], parse_cookies = True
+
+    def _ParseHeaders(header_lines: List[str], parse_cookies: bool = True) -> Tuple[Dict[str, str], Dict[str, str]]:
+        """Parses headers into separate header and cookie dictionaries."""
+        header_dict = dict()
+        cookie_dict = dict()
+    
+        for header_line in header_lines:
+            if ":" not in header_line:
+                if header_line.endswith(";"):
+                    header_key = header_line[:-1].strip()
+                    header_value = ""
+                    header_dict[header_key] = header_value
+                else:
+                    raise ValueError(f"Could not parse header without colon: '{header_line}'.")
+            else:
+                header_key, header_value = header_line.split(":", 1)
+                header_key = header_key.strip()
+                header_value = header_value.strip()
+    
+                if parse_cookies:
+                    if header_key.lower() == "cookie":
+                        try:
+                            cookie_dict = {key: value for key, value in _CookieParser(header_value)}
+                        except Exception as e:  # pragma: no cover
+>                           raise ValueError(f"Could not parse cookie string from header '{header_value}': {e}")
+E                           ValueError: Could not parse cookie string from header 'session=abc123; user=john': name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:58: ValueError
+___ TestCurlParser.test_curl_with_cookie_values_containing_spaces_and_quotes ___
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+header_lines = ['Cookie: sid=abc123; prefs={"theme":"dark"}']
+parse_cookies = True
+
+    def _ParseHeaders(header_lines: List[str], parse_cookies: bool = True) -> Tuple[Dict[str, str], Dict[str, str]]:
+        """Parses headers into separate header and cookie dictionaries."""
+        header_dict = dict()
+        cookie_dict = dict()
+    
+        for header_line in header_lines:
+            if ":" not in header_line:
+                if header_line.endswith(";"):
+                    header_key = header_line[:-1].strip()
+                    header_value = ""
+                    header_dict[header_key] = header_value
+                else:
+                    raise ValueError(f"Could not parse header without colon: '{header_line}'.")
+            else:
+                header_key, header_value = header_line.split(":", 1)
+                header_key = header_key.strip()
+                header_value = header_value.strip()
+    
+                if parse_cookies:
+                    if header_key.lower() == "cookie":
+                        try:
+>                           cookie_dict = {key: value for key, value in _CookieParser(header_value)}
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../scrapling/core/utils/_shell.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cookie_string = 'sid=abc123; prefs={"theme":"dark"}'
+
+    def _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:
+        def _parse_pair(pair: str) -> Tuple[str, str]:
+            name, separator, value = pair.partition("=")
+            name = name.strip()
+            value = value.strip()
+            return name, value
+    
+        for pair in cookie_string.split(";"):
+            name, value = _parse_pair(pair)
+>           if not separator or not name or _is_valid_name(name):
+                   ^^^^^^^^^
+E           NameError: name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:30: NameError
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.cli.test_shell_functionality.TestCurlParser object at 0x7f94f4e78500>
+parser = <scrapling.core.shell.CurlParser object at 0x7f94f2fdc080>
+
+    def test_curl_with_cookie_values_containing_spaces_and_quotes(self, parser):
+        """Test that DevTools cookie values with spaces or quotes don't drop the other cookies"""
+        curl_cmd = """curl https://example.com \
+            -H 'Cookie: sid=abc123; prefs={"theme":"dark"}' \
+            -b 'last_search=red shoes; lang=en'"""
+    
+>       request = parser.parse(curl_cmd)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+cli/test_shell_functionality.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/core/shell.py:237: in parse
+    headers, cookies = _ParseHeaders(parsed_args.header)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+header_lines = ['Cookie: sid=abc123; prefs={"theme":"dark"}']
+parse_cookies = True
+
+    def _ParseHeaders(header_lines: List[str], parse_cookies: bool = True) -> Tuple[Dict[str, str], Dict[str, str]]:
+        """Parses headers into separate header and cookie dictionaries."""
+        header_dict = dict()
+        cookie_dict = dict()
+    
+        for header_line in header_lines:
+            if ":" not in header_line:
+                if header_line.endswith(";"):
+                    header_key = header_line[:-1].strip()
+                    header_value = ""
+                    header_dict[header_key] = header_value
+                else:
+                    raise ValueError(f"Could not parse header without colon: '{header_line}'.")
+            else:
+                header_key, header_value = header_line.split(":", 1)
+                header_key = header_key.strip()
+                header_value = header_value.strip()
+    
+                if parse_cookies:
+                    if header_key.lower() == "cookie":
+                        try:
+                            cookie_dict = {key: value for key, value in _CookieParser(header_value)}
+                        except Exception as e:  # pragma: no cover
+>                           raise ValueError(f"Could not parse cookie string from header '{header_value}': {e}")
+E                           ValueError: Could not parse cookie string from header 'sid=abc123; prefs={"theme":"dark"}': name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:58: ValueError
+____________ TestCurlParser.test_curl_with_cookie_named_partitioned ____________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+header_lines = ['Cookie: partitioned=blue; sid=abc123'], parse_cookies = True
+
+    def _ParseHeaders(header_lines: List[str], parse_cookies: bool = True) -> Tuple[Dict[str, str], Dict[str, str]]:
+        """Parses headers into separate header and cookie dictionaries."""
+        header_dict = dict()
+        cookie_dict = dict()
+    
+        for header_line in header_lines:
+            if ":" not in header_line:
+                if header_line.endswith(";"):
+                    header_key = header_line[:-1].strip()
+                    header_value = ""
+                    header_dict[header_key] = header_value
+                else:
+                    raise ValueError(f"Could not parse header without colon: '{header_line}'.")
+            else:
+                header_key, header_value = header_line.split(":", 1)
+                header_key = header_key.strip()
+                header_value = header_value.strip()
+    
+                if parse_cookies:
+                    if header_key.lower() == "cookie":
+                        try:
+>                           cookie_dict = {key: value for key, value in _CookieParser(header_value)}
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../scrapling/core/utils/_shell.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cookie_string = 'partitioned=blue; sid=abc123'
+
+    def _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:
+        def _parse_pair(pair: str) -> Tuple[str, str]:
+            name, separator, value = pair.partition("=")
+            name = name.strip()
+            value = value.strip()
+            return name, value
+    
+        for pair in cookie_string.split(";"):
+            name, value = _parse_pair(pair)
+>           if not separator or not name or _is_valid_name(name):
+                   ^^^^^^^^^
+E           NameError: name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:30: NameError
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.cli.test_shell_functionality.TestCurlParser object at 0x7f94f4e78860>
+parser = <scrapling.core.shell.CurlParser object at 0x7f94f2f654f0>
+
+    def test_curl_with_cookie_named_partitioned(self, parser):
+        """Test that a request cookie named `partitioned` is kept, only the bare flag is skipped"""
+        curl_cmd = """curl https://example.com \
+            -H 'Cookie: partitioned=blue; sid=abc123' \
+            -b 'lang=en; Partitioned'"""
+    
+>       request = parser.parse(curl_cmd)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+cli/test_shell_functionality.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/core/shell.py:237: in parse
+    headers, cookies = _ParseHeaders(parsed_args.header)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+header_lines = ['Cookie: partitioned=blue; sid=abc123'], parse_cookies = True
+
+    def _ParseHeaders(header_lines: List[str], parse_cookies: bool = True) -> Tuple[Dict[str, str], Dict[str, str]]:
+        """Parses headers into separate header and cookie dictionaries."""
+        header_dict = dict()
+        cookie_dict = dict()
+    
+        for header_line in header_lines:
+            if ":" not in header_line:
+                if header_line.endswith(";"):
+                    header_key = header_line[:-1].strip()
+                    header_value = ""
+                    header_dict[header_key] = header_value
+                else:
+                    raise ValueError(f"Could not parse header without colon: '{header_line}'.")
+            else:
+                header_key, header_value = header_line.split(":", 1)
+                header_key = header_key.strip()
+                header_value = header_value.strip()
+    
+                if parse_cookies:
+                    if header_key.lower() == "cookie":
+                        try:
+                            cookie_dict = {key: value for key, value in _CookieParser(header_value)}
+                        except Exception as e:  # pragma: no cover
+>                           raise ValueError(f"Could not parse cookie string from header '{header_value}': {e}")
+E                           ValueError: Could not parse cookie string from header 'partitioned=blue; sid=abc123': name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:58: ValueError
+_________________ TestCookieParser.test_simple_cookie_parsing __________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x7f94f4e28ad0>
+
+    def test_simple_cookie_parsing(self):
+        """Test parsing a simple cookie"""
+        cookie_string = "session_id=abc123"
+>       cookies = list(_CookieParser(cookie_string))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+core/test_shell_core.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cookie_string = 'session_id=abc123'
+
+    def _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:
+        def _parse_pair(pair: str) -> Tuple[str, str]:
+            name, separator, value = pair.partition("=")
+            name = name.strip()
+            value = value.strip()
+            return name, value
+    
+        for pair in cookie_string.split(";"):
+            name, value = _parse_pair(pair)
+>           if not separator or not name or _is_valid_name(name):
+                   ^^^^^^^^^
+E           NameError: name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:30: NameError
+________________ TestCookieParser.test_multiple_cookies_parsing ________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x7f94f4e29bb0>
+
+    def test_multiple_cookies_parsing(self):
+        """Test parsing multiple cookies"""
+        cookie_string = "session_id=abc123; theme=dark; lang=en"
+>       cookies = list(_CookieParser(cookie_string))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+core/test_shell_core.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cookie_string = 'session_id=abc123; theme=dark; lang=en'
+
+    def _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:
+        def _parse_pair(pair: str) -> Tuple[str, str]:
+            name, separator, value = pair.partition("=")
+            name = name.strip()
+            value = value.strip()
+            return name, value
+    
+        for pair in cookie_string.split(";"):
+            name, value = _parse_pair(pair)
+>           if not separator or not name or _is_valid_name(name):
+                   ^^^^^^^^^
+E           NameError: name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:30: NameError
+_________________ TestCookieParser.test_cookie_with_attributes _________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x7f94f4e298b0>
+
+    def test_cookie_with_attributes(self):
+        """Test parsing cookies with attributes"""
+        cookie_string = "session_id=abc123; Path=/; HttpOnly; Secure"
+>       cookies = list(_CookieParser(cookie_string))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+core/test_shell_core.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cookie_string = 'session_id=abc123; Path=/; HttpOnly; Secure'
+
+    def _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:
+        def _parse_pair(pair: str) -> Tuple[str, str]:
+            name, separator, value = pair.partition("=")
+            name = name.strip()
+            value = value.strip()
+            return name, value
+    
+        for pair in cookie_string.split(";"):
+            name, value = _parse_pair(pair)
+>           if not separator or not name or _is_valid_name(name):
+                   ^^^^^^^^^
+E           NameError: name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:30: NameError
+___________ TestCookieParser.test_cookie_values_simplecookie_rejects ___________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x7f94f4e296d0>
+
+    def test_cookie_values_simplecookie_rejects(self):
+        """Values with spaces or double quotes must not drop the cookies around them"""
+        cookie_string = 'sid=abc123; prefs={"theme":"dark"}; last_search=red shoes; lang=en'
+>       cookies = dict(_CookieParser(cookie_string))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+core/test_shell_core.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cookie_string = 'sid=abc123; prefs={"theme":"dark"}; last_search=red shoes; lang=en'
+
+    def _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:
+        def _parse_pair(pair: str) -> Tuple[str, str]:
+            name, separator, value = pair.partition("=")
+            name = name.strip()
+            value = value.strip()
+            return name, value
+    
+        for pair in cookie_string.split(";"):
+            name, value = _parse_pair(pair)
+>           if not separator or not name or _is_valid_name(name):
+                   ^^^^^^^^^
+E           NameError: name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:30: NameError
+__________ TestCookieParser.test_quoted_cookie_value_is_kept_as_sent ___________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x7f94f4e29550>
+
+    def test_quoted_cookie_value_is_kept_as_sent(self):
+        """A quoted value is sent back by browsers with its quotes"""
+>       cookies = dict(_CookieParser('session-token="a+b/c=="; x=1'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+core/test_shell_core.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cookie_string = 'session-token="a+b/c=="; x=1'
+
+    def _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:
+        def _parse_pair(pair: str) -> Tuple[str, str]:
+            name, separator, value = pair.partition("=")
+            name = name.strip()
+            value = value.strip()
+            return name, value
+    
+        for pair in cookie_string.split(";"):
+            name, value = _parse_pair(pair)
+>           if not separator or not name or _is_valid_name(name):
+                   ^^^^^^^^^
+E           NameError: name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:30: NameError
+_______________________ TestCLI.test_extract_get_command _______________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.cli.test_cli.TestCLI object at 0x7ac14e4815e0>
+runner = <click.testing.CliRunner object at 0x7ac14d0c36e0>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-283/popen-gw2/test_extract_get_command0')
+html_url = 'http://127.0.0.1:37155/html'
+
+    def test_extract_get_command(self, runner, tmp_path, html_url):
+        """Test extract `get` command"""
+        output_file = tmp_path / "output.md"
+    
+        with patch("scrapling.fetchers.Fetcher.get") as mock_get:
+            mock_response = configure_selector_mock()
+            mock_response.status = 200
+            mock_get.return_value = mock_response
+    
+            result = runner.invoke(get, [html_url, str(output_file)])
+            assert result.exit_code == 0
+    
+        # Test with various options
+        with patch("scrapling.fetchers.Fetcher.get") as mock_get:
+            mock_get.return_value = mock_response
+    
+            result = runner.invoke(
+                get,
+                [
+                    html_url,
+                    str(output_file),
+                    "-H",
+                    "User-Agent: Test",
+                    "--cookies",
+                    "session=abc123",
+                    "--timeout",
+                    "60",
+                    "--proxy",
+                    "http://proxy:8080",
+                    "-s",
+                    ".content",
+                    "-p",
+                    "page=1",
+                ],
+            )
+>           assert result.exit_code == 0
+E           assert 1 == 0
+E            +  where 1 = <Result NameError("name 'separator' is not defined")>.exit_code
+
+cli/test_cli.py:179: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:04:28] INFO: Content successfully saved to '/tmp/pytest-of-bernardo/pytest-283/popen-gw2/test_extract_get_command0/output.md'
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:cli.py:62 Content successfully saved to '/tmp/pytest-of-bernardo/pytest-283/popen-gw2/test_extract_get_command0/output.md'
+____________ TestCookieParser.test_cookie_named_partitioned_is_kept ____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x7758ee811190>
+
+    def test_cookie_named_partitioned_is_kept(self):
+        """`partitioned` is a valid cookie name, only the bare `Partitioned` flag is an attribute"""
+>       assert dict(_CookieParser("partitioned=blue; sid=abc123")) == {
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "partitioned": "blue",
+            "sid": "abc123",
+        }
+
+core/test_shell_core.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cookie_string = 'partitioned=blue; sid=abc123'
+
+    def _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:
+        def _parse_pair(pair: str) -> Tuple[str, str]:
+            name, separator, value = pair.partition("=")
+            name = name.strip()
+            value = value.strip()
+            return name, value
+    
+        for pair in cookie_string.split(";"):
+            name, value = _parse_pair(pair)
+>           if not separator or not name or _is_valid_name(name):
+                   ^^^^^^^^^
+E           NameError: name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:30: NameError
+____________ TestCookieParser.test_bare_partitioned_flag_is_skipped ____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x7758ee8114f0>
+
+    def test_bare_partitioned_flag_is_skipped(self):
+        """A pasted `Set-Cookie` value with the `Partitioned` flag gives only the cookie itself"""
+>       assert dict(_CookieParser("sid=abc123; Path=/; Secure; HttpOnly; Partitioned")) == {
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "sid": "abc123",
+        }
+
+core/test_shell_core.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cookie_string = 'sid=abc123; Path=/; Secure; HttpOnly; Partitioned'
+
+    def _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:
+        def _parse_pair(pair: str) -> Tuple[str, str]:
+            name, separator, value = pair.partition("=")
+            name = name.strip()
+            value = value.strip()
+            return name, value
+    
+        for pair in cookie_string.split(";"):
+            name, value = _parse_pair(pair)
+>           if not separator or not name or _is_valid_name(name):
+                   ^^^^^^^^^
+E           NameError: name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:30: NameError
+__________________ TestCookieParser.test_empty_cookie_string ___________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x7758ee811640>
+
+    def test_empty_cookie_string(self):
+        """Test parsing empty cookie string"""
+>       cookies = list(_CookieParser(""))
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+core/test_shell_core.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cookie_string = ''
+
+    def _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:
+        def _parse_pair(pair: str) -> Tuple[str, str]:
+            name, separator, value = pair.partition("=")
+            name = name.strip()
+            value = value.strip()
+            return name, value
+    
+        for pair in cookie_string.split(";"):
+            name, value = _parse_pair(pair)
+>           if not separator or not name or _is_valid_name(name):
+                   ^^^^^^^^^
+E           NameError: name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:30: NameError
+_______________ TestCookieParser.test_malformed_cookie_handling ________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x7758ee811010>
+
+    def test_malformed_cookie_handling(self):
+        """Test handling of malformed cookies"""
+        # Should not raise exception but may return an empty list
+>       cookies = list(_CookieParser("invalid_cookie_format"))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+core/test_shell_core.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cookie_string = 'invalid_cookie_format'
+
+    def _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:
+        def _parse_pair(pair: str) -> Tuple[str, str]:
+            name, separator, value = pair.partition("=")
+            name = name.strip()
+            value = value.strip()
+            return name, value
+    
+        for pair in cookie_string.split(";"):
+            name, value = _parse_pair(pair)
+>           if not separator or not name or _is_valid_name(name):
+                   ^^^^^^^^^
+E           NameError: name 'separator' is not defined
+
+../scrapling/core/utils/_shell.py:30: NameError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-LongStatement-06/mistral/generico/t1/junit.xml -
+=========================== short test summary info ============================
+FAILED cli/test_shell_functionality.py::TestCurlParser::test_curl_with_cookies
+FAILED cli/test_shell_functionality.py::TestCurlParser::test_curl_with_cookie_values_containing_spaces_and_quotes
+FAILED cli/test_shell_functionality.py::TestCurlParser::test_curl_with_cookie_named_partitioned
+FAILED core/test_shell_core.py::TestCookieParser::test_simple_cookie_parsing
+FAILED core/test_shell_core.py::TestCookieParser::test_multiple_cookies_parsing
+FAILED core/test_shell_core.py::TestCookieParser::test_cookie_with_attributes
+FAILED core/test_shell_core.py::TestCookieParser::test_cookie_values_simplecookie_rejects
+FAILED core/test_shell_core.py::TestCookieParser::test_quoted_cookie_value_is_kept_as_sent
+FAILED cli/test_cli.py::TestCLI::test_extract_get_command - assert 1 == 0
+FAILED core/test_shell_core.py::TestCookieParser::test_cookie_named_partitioned_is_kept
+FAILED core/test_shell_core.py::TestCookieParser::test_bare_partitioned_flag_is_skipped
+FAILED core/test_shell_core.py::TestCookieParser::test_empty_cookie_string - ...
+FAILED core/test_shell_core.py::TestCookieParser::test_malformed_cookie_handling
+======================= 13 failed, 2234 passed in 15.74s =======================

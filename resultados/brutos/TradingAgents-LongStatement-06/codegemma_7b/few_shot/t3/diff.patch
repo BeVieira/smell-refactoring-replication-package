@@ -1,0 +1,58 @@
+--- a/tradingagents/agents/post_screen.py
++++ b/tradingagents/agents/post_screen.py
+@@ -72,30 +72,37 @@
+     backoff, honouring ``Retry-After``; any other failure raises
+     ``TypeSafeError`` at once.
+     """
+-    body = {
+-        "state": state,
+-        "model": os.environ.get("TYPESAFE_DEFAULT_MODEL") or _DEFAULT_MODEL,
+-        "questions": questions,
+-    }
+-    headers = {"Authorization": f"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}"}
+-    backoff, retry_after = 1.0, None
++
++    def _request():
++        body = {
++            "state": state,
++            "model": os.environ.get("TYPESAFE_DEFAULT_MODEL") or _DEFAULT_MODEL,
++            "questions": questions,
++        }
++        headers = {"Authorization": f"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}"}
++        return requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
++
++    def _handle_response(response):
++        if response.status_code == 200:
++            return _answers(response, questions)
++        raise TypeSafeError(f"HTTP {response.status_code}")
++
++    def _retry_with_backoff(attempt):
++        if attempt >= _ATTEMPTS:
++            raise TypeSafeError("Maximum retries reached.")
++        time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
++        backoff *= 2
++        return _request()
++
+     for attempt in range(_ATTEMPTS):
+-        if attempt:
+-            time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+-            backoff *= 2
+         try:
+-            response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
++            response = _retry_with_backoff(attempt)
+         except requests.RequestException as exc:
+             failure, retry_after = type(exc).__name__, None
+             if isinstance(exc, _TRANSIENT):
+                 continue
+-            break
+-        if response.status_code == 200:
+-            return _answers(response, questions)
+-        failure, retry_after = f"HTTP {response.status_code}", _retry_after(response)
+-        if response.status_code not in _RETRY_STATUSES:
+-            break
+-    raise TypeSafeError(failure)
++            raise
++        _handle_response(response)
+ 
+ 
+ def _retry_after(response) -> float | None:

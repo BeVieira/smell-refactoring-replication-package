@@ -1,0 +1,62 @@
+--- a/packages/markitdown/src/markitdown/converters/_pdf_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_pdf_converter.py
+@@ -395,7 +395,9 @@
+     return "\n".join(result_lines)
+ 
+ 
+-def _extract_tables_from_words(page: Any) -> list[list[list[str]]]:
++from typing import Any, List, Dict
++
++def _extract_tables_from_words(page: Any) -> List[List[List[str]]]:
+     """
+     Extract tables from a PDF page by analyzing word positions.
+     This handles borderless tables where words are aligned in columns.
+@@ -409,29 +411,23 @@
+ 
+     # Group words by their Y position (rows)
+     y_tolerance = 5
+-    rows_by_y: dict[float, list[dict]] = {}
++    rows_by_y: Dict[float, List[Dict]] = {}
+     for word in words:
+         y_key = round(word["top"] / y_tolerance) * y_tolerance
+-        if y_key not in rows_by_y:
+-            rows_by_y[y_key] = []
+-        rows_by_y[y_key].append(word)
++        rows_by_y.setdefault(y_key, []).append(word)
+ 
+     # Sort rows by Y position
+     sorted_y_keys = sorted(rows_by_y.keys())
+ 
+     # Find potential column boundaries by analyzing x positions across all rows
+-    all_x_positions = []
+-    for words_in_row in rows_by_y.values():
+-        for word in words_in_row:
+-            all_x_positions.append(word["x0"])
+-
++    all_x_positions = [word["x0"] for row in rows_by_y.values() for word in row]
+     if not all_x_positions:
+         return []
+ 
+     # Cluster x positions to find column starts
+     all_x_positions.sort()
+     x_tolerance_col = 20
+-    column_starts: list[float] = []
++    column_starts: List[float] = []
+     for x in all_x_positions:
+         if not column_starts or x - column_starts[-1] > x_tolerance_col:
+             column_starts.append(x)
+@@ -449,13 +445,7 @@
+         row_data = [""] * len(column_starts)
+         for word in words_in_row:
+             # Find the closest column
+-            best_col = 0
+-            min_dist = float("inf")
+-            for i, col_x in enumerate(column_starts):
+-                dist = abs(word["x0"] - col_x)
+-                if dist < min_dist:
+-                    min_dist = dist
+-                    best_col = i
++            best_col = min(range(len(column_starts)), key=lambda i: abs(word["x0"] - column_starts[i]))
+ 
+             if row_data[best_col]:
+                 row_data[best_col] += " " + word["text"]

@@ -1,0 +1,227 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+.....................s.................................................. [ 10%]
+........................................................................ [ 15%]
+.........................................uuu............................ [ 20%]
+........................................................................ [ 25%]
+....................................................uuuu..uuuu.......... [ 29%]
+........................................................................ [ 34%]
+......................................................uuuuu.uu.uuuuuuuuu [ 38%]
+uu.uuuuuu...uuuuuuuuuuuu..uuuuuuuuuuuuuu.uuuuuu...uuuuuuuuuuuuuuuuuuuuuu [ 39%]
+uu..u..uuuuuu....uu..................................................... [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+.............................................................F.......... [ 64%]
+........................................................................ [ 69%]
+....................................F................................... [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+..............FF........................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_the_run_settles_other_tickers_due_decisions_too _____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-126/popen-gw7/test_the_run_settles_other_tic0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7103340b6ff0>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_indicators', ...}
+
+    @pytest.mark.unit
+    def test_the_run_settles_other_tickers_due_decisions_too(tmp_path, monkeypatch, offline):
+        """A ticker a scheduler stopped analysing still gets its decisions settled (#1445)."""
+        from tradingagents.memory import settlement
+    
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=True))
+        graph.memory_log.store_decision("MSFT", "2026-01-02", "Rating: Buy\n\nBuy MSFT.")
+        closes = pd.Series([100.0 + i for i in range(10)], index=pd.bdate_range("2026-01-02", periods=10))
+        monkeypatch.setattr(settlement, "get_closes", lambda *a, **k: closes)
+    
+        graph.propagate("NVDA", TRADE_DATE)
+    
+        msft = next(e for e in graph.memory_log.load_entries() if e["ticker"] == "MSFT")
+>       assert not msft["pending"]
+E       assert not True
+
+tests/test_graph_end_to_end.py:365: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.graph.trading_graph:trading_graph.py:327 Settling past decisions failed: 'TradingAgentsGraph' object has no attribute 'settle_all_pending'
+___________ test_the_graph_settles_every_ticker_under_its_own_config ___________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-126/popen-gw5/test_the_graph_settles_every_t0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76d99b979e80>
+
+    @pytest.mark.unit
+    def test_the_graph_settles_every_ticker_under_its_own_config(tmp_path, monkeypatch):
+        from tradingagents.dataflows.config import get_config
+    
+        graph = object.__new__(TradingAgentsGraph)
+        graph.config = {"holding_period_days": 5, "output_language": "Deutsch"}
+        graph.memory_log, graph.reflector = make_log(tmp_path), object()
+        seen = []
+        monkeypatch.setattr(settlement, "settle_all_pending",
+                            lambda log, reflector, config, wait=True: seen.append(get_config()["output_language"])
+                            or settlement.Settlement(settled=[("AAPL", "2026-01-05")]))
+    
+>       assert graph.settle_all_pending().settled == [("AAPL", "2026-01-05")]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'TradingAgentsGraph' object has no attribute 'settle_all_pending'. Did you mean: 'settle_pending'?
+
+tests/test_memory_log.py:1294: AttributeError
+______________ test_past_decisions_settle_alongside_the_analysts _______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-126/popen-gw6/test_past_decisions_settle_alo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x730731cdd5e0>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_indicators', ...}
+
+    @pytest.mark.unit
+    def test_past_decisions_settle_alongside_the_analysts(tmp_path, monkeypatch, offline):
+        from tradingagents.memory import settlement
+    
+        model = TimedModel()
+        graph = _graph(tmp_path, monkeypatch, model)
+        graph.memory_log.store_decision("NVDA", "2025-12-31", "Rating: Buy\n\nBuy NVDA.")
+        closes = pd.Series([100.0 + i for i in range(10)], index=pd.bdate_range("2026-01-02", periods=10))
+        monkeypatch.setattr(settlement, "get_closes", lambda *a, **k: closes)
+    
+        graph.propagate("NVDA", TRADE_DATE)
+    
+        reflections = [c for c in model.seen if c[0] == "Memory Log"]
+>       assert len(reflections) == 1                # settled once, inside the run
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_graph_end_to_end.py:322: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.graph.trading_graph:trading_graph.py:327 Settling past decisions failed: 'TradingAgentsGraph' object has no attribute 'settle_all_pending'
+____________ test_a_settlement_failure_is_noted_and_the_run_goes_on ____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-126/popen-gw6/test_a_settlement_failure_is_n0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x730731cde4e0>
+offline = set()
+
+    @pytest.mark.unit
+    def test_a_settlement_failure_is_noted_and_the_run_goes_on(tmp_path, monkeypatch, offline):
+        """The analysts have spent their tokens by the time the join waits on settlement."""
+        from tradingagents.reporting import write_report_tree
+    
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=True))
+    
+        def locked():
+            raise OSError("memory log is locked")
+    
+>       monkeypatch.setattr(graph, "settle_all_pending", locked)
+E       AttributeError: <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x730731bcfa40> has no attribute 'settle_all_pending'
+
+tests/test_graph_end_to_end.py:343: AttributeError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_graph_end_to_end.py::test_the_run_settles_other_tickers_due_decisions_too
+FAILED tests/test_memory_log.py::test_the_graph_settles_every_ticker_under_its_own_config
+FAILED tests/test_graph_end_to_end.py::test_past_decisions_settle_alongside_the_analysts
+FAILED tests/test_graph_end_to_end.py::test_a_settlement_failure_is_noted_and_the_run_goes_on
+4 failed, 1408 passed, 1 skipped, 24 warnings, 100 subtests passed in 20.01s

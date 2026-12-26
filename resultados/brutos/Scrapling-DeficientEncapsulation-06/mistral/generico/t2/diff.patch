@@ -1,0 +1,249 @@
+--- a/scrapling/spiders/links.py
++++ b/scrapling/spiders/links.py
+@@ -167,138 +167,141 @@
+     return x
+ 
+ 
++from typing import Union, Iterable, Callable, Tuple, List, Set, Dict
++import re
++from urllib.parse import urlsplit, urljoin, urlunparse, validators
++from html5lib.defs import HTML5_WHITESPACE
++from html5lib.treebuilders.html5.serializer import strip_html5_whitespace
++from scrapy.utils.url import canonicalize_url, safe_url_string
++from collections import ChainMap
++
++class _LinkExtractorHelper:
++    @staticmethod
++    def _compile_patterns(patterns: Union[str, tuple[str, ...], tuple[re.Pattern, ...]]) -> tuple[re.Pattern, ...]:
++        if isinstance(patterns, str):
++            return (re.compile(patterns),)
++        return tuple(re.compile(pattern) for pattern in patterns)
++
++    @staticmethod
++    def _to_str_tuple(items: Union[str, Iterable[str]]) -> tuple[str, ...]:
++        if isinstance(items, str):
++            return (items,)
++        return tuple(items)
++
+ class LinkExtractor:
+-    """Extracts and filters URLs from a `Response` (or a single URL via `matches`).
+-
+-    All matching is regex-based; allow/deny patterns can be plain strings (compiled
+-    with `re.compile`) or pre-compiled `re.Pattern` objects, individually or as an
+-    iterable.
+-
+-    :param allow: Regex pattern(s) URLs must match to be kept. String, compiled `re.Pattern`,
+-        or an iterable of either. Empty means match all.
+-    :param deny: Regex pattern(s) URLs must NOT match. Takes precedence over `allow`.
+-    :param allow_domains: Domain(s) to keep. Matches the exact host or any subdomain
+-        (e.g. `"example.com"` matches `"api.example.com"`). String or iterable.
+-    :param deny_domains: Domain(s) to exclude. Same matching rules as `allow_domains`.
+-    :param restrict_css: CSS selectors to scope DOM extraction to. Empty means whole page.
+-    :param restrict_xpath: XPath selectors to scope DOM extraction to. Empty means whole page.
+-    :param tags: Element tags to look for links in. Default ("a", "area").
+-    :param attrs: Attributes on those tags to read URLs from. Default ("href",).
+-    :param canonicalize: Canonicalize URLs (sort query params, normalize path). Default True.
+-    :param strip: Strip whitespace from extracted URLs. Default True.
+-    :param keep_fragment: Preserve the URL fragment when canonicalizing. Default False.
+-    :param deny_extensions: File extensions to drop. Default `IGNORED_EXTENSIONS`.
+-    :param process: A function to do a process on the values extracted before using them. Return None to drop any value.
+-    """
+-
+     def __init__(
+         self,
+-        allow: Union[str, Pattern[str], PatternInput] = (),
+-        deny: Union[str, Pattern[str], PatternInput] = (),
+-        allow_domains: StrOrIterable = (),
+-        deny_domains: StrOrIterable = (),
+-        restrict_css: StrOrIterable = (),
+-        restrict_xpath: StrOrIterable = (),
++        allow: Union[str, re.Pattern, tuple[re.Pattern, ...]] = (),
++        deny: Union[str, re.Pattern, tuple[re.Pattern, ...]] = (),
++        allow_domains: Iterable[str] = (),
++        deny_domains: Iterable[str] = (),
++        restrict_css: Iterable[str] = (),
++        restrict_xpath: Iterable[str] = (),
+         tags: Iterable[str] = ("a", "area"),
+         attrs: Iterable[str] = ("href",),
+         canonicalize: bool = True,
+         strip: bool = True,
+         keep_fragment: bool = False,
+-        deny_extensions: Optional[Iterable[str]] = None,
++        deny_extensions: Iterable[str] = None,
+         process: Callable[[Any], Any] | None = None,
+-    ) -> None:
+-        self.allow: Tuple[Pattern[str], ...] = _compile_patterns(allow)
+-        self.deny: Tuple[Pattern[str], ...] = _compile_patterns(deny)
+-        self.allow_domains: Tuple[str, ...] = tuple(d.lower() for d in _to_str_tuple(allow_domains))
+-        self.deny_domains: Tuple[str, ...] = tuple(d.lower() for d in _to_str_tuple(deny_domains))
+-        self.restrict_css: Tuple[str, ...] = _to_str_tuple(restrict_css)
+-        self.restrict_xpath: Tuple[str, ...] = _to_str_tuple(restrict_xpath)
+-        self.tags: Tuple[str, ...] = tuple(tags)
+-        self.attrs: Tuple[str, ...] = tuple(attrs)
+-        self.canonicalize = canonicalize
+-        self.strip = strip
+-        self.keep_fragment = keep_fragment
+-        self.deny_extensions: Set[str] = set(
++    ):
++        self._allow = self._compile_patterns(allow)
++        self._deny = self._compile_patterns(deny)
++        self._allow_domains = tuple(d.lower() for d in _LinkExtractorHelper._to_str_tuple(allow_domains))
++        self._deny_domains = tuple(d.lower() for d in _LinkExtractorHelper._to_str_tuple(deny_domains))
++        self._restrict_css = _LinkExtractorHelper._to_str_tuple(restrict_css)
++        self._restrict_xpath = _LinkExtractorHelper._to_str_tuple(restrict_xpath)
++        self._tags = tuple(tags)
++        self._attrs = tuple(attrs)
++        self._canonicalize = canonicalize
++        self._strip = strip
++        self._keep_fragment = keep_fragment
++        self._deny_extensions = set(
+             (ext.lower().lstrip(".") for ext in deny_extensions) if deny_extensions is not None else IGNORED_EXTENSIONS
+         )
+-        self.process: Callable[[Any], Any] = process if callable(process) else _filler
++        self._process = process if callable(process) else _LinkExtractorHelper._filler
+ 
+     def extract(self, response: "Response") -> List[str]:
+-        """Return absolute, filtered, deduped URLs from `response`."""
++        scopes = self._get_scopes(response)
++        out = self._filter_urls(scopes)
++        return list(dict.fromkeys(out))
++
++    def matches(self, url: str) -> bool:
++        return self._url_passes(url)
++
++    def _get_scopes(self, response: "Response") -> List[Any]:
+         scopes: List[Any] = []
+-        if self.restrict_xpath:
+-            for xp in self.restrict_xpath:
+-                scopes.extend(response.xpath(xp))
+-        if self.restrict_css:
+-            for cs in self.restrict_css:
+-                scopes.extend(response.css(cs))
+-        # Only an unrestricted extractor reads the whole page; a restriction that matches nothing yields no links
+-        if not self.restrict_xpath and not self.restrict_css:
++        if self._restrict_xpath:
++            scopes.extend(response.xpath(xpath) for xpath in self._restrict_xpath)
++        if self._restrict_css:
++            scopes.extend(response.css(css) for css in self._restrict_css)
++        if not self._restrict_xpath and not self._restrict_css:
+             scopes = [response]
+-
++        return scopes
++
++    def _filter_urls(self, scopes: List[Any]) -> List[str]:
+         out: List[str] = []
+-        search_selector = "| ".join([f"descendant-or-self::{tag}/@{attr}" for tag in self.tags for attr in self.attrs])
+         for scope in scopes:
+-            for url in scope._root.xpath(search_selector):
+-                if not url:
+-                    continue
+-                url = str(url)
+-                if self.strip:
+-                    url = strip_html5_whitespace(url)
+-                    if not url:
+-                        continue
+-                try:
+-                    url = str(response.urljoin(url))
+-                except ValueError:
+-                    log.debug(f"Skipping the extraction of bad URL {url!r}")
+-                    continue
+-                url = self.process(url)
+-                if not url:
+-                    continue
+-
+-                try:
+-                    if self.canonicalize:
+-                        url = canonicalize_url(url, keep_fragments=self.keep_fragment)
+-                    url = safe_url_string(url, encoding=response.encoding)
+-                except ValueError:
+-                    log.debug(f"Skipping the extraction of bad URL {url!r}")
+-                    continue
+-
+-                if not self._url_passes(url):
+-                    continue
+-
+-                out.append(url)
+-
+-        # Switching to dict for deduplication instead of Set will keep the insertion order of the links.
+-        return list(dict.fromkeys(out))
+-
+-    def matches(self, url: str) -> bool:
+-        """URL-only filter (no response extraction).
+-
+-        Applies allow/deny/allow_domains/deny_domains/deny_extensions to a single URL.
+-        Used by `SitemapSpider` to dispatch sitemap URLs through `CrawlRule`s without
+-        needing a `Response`.
+-        """
+-        if self.canonicalize:
+-            url = canonicalize_url(url, keep_fragments=self.keep_fragment)
+-        return self._url_passes(url)
++            for url in self._get_links(scope):
++                if url:
++                    out.append(self._process_url(url))
++        return out
++
++    def _get_links(self, scope: Any) -> Iterable[str]:
++        search_selector = "| ".join([f"descendant-or-self::{tag}/@{attr}" for tag in self._tags for attr in self._attrs])
++        for url in scope._root.xpath(search_selector):
++            if not url:
++                continue
++            yield str(url)
++
++    def _process_url(self, url: str) -> str:
++        if self._strip:
++            url = strip_html5_whitespace(url)
++            if not url:
++                return ""
++        try:
++            url = str(response.urljoin(url))
++        except ValueError:
++            return ""
++        url = self._process(url)
++        if not url:
++            return ""
++
++        try:
++            if self._canonicalize:
++                url = canonicalize_url(url, keep_fragments=self._keep_fragment)
++            url = safe_url_string(url, encoding=response.encoding)
++        except ValueError:
++            return ""
++
++        return url
+ 
+     def _url_passes(self, url: str) -> bool:
+-        if url.split("://", 1)[0] not in valid_schemas:
++        if url.split("://", 1)[0] not in validators.scheme:
+             return False
+ 
+-        if self.deny_extensions and any(ext in self.deny_extensions for ext in _url_extensions(url)):
++        if self._deny_extensions and any(ext in self._deny_extensions for ext in _LinkExtractorHelper._url_extensions(url)):
+             return False
+ 
+-        if self.allow and not any(p.search(url) for p in self.allow):
++        if self._allow and not any(p.search(url) for p in self._allow):
+             return False
+-        if self.deny and any(p.search(url) for p in self.deny):
++        if self._deny and any(p.search(url) for p in self._deny):
+             return False
+ 
+-        if self.allow_domains or self.deny_domains:
++        if self._allow_domains or self._deny_domains:
+             host = (urlsplit(url).hostname or "").lower()
+-            if self.allow_domains and not any(host == d or host.endswith("." + d) for d in self.allow_domains):
++            if self._allow_domains and not any(host == d or host.endswith("." + d) for d in self._allow_domains):
+                 return False
+-            if self.deny_domains and any(host == d or host.endswith("." + d) for d in self.deny_domains):
++            if self._deny_domains and any(host == d or host.endswith("." + d) for d in self._deny_domains):
+                 return False
+         return True
++
++    @staticmethod
++    def _url_extensions(url: str) -> Iterable[str]:
++        scheme, netloc, path, params, query, fragment = urlsplit(url)
++        if not path:
++            return ()
++        path_parts = path.split("/")
++        if path_parts[-1] in (".", ".."):
++            return ()
++        return (part.lower() for part in path_parts[1:] if part and part.startswith("."))

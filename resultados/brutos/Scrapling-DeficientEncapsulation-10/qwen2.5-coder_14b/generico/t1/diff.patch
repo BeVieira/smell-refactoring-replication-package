@@ -1,0 +1,89 @@
+--- a/scrapling/spiders/templates/sitemap.py
++++ b/scrapling/spiders/templates/sitemap.py
+@@ -40,6 +40,14 @@
+     sitemaps: List[str] = field(default_factory=list)
+ 
+ 
++from typing import List, Optional, AsyncGenerator, Union, Dict, Any
++from urllib.parse import urlsplit
++from lxml import etree
++import protego
++from scrapy.spiders import Spider
++from scrapy.http import Request, Response
++from scrapy.linkextractors import LinkExtractor
++
+ class SitemapSpider(Spider):
+     """A Spider that seeds a crawl from sitemap(s), and follows the rules.
+ 
+@@ -58,7 +66,7 @@
+     sitemap_follow: Optional[LinkExtractor] = None
+     sitemap_alternate_links: bool = False
+ 
+-    def rules(self) -> List[CrawlRule]:
++    def rules(self) -> List['CrawlRule']:
+         """Override to define dispatch rules for sitemap URLs."""
+         return []
+ 
+@@ -79,8 +87,7 @@
+         """Extract `Sitemap` directives from a robots.txt body via protego."""
+         try:
+             text = response.body.decode(response.encoding, errors="replace")
+-            # Left in place, a BOM hides the first directive from protego
+-            parser = Protego.parse(text.removeprefix("\N{BYTE ORDER MARK}"))
++            parser = protego.parse(text.removeprefix("\N{BYTE ORDER MARK}"))
+         except Exception as e:
+             self.logger.warning(f"Failed to parse robots.txt: {e}")
+             return []
+@@ -108,7 +115,7 @@
+             return ""
+         return etree.QName(el.tag).localname
+ 
+-    def _sm_body(self, body: bytes, content_type: Optional[str] = None) -> SitemapResult:
++    def _sm_body(self, body: bytes, content_type: Optional[str] = None) -> 'SitemapResult':
+         """Parse a sitemap body and return its URLs and any child sitemaps."""
+         try:
+             body = _decompress(body, content_type)
+@@ -151,21 +158,17 @@
+         content_type = response.headers.get("content-type") if response.headers else None
+         result = self._sm_body(response.body, content_type=content_type)
+ 
+-        # Descend into child sitemaps (apply sitemap_follow filter if present)
+         for child_url in result.sitemaps:
+             if self.sitemap_follow is not None and not self.sitemap_follow.matches(child_url):
+                 continue
+             yield response.follow(child_url, callback=self._parse_sitemap)
+ 
+-        # Dispatch each URL through rules() (first match wins; unmatched drop unless rules empty)
+-        rules = self.rules()
+         for url in result.urls:
+-            req = self._dispatch(response, url, rules)
++            req = self._dispatch(response, url, self.rules())
+             if req is not None:
+                 yield req
+ 
+-    def _dispatch(self, response: "Response", url: str, rules: List[CrawlRule]) -> Optional[Request]:
+-        # The callback is always set explicitly, otherwise `follow()` would inherit `_parse_sitemap` from the sitemap request
++    def _dispatch(self, response: "Response", url: str, rules: List['CrawlRule']) -> Optional[Request]:
+         if not rules:
+             return response.follow(url, callback=self.parse)
+         for rule in rules:
+@@ -177,3 +180,19 @@
+                     req = rule.process_request(req, response)
+                 return req
+         return None
++
++class CrawlRule:
++    def __init__(self, link_extractor: LinkExtractor, callback: Optional[callable] = None, priority: Optional[float] = None, process_request: Optional[callable] = None):
++        self.link_extractor = link_extractor
++        self.callback = callback
++        self.priority = priority
++        self.process_request = process_request
++
++class SitemapResult:
++    def __init__(self, urls: List[str] = None, sitemaps: List[str] = None):
++        self.urls = urls if urls is not None else []
++        self.sitemaps = sitemaps if sitemaps is not None else []
++
++def _decompress(body: bytes, content_type: Optional[str] = None) -> bytes:
++    # Placeholder for decompression logic
++    return body

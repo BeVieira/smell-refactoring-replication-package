@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-03",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b9303417642220d6",
+  "tokens_entrada": 987,
+  "tokens_saida": 332,
+  "total_duration": 22740041974,
+  "load_duration": 737549,
+  "prompt_eval_duration": 1563531000,
+  "eval_duration": 21042887000,
+  "tempo_parede_s": 22.745,
+  "estado_proxima": {
+    "codigo": "DATA_URI_PREFIX = \"data:\"\nDATA_URI_SEPARATOR = \",\"\nBASE64_IDENTIFIER = \"base64\"\nDEFAULT_MIME_TYPE = \"text/plain\"\n\n\ndef parse_data_uri(uri: str) -> Tuple[str | None, Dict[str, str], bytes]:\n    if uri[:len(DATA_URI_PREFIX)].lower() != DATA_URI_PREFIX:\n        raise ValueError(\"Not a data URI\")\n\n    header, _, data = uri.partition(DATA_URI_SEPARATOR)\n    if not _:\n        raise ValueError(\"Malformed data URI, missing ',' separator\")\n\n    meta = header[len(DATA_URI_PREFIX):]  # Strip 'data:'\n    parts = meta.split(\";\")\n\n    is_base64 = False\n    # Ends with base64?\n    if parts[-1].lower() == BASE64_IDENTIFIER:\n        parts.pop()\n        is_base64 = True\n\n    mime_type = None  # Normally this would default to text/plain but we won't assume\n    if len(parts) and len(parts[0]) > 0:\n        # First part is the mime type\n        mime_type = parts.pop(0)\n\n    attributes: Dict[str, str] = {}\n    for part in parts:\n        # Handle key=value pairs in the middle\n        if \"=\" in part:\n            key, value = part.split(\"=\", 1)\n            attributes[key.lower()] = value\n        elif len(part) > 0:\n            attributes[part.lower()] = \"\"\n\n    content = base64.b64decode(data) if is_base64 else unquote_to_bytes(data)\n\n    return mime_type, attributes, content\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

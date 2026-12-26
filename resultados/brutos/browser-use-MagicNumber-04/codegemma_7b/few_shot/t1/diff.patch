@@ -1,0 +1,24 @@
+--- a/browser_use/ax.py
++++ b/browser_use/ax.py
+@@ -405,7 +405,11 @@
+ 	def _probe(self) -> dict:
+ 		return self._evaluate(PROBE_JS)
+ 
+-	def settle(self, cap_ms: float = 800, quiet_ms: float = 80, since: float = 0) -> dict:
++	DEFAULT_CAP_MS = 800
++	DEFAULT_QUIET_MS = 80
++	MINIMUM_NAVIGATION_TIME_MS = 3000
++
++	def settle(self, cap_ms: float = DEFAULT_CAP_MS, quiet_ms: float = DEFAULT_QUIET_MS, since: float = 0) -> dict:
+ 		"""Event-based wait, never a fixed sleep: document parsed, no fresh in-flight requests
+ 		(older than 1.5 s are treated as long-poll/analytics), and no DOM mutation for quiet_ms. Bounded by cap_ms."""
+ 		cap, quiet, start = cap_ms, quiet_ms, now()
+@@ -434,7 +438,7 @@
+ 			try:
+ 				probe = self._probe()
+ 				if probe['ready'] == 'loading':
+-					limit = max(cap, 3000)  # navigations need longer than in-page updates
++					limit = max(cap, MINIMUM_NAVIGATION_TIME_MS)  # navigations need longer than in-page updates
+ 				probe['idle'] = min(probe['idle'], now() - (since or start))  # quiet must be observed after this action began
+ 				if probe['ready'] != 'loading' and probe['idle'] >= quiet and not net_busy():
+ 					return {'why': 'quiet', 'pending': pending, 'ms': now() - start, 'probe': probe}

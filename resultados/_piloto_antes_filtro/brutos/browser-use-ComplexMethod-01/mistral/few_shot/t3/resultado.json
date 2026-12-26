@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-01",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: expected an indented block after function definition on line 7 (linha 10)",
+  "arquivo_valido": false,
+  "hash_prompt": "8d956c4df2578a40",
+  "tokens_entrada": 596,
+  "tokens_saida": 357,
+  "total_duration": 31743709638,
+  "load_duration": 923400,
+  "prompt_eval_duration": 1668520000,
+  "eval_duration": 29892479000,
+  "tempo_parede_s": 31.748,
+  "estado_proxima": {
+    "codigo": "\tdef _prune_images_and_update(messages):\n\t    pruned = _prune_images(messages)\n\t    if pruned is not None:\n\t        return pruned, messages\n\t    return None, messages\n\n\tdef before_model_request(self, ctx: RunContext[Session], request_context: ModelRequestContext):\n\t    s = ctx.deps\n\t    messages, pruned = _prune_images_and_update(ctx.messages)\n\t    if pruned is not None:\n\t        ctx.messages[:] = pruned\n\t        request_context.messages = pruned.copy()\n\n\t    if not s.finalizing:\n\t        if ctx.run_step >= s.max_steps:\n\t            s.budget_hit = 'max_steps'\n\t        elif time.monotonic() - s.started >= s.delivery_at():\n\t            s.budget_hit = 'timeout'\n\t        if s.budget_hit:\n\t            s.finalizing = True\n\t            s.rec.delivery()\n\t            ctx.enqueue(DELIVER_NOW)\n\n\t    if s.finalizing:\n\t        settings = dict(request_context.model_settings or {})\n\t        settings['tool_choice'] = delivery_tool_choice(request_context.model, settings)\n\t        request_context.model_settings = cast(Any, settings)\n\n\t    return request_context\n",
+    "relatorio": "SyntaxError: expected an indented block after function definition on line 7 (linha 10)",
+    "por_sintaxe": true
+  }
+}

@@ -1,0 +1,178 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -793,106 +793,77 @@
+             page = await getattr(session, method.lower())(url, **request_kwargs)
+             return _translate_response(page, extraction_type, css_selector, main_content_only)
+ 
++    from typing import Any, Dict, List, Optional, Union
++    from dataclasses import asdict, field
++    from pydantic import Annotated, Field, validator
++    from playwright.async_api import (
++        AsyncSession,
++        Page,
++        SetCookieParam,
++        SelectorWaitStates,
++        ResponseModel,
++    )
++
++    class BrowserFetchOnceParams(BaseModel):
++        url: str
++        extraction_type: extraction_types = "markdown"
++        css_selector: Optional[str] = None
++        main_content_only: bool = True
++        headless: bool = True
++        google_search: bool = True
++        real_chrome: bool = False
++        wait: Union[int, float] = 0
++        proxy: Optional[Union[str, Dict[str, str]]] = None
++        timezone_id: Optional[str] = None
++        locale: Optional[str] = None
++        extra_headers: Optional[Dict[str, str]] = None
++        useragent: Optional[str] = None
++        hide_canvas: bool = False
++        executable_path: Optional[str] = None
++        timeout: Union[int, float] = 30000
++        disable_resources: bool = False
++        wait_selector: Optional[str] = None
++        cookies: Optional[List[SetCookieParam]] = None
++        network_idle: bool = False
++        wait_selector_state: SelectorWaitStates = "attached"
++        block_webrtc: bool = False
++        allow_webgl: bool = True
++        solve_cloudflare: bool = False
++        additional_args: Optional[Dict[str, Any]] = None
++        pierce_shadow: bool = False
++
++        @validator("url")
++        def url_validation(cls, value: str) -> str:
++            if not value.startswith("http"):
++                raise ValueError("URL must start with 'http'")
++            return value
++
++        @validator("proxy")
++        def proxy_validation(cls, value: Optional[Union[str, Dict[str, str]]]) -> Optional[Union[str, Dict[str, str]]]:
++            if value and not isinstance(value, dict) and not value.startswith("http"):
++                raise ValueError("Proxy must be a URL or a dictionary")
++            return value
++
++        @validator("timezone_id", "locale")
++        def timezone_locale_validation(cls, value: Optional[str]) -> Optional[str]:
++            if value and not value.strip():
++                raise ValueError("Timezone/Locale must not be empty")
++            return value
++
++        @validator("extra_headers", "useragent", "additional_args")
++        def dict_validation(cls, value: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
++            if value and not all(isinstance(k, str) for k in value.keys()):
++                raise ValueError("Dictionary keys must be strings")
++            return value
++
+     async def browser_fetch_once(
+-        self,
+-        url: Annotated[str, Field(description="URL to fetch.")],
+-        extraction_type: Annotated[extraction_types, Field(description="Content output format.")] = "markdown",
+-        css_selector: Annotated[
+-            Optional[str], Field(description="Select matching elements after `main_content_only` filtering.")
+-        ] = None,
+-        main_content_only: Annotated[
+-            bool, Field(description="Sanitize <body> content before selection; False uses the full document.")
+-        ] = True,
+-        headless: Annotated[bool, Field(description="Hide the browser window.")] = True,
+-        google_search: Annotated[
+-            bool, Field(description="Set a Google referer, overriding any supplied referer.")
+-        ] = True,
+-        real_chrome: Annotated[bool, Field(description="Use locally installed Chrome.")] = False,
+-        wait: Annotated[
+-            int | float, Field(description="Extra milliseconds after the page is ready, before returning.")
+-        ] = 0,
+-        proxy: Annotated[
+-            Optional[str | Dict[str, str]],
+-            Field(description="Proxy URL, or dictionary with server and optional username/password."),
+-        ] = None,
+-        timezone_id: Annotated[
+-            str | None, Field(description="Browser timezone; uses the system timezone if omitted.")
+-        ] = None,
+-        locale: Annotated[
+-            str | None,
+-            Field(description="Browser language, Accept-Language, and formatting locale; system default if omitted."),
+-        ] = None,
+-        extra_headers: Annotated[Optional[Dict[str, str]], Field(description="Additional request headers.")] = None,
+-        useragent: Annotated[
+-            Optional[str],
+-            Field(description="User-Agent override; otherwise generated in headless mode, native in headful mode."),
+-        ] = None,
+-        hide_canvas: Annotated[bool, Field(description="Add noise to canvas operations.")] = False,
+-        executable_path: Annotated[
+-            Optional[str],
+-            Field(description="Absolute Chromium-compatible executable path; overrides the server default."),
+-        ] = None,
+-        timeout: Annotated[
+-            int | float, Field(description="Navigation and page-operation timeout in milliseconds.")
+-        ] = 30000,
+-        disable_resources: Annotated[
+-            bool,
+-            Field(
+-                description="Block font, image, media, beacon, object, imageset, texttrack, websocket, csp_report, and stylesheet requests."
+-            ),
+-        ] = False,
+-        wait_selector: Annotated[
+-            Optional[str], Field(description="Wait for the first CSS match; continue if the wait fails.")
+-        ] = None,
+-        cookies: Annotated[
+-            Sequence[SetCookieParam] | None, Field(description="Initial cookies as Playwright cookie dictionaries.")
+-        ] = None,
+-        network_idle: Annotated[
+-            bool, Field(description="Try to wait for 500 ms without network activity; continue if the wait fails.")
+-        ] = False,
+-        wait_selector_state: Annotated[
+-            SelectorWaitStates, Field(description="Target state of `wait_selector`.")
+-        ] = "attached",
+-        block_webrtc: Annotated[bool, Field(description="Disable non-proxied WebRTC UDP to reduce IP leaks.")] = False,
+-        allow_webgl: Annotated[bool, Field(description="Enable WebGL; disabling it can trigger bot detection.")] = True,
+-        solve_cloudflare: Annotated[
+-            bool, Field(description="Attempt to solve Cloudflare Turnstile/interstitial challenges before returning.")
+-        ] = False,
+-        additional_args: Annotated[
+-            Optional[Dict], Field(description="Browser context options that override Scrapling settings.")
+-        ] = None,
+-        pierce_shadow: Annotated[bool, Field(description="Include open Shadow DOM content.")] = False,
++        params: BrowserFetchOnceParams
+     ) -> ResponseModel:
+-        """Fetch a page with a stealth browser and JavaScript rendering."""
+-        async with AsyncStealthySession(
+-            wait=wait,
+-            proxy=proxy,
+-            locale=locale,
+-            timeout=timeout,
+-            cookies=cookies,
+-            headless=headless,
+-            block_ads=True,
+-            max_pages=1,
+-            useragent=useragent,
+-            timezone_id=timezone_id,
+-            real_chrome=real_chrome,
+-            hide_canvas=hide_canvas,
+-            allow_webgl=allow_webgl,
+-            network_idle=network_idle,
+-            pierce_shadow=pierce_shadow,
+-            block_webrtc=block_webrtc,
+-            wait_selector=wait_selector,
+-            google_search=google_search,
+-            extra_headers=extra_headers,
+-            executable_path=self._resolve_executable_path(executable_path),
+-            additional_args=additional_args,
+-            solve_cloudflare=solve_cloudflare,
+-            disable_resources=disable_resources,
+-            wait_selector_state=wait_selector_state,
+-        ) as session:
+-            page = await session.fetch(url)
+-
+-        return _translate_response(page, extraction_type, css_selector, main_content_only)
++        async with AsyncSession(**asdict(params)) as session:
++            page = await session.new_page()
++            await page.goto(params.url, **params.additional_args)
++
++            return _translate_response(page, params.extraction_type, params.css_selector, params.main_content_only)
+ 
+     async def browser_fetch(
+         self,

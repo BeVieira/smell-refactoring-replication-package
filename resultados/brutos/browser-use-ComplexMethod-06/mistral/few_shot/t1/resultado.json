@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-06",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: expression cannot contain assignment, perhaps you meant \"==\"? (linha 5)",
+  "arquivo_valido": false,
+  "hash_prompt": "603eb7c4db76e7d2",
+  "tokens_entrada": 1698,
+  "tokens_saida": 384,
+  "total_duration": 8347938300,
+  "load_duration": 920334,
+  "prompt_eval_duration": 1266210000,
+  "eval_duration": 6976223000,
+  "tempo_parede_s": 8.352,
+  "estado_proxima": {
+    "codigo": "\tasync def _start_locked(self, replace_gone_cloud: bool = False) -> dict[str, str]:\n\t\t\"\"\"start() under self._lock. replace_gone_cloud: a kept-alive cloud browser that ended between runs (cloud_timeout,\n\t\ta stop from the dashboard) is replaced by a new one, as a dead local Chrome is; mid-run (reattach) it raises.\"\"\"\n\t\tawait self._stopped()\n\t\tif self._env is None or not self.name:  # Browser('chrome'): ensuring the shared daemon is idempotent\n\t\t\tenv = await self._start()\n\t\t\tif self.domains:  # the REPL helpers refuse disallowed URLs (worker.py)\n\t\t\t\tif self._user_tabs is None and self._attached():  # a browser of our own or cdp_url: every tab is swept\n\t\t\t\t\tself._user_tabs = await asyncio.to_thread(self._disallowed_tabs)\n\t\t\t\tenv['BU_DOMAINS'] = self.domains.to_json()\n\t\t\t\tif self._attached():\n\t\t\t\t\tif self._tabs_file is None:\n\t\t\t\t\t\tfd, self._tabs_file = tempfile.mkstemp(prefix='browser-use-tabs-')\n\t\t\t\t\t\tos.close(fd)\n\t\t\t\t\tenv['BU_TABS_FILE'] = self._tabs_file\n\t\t\tself._env = env\n\t\telif self._local is not None and self._local.proc is not None and self._local.proc.poll() is not None:\n\t\t\tawait self._stop()  # the Chrome this Browser launched died (crash, OOM, kill): launch a new one\n\t\t\treturn await self._start_locked()\n\t\telse:\n\t\t\ttry:\n\t\t\t\tawait asyncio.to_thread(self._reattach)\n\t\t\texcept RuntimeError:\n\t\t\t\tif not (replace_gone_cloud and self.use_cloud):\n\t\t\t\t\traise\n\t\t\t\tlogger.warning(f'The cloud browser {(self.id or \"\")[:8]} ended since the last run; starting a new one')\n\t\t\t\tawait self._stop()  # every later start() raised until the caller ran browser.stop()\n\t\t\t\treturn await self._start_locked()\n\t\tif self._local is not None and self._downloads_dir:  # Chrome forgets it when the connection that set it closes\n\t\t\tawait asyncio.to_thread(self._send_downloads, self._downloads_dir)\n\t\treturn self._env\n",
+    "relatorio": "SyntaxError: expression cannot contain assignment, perhaps you meant \"==\"? (linha 5)",
+    "por_sintaxe": true
+  }
+}

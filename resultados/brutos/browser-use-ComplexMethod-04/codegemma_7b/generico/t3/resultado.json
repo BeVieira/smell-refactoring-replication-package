@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e55b33158369c5b7",
+  "tokens_entrada": 676,
+  "tokens_saida": 410,
+  "total_duration": 9628104836,
+  "load_duration": 764042,
+  "prompt_eval_duration": 546290000,
+  "eval_duration": 8735581000,
+  "tempo_parede_s": 9.631,
+  "estado_proxima": {
+    "codigo": "\tdef _build(self) -> None:\n\t    model, settings = resolve_model(self.llm)\n\n\t    self._model = model\n\t    self._model_name = getattr(model, 'model_name', str(model))\n\t    self._model_ref = self._get_model_ref(model)\n\n\t    self._gateway = gateway_llm(model)\n\n\t    self._provider = getattr(self.llm, 'provider', None) or getattr(model, 'system', '')\n\n\t    self._search = self._web_search()\n\n\t    if self.reasoning is not None and not reasoning_supported(model):\n\t        logger.warning(...)\n\n\t    self._agent = build_agent(\n\t        model,\n\t        output_type=self.output_model_schema,\n\t        reasoning_effort=self.reasoning or (None if self._gateway and self._gateway.model.startswith('bu-') else 'medium'),\n\t        instructions=...,\n\t        max_context_chars=self.max_context_chars,\n\t        mode=self.mode,\n\t        tools=self.tools.functions if self.tools else (),\n\t        model_settings=settings,\n\t    )\n\n\tdef _get_model_ref(self, model):\n\t    system = getattr(model, 'system', None)\n\t    base_url = str(getattr(model, 'base_url', '') or '')\n\n\t    if system == 'openai' and base_url and urlparse(base_url).hostname != 'api.openai.com':\n\t        system = calc_price(RequestUsage(), model_ref=self._model_name, provider_api_url=base_url).provider.id\n\n\t    return f'{system}:{self._model_name}' if system and ':' not in self._model_name else self._model_name\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

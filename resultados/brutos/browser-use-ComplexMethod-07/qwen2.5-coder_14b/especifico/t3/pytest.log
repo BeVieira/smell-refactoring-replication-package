@@ -1,0 +1,131 @@
+bringing up nodes...
+bringing up nodes...
+
+...........................................................F............ [  7%]
+........................................................................ [ 15%]
+.......F................................................................ [ 22%]
+........................................................................ [ 30%]
+.ss..................................................................... [ 38%]
+......................F................................................. [ 45%]
+....................................................................FF.. [ 53%]
+...............F......F................................................. [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........F............................................................... [ 84%]
+........................................................................ [ 91%]
+..........s............................................................. [ 99%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+______________ test_cancelled_start_still_stops_the_cloud_browser ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:569: in test_cancelled_start_still_stops_the_cloud_browser
+    assert stops(cloud) == ['/browsers/b1'] and not browser_mod._LIVE
+E   AssertionError: assert ([] == ['/browsers/b1']
+E     
+E     Right contains one more item: '/browsers/b1'
+E     Use -v to get more diff)
+____ test_local_start_is_bounded_when_chrome_never_allows_remote_debugging _____
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1100: in test_local_start_is_bounded_when_chrome_never_allows_remote_debugging
+    await Browser('chrome').start()
+browser_use/browser/browser.py:699: in start
+    return await self._start_locked(replace_gone_cloud=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:706: in _start_locked
+    env = await self._start()
+          ^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:878: in _start
+    await self._handle_chrome_start()
+browser_use/browser/browser.py:910: in _handle_chrome_start
+    await asyncio.to_thread(admin.ensure_daemon, wait=LOCAL_START_WAIT_S, env={'BH_TAB_MARKER': '0'})
+                            ^^^^^
+E   NameError: name 'admin' is not defined
+_ test_cloud_create_past_its_deadline_stays_owned_and_is_stopped_when_it_lands _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1129: in test_cloud_create_past_its_deadline_stays_owned_and_is_stopped_when_it_lands
+    assert stops(cloud) == ['/browsers/b1'] and not browser_mod._LIVE
+E   AssertionError: assert ([] == ['/browsers/b1']
+E     
+E     Right contains one more item: '/browsers/b1'
+E     Use -v to get more diff)
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.browser.browser] Browser Use cloud browser b1 (us proxy, billed until it stops). Browser('chromium') runs a local one.
+____ test_attach_starts_the_daemon_once_your_chrome_has_remote_debugging_on ____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:587: in test_attach_starts_the_daemon_once_your_chrome_has_remote_debugging_on
+    await Browser('chrome').start()
+browser_use/browser/browser.py:699: in start
+    return await self._start_locked(replace_gone_cloud=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:706: in _start_locked
+    env = await self._start()
+          ^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:878: in _start
+    await self._handle_chrome_start()
+browser_use/browser/browser.py:910: in _handle_chrome_start
+    await asyncio.to_thread(admin.ensure_daemon, wait=LOCAL_START_WAIT_S, env={'BH_TAB_MARKER': '0'})
+                            ^^^^^
+E   NameError: name 'admin' is not defined
+_________ test_attach_reuses_a_daemon_that_already_reaches_its_browser _________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:609: in test_attach_reuses_a_daemon_that_already_reaches_its_browser
+    await Browser('chrome').start()
+browser_use/browser/browser.py:699: in start
+    return await self._start_locked(replace_gone_cloud=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:706: in _start_locked
+    env = await self._start()
+          ^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:878: in _start
+    await self._handle_chrome_start()
+browser_use/browser/browser.py:910: in _handle_chrome_start
+    await asyncio.to_thread(admin.ensure_daemon, wait=LOCAL_START_WAIT_S, env={'BH_TAB_MARKER': '0'})
+                            ^^^^^
+E   NameError: name 'admin' is not defined
+_ test_a_local_browser_that_died_is_named_and_never_blamed_on_a_cloud_websocket _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:184: in test_a_local_browser_that_died_is_named_and_never_blamed_on_a_cloud_websocket
+    assert browser._local is None and not browser_mod._LIVE
+E   assert (<browser_use.browser.local.LocalBrowser object at 0x76b68fdb4710> is None)
+E    +  where <browser_use.browser.local.LocalBrowser object at 0x76b68fdb4710> = <browser_use.browser.browser.Browser object at 0x76b68fdb6360>._local
+__________ test_cancelled_start_never_leaves_a_local_browser_running ___________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:198: in test_cancelled_start_never_leaves_a_local_browser_running
+    assert not alive(int((tmp_path / 'pid').read_text())) and browser._local is None and not browser_mod._LIVE
+E   AssertionError: assert (not True)
+E    +  where True = alive(335634)
+E    +    where 335634 = int('335634')
+E    +      where '335634' = read_text()
+E    +        where read_text = (PosixPath('/tmp/pytest-of-bernardo/pytest-178/popen-gw0/test_cancelled_start_never_lea0') / 'pid').read_text
+______________________ test_attach_failure_names_the_fix _______________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:511: in test_attach_failure_names_the_fix
+    await Browser('chrome').start()
+browser_use/browser/browser.py:699: in start
+    return await self._start_locked(replace_gone_cloud=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:706: in _start_locked
+    env = await self._start()
+          ^^^^^^^^^^^^^^^^^^^
+browser_use/browser/browser.py:878: in _start
+    await self._handle_chrome_start()
+browser_use/browser/browser.py:910: in _handle_chrome_start
+    await asyncio.to_thread(admin.ensure_daemon, wait=LOCAL_START_WAIT_S, env={'BH_TAB_MARKER': '0'})
+                            ^^^^^
+E   NameError: name 'admin' is not defined
+=============================== warnings summary ===============================
+tests/ci/test_llm.py::test_a_streamed_compaction_item_goes_back_as_response_completed_carries_it
+  /home/bernardo/tcc_work/venvs/browser-use/lib/python3.12/site-packages/pydantic_ai/models/openai.py:7135: UserWarning: Handling of this event type is not yet implemented. Please report on our GitHub: ResponseCompactionCompactingEvent(item_id='cmp_2', output_index=0, sequence_number=2, type='response.compaction.compacting')
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/ci/test_browser.py::test_cancelled_start_still_stops_the_cloud_browser
+FAILED tests/ci/test_browser.py::test_local_start_is_bounded_when_chrome_never_allows_remote_debugging
+FAILED tests/ci/test_browser.py::test_cloud_create_past_its_deadline_stays_owned_and_is_stopped_when_it_lands
+FAILED tests/ci/test_local_browser.py::test_attach_starts_the_daemon_once_your_chrome_has_remote_debugging_on
+FAILED tests/ci/test_local_browser.py::test_attach_reuses_a_daemon_that_already_reaches_its_browser
+FAILED tests/ci/test_local_browser.py::test_a_local_browser_that_died_is_named_and_never_blamed_on_a_cloud_websocket
+FAILED tests/ci/test_local_browser.py::test_cancelled_start_never_leaves_a_local_browser_running
+FAILED tests/ci/test_local_browser.py::test_attach_failure_names_the_fix - Na...
+8 failed, 929 passed, 3 skipped, 1 warning in 64.66s (0:01:04)

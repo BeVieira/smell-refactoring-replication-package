@@ -1,0 +1,27 @@
+def classify_message_type(message) -> tuple[str, str | None]:
+    """Classify LangChain message into display type and extract content.
+
+    Returns:
+        (type, content) - type is one of: User, Agent, Data, Control
+                        - content is extracted string or None
+    """
+    from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+
+    def extract_content_string(content):
+        return content.strip() if content else None
+
+    content = extract_content_string(getattr(message, 'content', None))
+
+    if isinstance(message, HumanMessage):
+        if content == "Continue":
+            return ("Control", content)
+        return ("User", content)
+
+    if isinstance(message, ToolMessage):
+        return ("Data", content)
+
+    if isinstance(message, AIMessage):
+        return ("Agent", content)
+
+    # Fallback for unknown types
+    return ("System", content)

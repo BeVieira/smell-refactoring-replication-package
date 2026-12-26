@@ -1,0 +1,1803 @@
+[2026-12-18 01:07:32,572] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 01:07:33,629] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 01:07:33,699] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 01:07:33,720] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 01:07:33,955] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 01:07:33,989] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 01:07:34,022] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 01:07:34,142] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 01:07:34,385] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+...........................127.0.0.1 - - [18/Dec/2026 01:07:43] "GET /html HTTP/1.1" 200 3741
+............................................. [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+...........................................................127.0.0.1 - - [18/Dec/2026 01:07:45] "GET /html HTTP/1.1" 200 3741
+............. [ 22%]
+................127.0.0.1 - - [18/Dec/2026 01:07:45] "POST /post HTTP/1.1" 200 1276
+...127.0.0.1 - - [18/Dec/2026 01:07:45] "POST /post HTTP/1.1" 200 1188
+...127.0.0.1 - - [18/Dec/2026 01:07:45] "POST /post HTTP/1.1" 200 1253
+.......................127.0.0.1 - - [18/Dec/2026 01:07:46] "GET /get HTTP/1.1" 200 1046
+.......127.0.0.1 - - [18/Dec/2026 01:07:46] "GET /get HTTP/1.1" 200 1010
+.................... [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+................................FFFF......F...FFF.......FFF.F.........F. [ 64%]
+FFF....F.......F....FF......FF.......................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_________ test_generated_selectors_round_trip[first-sibling-False-css] _________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><p>A</p><p>B</p></section>', target_css = 'p:first-of-type'
+expected_css = 'body > section > p:nth-of-type(1)'
+expected_xpath = '//body/section/p[1]', selection = 'css', full_path = False
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert 'body > secti...th-of-type(2)' == 'body > secti...th-of-type(1)'
+E         
+E         - body > section > p:nth-of-type(1)
+E         ?                                ^
+E         + body > section > p:nth-of-type(2)
+E         ?                                ^
+
+parser/test_selector_generation.py:76: AssertionError
+________ test_generated_selectors_round_trip[first-sibling-False-xpath] ________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><p>A</p><p>B</p></section>', target_css = 'p:first-of-type'
+expected_css = 'body > section > p:nth-of-type(1)'
+expected_xpath = '//body/section/p[1]', selection = 'xpath', full_path = False
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert '//body/section/p[2]' == '//body/section/p[1]'
+E         
+E         - //body/section/p[1]
+E         ?                  ^
+E         + //body/section/p[2]
+E         ?                  ^
+
+parser/test_selector_generation.py:76: AssertionError
+_________ test_generated_selectors_round_trip[first-sibling-True-css] __________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><p>A</p><p>B</p></section>', target_css = 'p:first-of-type'
+expected_css = 'body > section > p:nth-of-type(1)'
+expected_xpath = '//body/section/p[1]', selection = 'css', full_path = True
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert 'body > secti...th-of-type(2)' == 'body > secti...th-of-type(1)'
+E         
+E         - body > section > p:nth-of-type(1)
+E         ?                                ^
+E         + body > section > p:nth-of-type(2)
+E         ?                                ^
+
+parser/test_selector_generation.py:76: AssertionError
+________ test_generated_selectors_round_trip[first-sibling-True-xpath] _________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><p>A</p><p>B</p></section>', target_css = 'p:first-of-type'
+expected_css = 'body > section > p:nth-of-type(1)'
+expected_xpath = '//body/section/p[1]', selection = 'xpath', full_path = True
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert '//body/section/p[2]' == '//body/section/p[1]'
+E         
+E         - //body/section/p[1]
+E         ?                  ^
+E         + //body/section/p[2]
+E         ?                  ^
+
+parser/test_selector_generation.py:76: AssertionError
+________ test_generated_selectors_round_trip[first-ancestor-False-css] _________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><p>A</p></section><section><p>B</p></section>'
+target_css = 'section:first-of-type > p'
+expected_css = 'body > section:nth-of-type(1) > p'
+expected_xpath = '//body/section[1]/p', selection = 'css', full_path = False
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert 'body > secti...f-type(2) > p' == 'body > secti...f-type(1) > p'
+E         
+E         - body > section:nth-of-type(1) > p
+E         ?                            ^
+E         + body > section:nth-of-type(2) > p
+E         ?                            ^
+
+parser/test_selector_generation.py:76: AssertionError
+_______ test_generated_selectors_round_trip[first-ancestor-False-xpath] ________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><p>A</p></section><section><p>B</p></section>'
+target_css = 'section:first-of-type > p'
+expected_css = 'body > section:nth-of-type(1) > p'
+expected_xpath = '//body/section[1]/p', selection = 'xpath', full_path = False
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert '//body/section[2]/p' == '//body/section[1]/p'
+E         
+E         - //body/section[1]/p
+E         ?                ^
+E         + //body/section[2]/p
+E         ?                ^
+
+parser/test_selector_generation.py:76: AssertionError
+_________ test_generated_selectors_round_trip[first-ancestor-True-css] _________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><p>A</p></section><section><p>B</p></section>'
+target_css = 'section:first-of-type > p'
+expected_css = 'body > section:nth-of-type(1) > p'
+expected_xpath = '//body/section[1]/p', selection = 'css', full_path = True
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert 'body > secti...f-type(2) > p' == 'body > secti...f-type(1) > p'
+E         
+E         - body > section:nth-of-type(1) > p
+E         ?                            ^
+E         + body > section:nth-of-type(2) > p
+E         ?                            ^
+
+parser/test_selector_generation.py:76: AssertionError
+________ test_generated_selectors_round_trip[first-ancestor-True-xpath] ________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><p>A</p></section><section><p>B</p></section>'
+target_css = 'section:first-of-type > p'
+expected_css = 'body > section:nth-of-type(1) > p'
+expected_xpath = '//body/section[1]/p', selection = 'xpath', full_path = True
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert '//body/section[2]/p' == '//body/section[1]/p'
+E         
+E         - //body/section[1]/p
+E         ?                ^
+E         + //body/section[2]/p
+E         ?                ^
+
+parser/test_selector_generation.py:76: AssertionError
+___ test_generated_selectors_round_trip[first-sibling-mixed-tags-False-css] ____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><span>before</span><p>A</p><em>between</em><p>B</p></section>'
+target_css = 'p:first-of-type'
+expected_css = 'body > section > p:nth-of-type(1)'
+expected_xpath = '//body/section/p[1]', selection = 'css', full_path = False
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert 'body > secti...th-of-type(2)' == 'body > secti...th-of-type(1)'
+E         
+E         - body > section > p:nth-of-type(1)
+E         ?                                ^
+E         + body > section > p:nth-of-type(2)
+E         ?                                ^
+
+parser/test_selector_generation.py:76: AssertionError
+__ test_generated_selectors_round_trip[first-sibling-mixed-tags-False-xpath] ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><span>before</span><p>A</p><em>between</em><p>B</p></section>'
+target_css = 'p:first-of-type'
+expected_css = 'body > section > p:nth-of-type(1)'
+expected_xpath = '//body/section/p[1]', selection = 'xpath', full_path = False
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert '//body/section/p[2]' == '//body/section/p[1]'
+E         
+E         - //body/section/p[1]
+E         ?                  ^
+E         + //body/section/p[2]
+E         ?                  ^
+
+parser/test_selector_generation.py:76: AssertionError
+____ test_generated_selectors_round_trip[first-sibling-mixed-tags-True-css] ____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><span>before</span><p>A</p><em>between</em><p>B</p></section>'
+target_css = 'p:first-of-type'
+expected_css = 'body > section > p:nth-of-type(1)'
+expected_xpath = '//body/section/p[1]', selection = 'css', full_path = True
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert 'body > secti...th-of-type(2)' == 'body > secti...th-of-type(1)'
+E         
+E         - body > section > p:nth-of-type(1)
+E         ?                                ^
+E         + body > section > p:nth-of-type(2)
+E         ?                                ^
+
+parser/test_selector_generation.py:76: AssertionError
+___ test_generated_selectors_round_trip[first-sibling-mixed-tags-True-xpath] ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><span>before</span><p>A</p><em>between</em><p>B</p></section>'
+target_css = 'p:first-of-type'
+expected_css = 'body > section > p:nth-of-type(1)'
+expected_xpath = '//body/section/p[1]', selection = 'xpath', full_path = True
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert '//body/section/p[2]' == '//body/section/p[1]'
+E         
+E         - //body/section/p[1]
+E         ?                  ^
+E         + //body/section/p[2]
+E         ?                  ^
+
+parser/test_selector_generation.py:76: AssertionError
+__ test_generated_selectors_round_trip[first-sibling-and-ancestor-False-css] ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><p>A</p><p>B</p></section><section><p>C</p></section>'
+target_css = 'section:first-of-type > p:first-of-type'
+expected_css = 'body > section:nth-of-type(1) > p:nth-of-type(1)'
+expected_xpath = '//body/section[1]/p[1]', selection = 'css', full_path = False
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert 'body > secti...th-of-type(2)' == 'body > secti...th-of-type(1)'
+E         
+E         - body > section:nth-of-type(1) > p:nth-of-type(1)
+E         ?                            ^                  ^
+E         + body > section:nth-of-type(2) > p:nth-of-type(2)
+E         ?                            ^                  ^
+
+parser/test_selector_generation.py:76: AssertionError
+_ test_generated_selectors_round_trip[first-sibling-and-ancestor-False-xpath] __
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><p>A</p><p>B</p></section><section><p>C</p></section>'
+target_css = 'section:first-of-type > p:first-of-type'
+expected_css = 'body > section:nth-of-type(1) > p:nth-of-type(1)'
+expected_xpath = '//body/section[1]/p[1]', selection = 'xpath'
+full_path = False
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert '//body/section[2]/p[2]' == '//body/section[1]/p[1]'
+E         
+E         - //body/section[1]/p[1]
+E         ?                ^    ^
+E         + //body/section[2]/p[2]
+E         ?                ^    ^
+
+parser/test_selector_generation.py:76: AssertionError
+___ test_generated_selectors_round_trip[first-sibling-and-ancestor-True-css] ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><p>A</p><p>B</p></section><section><p>C</p></section>'
+target_css = 'section:first-of-type > p:first-of-type'
+expected_css = 'body > section:nth-of-type(1) > p:nth-of-type(1)'
+expected_xpath = '//body/section[1]/p[1]', selection = 'css', full_path = True
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert 'body > secti...th-of-type(2)' == 'body > secti...th-of-type(1)'
+E         
+E         - body > section:nth-of-type(1) > p:nth-of-type(1)
+E         ?                            ^                  ^
+E         + body > section:nth-of-type(2) > p:nth-of-type(2)
+E         ?                            ^                  ^
+
+parser/test_selector_generation.py:76: AssertionError
+___________________ test_full_path_selector_no_duplicate_ids ___________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <data='<html><body><div id="main"><p id="target...'>
+selector = "//body/[@id='main']/[@id='target']", identifier = ''
+adaptive = False, auto_save = False, percentage = 40, kwargs = {}
+
+    def xpath(
+        self,
+        selector: str,
+        identifier: str = "",
+        adaptive: bool = False,
+        auto_save: bool = False,
+        percentage: int = 40,
+        **kwargs: Any,
+    ) -> "Selectors":
+        """Search the current tree with XPath selectors
+    
+        **Important:
+        It's recommended to use the identifier argument if you plan to use a different selector later
+        and want to relocate the same element(s)**
+    
+         Note: **Additional keyword arguments will be passed as XPath variables in the XPath expression!**
+    
+        :param selector: The XPath selector to be used.
+        :param adaptive: Enabled will make the function try to relocate the element if it was 'saved' before
+        :param identifier: A string that will be used to save/retrieve element's data in adaptive,
+         otherwise the selector will be used.
+        :param auto_save: Automatically save new elements for `adaptive` later
+        :param percentage: The minimum percentage to accept while `adaptive` is working and not going lower than that.
+         Be aware that the percentage calculation depends solely on the page structure, so don't play with this
+         number unless you must know what you are doing!
+    
+        :return: `Selectors` class.
+        """
+        if self._is_text_node(self._root):
+            return Selectors()
+    
+        try:
+>           elements = self._root.xpath(selector, **kwargs)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../scrapling/parser.py:666: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/lxml/etree.pyx:1728: in lxml.etree._Element.xpath
+    ???
+src/lxml/xpath.pxi:290: in lxml.etree.XPathElementEvaluator.__call__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   lxml.etree.XPathEvalError: Invalid expression
+
+src/lxml/xpath.pxi:210: XPathEvalError
+
+The above exception was the direct cause of the following exception:
+
+    def test_full_path_selector_no_duplicate_ids():
+        """Test that full path selectors don't duplicate id segments (regression test)"""
+        html = '<html><body><div id="main"><p id="target">Hello</p></div></body></html>'
+        page = Selector(html)
+        target = page.css("#target").first
+    
+        # CSS full path should not duplicate id selectors
+        css_full = target.generate_full_css_selector
+        assert css_full.count("#target") == 1, f"Duplicate #target in CSS full path: {css_full}"
+        assert css_full.count("#main") == 1, f"Duplicate #main in CSS full path: {css_full}"
+    
+        # XPath full path should not duplicate id selectors
+        xpath_full = target.generate_full_xpath_selector
+        assert xpath_full.count("@id='target'") == 1, f"Duplicate @id='target' in XPath full path: {xpath_full}"
+        assert xpath_full.count("@id='main'") == 1, f"Duplicate @id='main' in XPath full path: {xpath_full}"
+    
+        # The generated CSS selector should actually select the correct element
+        result = page.css(css_full)
+        assert len(result) == 1
+        assert result.first.text == "Hello"
+    
+        # The generated XPath selector should also select the correct element
+>       result = page.xpath(xpath_full)
+                 ^^^^^^^^^^^^^^^^^^^^^^
+
+parser/test_general.py:406: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <data='<html><body><div id="main"><p id="target...'>
+selector = "//body/[@id='main']/[@id='target']", identifier = ''
+adaptive = False, auto_save = False, percentage = 40, kwargs = {}
+
+    def xpath(
+        self,
+        selector: str,
+        identifier: str = "",
+        adaptive: bool = False,
+        auto_save: bool = False,
+        percentage: int = 40,
+        **kwargs: Any,
+    ) -> "Selectors":
+        """Search the current tree with XPath selectors
+    
+        **Important:
+        It's recommended to use the identifier argument if you plan to use a different selector later
+        and want to relocate the same element(s)**
+    
+         Note: **Additional keyword arguments will be passed as XPath variables in the XPath expression!**
+    
+        :param selector: The XPath selector to be used.
+        :param adaptive: Enabled will make the function try to relocate the element if it was 'saved' before
+        :param identifier: A string that will be used to save/retrieve element's data in adaptive,
+         otherwise the selector will be used.
+        :param auto_save: Automatically save new elements for `adaptive` later
+        :param percentage: The minimum percentage to accept while `adaptive` is working and not going lower than that.
+         Be aware that the percentage calculation depends solely on the page structure, so don't play with this
+         number unless you must know what you are doing!
+    
+        :return: `Selectors` class.
+        """
+        if self._is_text_node(self._root):
+            return Selectors()
+    
+        try:
+            elements = self._root.xpath(selector, **kwargs)
+            # string(), count(), boolean() and the like return one value instead of a list of nodes
+            if not isinstance(elements, list):
+                value = ("1" if elements else "0") if isinstance(elements, bool) else str(elements)
+                return self.__elements_convertor([_ElementUnicodeResult(value)])
+    
+            if elements:
+                if not self.__adaptive_enabled and auto_save:
+                    log.warning(
+                        "Argument `auto_save` will be ignored because `adaptive` wasn't enabled on initialization. Check docs for more info."
+                    )
+                elif self.__adaptive_enabled and auto_save:
+                    self.save(elements[0], identifier or selector)
+    
+                return self.__handle_elements(elements)
+            elif self.__adaptive_enabled:
+                if adaptive:
+                    element_data = self.retrieve(identifier or selector)
+                    if element_data:
+                        elements = self.relocate(element_data, percentage)
+                        if elements and auto_save:
+                            self.save(elements[0], identifier or selector)
+    
+                return self.__handle_elements(elements)
+            else:
+                if adaptive:
+                    log.warning(
+                        "Argument `adaptive` will be ignored because `adaptive` wasn't enabled on initialization. Check docs for more info."
+                    )
+                elif auto_save:
+                    log.warning(
+                        "Argument `auto_save` will be ignored because `adaptive` wasn't enabled on initialization. Check docs for more info."
+                    )
+    
+                return self.__handle_elements(elements)
+    
+        except (
+            SelectorError,
+            SelectorSyntaxError,
+            XPathError,
+            XPathEvalError,
+        ) as e:
+>           raise SelectorSyntaxError(f"Invalid XPath selector: {selector}") from e
+E           cssselect.parser.SelectorSyntaxError: Invalid XPath selector: //body/[@id='main']/[@id='target']
+
+../scrapling/parser.py:708: SelectorSyntaxError
+__ test_generated_selectors_round_trip[first-sibling-and-ancestor-True-xpath] __
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+html = '<section><p>A</p><p>B</p></section><section><p>C</p></section>'
+target_css = 'section:first-of-type > p:first-of-type'
+expected_css = 'body > section:nth-of-type(1) > p:nth-of-type(1)'
+expected_xpath = '//body/section[1]/p[1]', selection = 'xpath', full_path = True
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize(
+        "html, target_css, expected_css, expected_xpath",
+        [
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:first-of-type > p",
+                "body > section:nth-of-type(1) > p",
+                "//body/section[1]/p",
+                id="first-ancestor",
+            ),
+            pytest.param(
+                "<section><p>A</p></section><section><p>B</p></section>",
+                "section:nth-of-type(2) > p",
+                "body > section:nth-of-type(2) > p",
+                "//body/section[2]/p",
+                id="second-ancestor",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:first-of-type",
+                "body > section > p:nth-of-type(1)",
+                "//body/section/p[1]",
+                id="first-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>between</em><p>B</p></section>",
+                "p:nth-of-type(2)",
+                "body > section > p:nth-of-type(2)",
+                "//body/section/p[2]",
+                id="second-sibling-mixed-tags",
+            ),
+            pytest.param(
+                "<section><span>before</span><p>A</p><em>after</em></section>",
+                "p",
+                "body > section > p",
+                "//body/section/p",
+                id="unique-tag",
+            ),
+            pytest.param(
+                "<section><p>A</p><p>B</p></section><section><p>C</p></section>",
+                "section:first-of-type > p:first-of-type",
+                "body > section:nth-of-type(1) > p:nth-of-type(1)",
+                "//body/section[1]/p[1]",
+                id="first-sibling-and-ancestor",
+            ),
+        ],
+    )
+    def test_generated_selectors_round_trip(html, target_css, expected_css, expected_xpath, selection, full_path):
+        """Generated paths uniquely select the original element at every level."""
+        page = Selector(f"<html><body>{html}</body></html>")
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        generated = getattr(target, property_name)
+>       assert generated == (expected_css if selection == "css" else expected_xpath)
+E       AssertionError: assert '//body/section[2]/p[2]' == '//body/section[1]/p[1]'
+E         
+E         - //body/section[1]/p[1]
+E         ?                ^    ^
+E         + //body/section[2]/p[2]
+E         ?                ^    ^
+
+parser/test_selector_generation.py:76: AssertionError
+________ test_generated_selectors_keep_id_shortcuts[#target-True-xpath] ________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+selection = 'xpath', full_path = True, target_css = '#target'
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize("target_css", ["#target", "#target > p:first-of-type"])
+    def test_generated_selectors_keep_id_shortcuts(selection, full_path, target_css):
+        """IDs still terminate short paths and remain present once in full paths."""
+        page = Selector('<html><body><section id="target"><p>A</p><p>B</p></section><section>C</section></body></html>')
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        if selection == "css":
+            expected = "body > #target" if full_path else "#target"
+            if target.tag == "p":
+                expected += " > p:nth-of-type(1)"
+        else:
+            expected = "//body/*[@id='target']" if full_path else "//*[@id='target']"
+            if target.tag == "p":
+                expected += "/p[1]"
+    
+        generated = getattr(target, property_name)
+>       assert generated == expected
+E       assert "//body/[@id='target']" == "//body/*[@id='target']"
+E         
+E         - //body/*[@id='target']
+E         ?        -
+E         + //body/[@id='target']
+
+parser/test_selector_generation.py:101: AssertionError
+_ test_generated_selectors_keep_id_shortcuts[#target > p:first-of-type-False-css] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+selection = 'css', full_path = False, target_css = '#target > p:first-of-type'
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize("target_css", ["#target", "#target > p:first-of-type"])
+    def test_generated_selectors_keep_id_shortcuts(selection, full_path, target_css):
+        """IDs still terminate short paths and remain present once in full paths."""
+        page = Selector('<html><body><section id="target"><p>A</p><p>B</p></section><section>C</section></body></html>')
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        if selection == "css":
+            expected = "body > #target" if full_path else "#target"
+            if target.tag == "p":
+                expected += " > p:nth-of-type(1)"
+        else:
+            expected = "//body/*[@id='target']" if full_path else "//*[@id='target']"
+            if target.tag == "p":
+                expected += "/p[1]"
+    
+        generated = getattr(target, property_name)
+>       assert generated == expected
+E       AssertionError: assert '#target > p:nth-of-type(2)' == '#target > p:nth-of-type(1)'
+E         
+E         - #target > p:nth-of-type(1)
+E         ?                         ^
+E         + #target > p:nth-of-type(2)
+E         ?                         ^
+
+parser/test_selector_generation.py:101: AssertionError
+_ test_generated_selectors_keep_id_shortcuts[#target > p:first-of-type-False-xpath] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+selection = 'xpath', full_path = False, target_css = '#target > p:first-of-type'
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize("target_css", ["#target", "#target > p:first-of-type"])
+    def test_generated_selectors_keep_id_shortcuts(selection, full_path, target_css):
+        """IDs still terminate short paths and remain present once in full paths."""
+        page = Selector('<html><body><section id="target"><p>A</p><p>B</p></section><section>C</section></body></html>')
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        if selection == "css":
+            expected = "body > #target" if full_path else "#target"
+            if target.tag == "p":
+                expected += " > p:nth-of-type(1)"
+        else:
+            expected = "//body/*[@id='target']" if full_path else "//*[@id='target']"
+            if target.tag == "p":
+                expected += "/p[1]"
+    
+        generated = getattr(target, property_name)
+>       assert generated == expected
+E       assert "//*[@id='target']/p[2]" == "//*[@id='target']/p[1]"
+E         
+E         - //*[@id='target']/p[1]
+E         ?                     ^
+E         + //*[@id='target']/p[2]
+E         ?                     ^
+
+parser/test_selector_generation.py:101: AssertionError
+_ test_generated_selectors_keep_id_shortcuts[#target > p:first-of-type-True-css] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+selection = 'css', full_path = True, target_css = '#target > p:first-of-type'
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize("target_css", ["#target", "#target > p:first-of-type"])
+    def test_generated_selectors_keep_id_shortcuts(selection, full_path, target_css):
+        """IDs still terminate short paths and remain present once in full paths."""
+        page = Selector('<html><body><section id="target"><p>A</p><p>B</p></section><section>C</section></body></html>')
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        if selection == "css":
+            expected = "body > #target" if full_path else "#target"
+            if target.tag == "p":
+                expected += " > p:nth-of-type(1)"
+        else:
+            expected = "//body/*[@id='target']" if full_path else "//*[@id='target']"
+            if target.tag == "p":
+                expected += "/p[1]"
+    
+        generated = getattr(target, property_name)
+>       assert generated == expected
+E       AssertionError: assert 'body > #targ...th-of-type(2)' == 'body > #targ...th-of-type(1)'
+E         
+E         - body > #target > p:nth-of-type(1)
+E         ?                                ^
+E         + body > #target > p:nth-of-type(2)
+E         ?                                ^
+
+parser/test_selector_generation.py:101: AssertionError
+_ test_generated_selectors_keep_id_shortcuts[#target > p:first-of-type-True-xpath] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+selection = 'xpath', full_path = True, target_css = '#target > p:first-of-type'
+
+    @pytest.mark.parametrize("selection", ["css", "xpath"])
+    @pytest.mark.parametrize("full_path", [False, True])
+    @pytest.mark.parametrize("target_css", ["#target", "#target > p:first-of-type"])
+    def test_generated_selectors_keep_id_shortcuts(selection, full_path, target_css):
+        """IDs still terminate short paths and remain present once in full paths."""
+        page = Selector('<html><body><section id="target"><p>A</p><p>B</p></section><section>C</section></body></html>')
+        target = page.css(target_css).first
+        property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+    
+        if selection == "css":
+            expected = "body > #target" if full_path else "#target"
+            if target.tag == "p":
+                expected += " > p:nth-of-type(1)"
+        else:
+            expected = "//body/*[@id='target']" if full_path else "//*[@id='target']"
+            if target.tag == "p":
+                expected += "/p[1]"
+    
+        generated = getattr(target, property_name)
+>       assert generated == expected
+E       assert "//body/[@id='target']/p[2]" == "//body/*[@id='target']/p[1]"
+E         
+E         - //body/*[@id='target']/p[1]
+E         ?        -                 ^
+E         + //body/[@id='target']/p[2]
+E         ?                         ^
+
+parser/test_selector_generation.py:101: AssertionError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-DeficientEncapsulation-01/qwen2.5-coder_14b/generico/t1/junit.xml -
+=========================== short test summary info ============================
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-sibling-False-css]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-sibling-False-xpath]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-sibling-True-css]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-sibling-True-xpath]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-ancestor-False-css]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-ancestor-False-xpath]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-ancestor-True-css]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-ancestor-True-xpath]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-sibling-mixed-tags-False-css]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-sibling-mixed-tags-False-xpath]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-sibling-mixed-tags-True-css]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-sibling-mixed-tags-True-xpath]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-sibling-and-ancestor-False-css]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-sibling-and-ancestor-False-xpath]
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-sibling-and-ancestor-True-css]
+FAILED parser/test_general.py::test_full_path_selector_no_duplicate_ids - css...
+FAILED parser/test_selector_generation.py::test_generated_selectors_round_trip[first-sibling-and-ancestor-True-xpath]
+FAILED parser/test_selector_generation.py::test_generated_selectors_keep_id_shortcuts[#target-True-xpath]
+FAILED parser/test_selector_generation.py::test_generated_selectors_keep_id_shortcuts[#target > p:first-of-type-False-css]
+FAILED parser/test_selector_generation.py::test_generated_selectors_keep_id_shortcuts[#target > p:first-of-type-False-xpath]
+FAILED parser/test_selector_generation.py::test_generated_selectors_keep_id_shortcuts[#target > p:first-of-type-True-css]
+FAILED parser/test_selector_generation.py::test_generated_selectors_keep_id_shortcuts[#target > p:first-of-type-True-xpath]
+======================= 22 failed, 2225 passed in 22.28s =======================

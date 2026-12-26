@@ -1,0 +1,817 @@
+[2026-12-18 21:12:21,686] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:12:22,460] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:12:22,520] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:12:22,578] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:12:22,616] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:12:22,706] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:12:22,764] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:12:22,827] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:12:22,866] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+...............................F.......F.F..F.F....FFF.................. [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+...........................................................F............ [ 86%]
+............................................F........................... [ 89%]
+........................................................................ [ 92%]
+...............FF.F.......F......F...................................... [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_____________ TestXMLFeedSpider.test_gzipped_feed_is_decompressed ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7d16afe701a0>
+
+    @pytest.mark.asyncio
+    async def test_gzipped_feed_is_decompressed(self):
+>       items = await _collect(_RSSSpider().parse(_make_response(gzip.compress(RSS_XML))))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/feed.py:52: in parse
+    body = _decompress(response.body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xf0\xcb%k\x02\xff\x9d\x91\xcdJ\xc40\x10\x80\xef}\x8a!g\xed\xb4=\x88\x944{\x91]XX\x10\xac\x0f\x90m\x...\x077\x9f\xbf\xd4\x9e\xa8q\xb6\xfd\x8f[\xf1\xddm\x1b\xc3\xf1\xeb\xb19\xc6\x1f\x10\xc9\x07\xe8p\xc5\xb1\xe7\x01\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:32]:(rss) INFO: Spider initialized
+[2026-12-18 21:12:32] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+________ TestXMLFeedSpider.test_invalid_gzip_yields_nothing[truncated] _________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7d16afd34dd0>
+damage = 'truncated'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(RSS_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_RSSSpider().parse(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/feed.py:52: in parse
+    body = _decompress(response.body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xf0\xcb%k\x02\xff\x9d\x91\xcdJ\xc40\x10\x80\xef}\x8a!g\xed\xb4=\x88\x944{\x91]XX\x10\xac\x0f\x90m\x...x97\xfe\xc2\xf0S\x077\x9f\xbf\xd4\x9e\xa8q\xb6\xfd\x8f[\xf1\xddm\x1b\xc3\xf1\xeb\xb19\xc6\x1f\x10\xc9\x07\xe8p\xc5\xb1'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:32]:(rss) INFO: Spider initialized
+[2026-12-18 21:12:32] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-True-\n] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7d16afd35760>
+newline = '\n', explicit_headers = True, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/feed.py:124: in parse
+    body = _decompress(response.body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xf0\xcb%k\x02\xffSr\xcb,*.\xe1\r\xc8/.Q\xd214\xe0R\nNM\xce\xcfK\xe1\xe5\x82\x88\x18\x19p\x01\x00\x14\x1d\x18\x17"\x00\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:32]:(prices) INFO: Spider initialized
+[2026-12-18 21:12:32] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-True-\r\n] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7d16afd35400>
+newline = '\r\n', explicit_headers = True, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/feed.py:124: in parse
+    body = _decompress(response.body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xf0\xcb%k\x02\xffSr\xcb,*.\xe1\r\xc8/.Q\xd214\xe0\xe5R\nNM\xce\xcfK\xe1\xe5\x82\x08\x19\x01\x85\x00*\xd4\xa9\x96$\x00\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:32]:(prices) INFO: Spider initialized
+[2026-12-18 21:12:32] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-True-\r] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7d16afd351f0>
+newline = '\r', explicit_headers = True, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/feed.py:124: in parse
+    body = _decompress(response.body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xf0\xcb%k\x02\xffSr\xcb,*.\xe1\r\xc8/.Q\xd214\xe0U\nNM\xce\xcfK\xe1\xe5\x82\x88\x18\x19\xf0\x02\x00\xfc\x03B\xc3"\x00\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:32]:(prices) INFO: Spider initialized
+[2026-12-18 21:12:32] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_____________ TestCSVFeedSpider.test_gzipped_feed_is_decompressed ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7d16afd36630>
+
+    @pytest.mark.asyncio
+    async def test_gzipped_feed_is_decompressed(self):
+>       rows = await _collect(_PriceSpider().parse(_make_response(gzip.compress(CSV_BODY))))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/feed.py:124: in parse
+    body = _decompress(response.body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xf0\xcb%k\x02\xff+\xc9,\xc9I\xd5)(\xcaLN\xd5)-\xca\xe1r\xcb,*.\xd114\xd03\xd5\xc9())(\xb6\xd2\xd7O\xadH\xcc-\xc8I\xd5K\xce\xcf\xd5/(\xcaO)M.)\xd67\xe4\nNM\xce\xcfK\xd112\xc0\xaf\xd0\x88\x0b\x00\x82>\xb8lc\x00\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:32]:(prices) INFO: Spider initialized
+[2026-12-18 21:12:32] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+________ TestCSVFeedSpider.test_invalid_gzip_yields_nothing[truncated] _________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7d16afd36930>
+damage = 'truncated'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(CSV_BODY)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_PriceSpider().parse(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/feed.py:124: in parse
+    body = _decompress(response.body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xf0\xcb%k\x02\xff+\xc9,\xc9I\xd5)(\xcaLN\xd5)-\xca\xe1r\xcb,*.\xd114\xd03\xd5\xc9())(\xb6\xd2\xd7O\xadH\xcc-\xc8I\xd5K\xce\xcf\xd5/(\xcaO)M.)\xd67\xe4\nNM\xce\xcfK\xd112\xc0\xaf\xd0\x88\x0b\x00\x82>\xb8l'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:32]:(prices) INFO: Spider initialized
+[2026-12-18 21:12:32] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_________ TestCSVFeedSpider.test_invalid_gzip_yields_nothing[deflate] __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7d16afd36ab0>
+damage = 'deflate'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(CSV_BODY)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_PriceSpider().parse(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/feed.py:124: in parse
+    body = _decompress(response.body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xf0\xcb%k\x02\xff\x07\xc9,\xc9I\xd5)(\xcaLN\xd5)-\xca\xe1r\xcb,*.\xd114\xd03\xd5\xc9())(\xb6\xd2\xd7O\xadH\xcc-\xc8I\xd5K\xce\xcf\xd5/(\xcaO)M.)\xd67\xe4\nNM\xce\xcfK\xd112\xc0\xaf\xd0\x88\x0b\x00\x82>\xb8lc\x00\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:32]:(prices) INFO: Spider initialized
+[2026-12-18 21:12:32] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_________ TestXMLFeedSpider.test_invalid_gzip_yields_nothing[deflate] __________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7e94bca7cc50>
+damage = 'deflate'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(RSS_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_RSSSpider().parse(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/feed.py:52: in parse
+    body = _decompress(response.body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xf0\xcb%k\x02\xff\x07\x91\xcdJ\xc40\x10\x80\xef}\x8a!g\xed\xb4=\x88\x944{\x91]XX\x10\xac\x0f\x90m\x...\x077\x9f\xbf\xd4\x9e\xa8q\xb6\xfd\x8f[\xf1\xddm\x1b\xc3\xf1\xeb\xb19\xc6\x1f\x10\xc9\x07\xe8p\xc5\xb1\xe7\x01\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:32]:(rss) INFO: Spider initialized
+[2026-12-18 21:12:32] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-False-\n] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7e94bca63530>
+newline = '\n', explicit_headers = False, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/feed.py:124: in parse
+    body = _decompress(response.body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xf0\xcb%k\x02\xff+\xc9,\xc9I\xd5)(\xcaLN\xe5Rr\xcb,*.\xe1\r\xc8/.Q\xd214\xe0R\nNM\xce\xcfK\xe1\xe5\x82\x88\x18\x19p\x01\x00\xd3p\xc5\x97.\x00\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:32]:(prices) INFO: Spider initialized
+[2026-12-18 21:12:32] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+______ TestSitemapSpiderFlow.test_gzipped_sitemap_handled_via_magic_bytes ______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x75bf0e28ea80>
+
+    @pytest.mark.asyncio
+    async def test_gzipped_sitemap_handled_via_magic_bytes(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+        spider = S()
+        body = gzip.compress(URLSET_XML)
+>       out = await _collect(spider._parse_sitemap(_make_response(body, url="https://example.com/sitemap.xml.gz")))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:152: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:114: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b"\x1f\x8b\x08\x00\xf1\xcb%k\x02\xff\x95\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$...x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd\xa4\x01\x00\x00"
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:33]:(s) INFO: Spider initialized
+[2026-12-18 21:12:33] INFO: Fetched (200) <GET https://example.com/sitemap.xml.gz> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml.gz> (referer: None)
+______ TestSitemapSpiderFlow.test_invalid_gzip_yields_nothing[truncated] _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x75bf0e28ee10>
+damage = 'truncated'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the sitemap's existing error handling."""
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+        body = gzip.compress(URLSET_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(S()._parse_sitemap(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:152: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:114: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b"\x1f\x8b\x08\x00\xf1\xcb%k\x02\xff\x95\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$...x92\x8b\xc9\xe5\x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd"
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:33]:(s) INFO: Spider initialized
+[2026-12-18 21:12:33] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+_______ TestSitemapSpiderFlow.test_invalid_gzip_yields_nothing[deflate] ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x75bf0e28ef60>
+damage = 'deflate'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the sitemap's existing error handling."""
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+        body = gzip.compress(URLSET_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(S()._parse_sitemap(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:152: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:114: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b"\x1f\x8b\x08\x00\xf1\xcb%k\x02\xff\x07\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$...x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd\xa4\x01\x00\x00"
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:33]:(s) INFO: Spider initialized
+[2026-12-18 21:12:33] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-False-\r\n] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7e94bca62b70>
+newline = '\r\n', explicit_headers = False, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/feed.py:124: in parse
+    body = _decompress(response.body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xf0\xcb%k\x02\xff+\xc9,\xc9I\xd5)(\xcaLN\xe5\xe5Rr\xcb,*.\xe1\r\xc8/.Q\xd214\x00\n\x04\xa7&\xe7\xe7\xa5\xf0rA\x84\x8c\x80B\x00pZpt1\x00\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:32]:(prices) INFO: Spider initialized
+[2026-12-18 21:12:32] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-False-\r] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7e94bca61220>
+newline = '\r', explicit_headers = False, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/feed.py:124: in parse
+    body = _decompress(response.body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xf1\xcb%k\x02\xff+\xc9,\xc9I\xd5)(\xcaLN\xe5Ur\xcb,*.\xe1\r\xc8/.Q\xd214\xe0U\nNM\xce\xcfK\xe1\xe5\x82\x88\x18\x19\xf0\x02\x00\x80\x03\xd6@.\x00\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        gzip_content_type = GZIP_CONTENT_TYPE.lower()
+        gzip_max_size = GZIP_MAX_SIZE_HELPER
+    
+        if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+            out = bytearray()
+>           gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))
+                        ^^^^
+E           NameError: name 'gzip' is not defined. Did you forget to import 'gzip'
+
+../scrapling/spiders/templates/_utils.py:27: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:12:33]:(prices) INFO: Spider initialized
+[2026-12-18 21:12:33] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-MagicNumber-10/mistral/few_shot/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_gzipped_feed_is_decompressed
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_invalid_gzip_yields_nothing[truncated]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-True-\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-True-\r\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-True-\r]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_gzipped_feed_is_decompressed
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_invalid_gzip_yields_nothing[truncated]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_invalid_gzip_yields_nothing[deflate]
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_invalid_gzip_yields_nothing[deflate]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-False-\n]
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_gzipped_sitemap_handled_via_magic_bytes
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_invalid_gzip_yields_nothing[truncated]
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_invalid_gzip_yields_nothing[deflate]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-False-\r\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-False-\r]
+======================= 15 failed, 2232 passed in 16.75s =======================

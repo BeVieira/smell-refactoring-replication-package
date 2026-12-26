@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-02",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "971c98b3cf9b2215",
+  "tokens_entrada": 558,
+  "tokens_saida": 341,
+  "total_duration": 7983342558,
+  "load_duration": 1222650,
+  "prompt_eval_duration": 489613000,
+  "eval_duration": 6794449000,
+  "tempo_parede_s": 7.988,
+  "estado_proxima": {
+    "codigo": "import subprocess\nimport sys\n\nfrom tradingagents.llm_clients import chatgpt_auth\nfrom tradingagents.utils import console, escape\n\nSIGNED_IN_PROVIDERS = [\"chatgpt\"]\n\ndef ensure_signed_in(provider: str) -> None:\n    if provider.lower() not in SIGNED_IN_PROVIDERS:\n        return\n    try:\n        chatgpt_auth.access_token()\n    except chatgpt_auth.ChatGPTUnreachable as exc:\n        handle_error(exc)\n    except chatgpt_auth.ChatGPTAuthError as exc:\n        handle_auth_error(exc)\n    console.print(f\"[green]✓ Using your ChatGPT plan:[/green] {escape(chatgpt_auth.signed_in_as() or '')}\")\n\ndef handle_error(exc: Exception) -> None:\n    console.print(f\"[red]{escape(str(exc))}[/red]\")\n    raise typer.Exit(code=1) from None\n\ndef handle_auth_error(exc: chatgpt_auth.ChatGPTAuthError) -> None:\n    if not sys.stdin.isatty():\n        handle_error(exc)\n    console.print(f\"\\n[yellow]{escape(str(exc))}[/yellow]\")\n    login = [sys.executable, \"-P\", \"-m\", \"cli.main\", \"login\", \"chatgpt\"]\n    if subprocess.run(login).returncode != 0:\n        handle_error(exc)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

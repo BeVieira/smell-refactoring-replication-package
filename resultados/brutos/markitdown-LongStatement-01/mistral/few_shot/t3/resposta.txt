@@ -1,0 +1,27 @@
+ Here's the refactored code with the long statement issue resolved:
+
+```python
+from typing import List
+
+class MyClass:
+    def _get_message(self, actual_prompt: str, data_uri: str) -> List[dict]:
+        return [
+            {"role": "user", "content": [{"type": "text", "text": actual_prompt}]},
+            {
+                "type": "image_url",
+                "image_url": {"url": data_uri},
+            },
+        ]
+
+    def _get_response(self, data_uri: str, actual_prompt: str):
+        messages = self._get_message(actual_prompt, data_uri)
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model, messages=messages
+            )
+            return response
+        except Exception as e:
+            raise e
+```
+
+In this refactored code, I've created a helper function `_get_message` to break down the long statement in the original code. This function returns a list of messages, which is then passed to the `completions.create` method in the `_get_response` function. This refactoring helps to improve readability and maintainability of the code.

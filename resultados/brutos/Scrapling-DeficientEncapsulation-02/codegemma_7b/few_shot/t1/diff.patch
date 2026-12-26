@@ -1,0 +1,30 @@
+--- a/scrapling/core/shell.py
++++ b/scrapling/core/shell.py
+@@ -624,27 +624,6 @@
+     }
+ 
+     @classmethod
+-    def _convert_to_markdown(cls, body: TextHandler) -> str:
+-        """Convert HTML content to Markdown"""
+-        try:
+-            from markdownify import markdownify
+-        except (ImportError, ModuleNotFoundError) as e:
+-            raise ModuleNotFoundError(
+-                'Markdown conversion requires the "markdownify" package. Install it with: pip install "scrapling[rag]"'
+-            ) from e
+-
+-        return markdownify(body)
+-
+-    @classmethod
+-    def _strip_noise_tags(cls, page: Selector) -> Selector:
+-        """Return a copy of the Selector with noise tags removed."""
+-        clean_root = deepcopy(page._root)
+-        # Collect first: dropping a match mid-walk sends the iterator into the detached subtree, where it ends
+-        for element in list(clean_root.iter(*{"script", "style", "noscript", "svg"})):
+-            element.drop_tree()
+-        return Selector(root=clean_root, url=page.url)
+-
+-    @classmethod
+     def _sanitize_for_ai(cls, page: Selector) -> Selector:
+         """Strip hidden content that could be used for prompt injection.
+ 

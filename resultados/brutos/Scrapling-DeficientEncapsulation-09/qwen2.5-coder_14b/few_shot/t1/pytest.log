@@ -1,0 +1,368 @@
+[2026-12-19 00:46:14,184] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-19 00:46:15,330] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-19 00:46:15,452] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-19 00:46:15,468] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-19 00:46:15,617] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-19 00:46:15,751] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-19 00:46:15,807] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-19 00:46:15,958] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-19 00:46:16,136] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+......................................................................127.0.0.1 - - [19/Dec/2026 00:46:29] "POST /post HTTP/1.1" 200 1213
+.. [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+.........127.0.0.1 - - [19/Dec/2026 00:46:31] "GET /get HTTP/1.1" 200 1046
+............................................................... [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+...............................127.0.0.1 - - [19/Dec/2026 00:46:33] "PUT /put HTTP/1.1" 200 1211
+..127.0.0.1 - - [19/Dec/2026 00:46:33] "DELETE /delete HTTP/1.1" 200 1108
+................127.0.0.1 - - [19/Dec/2026 00:46:33] "PUT /put HTTP/1.1" 200 1212
+...127.0.0.1 - - [19/Dec/2026 00:46:33] "PUT /put HTTP/1.1" 200 1172
+.................... [ 70%]
+................................................F..FF...........F.....F. [ 73%]
+......F................................................................. [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+............................F........F....F............................. [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-True-\n] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x780de1f6d5e0>
+newline = '\n', explicit_headers = True, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+        rows = await _collect(spider.parse(_make_response(body)))
+    
+>       assert rows == [{"title": "First\rPost", "price": "10"}, {"title": "Second\r\nPost", "price": "20"}]
+E       assert [{'price': '*...x00\x00\x00'}] == [{'price': '1...ond\r\nPost'}]
+E         
+E         At index 0 diff: {'title': '\x1f�\x08\x00\x1a�%k\x02�Sr�', 'price': '*.�'} != {'title': 'First\rPost', 'price': '10'}
+E         Left contains one more item: {'price': None, 'title': 'NM��K�傈\x18\x19p\x01\x00\x14\x1d\x18\x17"\x00\x00\x00'}
+E         Use -v to get more diff
+
+spiders/test_feed.py:234: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-19 00:46:34]:(prices) INFO: Spider initialized
+[2026-12-19 00:46:34] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-True-\r\n] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x780de1f6d460>
+newline = '\r\n', explicit_headers = True, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+        rows = await _collect(spider.parse(_make_response(body)))
+    
+>       assert rows == [{"title": "First\rPost", "price": "10"}, {"title": "Second\r\nPost", "price": "20"}]
+E       AssertionError: assert [{'price': '*...x00\x00\x00'}] == [{'price': '1...ond\r\nPost'}]
+E         
+E         At index 0 diff: {'title': '\x1f�\x08\x00\x1a�%k\x02�Sr�', 'price': '*.�'} != {'title': 'First\rPost', 'price': '10'}
+E         Left contains one more item: {'price': None, 'title': 'NM��K��\x08\x19\x01�\x00*ԩ�$\x00\x00\x00'}
+E         Use -v to get more diff
+
+spiders/test_feed.py:234: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-19 00:46:34]:(prices) INFO: Spider initialized
+[2026-12-19 00:46:34] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-True-\r] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x780de1f6d220>
+newline = '\r', explicit_headers = True, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+        rows = await _collect(spider.parse(_make_response(body)))
+    
+>       assert rows == [{"title": "First\rPost", "price": "10"}, {"title": "Second\r\nPost", "price": "20"}]
+E       assert [{'price': '*...x00\x00\x00'}] == [{'price': '1...ond\r\nPost'}]
+E         
+E         At index 0 diff: {'title': '\x1f�\x08\x00\x1a�%k\x02�Sr�', 'price': '*.�'} != {'title': 'First\rPost', 'price': '10'}
+E         Left contains one more item: {'price': None, 'title': 'NM��K�傈\x18\x19�\x02\x00�\x03B�"\x00\x00\x00'}
+E         Use -v to get more diff
+
+spiders/test_feed.py:234: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-19 00:46:34]:(prices) INFO: Spider initialized
+[2026-12-19 00:46:34] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_____________ TestCSVFeedSpider.test_gzipped_feed_is_decompressed ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x780de1f6e930>
+
+    @pytest.mark.asyncio
+    async def test_gzipped_feed_is_decompressed(self):
+        rows = await _collect(_PriceSpider().parse(_make_response(gzip.compress(CSV_BODY))))
+>       assert len(rows) == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = len([{'\x1f�\x08\x00\x1a�%k\x02�+�': 'NM��K�12��Ј\x0b\x00�>�lc\x00\x00\x00', '*.�14�3��())(���O�H�-�I�K���/(�O)M.)�7�': None, '�I�)(�LN�)-��r�': None}])
+
+spiders/test_feed.py:263: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-19 00:46:34]:(prices) INFO: Spider initialized
+[2026-12-19 00:46:34] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+________ TestCSVFeedSpider.test_invalid_gzip_yields_nothing[truncated] _________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x780de1f6ebd0>
+damage = 'truncated'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(CSV_BODY)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_PriceSpider().parse(_make_response(body))) == []
+E       AssertionError: assert [{'\x1f�\x08\...-��r�': None}] == []
+E         
+E         Left contains one more item: {'\x1f�\x08\x00\x1a�%k\x02�+�': 'NM��K�12��Ј\x0b\x00�>�l', '*.�14�3��())(���O�H�-�I�K���/(�O)M.)�7�': None, '�I�)(�LN�)-��r�': None}
+E         Use -v to get more diff
+
+spiders/test_feed.py:272: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-19 00:46:34]:(prices) INFO: Spider initialized
+[2026-12-19 00:46:34] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_________ TestCSVFeedSpider.test_invalid_gzip_yields_nothing[deflate] __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x780de1f6ed20>
+damage = 'deflate'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(CSV_BODY)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_PriceSpider().parse(_make_response(body))) == []
+E       AssertionError: assert [{'\x1f�\x08\...-��r�': None}] == []
+E         
+E         Left contains one more item: {'\x1f�\x08\x00\x1a�%k\x02�\x07�': 'NM��K�12��Ј\x0b\x00�>�lc\x00\x00\x00', '*.�14�3��())(���O�H�-�I�K���/(�O)M.)�7�': None, '�I�)(�LN�)-��r�': None}
+E         Use -v to get more diff
+
+spiders/test_feed.py:272: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-19 00:46:34]:(prices) INFO: Spider initialized
+[2026-12-19 00:46:34] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-False-\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7ba4308553a0>
+newline = '\n', explicit_headers = False, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+        rows = await _collect(spider.parse(_make_response(body)))
+    
+>       assert rows == [{"title": "First\rPost", "price": "10"}, {"title": "Second\r\nPost", "price": "20"}]
+E       AssertionError: assert [{'\x1f�\x08\...N�Rr�': None}] == [{'price': '1...ond\r\nPost'}]
+E         
+E         At index 0 diff: {'\x1f�\x08\x00\x1a�%k\x02�+�': '�/.Q�14�R', '�I�)(�LN�Rr�': None, '*.�': None} != {'title': 'First\rPost', 'price': '10'}
+E         Use -v to get more diff
+
+spiders/test_feed.py:234: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-19 00:46:34]:(prices) INFO: Spider initialized
+[2026-12-19 00:46:34] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-False-\r\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7ba430854b00>
+newline = '\r\n', explicit_headers = False, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+        rows = await _collect(spider.parse(_make_response(body)))
+    
+>       assert rows == [{"title": "First\rPost", "price": "10"}, {"title": "Second\r\nPost", "price": "20"}]
+E       AssertionError: assert [{'\x1f�\x08\...��Rr�': None}] == [{'price': '1...ond\r\nPost'}]
+E         
+E         At index 0 diff: {'\x1f�\x08\x00\x1a�%k\x02�+�': '�/.Q�14\x00', '�I�)(�LN��Rr�': None, '*.�': None} != {'title': 'First\rPost', 'price': '10'}
+E         Use -v to get more diff
+
+spiders/test_feed.py:234: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-19 00:46:34]:(prices) INFO: Spider initialized
+[2026-12-19 00:46:34] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-False-\r] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7ba430868ad0>
+newline = '\r', explicit_headers = False, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+        rows = await _collect(spider.parse(_make_response(body)))
+    
+>       assert rows == [{"title": "First\rPost", "price": "10"}, {"title": "Second\r\nPost", "price": "20"}]
+E       AssertionError: assert [{'\x1f�\x08\...N�Ur�': None}] == [{'price': '1...ond\r\nPost'}]
+E         
+E         At index 0 diff: {'\x1f�\x08\x00\x1a�%k\x02�+�': '�/.Q�14�U', '�I�)(�LN�Ur�': None, '*.�': None} != {'title': 'First\rPost', 'price': '10'}
+E         Use -v to get more diff
+
+spiders/test_feed.py:234: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-19 00:46:34]:(prices) INFO: Spider initialized
+[2026-12-19 00:46:34] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-DeficientEncapsulation-09/qwen2.5-coder_14b/few_shot/t1/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-True-\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-True-\r\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-True-\r]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_gzipped_feed_is_decompressed
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_invalid_gzip_yields_nothing[truncated]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_invalid_gzip_yields_nothing[deflate]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-False-\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-False-\r\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-False-\r]
+======================= 9 failed, 2238 passed in 22.81s ========================

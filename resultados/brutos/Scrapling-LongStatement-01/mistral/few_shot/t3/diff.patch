@@ -1,0 +1,27 @@
+--- a/scrapling/cli.py
++++ b/scrapling/cli.py
+@@ -291,7 +291,8 @@
+ 
+ 
+ def _common_browser_options(f):
+-    """Apply Click options for browser fetching."""
++    from click import option
++
+     decorators = [
+         option(
+             "--ai-targeted",
+@@ -367,9 +368,11 @@
+             help="Block requests to known ad and tracker domains (default: False)",
+         ),
+     ]
+-    for decorator in decorators:
+-        f = decorator(f)
+-    return f
++
++    def apply_decorator(decorator):
++        return decorator(f)
++
++    return reduce(apply_decorator, decorators, f)
+ 
+ 
+ def _data_options(f):

@@ -1,0 +1,148 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Complex method
+Smell description: The method has a cyclomatic complexity above the recommended limit (6), i.e., it has too many execution paths (conditionals, loops, exception handling). It is usually fixed by extracting pieces into helper methods, simplifying conditionals, or using guard clauses.
+
+Metrics reported by the tool:
+- Finding: Method '_start_locked' has a cyclomatic complexity of 14, exceeding the max of 6.
+- LOC: 29
+- CC: 14
+- PC: 1
+
+Here are examples of refactorings that eliminate this same kind of smell:
+
+### Example 1
+
+Input code:
+```python
+def classify_ticket(ticket):
+    if ticket is None:
+        return "invalid"
+    if ticket.get("status") == "closed":
+        return "archived"
+    if ticket.get("priority") == "high":
+        if ticket.get("age_days", 0) > 7:
+            return "escalate"
+        else:
+            return "urgent"
+    elif ticket.get("priority") == "medium":
+        if ticket.get("assignee"):
+            return "in_progress"
+        else:
+            return "triage"
+    else:
+        return "backlog"
+```
+
+Refactored code:
+```python
+def classify_ticket(ticket):
+    if ticket is None:
+        return "invalid"
+    if ticket.get("status") == "closed":
+        return "archived"
+    priority = ticket.get("priority")
+    if priority == "high":
+        return _classify_high_priority(ticket)
+    if priority == "medium":
+        return "in_progress" if ticket.get("assignee") else "triage"
+    return "backlog"
+
+
+def _classify_high_priority(ticket):
+    return "escalate" if ticket.get("age_days", 0) > 7 else "urgent"
+```
+
+### Example 2
+
+Input code:
+```python
+class OrderProcessor:
+    def process(self, orders):
+        results = []
+        for order in orders:
+            if order.items:
+                total = 0
+                for item in order.items:
+                    if item.available:
+                        total += item.price * item.qty
+                    else:
+                        self.log.append(f"unavailable: {item.sku}")
+                if total > 0:
+                    if order.coupon and order.coupon.valid:
+                        total -= total * order.coupon.rate
+                    results.append((order.id, total))
+        return results
+```
+
+Refactored code:
+```python
+class OrderProcessor:
+    def process(self, orders):
+        results = []
+        for order in orders:
+            if not order.items:
+                continue
+            total = self._available_items_total(order)
+            if total > 0:
+                results.append((order.id, self._apply_coupon(order, total)))
+        return results
+
+    def _available_items_total(self, order):
+        total = 0
+        for item in order.items:
+            if item.available:
+                total += item.price * item.qty
+            else:
+                self.log.append(f"unavailable: {item.sku}")
+        return total
+
+    def _apply_coupon(self, order, total):
+        if order.coupon and order.coupon.valid:
+            return total - total * order.coupon.rate
+        return total
+```
+
+Now refactor the following code.
+
+Code:
+```python
+	async def _start_locked(self, replace_gone_cloud: bool = False) -> dict[str, str]:
+		"""start() under self._lock. replace_gone_cloud: a kept-alive cloud browser that ended between runs (cloud_timeout,
+		a stop from the dashboard) is replaced by a new one, as a dead local Chrome is; mid-run (reattach) it raises."""
+		await self._stopped()
+		if self._env is None or not self.name:  # Browser('chrome'): ensuring the shared daemon is idempotent
+			env = await self._start()
+			if self.domains:  # the REPL helpers refuse disallowed URLs (worker.py)
+				if self._user_tabs is None and self._attached():  # a browser of our own or cdp_url: every tab is swept
+					self._user_tabs = await asyncio.to_thread(self._disallowed_tabs)
+				env['BU_DOMAINS'] = self.domains.to_json()
+				if self._attached():
+					if self._tabs_file is None:
+						fd, self._tabs_file = tempfile.mkstemp(prefix='browser-use-tabs-')
+						os.close(fd)
+					env['BU_TABS_FILE'] = self._tabs_file
+			self._env = env
+		elif self._local is not None and self._local.proc is not None and self._local.proc.poll() is not None:
+			await self._stop()  # the Chrome this Browser launched died (crash, OOM, kill): launch a new one
+			return await self._start_locked()
+		else:
+			try:
+				await asyncio.to_thread(self._reattach)
+			except RuntimeError:
+				if not (replace_gone_cloud and self.use_cloud):
+					raise
+				logger.warning(f'The cloud browser {(self.id or "")[:8]} ended since the last run; starting a new one')
+				await self._stop()  # every later start() raised until the caller ran browser.stop()
+				return await self._start_locked()
+		if self._local is not None and self._downloads_dir:  # Chrome forgets it when the connection that set it closes
+			await asyncio.to_thread(self._send_downloads, self._downloads_dir)
+		return self._env
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

@@ -1,0 +1,35 @@
+ ```python
+def _convert(self, notebook_content: dict) -> DocumentConverterResult:
+    md_output = []
+    title = None
+
+    def _process_cell(cell):
+        cell_type = cell.get("cell_type", "")
+        source_lines = cell.get("source", [])
+
+        if cell_type == "markdown":
+            md_output.append("".join(source_lines))
+
+            if title is None:
+                for line in source_lines:
+                    if line.startswith("# "):
+                        title = line.removeprefix("# ").strip()
+                        break
+
+        elif cell_type in ["code", "raw"]:
+            md_output.append(f"```{cell_type}\n{''.join(source_lines)}\n```")
+
+    for cell in notebook_content.get("cells", []):
+        _process_cell(cell)
+
+    md_text = "\n\n".join(md_output)
+
+    title = notebook_content.get("metadata", {}).get("title", title)
+
+    return DocumentConverterResult(
+        markdown=md_text,
+        title=title,
+    )
+```
+
+This refactored code extracts the logic for processing each cell into a helper function `_process_cell`, reducing the complexity of the original method.

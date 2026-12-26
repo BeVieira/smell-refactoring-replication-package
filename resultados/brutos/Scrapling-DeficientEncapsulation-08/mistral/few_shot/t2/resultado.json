@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-08",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d76a26075cd23ef9",
+  "tokens_entrada": 1181,
+  "tokens_saida": 797,
+  "total_duration": 14966979840,
+  "load_duration": 727650,
+  "prompt_eval_duration": 767104000,
+  "eval_duration": 14068622000,
+  "tempo_parede_s": 14.971,
+  "estado_proxima": {
+    "codigo": "class XMLFeedSpider(Spider):\n\n    itertag = \"item\"\n    namespaces = ()\n\n    async def parse(self, response: \"Response\") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:\n        content_type = response.headers.get(\"content-type\") if response.headers else None\n        body = _decompress(response.body, content_type)\n\n        try:\n            root = etree.fromstring(body)\n        except etree.XMLSyntaxError as e:\n            self.logger.warning(f\"Failed to parse XML feed from {response.url}: {e}\")\n            return\n\n        for node in self._iter_nodes(root):\n            async for result in self.parse_node(response, node):\n                yield result\n\n    async def parse_node(\n        self, response: \"Response\", node: _Element\n    ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:\n        yield from self._process_node(response, node)\n\n    def _process_node(self, response: \"Response\", node: _Element) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:\n        \"\"\"Override to process one feed node; `node` is a namespace-stripped `lxml` element.\"\"\"\n        if not self._is_wanted_tag(node):\n            return\n        yield self._parse_node(response, node)\n\n    def _is_wanted_tag(self, node: _Element) -> bool:\n        uri, name = self._wanted_tag()\n        qname = etree.QName(node.tag)\n        return qname.localname == name and (uri is None or qname.namespace == uri)\n\n    def _wanted_tag(self) -> Tuple[Optional[str], str]:\n        prefix, _, name = self.itertag.rpartition(\":\")\n        if not prefix:\n            return None, name\n        uri = dict(self.namespaces).get(prefix)\n        if not uri:\n            raise ValueError(f\"`itertag` prefix {prefix!r} is not defined in `namespaces`\")\n        return uri, name\n\n    def _iter_nodes(self, root: _Element) -> Iterator[_Element]:\n        for el in root.iter():\n            if isinstance(el.tag, str):\n                yield self._strip_namespaces(el)\n\n    @staticmethod\n    def _strip_namespaces(node: _Element) -> _Element:\n        node = deepcopy(node)\n        for el in node.iter():\n            if isinstance(el.tag, str):\n                el.tag = etree.QName(el.tag).localname\n            for key in list(el.attrib):\n                if isinstance(key, str) and key.startswith(\"{\"):\n                    el.attrib[etree.QName(key).localname] = el.attrib.pop(key)\n        etree.cleanup_namespaces(node)\n        return node\n",
+    "relatorio": "Smell: Deficient encapsulation (line 39)\n- Finding: Class 'XMLFeedSpider' accesses non-public code elements _decompress from parse\n- LOC: 46\n- WMC: 20\n- NOM: 7\n- NOPM: 2\n- NOF: 2\n- NOPF: 2\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 1\n\nSmell: Deficient encapsulation (line 52)\n- Finding: Class 'XMLFeedSpider' accesses non-public code elements _Element from parse_node\n- LOC: 46\n- WMC: 20\n- NOM: 7\n- NOPM: 2\n- NOF: 2\n- NOPF: 2\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 1"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

@@ -1,0 +1,96 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Deficient encapsulation (line 61)
+- Finding: Class 'XMLFeedSpider' accesses non-public code elements _Element from parse_node
+- LOC: 36
+- WMC: 14
+- NOM: 6
+- NOPM: 2
+- NOF: 0
+- NOPF: 0
+- LCOM: 0
+- Fan-In: 0
+- Fan-Out: 0
+- DIT: 1
+
+Smell: Deficient encapsulation (line 84)
+- Finding: Class 'XMLFeedSpider' accesses non-public code elements _decompress from _decompress
+- LOC: 36
+- WMC: 14
+- NOM: 6
+- NOPM: 2
+- NOF: 0
+- NOPF: 0
+- LCOM: 0
+- Fan-In: 0
+- Fan-Out: 0
+- DIT: 1
+
+Code:
+```python
+from copy import deepcopy
+from typing import AsyncGenerator, Iterator, Optional, Tuple, Union
+
+from lxml import etree
+from scrapy import Spider, Request
+
+
+class XMLFeedSpider(Spider):
+    itertag: str = "item"
+    namespaces: Tuple[Tuple[str, str], ...] = ()
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        try:
+            body = self._decompress(response.body, response.headers.get("content-type"))
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+            self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            return
+
+        for node in self._iter_nodes(root):
+            async for result in self.parse_node(response, node):
+                yield result
+
+    async def parse_node(
+        self, response: "Response", node: etree._Element
+    ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        raise NotImplementedError(f"{self.__class__.__name__} must implement parse_node() method")
+
+    def _wanted_tag(self) -> Tuple[Optional[str], str]:
+        prefix, _, name = self.itertag.rpartition(":")
+        if not prefix:
+            return None, name
+        uri = dict(self.namespaces).get(prefix)
+        if not uri:
+            raise ValueError(f"`itertag` prefix {prefix!r} is not defined in `namespaces`")
+        return uri, name
+
+    def _iter_nodes(self, root: etree._Element) -> Iterator[etree._Element]:
+        uri, name = self._wanted_tag()
+        for el in root.iter():
+            if isinstance(el.tag, str):
+                qname = etree.QName(el.tag)
+                if qname.localname == name and (uri is None or qname.namespace == uri):
+                    yield self._strip_namespaces(el)
+
+    def _decompress(self, data: bytes, content_type: str) -> bytes:
+        # Accessing non-public code element _decompress
+        return _decompress(data, content_type)
+
+    def _strip_namespaces(self, node: etree._Element) -> etree._Element:
+        # Accessing non-public code element _strip_namespaces
+        return _strip_namespaces(node)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

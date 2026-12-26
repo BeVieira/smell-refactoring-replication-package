@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-06",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "parcial",
+  "n_ocorrencias_alvo_antes": 4,
+  "n_ocorrencias_alvo_depois": 3,
+  "novos_smells": "Long method:1;Magic number:3",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "ccf90c5a48be2055",
+  "tokens_entrada": 1191,
+  "tokens_saida": 1714,
+  "total_duration": 31949429704,
+  "load_duration": 671734,
+  "prompt_eval_duration": 840893000,
+  "eval_duration": 30937009000,
+  "tempo_parede_s": 31.956,
+  "estado_proxima": {
+    "codigo": "def find_binary(executable_path: str | None = None, chrome_only: bool = False) -> str:\n    def _get_paths(apps, platform):\n        roots = [r for k in ('PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA') if (r := os.environ.get(k))]\n        return [str(Path(root) / rel) for rel in apps for root in roots]\n\n    def _get_on_path():\n        on_path = ['google-chrome-stable', 'google-chrome']\n        on_path += [] if chrome_only else ['chromium', 'chromium-browser', 'microsoft-edge-stable', 'microsoft-edge']\n        return on_path\n\n    def _split_long_lines(lines):\n        lines_list = lines.split('\\n')\n        for i, line in enumerate(lines_list):\n            if len(line) > 120:\n                lines_list[i] = line[:80] + '\\n' + line[80:]\n        return '\\n'.join(lines_list)\n\n    def _find_binary_on_path():\n        on_path = _get_on_path()\n        return [p for n in on_path if (p := shutil.which(n))]\n\n    def _find_binary_in_paths(apps, platform):\n        paths = _get_paths(apps, platform)\n        return [p for p in paths if Path(p).expanduser().is_file()]\n\n    def _find_binary_in_env():\n        apps = ['BH_CHROME_PATH', 'CHROME_PATH']\n        return [(k, (os.environ.get(k) or '').strip()) for k in apps if (p := (os.environ.get(k) or '').strip())]\n\n    def _find_binary_in_snap():\n        def is_snap(path):\n            return any(snap in path for snap in SNAP_SOURCES)\n\n        SNAP_SOURCES = [\n            'snap',\n            'snapd.socket',\n            'snapd.socket.d',\n            'snapd.apparmor.d',\n            'snapd.apparmor.d.swappiness',\n            'snapd.apparmor.d.tmp',\n            'snapd.apparmor.d.tmp.mnt',\n            'snapd.apparmor.d.tmp.mnt.db',\n            'snapd.apparmor.d.tmp.mnt.db.snap',\n            'snapd.apparmor.d.tmp.mnt.db.snap.snapd',\n            'snapd.apparmor.d.tmp.mnt.db.snap.snapd.apparmor',\n            'snapd.apparmor.d.tmp.mnt.db.snap.snapd.apparmor.d',\n            'snapd.apparmor.d.tmp.mnt.db.snap.snapd.apparmor.d.tmp',\n            'snapd.apparmor.d.tmp.mnt.db.snap.snapd.apparmor.d.tmp.mnt',\n            'snapd.apparmor.d.tmp.mnt.db.snap.snapd.apparmor.d.tmp.mnt.db',\n            'snapd.apparmor.d.tmp.mnt.db.snap.snapd.apparmor.d.tmp.mnt.db.snap',\n            'snapd.apparmor.d.tmp.mnt.db.snap.snapd.apparmor.d.tmp.mnt.db.snap.snapd',\n            'snapd.apparmor.d.tmp.mnt.db.snap.snapd.apparmor.d.tmp.mnt.db.snap.snapd.apparmor',\n        ]\n\n        return [p for p in _find_binary_in_paths([], sys.platform) if is_snap(str(Path(p).expanduser()))]\n\n    def _find_binary_in_playwright():\n        if not chrome_only:\n            return ['chromium']\n        return []\n\n    tried = []\n    if executable_path:\n        if not Path(executable_path).expanduser().is_file():\n            raise FileNotFoundError(f'executable_path={executable_path!r} is not a file')\n        if is_snap(str(Path(executable_path).expanduser())):\n            raise RuntimeError(_snap_error(executable_path))\n        return str(Path(executable_path).expanduser())\n\n    tried += [p for k, p in _find_binary_in_env() if Path(p).expanduser().is_file()]\n\n    if sys.platform == 'darwin':\n        apps = ['Google Chrome'] if chrome_only else ['Google Chrome', 'Chromium', 'Microsoft Edge', 'Google Chrome Canary']\n        tried += _find_binary_in_paths(apps, sys.platform)\n    elif sys.platform == 'win32':\n        rels = [r'Google\\Chrome\\Application\\chrome.exe']\n        rels += [] if chrome_only else [r'Chromium\\Application\\chrome.exe', r'Microsoft\\Edge\\Application\\msedge.exe']\n        tried += _find_binary_in_paths(rels, sys.platform)\n    else:\n        on_path = _find_binary_on_path()\n        tried += _split_long_lines(_find_binary_on_path())\n\n    tried += _find_binary_in_playwright()\n\n    snaps = []\n    for path in tried:\n        if Path(path).expanduser().is_file():\n            if is_snap(str(Path(path).expanduser())):\n                snaps.append(path)\n                continue\n            return str(Path(path).expanduser())\n    if snaps:\n        raise RuntimeError(_snap_error(snaps[0]))\n\n    tried += [f'{n} on PATH' for n in _split_long_lines(_find_binary_on_path())]\n    if chrome_only:\n        raise RuntimeError(\n            f'No Google Chrome found (tried {\", \".join(tried)}). Install it, or pass executable_path=... or set BH_CHROME_PATH.'\n        )\n    raise RuntimeError(\n        f'No Chrome, Chromium or Edge found (tried {\", \".join(tried)}). Install one or run `browser-use install` '\n        \" (Playwright's Chromium), or pass executable_path=... or set BH_CHROME_PATH.\"\n    )\n",
+    "relatorio": "Smell: Long statement (line 191)\n- Finding: A line with 783 chars in find_binary exceeds the maximum length of 120 characters.\n- LOC: 90\n- CC: 5\n- PC: 2\n\nSmell: Long statement (line 254)\n- Finding: A line with 136 chars in find_binary exceeds the maximum length of 120 characters.\n- LOC: 90\n- CC: 5\n- PC: 2\n\nSmell: Long statement (line 257)\n- Finding: A line with 202 chars in find_binary exceeds the maximum length of 120 characters.\n- LOC: 90\n- CC: 5\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-LongStatement-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e56f2367b0d2c03b",
+  "tokens_entrada": 751,
+  "tokens_saida": 486,
+  "total_duration": 11395765847,
+  "load_duration": 869275,
+  "prompt_eval_duration": 529914999,
+  "eval_duration": 10229212000,
+  "tempo_parede_s": 11.402,
+  "estado_proxima": {
+    "codigo": "import os\nimport random\nimport time\n\nimport requests\n\n_DEFAULT_MODEL = \"gpt-3.5-turbo\"\n_TIMEOUT = 60\n_ATTEMPTS = 3\n_TRANSIENT = (requests.exceptions.ConnectionError, requests.exceptions.Timeout)\n_RETRY_STATUSES = (429, 500, 502, 503, 504)\n\ndef _url():\n    return os.environ.get(\"TYPESAFE_API_ENDPOINT\", \"your_api_endpoint\")\n\ndef _retry_after(response):\n    return float(response.headers.get(\"Retry-After\", 0))\n\ndef _answers(response, questions):\n    return {question: answer for question, answer in zip(questions.keys(), response.json())}\n\ndef system_one(state, questions: dict) -> dict[str, dict]:\n    \"\"\"Ask ``questions`` about ``state``; return the answers keyed by question name.\n\n    Rate-limit and overload responses and dropped connections are retried with\n    backoff, honouring ``Retry-After``; any other failure raises\n    ``TypeSafeError`` at once.\n    \"\"\"\n    for attempt in range(_ATTEMPTS):\n        try:\n            response = requests.post(\n                _url(),\n                json={\"state\": state, \"model\": _DEFAULT_MODEL, \"questions\": questions},\n                headers={\"Authorization\": f\"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}\"},\n                timeout=_TIMEOUT,\n            )\n        except requests.RequestException as exc:\n            if isinstance(exc, _TRANSIENT):\n                time.sleep(_retry_after(response) if response else 1.0)\n                continue\n            raise TypeSafeError(f\"HTTP {response.status_code}\") from exc\n        if response.status_code == 200:\n            return _answers(response, questions)\n        if response.status_code in _RETRY_STATUSES:\n            time.sleep(_retry_after(response))\n    raise TypeSafeError(f\"HTTP {response.status_code}\")\n",
+    "relatorio": "Smell: Long statement (line 90)\n- Finding: A line with 265 chars in system_one exceeds the maximum length of 120 characters.\n- LOC: 20\n- CC: 6\n- PC: 2\n\nSmell: Long statement (line 98)\n- Finding: A line with 201 chars in system_one exceeds the maximum length of 120 characters.\n- LOC: 20\n- CC: 6\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

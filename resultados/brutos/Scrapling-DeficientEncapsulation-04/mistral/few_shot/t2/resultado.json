@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-04",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": true,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b92506ef0f0d449a",
+  "tokens_entrada": 1214,
+  "tokens_saida": 4096,
+  "total_duration": 76383910710,
+  "load_duration": 979380,
+  "prompt_eval_duration": 819504000,
+  "eval_duration": 75181638000,
+  "tempo_parede_s": 76.4,
+  "estado_proxima": {
+    "codigo": "from typing import Dict, Any, Type, Union, Tuple\nfrom collections.abc import Iterable\n\nclass BaseSessionMixin:\n    _config: Union[Type[\"PlaywrightConfig\"], Type[\"StealthConfig\"]]\n\n    def __validate_routine__(\n        self, params: Dict, model: Type[Union[\"PlaywrightConfig\", \"StealthConfig\"]]\n    ) -> Union[\"PlaywrightConfig\", \"StealthConfig\"]:\n        self._context_options = {\"color_scheme\": \"dark\", \"device_scale_factor\": 2}\n        self._browser_options = {\n            \"args\": DEFAULT_ARGS,\n            \"ignore_default_args\": HARMFUL_ARGS,\n        }\n\n        if \"__max_pages\" in params:\n            params[\"max_pages\"] = params.pop(\"__max_pages\")\n\n        config = validate(params, model=model)\n        self._headers_keys = (\n            {header.lower() for header in config.extra_headers.keys()}\n            if config.extra_headers\n            else set()\n        )\n\n        return config\n\n    def __generate_context_options__(self) -> None:\n        config = self._config\n        options = {\n            \"proxy\": config.proxy,\n            \"timezone_id\": config.timezone_id,\n            \"extra_http_headers\": config.extra_headers,\n        }\n\n        if config.useragent:\n            options[\"user_agent\"] = config.useragent\n        elif not config.useragent and config.headless:\n            options[\"user_agent\"] = (\n                __default_chrome_useragent__ if config.real_chrome else __default_useragent__\n            )\n\n        if config.additional_args:\n            options.update(config.additional_args)\n\n        self._context_options = options\n\n    def __generate_options__(self, extra_flags: Iterable[str] = None) -> None:\n        self.__generate_context_options__()\n        flags = self._browser_options[\"args\"]\n        if self._config.extra_flags or extra_flags:\n            flags = list(set(tuple(flags) + tuple(self._config.extra_flags or ()) + tuple(extra_flags or ())))\n        if self._config.dns_over_https:\n            flags = list(flags) + [\"--dns-over-https-templates=https://cloudflare-dns.com/dns-query\"]\n        if self._config.locale:\n            base_lang = self._config.locale.split(\"-\")[0].lower()\n            accept_lang = f\"{self._config.locale},{base_lang}\" if base_lang != self._config.locale.lower() else self._config.locale\n            flags = list(flags) + [f\"--lang={self._config.locale}\", f\"--accept-lang={accept_lang}\"]\n        self._browser_options.update(\n            {\n                \"args\": flags,\n                \"headless\": self._config.headless,\n                \"channel\": \"chrome\" if self._config.real_chrome else \"chromium\",\n            }\n        )\n        if self._config.executable_path:\n            self._browser_options[\"executable_path\"] = self._config.executable_path\n        self._user_data_dir = self._config.user_data_dir\n\n    def _build_context_with_proxy(self, proxy: Optional[ProxyType] = None) -> Dict[str, Any]:\n        context_options = self._context_options.copy()\n\n        # Override proxy if provided\n        if proxy:\n            context_options[\"proxy\"] = construct_proxy_dict(proxy)\n\n        return context_options\n",
+    "relatorio": "Smell: Deficient encapsulation (line 528)\n- Finding: Class 'BaseSessionMixin' accesses non-public code elements __default_chrome_useragent__ from __generate_context_options__\n- LOC: 62\n- WMC: 17\n- NOM: 4\n- NOPM: 0\n- NOF: 4\n- NOPF: 0\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 0\n\nSmell: Deficient encapsulation (line 528)\n- Finding: Class 'BaseSessionMixin' accesses non-public code elements __default_useragent__ from __generate_context_options__\n- LOC: 62\n- WMC: 17\n- NOM: 4\n- NOPM: 0\n- NOF: 4\n- NOPF: 0\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 0"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "96b6e7cf4a47fcbe",
+  "tokens_entrada": 830,
+  "tokens_saida": 440,
+  "total_duration": 10892243401,
+  "load_duration": 713350,
+  "prompt_eval_duration": 638937000,
+  "eval_duration": 9877449000,
+  "tempo_parede_s": 10.896,
+  "estado_proxima": {
+    "codigo": "def _offer_reports(final_state, graph, ticker, save=None, show=None, html=None):\n    \"\"\"Save the report tree and show it.\"\"\"\n\n    def save_report(save_path, html):\n        try:\n            report_file = graph.save_reports(final_state, ticker, save_path, html=html)\n            console.print(f\"\\n[green]✓ Report saved to:[/green] {save_path.resolve()}\")\n            console.print(f\"  [dim]Complete report:[/dim] {report_file.name}\")\n            return report_file\n        except Exception as e:\n            console.print(f\"[red]Error saving report: {e}[/red]\")\n            return None\n\n    def display_report(report_file):\n        if report_file:\n            display_complete_report(final_state)\n\n    asked = save is None\n    if asked:\n        save = typer.prompt(\"Save report?\", default=\"Y\").strip().upper() in (\"Y\", \"YES\", \"\")\n    if save:\n        save_path = graph.default_report_path(ticker)\n        if asked:\n            save_path = Path(typer.prompt(\n                \"Save path (press Enter for default)\", default=str(save_path)\n            ).strip())\n        report_file = save_report(save_path, html)\n        if report_file and html:\n            page = (save_path / \"complete_report.html\").resolve()\n            console.print(f\"  [dim]HTML report:[/dim] {page.name}\")\n            if asked:\n                _open_page(page)\n\n    if show is None:\n        show = typer.prompt(\"\\nDisplay full report on screen?\", default=\"Y\").strip().upper() in (\"Y\", \"YES\", \"\")\n    if show:\n        display_report(report_file)\n",
+    "relatorio": "Smell: Complex method (line 426)\n- Finding: Method '_offer_reports' has a cyclomatic complexity of 10, exceeding the max of 6.\n- LOC: 32\n- CC: 10\n- PC: 6"
+  },
+  "dpy_modo": "arquivo_unico"
+}

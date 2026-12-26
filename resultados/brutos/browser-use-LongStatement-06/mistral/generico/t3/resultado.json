@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-06",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 4,
+  "n_ocorrencias_alvo_depois": 4,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "cdd156ae9885d22c",
+  "tokens_entrada": 1429,
+  "tokens_saida": 961,
+  "total_duration": 18677669565,
+  "load_duration": 695475,
+  "prompt_eval_duration": 1019405000,
+  "eval_duration": 17476808000,
+  "tempo_parede_s": 18.683,
+  "estado_proxima": {
+    "codigo": "def find_binary(executable_path: str | None = None, chrome_only: bool = False) -> str:\n    def _get_env_paths(env_vars: List[str], prefix: str) -> List[str]:\n        paths = []\n        for env_var in env_vars:\n            path = os.environ.get(env_var) or ''\n            path = path.strip()\n            if path:\n                paths.append(path)\n        return [prefix + path for path in paths]\n\n    def _is_snap(path: str) -> bool:\n        # Implement snap detection logic here\n        pass\n\n    def _snap_error(path: str) -> str:\n        # Implement snap error message logic here\n        pass\n\n    def _get_platform_apps(chrome_only: bool) -> List[str]:\n        if sys.platform == 'darwin':\n            apps = ['Google Chrome'] if chrome_only else ['Google Chrome', 'Chromium', 'Microsoft Edge', 'Google Chrome Canary']\n            return [str(root / f'{a}.app/Contents/MacOS/{a}') for a in apps for root in (Path('/Applications'), Path.home() / 'Applications')]\n        elif sys.platform == 'win32':\n            rels = [r'Google\\Chrome\\Application\\chrome.exe']\n            rels += [] if chrome_only else [r'Chromium\\Application\\chrome.exe', r'Microsoft\\Edge\\Application\\msedge.exe']\n            roots = [r for k in ('PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA') if (r := os.environ.get(k))]\n            return [str(Path(root) / rel) for rel in rels for root in roots]\n        else:\n            return ['google-chrome-stable', 'google-chrome'] + ([] if chrome_only else ['chromium', 'chromium-browser', 'microsoft-edge-stable', 'microsoft-edge'])\n\n    def _get_on_path_apps(on_path: List[str]) -> List[str]:\n        return [p for n in on_path if (p := shutil.which(n))]\n\n    def _get_tried_paths(chrome_only: bool) -> List[str]:\n        tried = _get_env_paths(['BH_CHROME_PATH', 'CHROME_PATH'], '')\n        tried += _get_platform_apps(chrome_only)\n        return _get_on_path_apps(tried)\n\n    def _check_and_raise_errors(snaps: List[str]):\n        if snaps:\n            raise RuntimeError(_snap_error(snaps[0]))\n\n    lines = []\n    for path in _get_tried_paths(chrome_only):\n        if Path(path).expanduser().is_file():\n            if is_snap(str(Path(path).expanduser())):\n                snaps.append(path)\n                continue\n            lines.append(str(Path(path).expanduser()))\n            break\n    if lines:\n        return lines[0]\n    _check_and_raise_errors(snaps)\n    if chrome_only:\n        raise RuntimeError(\n            f'No Google Chrome found (tried {\", \".join(lines)}). Install it, or pass executable_path=... or set BH_CHROME_PATH.'\n        )\n    raise RuntimeError(\n        f'No Chrome, Chromium or Edge found (tried {\", \".join(lines)}). Install one or run `browser-use install` '\n        \" (Playwright's Chromium), or pass executable_path=... or set BH_CHROME_PATH.\"\n    )\n",
+    "relatorio": "Smell: Long statement (line 179)\n- Finding: A line with 134 chars in find_binary exceeds the maximum length of 120 characters.\n- LOC: 54\n- CC: 6\n- PC: 2\n\nSmell: Long statement (line 186)\n- Finding: A line with 153 chars in find_binary exceeds the maximum length of 120 characters.\n- LOC: 54\n- CC: 6\n- PC: 2\n\nSmell: Long statement (line 212)\n- Finding: A line with 136 chars in find_binary exceeds the maximum length of 120 characters.\n- LOC: 54\n- CC: 6\n- PC: 2\n\nSmell: Long statement (line 215)\n- Finding: A line with 202 chars in find_binary exceeds the maximum length of 120 characters.\n- LOC: 54\n- CC: 6\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

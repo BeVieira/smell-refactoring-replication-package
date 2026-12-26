@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-04",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "34b4994d3319039a",
+  "tokens_entrada": 1205,
+  "tokens_saida": 809,
+  "total_duration": 56874492000,
+  "load_duration": 956880,
+  "prompt_eval_duration": 1994760000,
+  "eval_duration": 54509485000,
+  "tempo_parede_s": 56.88,
+  "estado_proxima": {
+    "codigo": "    class StreamInfoGuesser:\n        def __init__(self, magika, mimetypes, charset_normalizer):\n            self._magika = magika\n            self._mimetypes = mimetypes\n            self._charset_normalizer = charset_normalizer\n\n        def _get_stream_info_guesses(\n            self, file_stream: BinaryIO, base_guess: StreamInfo\n        ) -> List[StreamInfo]:\n            guesses: List[StreamInfo] = []\n            enhanced_guess = base_guess.copy_and_update()\n\n            if base_guess.mimetype is None and base_guess.extension is not None:\n                enhanced_guess = self._guess_mimetype_from_extension(enhanced_guess)\n\n            if base_guess.mimetype is not None and base_guess.extension is None:\n                enhanced_guess = self._guess_extension_from_mimetype(enhanced_guess)\n\n            cur_pos = file_stream.tell()\n            try:\n                result = self._magika.identify_stream(file_stream)\n                if result.status == \"ok\" and result.prediction.output.label != \"unknown\":\n                    charset = self._guess_charset(file_stream, result) if result.prediction.output.is_text else None\n                    guessed_extension = self._normalize_extension(result)\n                    compatible = self._is_compatible(base_guess, result, charset, guessed_extension)\n\n                    if compatible:\n                        guesses.append(self._create_stream_info(base_guess, result, charset, guessed_extension))\n                    else:\n                        guesses.append(enhanced_guess)\n                        guesses.append(self._create_stream_info(result, charset, guessed_extension))\n                else:\n                    guesses.append(enhanced_guess)\n            finally:\n                file_stream.seek(cur_pos)\n\n            return guesses\n\n        def _guess_mimetype_from_extension(self, guess: StreamInfo) -> StreamInfo:\n            _m, _ = self._mimetypes.guess_type(\"placeholder\" + guess.extension, strict=False)\n            if _m is not None:\n                return guess.copy_and_update(mimetype=_m)\n            return guess\n\n        def _guess_extension_from_mimetype(self, guess: StreamInfo) -> StreamInfo:\n            _e = self._mimetypes.guess_all_extensions(guess.mimetype, strict=False)\n            if len(_e) > 0:\n                return guess.copy_and_update(extension=_e[0])\n            return guess\n\n        def _guess_charset(self, file_stream: BinaryIO, result: Any) -> Optional[str]:\n            file_stream.seek(file_stream.tell())\n            stream_page = _read_charset_sample(file_stream)\n            charset_result = self._charset_normalizer.from_bytes(stream_page).best()\n            return self._normalize_charset(charset_result.encoding) if charset_result is not None else None\n\n        def _normalize_extension(self, result: Any) -> Optional[str]:\n            if len(result.prediction.output.extensions) > 0:\n                return \".\" + result.prediction.output.extensions[0]\n            return None\n\n        def _is_compatible(\n            self, base_guess: StreamInfo, result: Any, charset: Optional[str], guessed_extension: Optional[str]\n        ) -> bool:\n            compatible = True\n            if base_guess.mimetype is not None and base_guess.mimetype != result.prediction.output.mime_type:\n                compatible = False\n            if base_guess.extension is not None and base_guess.extension.lstrip(\".\") not in result.prediction.output.extensions:\n                compatible = False\n            if base_guess.charset is not None and self._normalize_charset(base_guess.charset) != charset:\n                compatible = False\n            return compatible\n\n        def _create_stream_info(\n            self, guess: StreamInfo, result: Any, charset: Optional[str], guessed_extension: Optional[str]\n        ) -> StreamInfo:\n            return StreamInfo(\n                mimetype=guess.mimetype or result.prediction.output.mime_type,\n                extension=guess.extension or guessed_extension,\n                charset=guess.charset or charset,\n                filename=guess.filename,\n                local_path=guess.local_path,\n                url=guess.url,\n            )\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

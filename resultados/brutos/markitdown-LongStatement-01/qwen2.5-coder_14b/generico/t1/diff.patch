@@ -1,0 +1,136 @@
+--- a/packages/markitdown-ocr/src/markitdown_ocr/_ocr_service.py
++++ b/packages/markitdown-ocr/src/markitdown_ocr/_ocr_service.py
+@@ -46,28 +46,23 @@
+             "layout and order. Do not add any commentary or description."
+         )
+ 
+-    def extract_text(
+-        self,
+-        image_stream: BinaryIO,
+-        prompt: str | None = None,
+-        stream_info: StreamInfo | None = None,
+-        **kwargs: Any,
+-    ) -> OCRResult:
+-        """Extract text using LLM vision."""
+-        if self.client is None:
+-            return OCRResult(
+-                text="",
+-                backend_used="llm_vision",
+-                error="LLM client not configured",
+-            )
++    import base64
++    from typing import Any, BinaryIO, Optional
+ 
+-        try:
+-            image_stream.seek(0)
++    class OCRResult:
++        def __init__(self, text: str, backend_used: str, error: Optional[str] = None):
++            self.text = text
++            self.backend_used = backend_used
++            self.error = error
+ 
+-            content_type: str | None = None
+-            if stream_info:
+-                content_type = stream_info.mimetype
++    class StreamInfo:
++        def __init__(self, mimetype: str):
++            self.mimetype = mimetype
+ 
++    class ImageProcessor:
++        @staticmethod
++        def determine_content_type(image_stream: BinaryIO, stream_info: Optional[StreamInfo]) -> str:
++            content_type = stream_info.mimetype if stream_info else None
+             if not content_type:
+                 try:
+                     from PIL import Image
+@@ -78,37 +73,64 @@
+                     content_type = f"image/{fmt}"
+                 except Exception:
+                     content_type = "image/png"
++            return content_type
+ 
++        @staticmethod
++        def convert_to_base64(image_stream: BinaryIO, content_type: str) -> str:
+             image_stream.seek(0)
+             base64_image = base64.b64encode(image_stream.read()).decode("utf-8")
+-            data_uri = f"data:{content_type};base64,{base64_image}"
++            return f"data:{content_type};base64,{base64_image}"
+ 
+-            actual_prompt = prompt or self.default_prompt
+-            response = self.client.chat.completions.create(
+-                model=self.model,
+-                messages=[
+-                    {
+-                        "role": "user",
+-                        "content": [
+-                            {"type": "text", "text": actual_prompt},
+-                            {
+-                                "type": "image_url",
+-                                "image_url": {"url": data_uri},
+-                            },
+-                        ],
+-                    }
+-                ],
+-            )
++    class LLMVisionExtractor:
++        def __init__(self, client, model, default_prompt):
++            self.client = client
++            self.model = model
++            self.default_prompt = default_prompt
+ 
+-            text = response.choices[0].message.content
+-            return OCRResult(
+-                text=text.strip() if text else "",
+-                backend_used="llm_vision",
+-            )
+-        except Exception as e:
+-            return OCRResult(text="", backend_used="llm_vision", error=str(e))
+-        finally:
+-            image_stream.seek(0)
++        def extract_text(
++            self,
++            image_stream: BinaryIO,
++            prompt: Optional[str] = None,
++            stream_info: Optional[StreamInfo] = None,
++            **kwargs: Any,
++        ) -> OCRResult:
++            if self.client is None:
++                return OCRResult(
++                    text="",
++                    backend_used="llm_vision",
++                    error="LLM client not configured",
++                )
++
++            try:
++                content_type = ImageProcessor.determine_content_type(image_stream, stream_info)
++                data_uri = ImageProcessor.convert_to_base64(image_stream, content_type)
++
++                actual_prompt = prompt or self.default_prompt
++                response = self.client.chat.completions.create(
++                    model=self.model,
++                    messages=[
++                        {
++                            "role": "user",
++                            "content": [
++                                {"type": "text", "text": actual_prompt},
++                                {
++                                    "type": "image_url",
++                                    "image_url": {"url": data_uri},
++                                },
++                            ],
++                        }
++                    ],
++                )
++
++                text = response.choices[0].message.content
++                return OCRResult(
++                    text=text.strip() if text else "",
++                    backend_used="llm_vision",
++                )
++            except Exception as e:
++                return OCRResult(text="", backend_used="llm_vision", error=str(e))
++            finally:
++                image_stream.seek(0)
+ 
+ 
+ def _extract_text_with_metadata(

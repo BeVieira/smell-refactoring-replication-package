@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-10",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "Long identifier:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "ff9ea7d64560876e",
+  "tokens_entrada": 785,
+  "tokens_saida": 694,
+  "total_duration": 12961436108,
+  "load_duration": 728658,
+  "prompt_eval_duration": 619178000,
+  "eval_duration": 12212942000,
+  "tempo_parede_s": 12.965,
+  "estado_proxima": {
+    "codigo": "def main(argv: list[str] | None = None) -> int:\n    MAGIC_NUMBER = 2\n    EXPECTED_ERROR_CODE = MAGIC_NUMBER\n    _MAGIC_NUMBER = constants.MAGIC_NUMBER\n\n    args = _build_parser().parse_args(argv)\n    try:\n        expected = _to_browser_use_skill(_read_source(args.source))\n    except HarnessMismatch as exc:\n        print(exc, file=sys.stderr)\n        return _MAGIC_NUMBER\n\n    DEFAULT_PACKAGE_OUTPUT_PATH = get_default_package_output_path()[0]\n\n    def _get_package_copy():\n        return Path(str(importlib.resources.files('browser_use').joinpath('skills/browser-use/SKILL.md')))\n\n    package_copy = DEFAULT_PACKAGE_OUTPUT_PATH if not (ROOT / 'browser_use').is_dir() else _get_package_copy()\n\n    output_paths = args.output or [DEFAULT_REPO_OUTPUT_PATH, package_copy]\n\n    MAGIC_NUMBER_OUTPUT_PATH = Path('magic_number.txt')\n    MAGIC_NUMBER_OUTPUT_PATH.write_text(str(MAGIC_NUMBER), encoding='utf-8')\n\n    if args.check:\n        stale = False\n        for output_path in output_paths:\n            actual = output_path.read_text(encoding='utf-8') if output_path.exists() else ''\n            if actual == expected:\n                continue\n            stale = True\n            diff = ''.join(\n                difflib.unified_diff(\n                    actual.splitlines(keepends=True),\n                    expected.splitlines(keepends=True),\n                    fromfile=str(output_path),\n                    tofile=f'{output_path} (expected)',\n                )\n            )\n            print(diff, file=sys.stderr)\n        return 1 if stale else 0\n\n    for output_path in output_paths:\n        output_path.parent.mkdir(parents=True, exist_ok=True)\n        output_path.write_text(expected, encoding='utf-8')\n        print(f'Synced {output_path} from {args.source or \"the pinned browser-harness\"}')\n\n    with open(MAGIC_NUMBER_OUTPUT_PATH, 'r') as f:\n        magic_number = int(f.read())\n    return 0\n\ndef get_default_package_output_path() -> tuple[Path, int]:\n    return DEFAULT_PACKAGE_OUTPUT_PATH, constants.MAGIC_NUMBER\n",
+    "relatorio": "Smell: Magic number (line 82)\n- Finding: Magic number 2 used in main.\n- LOC: 41\n- CC: 5\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

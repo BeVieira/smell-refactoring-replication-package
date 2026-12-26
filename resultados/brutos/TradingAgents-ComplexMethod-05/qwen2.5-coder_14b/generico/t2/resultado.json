@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-05",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "8540f06614f88a00",
+  "tokens_entrada": 642,
+  "tokens_saida": 424,
+  "total_duration": 25458619117,
+  "load_duration": 722150,
+  "prompt_eval_duration": 1035569999,
+  "eval_duration": 24275819000,
+  "tempo_parede_s": 25.461,
+  "estado_proxima": {
+    "codigo": "def _check_tier_providers(main_provider: str, backend_url: str | None = None) -> None:\n    \"\"\"Check each provider the model tiers use (#1440) before the run.\n\n    A tier on another provider needs its model from its variable, since the\n    model question offers the main provider's models. Each provider a tier uses\n    has its endpoint, sign-in and key checked now, prompting for a missing key,\n    rather than at its first call, which for the deep tier comes after everything\n    else has been paid for; a provider no tier uses needs no key.\n    \"\"\"\n    def get_provider_config(tier: str) -> tuple[str, str | None]:\n        provider = (DEFAULT_CONFIG.get(f\"{tier}_think_provider\") or main_provider).lower()\n        on_main = provider == main_provider.lower()\n        url = DEFAULT_CONFIG.get(f\"{tier}_think_backend_url\") or (backend_url if on_main else None)\n        return provider, url\n\n    def check_provider(provider: str, url: str | None) -> None:\n        try:\n            check_endpoint(provider, url)\n        except ValueError as exc:\n            console.print(f\"[red]{exc}[/red]\")\n            raise typer.Exit(code=1) from None\n\n    def check_tier(tier: str) -> None:\n        provider, url = get_provider_config(tier)\n        if provider != main_provider.lower():\n            variable = f\"TRADINGAGENTS_{tier.upper()}_THINK_LLM\"\n            if not os.environ.get(variable):\n                console.print(f\"[red]The {tier} tier runs on {provider}; set {variable} to one of its models.[/red]\")\n                raise typer.Exit(code=1)\n        check_provider(provider, url)\n        used_providers.add(provider)\n\n    used_providers = set()\n    for tier in (\"quick\", \"deep\"):\n        check_tier(tier)\n\n    for provider in used_providers:\n        ensure_signed_in(provider)\n        ensure_api_key(provider)\n",
+    "relatorio": "Smell: Complex method (line 74)\n- Finding: Method '_check_tier_providers' has a cyclomatic complexity of 8, exceeding the max of 6.\n- LOC: 28\n- CC: 8\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,19 @@
+--- a/scrapling/spiders/templates/feed.py
++++ b/scrapling/spiders/templates/feed.py
+@@ -132,12 +132,9 @@
+             StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+         )
+         for row in reader:
+-            async for result in self.parse_row(response, dict(row)):
++            async for result in self.process_row(row):
+                 yield result
+ 
+-    async def parse_row(
+-        self, response: "Response", row: Dict[str, Any]
+-    ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+-        """Override to process one feed row as a `{column: value}` dictionary."""
+-        raise NotImplementedError(f"{self.__class__.__name__} must implement parse_row() method")
+-        yield  # Make this a generator for type checkers
++    async def process_row(self, row: Dict[str, Any]) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
++        """Process one feed row as a `{column: value}` dictionary."""
++        return await self.parse_row(None, row)

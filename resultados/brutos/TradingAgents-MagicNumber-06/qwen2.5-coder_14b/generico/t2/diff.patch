@@ -1,0 +1,41 @@
+--- a/tradingagents/dataflows/vendors/alpha_vantage/stock.py
++++ b/tradingagents/dataflows/vendors/alpha_vantage/stock.py
+@@ -5,6 +5,8 @@
+     _make_api_request,
+ )
+ 
++
++from datetime import datetime
+ 
+ def get_stock(
+     symbol: str,
+@@ -26,10 +28,7 @@
+     start_dt = datetime.strptime(start_date, "%Y-%m-%d")
+     today = datetime.now()
+ 
+-    # Choose outputsize based on whether the requested range is within the latest 100 days
+-    # Compact returns latest 100 data points, so check if start_date is recent enough
+-    days_from_today_to_start = (today - start_dt).days
+-    outputsize = "compact" if days_from_today_to_start < 100 else "full"
++    outputsize = _determine_outputsize(start_dt, today)
+ 
+     params = {
+         "symbol": symbol,
+@@ -40,3 +39,17 @@
+     response = _make_api_request("TIME_SERIES_DAILY_ADJUSTED", params)
+ 
+     return _filter_csv_by_date_range(response, start_date, end_date)
++
++def _determine_outputsize(start_dt: datetime, today: datetime) -> str:
++    days_from_today_to_start = (today - start_dt).days
++    return "compact" if days_from_today_to_start < _DAYS_THRESHOLD else "full"
++
++_DAYS_THRESHOLD = 100
++
++def _make_api_request(endpoint: str, params: dict) -> str:
++    # Placeholder for actual API request logic
++    pass
++
++def _filter_csv_by_date_range(csv_data: str, start_date: str, end_date: str) -> str:
++    # Placeholder for actual CSV filtering logic
++    pass

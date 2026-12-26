@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-06",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "867f30b3f0a7b2ca",
+  "tokens_entrada": 941,
+  "tokens_saida": 469,
+  "total_duration": 9321795075,
+  "load_duration": 1573550,
+  "prompt_eval_duration": 745275000,
+  "eval_duration": 8418939000,
+  "tempo_parede_s": 9.326,
+  "estado_proxima": {
+    "codigo": "\tasync def _start_locked(self, replace_gone_cloud: bool = False) -> dict[str, str]:\n\t    await self._stopped()\n\t    env = await self._start()\n\n\t    if self._env is None or not self.name:\n\t        self._set_domains(env)\n\t        if self._attached():\n\t            self._user_tabs = await asyncio.to_thread(self._disallowed_tabs)\n\n\t    if self._local is None or self._local.proc is not None and self._local.proc.poll() is not None:\n\t        await self._stop()\n\t        return await self._start_locked()\n\n\t    await asyncio.to_thread(self._reattach)\n\n\t    if replace_gone_cloud and not self.use_cloud:\n\t        raise RuntimeError\n\t    elif not self.use_cloud and self._local is None:\n\t        logger.warning(f'The cloud browser {(self.id or \"\")[:8]} ended since the last run; starting a new one')\n\t        await self._stop()\n\t        return await self._start_locked()\n\n\t    if self._local is not None and self._downloads_dir:\n\t        await asyncio.to_thread(self._send_downloads, self._downloads_dir)\n\n\t    return self._env\n\n\tdef _set_domains(self, env):\n\t    env['BU_DOMAINS'] = self.domains.to_json()\n\t    if self._attached():\n\t        if self._tabs_file is None:\n\t            fd, self._tabs_file = tempfile.mkstemp(prefix='browser-use-tabs-')\n\t            os.close(fd)\n\t        env['BU_TABS_FILE'] = self._tabs_file\n\n\t    self._env = env\n",
+    "relatorio": "Smell: Complex method (line 701)\n- Finding: Method '_start_locked' has a cyclomatic complexity of 12, exceeding the max of 6.\n- LOC: 20\n- CC: 12\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-03",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Broken hierarchy:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e0da535b97401908",
+  "tokens_entrada": 387,
+  "tokens_saida": 399,
+  "total_duration": 11465804787,
+  "load_duration": 4232211530,
+  "prompt_eval_duration": 413159000,
+  "eval_duration": 6813666000,
+  "tempo_parede_s": 11.469,
+  "estado_proxima": {
+    "codigo": "from typing import Optional, Type\n\nclass BaseExceptionWithCause:\n    def __init__(self, message: str, cause: Optional[BaseException] = None):\n        self.message = message\n        self.cause = cause\n\n    def __str__(self):\n        return self.message\n\n    @property\n    def __cause__(self) -> Optional[BaseException]:\n        return self.cause\n\nclass ModelConnectionError(BaseExceptionWithCause):\n    pass\n\ndef described(e: BaseException) -> str:\n    if isinstance(e, ModelConnectionError):\n        e = chain_causes(e)\n    return f'{type(e).__name__}: {e}'\n\ndef chain_causes(e: BaseException) -> BaseExceptionWithCause:\n    root, seen = e, {id(e)}\n    while (cause := root.__cause__ or root.__context__) is not None and id(cause) not in seen:\n        root = cause\n        seen.add(id(root))\n    return BaseExceptionWithCause(root.message if root else '', root)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

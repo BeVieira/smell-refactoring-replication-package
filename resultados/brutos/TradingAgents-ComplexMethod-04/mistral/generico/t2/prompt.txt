@@ -1,0 +1,55 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Complex method (line 431)
+- Finding: Method '_offer_reports' has a cyclomatic complexity of 9, exceeding the max of 6.
+- LOC: 26
+- CC: 9
+- PC: 6
+
+Code:
+```python
+from pathlib import Path
+from typing import Optional
+import typer
+from colorama import Fore, Style
+
+def _offer_reports(final_state, graph, ticker, save: Optional[bool] = None, show: Optional[bool] = None, html: Optional[bool] = None):
+    should_ask = save is None or show is None
+    save_flag = save if should_ask else True
+    show_flag = show if should_ask else False
+
+    if save_flag:
+        save_path = graph.default_report_path(ticker)
+        if should_ask:
+            save_path = Path(typer.prompt(
+                "Save path (press Enter for default)", default=str(save_path)
+            ).strip())
+        html_flag = html if should_ask else _yes("Also save as HTML?")
+        saved = False
+        try:
+            report_file = graph.save_reports(final_state, ticker, save_path, html=html_flag)
+            saved = True
+            console.print(f"{Fore.GREEN}✓ Report saved to: {Style.BRIGHT}[/green]{save_path.resolve()}")
+            console.print(f"  {Fore.DIM}Complete report:[/dim] {report_file.name}")
+        except Exception as e:
+            console.print(f"{Fore.RED}Error saving report: {e}[/red]")
+        if saved and html_flag:
+            page = (save_path / "complete_report.html").resolve()
+            console.print(f"  {Fore.DIM}HTML report:[/dim] {page.name}")
+            if should_ask:
+                _open_page(page)
+
+    if show_flag:
+        display_complete_report(final_state)
+
+def _yes(question: str) -> bool:
+    return typer.prompt(question, default="Y").strip().upper() in ("Y", "YES", "")
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

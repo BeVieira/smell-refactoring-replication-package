@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b2b117ee82a04fa4",
+  "tokens_entrada": 610,
+  "tokens_saida": 432,
+  "total_duration": 10666945600,
+  "load_duration": 797867,
+  "prompt_eval_duration": 524107999,
+  "eval_duration": 9676176000,
+  "tempo_parede_s": 10.673,
+  "estado_proxima": {
+    "codigo": "import subprocess\nimport json\n\ndef exiftool_metadata(\n    file_stream: BinaryIO,\n    *,\n    exiftool_path: Union[str, None],\n) -> dict:\n    \"\"\"\n    Extracts metadata from a file using ExifTool.\n\n    Args:\n        file_stream: A binary stream containing the file data.\n        exiftool_path: The path to the ExifTool executable.\n\n    Returns:\n        A dictionary containing the extracted metadata.\n    \"\"\"\n\n    if not exiftool_path:\n        return {}\n\n    # Verify ExifTool version\n    try:\n        version_output = subprocess.run(\n            [exiftool_path, \"-ver\"],\n            capture_output=True,\n            text=True,\n            check=True,\n        ).stdout.strip()\n        version = _parse_version(version_output)\n        min_version = (12, 24)\n        if version < min_version:\n            raise RuntimeError(\n                f\"ExifTool version {version_output} is vulnerable to CVE-2021-22204. \"\n                \"Please upgrade to version 12.24 or later.\"\n            )\n    except Exception as e:\n        raise RuntimeError(f\"Failed to verify ExifTool version: {e}\")\n\n    # Run ExifTool\n    cur_pos = file_stream.tell()\n    try:\n        output = subprocess.run(\n            [exiftool_path, \"-json\", \"-\"],\n            input=file_stream.read(),\n            capture_output=True,\n            text=False,\n        ).stdout\n\n        return json.loads(output.decode(\"utf-8\"))[0]\n    except Exception as e:\n        raise RuntimeError(f\"Failed to extract metadata: {e}\")\n    finally:\n        file_stream.seek(cur_pos)\n",
+    "relatorio": "Smell: Magic number (line 41)\n- Finding: Magic number 12 used in exiftool_metadata.\n- LOC: 35\n- CC: 4\n- PC: 1\n\nSmell: Magic number (line 41)\n- Finding: Magic number 24 used in exiftool_metadata.\n- LOC: 35\n- CC: 4\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

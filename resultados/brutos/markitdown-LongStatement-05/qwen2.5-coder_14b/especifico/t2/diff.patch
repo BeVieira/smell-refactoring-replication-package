@@ -1,0 +1,42 @@
+--- a/packages/markitdown/src/markitdown/_markitdown.py
++++ b/packages/markitdown/src/markitdown/_markitdown.py
+@@ -484,9 +484,7 @@
+         *,
+         stream_info: Optional[StreamInfo] = None,
+         file_extension: Optional[str] = None,  # Deprecated -- use stream_info
+-        mock_url: Optional[
+-            str
+-        ] = None,  # Mock the request as if it came from a different URL
++        mock_url: Optional[str] = None,  # Mock the request as if it came from a different URL
+         **kwargs: Any,
+     ) -> DocumentConverterResult:
+         uri = uri.strip()
+@@ -509,14 +507,9 @@
+         # Data URIs
+         elif scheme == "data":
+             mimetype, attributes, data = parse_data_uri(uri)
+-
+-            base_guess = StreamInfo(
+-                mimetype=mimetype,
+-                charset=attributes.get("charset"),
+-            )
++            base_guess = self._create_base_guess(mimetype, attributes)
+             if stream_info is not None:
+                 base_guess = base_guess.copy_and_update(stream_info)
+-
+             return self.convert_stream(
+                 io.BytesIO(data),
+                 stream_info=base_guess,
+@@ -539,6 +532,12 @@
+             raise ValueError(
+                 f"Unsupported URI scheme: {uri.split(':')[0]}. Supported schemes are: file:, data:, http:, https:"
+             )
++
++    def _create_base_guess(self, mimetype: str, attributes: Dict[str, str]) -> StreamInfo:
++        return StreamInfo(
++            mimetype=mimetype,
++            charset=attributes.get("charset"),
++        )
+ 
+     def convert_response(
+         self,

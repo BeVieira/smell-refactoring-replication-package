@@ -1,0 +1,38 @@
+ ```python
+def _start(self) -> None:
+    self._initialize_connection()
+    self._start_server()
+    self._start_worker()
+
+def _initialize_connection(self) -> None:
+        connected: asyncio.Future = asyncio.get_running_loop().create_future()
+
+        async def on_connect(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            try:
+                line = await asyncio.wait_for(reader.readline(), 10)
+            except Exception:  # - a stray client
+                line = b''
+            if not connected.done() and hmac.compare_digest(line.strip(), self._token.encode()):
+                connected.set_result((reader, writer))
+            else:
+                writer.close()
+
+    def _check_connection(self) -> None:
+        if not connected.done():
+            asyncio.create_task(_check_connection(self))
+
+    async def _wait_for_connection(self) -> None:
+        await asyncio.wait_for(_check_connection(self), timeout=60)
+
+    _check_connection(self)
+    self._wait_for_connection()
+
+def _start_server(self) -> None:
+        server = asyncio.start_server(on_connect, '127.0.0.1', 0, limit=STREAM_LIMIT)
+        port = server.sockets[0].getsockname()[1]
+
+def _start_worker(self) -> None:
+        # ... (the rest of the original code)
+```
+
+This refactoring separates the initialization of the connection, the check for the connection, and the waiting for the connection into separate methods. The original `_start` method is then simplified by calling these new methods.

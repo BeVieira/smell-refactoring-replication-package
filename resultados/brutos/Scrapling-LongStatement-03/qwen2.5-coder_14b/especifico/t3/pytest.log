@@ -1,0 +1,146 @@
+[2026-12-18 23:52:18,778] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:52:19,608] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:52:19,610] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:52:19,671] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:52:19,712] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:52:19,863] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:52:19,937] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:52:19,998] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:52:20,063] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+.............127.0.0.1 - - [18/Dec/2026 23:52:34] "POST /post HTTP/1.1" 200 1184
+......127.0.0.1 - - [18/Dec/2026 23:52:34] "POST /post HTTP/1.1" 200 1190
+.....127.0.0.1 - - [18/Dec/2026 23:52:34] "POST /post HTTP/1.1" 200 1190
+................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+.....................................................................127.0.0.1 - - [18/Dec/2026 23:52:35] "GET /html HTTP/1.1" 200 3741
+... [ 35%]
+...............................................................127.0.0.1 - - [18/Dec/2026 23:52:35] "PUT /put HTTP/1.1" 200 1172
+......... [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+.............................................127.0.0.1 - - [18/Dec/2026 23:52:36] "DELETE /delete HTTP/1.1" 200 1077
+........................... [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+..........................................................F............. [ 92%]
+................FF...................................................... [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+__ test_browser_observe_waits_for_stop_when_task_cancelled_during_cleanup[1] ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+cancellations = 1
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("cancellations", [1, 2])
+    async def test_browser_observe_waits_for_stop_when_task_cancelled_during_cleanup(cancellations: int) -> None:
+        server, session, page = _server()
+        stopping = asyncio.Event()
+        released = asyncio.Event()
+    
+        async def start(**kwargs: Any) -> None:
+            kwargs["on_frame"](_frame(0))
+    
+        async def stop() -> None:
+            stopping.set()
+            await released.wait()
+    
+        page.screencast.start.side_effect = start
+        page.screencast.stop.side_effect = stop
+        task = asyncio.create_task(server.browser_observe("browser", duration_ms=100))
+        try:
+            await asyncio.wait_for(stopping.wait(), 5)
+            for _ in range(cancellations):
+                task.cancel()
+                await asyncio.sleep(0)
+>               assert not task.done() and session.page_pool.pages[0].state == "busy"
+E               AssertionError: assert (not True)
+E                +  where True = <built-in method done of _asyncio.Task object at 0x71c907e4bac0>()
+E                +    where <built-in method done of _asyncio.Task object at 0x71c907e4bac0> = <Task cancelled name='Task-172' coro=<ScraplingMCPServer.browser_observe() done, defined at /home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py:669>>.done
+
+ai/test_browser_observe.py:287: AssertionError
+__ test_browser_observe_waits_for_stop_when_task_cancelled_during_cleanup[2] ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+cancellations = 2
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("cancellations", [1, 2])
+    async def test_browser_observe_waits_for_stop_when_task_cancelled_during_cleanup(cancellations: int) -> None:
+        server, session, page = _server()
+        stopping = asyncio.Event()
+        released = asyncio.Event()
+    
+        async def start(**kwargs: Any) -> None:
+            kwargs["on_frame"](_frame(0))
+    
+        async def stop() -> None:
+            stopping.set()
+            await released.wait()
+    
+        page.screencast.start.side_effect = start
+        page.screencast.stop.side_effect = stop
+        task = asyncio.create_task(server.browser_observe("browser", duration_ms=100))
+        try:
+            await asyncio.wait_for(stopping.wait(), 5)
+            for _ in range(cancellations):
+                task.cancel()
+                await asyncio.sleep(0)
+>               assert not task.done() and session.page_pool.pages[0].state == "busy"
+E               AssertionError: assert (not True)
+E                +  where True = <built-in method done of _asyncio.Task object at 0x71c9080f22c0>()
+E                +    where <built-in method done of _asyncio.Task object at 0x71c9080f22c0> = <Task cancelled name='Task-176' coro=<ScraplingMCPServer.browser_observe() done, defined at /home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py:669>>.done
+
+ai/test_browser_observe.py:287: AssertionError
+________ test_browser_observe_keeps_start_error_when_cleanup_also_fails ________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+    @pytest.mark.asyncio
+    async def test_browser_observe_keeps_start_error_when_cleanup_also_fails() -> None:
+        server, session, page = _server()
+        start_error = PatchrightError("start failed")
+        stop_error = PatchrightError("stop failed")
+        page.screencast.start.side_effect = start_error
+        page.screencast.stop.side_effect = stop_error
+        with pytest.raises(PatchrightError) as error:
+            await server.browser_observe("browser", duration_ms=100)
+>       assert error.value is start_error and error.value.__cause__ is stop_error
+E       AssertionError: assert (Error('stop failed') is Error('start failed'))
+E        +  where Error('stop failed') = <ExceptionInfo Error('stop failed') tblen=5>.value
+
+ai/test_browser_observe.py:310: AssertionError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-LongStatement-03/qwen2.5-coder_14b/especifico/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED ai/test_browser_observe.py::test_browser_observe_waits_for_stop_when_task_cancelled_during_cleanup[1]
+FAILED ai/test_browser_observe.py::test_browser_observe_waits_for_stop_when_task_cancelled_during_cleanup[2]
+FAILED ai/test_browser_observe.py::test_browser_observe_keeps_start_error_when_cleanup_also_fails
+======================= 3 failed, 2244 passed in 20.70s ========================

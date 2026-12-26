@@ -1,0 +1,21 @@
+--- a/scrapling/core/storage.py
++++ b/scrapling/core/storage.py
+@@ -114,7 +114,7 @@
+             the docs for more info.
+         """
+         url = self._get_base_url()
+-        element_data = _StorageTools.element_to_dict(element)
++        element_data = self._element_to_dict(element)
+         with self.lock:
+             self.cursor.execute(
+                 """
+@@ -153,3 +153,9 @@
+     def __del__(self):
+         """To ensure all connections are closed when the object is destroyed."""
+         self.close()
++
++    def _element_to_dict(self, element: HtmlElement) -> Dict[str, Any]:
++        return self._convert_element_to_dict(element)
++
++    def _convert_element_to_dict(self, element: HtmlElement) -> Dict[str, Any]:
++        return _StorageTools.element_to_dict(element)

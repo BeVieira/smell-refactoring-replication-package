@@ -1,0 +1,21 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -433,6 +433,9 @@
+             for sid, entry in self._sessions.items()
+         ]
+ 
++    MAX_REQUESTS_LIMIT = 50
++
++
+     async def browser_network_requests(
+         self,
+         session_id: Annotated[str, Field(description="Browser session ID.")],
+@@ -441,7 +444,7 @@
+         after_id: Annotated[
+             int, Field(ge=0, description="Return requests with a higher ID; use next_cursor for more.")
+         ] = 0,
+-        limit: Annotated[int, Field(ge=1, le=200, description="Maximum requests to return.")] = 50,
++        limit: Annotated[int, Field(ge=1, le=200, description="Maximum requests to return.")] = MAX_REQUESTS_LIMIT,
+     ) -> NetworkRequestsModel:
+         """List completed requests across page changes, with IDs and pagination. Recording starts when the browser session opens and closing does not wait for running captures."""
+         network = self._get_session(session_id, ["stealthy"]).session.network

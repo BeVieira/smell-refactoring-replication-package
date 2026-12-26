@@ -1,0 +1,473 @@
+[2026-12-18 18:17:34,115] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:17:34,772] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:17:34,817] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:17:34,928] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:17:34,967] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:17:34,985] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:17:35,037] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:17:35,084] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:17:35,117] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+..............................................................127.0.0.1 - - [18/Dec/2026 18:17:40] "GET /html HTTP/1.1" 200 3741
+.......... [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+....................................................................F.F. [ 73%]
+...F.F.................................................................. [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+....................................................FF.FF............... [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_________ TestXMLFeedSpider.test_prefixed_itertag_matches_by_namespace _________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7bbf06b7bf20>
+
+    @pytest.mark.asyncio
+    async def test_prefixed_itertag_matches_by_namespace(self):
+        class S(XMLFeedSpider):
+            name = "s"
+            itertag = "media:thumbnail"
+            namespaces = (("media", "http://search.yahoo.com/mrss/"),)
+    
+            async def parse_node(self, response, node):
+                yield {"url": node.get("url")}
+    
+        items = await _collect(S().parse(_make_response(RSS_XML)))
+>       assert items == [{"url": "https://example.com/thumb1.jpg"}]
+E       AssertionError: assert [] == [{'url': 'htt.../thumb1.jpg'}]
+E         
+E         Right contains one more item: {'url': 'https://example.com/thumb1.jpg'}
+E         Use -v to get more diff
+
+spiders/test_feed.py:135: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:17:48] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_____________ TestXMLFeedSpider.test_unknown_itertag_prefix_raises _____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7bbf06b7b620>
+
+    @pytest.mark.asyncio
+    async def test_unknown_itertag_prefix_raises(self):
+        class S(XMLFeedSpider):
+            name = "s"
+            itertag = "media:thumbnail"
+    
+        with pytest.raises(ValueError, match="namespaces"):
+>           await _collect(S().parse(_make_response(RSS_XML)))
+
+spiders/test_feed.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider.test_unknown_itertag_prefix_raises.<locals>.S object at 0x7bbf063e01d0>
+response = <data='<html><body><rss version="2.0" xmlns:med...'>
+
+    async def parse(self, response):
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = await self._decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+            self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            return
+    
+        uri, name = self._get_itertag_namespace()
+        for node in self._iter_nodes(root, uri, name):
+>           async for result in self.parse_node(response, node):
+                                ^^^^^^^^^^^^^^^
+E           AttributeError: 'S' object has no attribute 'parse_node'
+
+../scrapling/spiders/templates/feed.py:58: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:17:48] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_____________ TestXMLFeedSpider.test_gzipped_feed_is_decompressed ______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed._RSSSpider object at 0x7bbf063e2de0>
+response = <data='<html><body>���%k����J�0��}�!g��=��4...'>
+
+    async def parse(self, response):
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = await self._decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+>           root = etree.fromstring(body)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/feed.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/lxml/etree.pyx:3434: in lxml.etree.fromstring
+    ???
+src/lxml/parser.pxi:2090: in lxml.etree._parseMemoryDocument
+    ???
+src/lxml/parser.pxi:1933: in lxml.etree._parseDoc
+    ???
+src/lxml/parser.pxi:1958: in lxml.etree._parseDoc_bytes
+    ???
+src/lxml/parser.pxi:1196: in lxml.etree._BaseParser._parseDoc
+    ???
+src/lxml/parser.pxi:648: in lxml.etree._ParserContext._handleParseResultDoc
+    ???
+src/lxml/parser.pxi:766: in lxml.etree._handleParseResult
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E     File "<string>", line 1
+E   lxml.etree.XMLSyntaxError: Start tag expected, '<' not found, line 1, column 1
+
+src/lxml/parser.pxi:690: XMLSyntaxError
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7bbf06b7ba40>
+
+    @pytest.mark.asyncio
+    async def test_gzipped_feed_is_decompressed(self):
+>       items = await _collect(_RSSSpider().parse(_make_response(gzip.compress(RSS_XML))))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.spiders.test_feed._RSSSpider object at 0x7bbf063e2de0>
+response = <data='<html><body>���%k����J�0��}�!g��=��4...'>
+
+    async def parse(self, response):
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = await self._decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+>           self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            ^^^^^^^^^^^
+E           AttributeError: '_RSSSpider' object has no attribute 'logger'
+
+../scrapling/spiders/templates/feed.py:53: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:17:48] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+________ TestXMLFeedSpider.test_invalid_gzip_yields_nothing[truncated] _________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed._RSSSpider object at 0x7bbf0607c6b0>
+response = <data='<html><body>���%k����J�0��}�!g��=��4...'>
+
+    async def parse(self, response):
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = await self._decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+>           root = etree.fromstring(body)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/feed.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/lxml/etree.pyx:3434: in lxml.etree.fromstring
+    ???
+src/lxml/parser.pxi:2090: in lxml.etree._parseMemoryDocument
+    ???
+src/lxml/parser.pxi:1933: in lxml.etree._parseDoc
+    ???
+src/lxml/parser.pxi:1958: in lxml.etree._parseDoc_bytes
+    ???
+src/lxml/parser.pxi:1196: in lxml.etree._BaseParser._parseDoc
+    ???
+src/lxml/parser.pxi:648: in lxml.etree._ParserContext._handleParseResultDoc
+    ???
+src/lxml/parser.pxi:766: in lxml.etree._handleParseResult
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E     File "<string>", line 1
+E   lxml.etree.XMLSyntaxError: Start tag expected, '<' not found, line 1, column 1
+
+src/lxml/parser.pxi:690: XMLSyntaxError
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7bbf068fc770>
+damage = 'truncated'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(RSS_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_RSSSpider().parse(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.spiders.test_feed._RSSSpider object at 0x7bbf0607c6b0>
+response = <data='<html><body>���%k����J�0��}�!g��=��4...'>
+
+    async def parse(self, response):
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = await self._decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+>           self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            ^^^^^^^^^^^
+E           AttributeError: '_RSSSpider' object has no attribute 'logger'
+
+../scrapling/spiders/templates/feed.py:53: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:17:48] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_________ TestXMLFeedSpider.test_invalid_gzip_yields_nothing[deflate] __________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed._RSSSpider object at 0x7a45933ecb60>
+response = <data='<html><body>���%k���J�0��}�!g��=��4...'>
+
+    async def parse(self, response):
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = await self._decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+>           root = etree.fromstring(body)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/feed.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/lxml/etree.pyx:3434: in lxml.etree.fromstring
+    ???
+src/lxml/parser.pxi:2090: in lxml.etree._parseMemoryDocument
+    ???
+src/lxml/parser.pxi:1933: in lxml.etree._parseDoc
+    ???
+src/lxml/parser.pxi:1958: in lxml.etree._parseDoc_bytes
+    ???
+src/lxml/parser.pxi:1196: in lxml.etree._BaseParser._parseDoc
+    ???
+src/lxml/parser.pxi:648: in lxml.etree._ParserContext._handleParseResultDoc
+    ???
+src/lxml/parser.pxi:766: in lxml.etree._handleParseResult
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E     File "<string>", line 1
+E   lxml.etree.XMLSyntaxError: Start tag expected, '<' not found, line 1, column 1
+
+src/lxml/parser.pxi:690: XMLSyntaxError
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7a4593b1e090>
+damage = 'deflate'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(RSS_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_RSSSpider().parse(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.spiders.test_feed._RSSSpider object at 0x7a45933ecb60>
+response = <data='<html><body>���%k���J�0��}�!g��=��4...'>
+
+    async def parse(self, response):
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = await self._decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+>           self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            ^^^^^^^^^^^
+E           AttributeError: '_RSSSpider' object has no attribute 'logger'
+
+../scrapling/spiders/templates/feed.py:53: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:17:48] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_____ TestXMLFeedSpider.test_malformed_xml_logs_warning_and_yields_nothing _____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7a4593b1c950>
+
+    @pytest.mark.asyncio
+    async def test_malformed_xml_logs_warning_and_yields_nothing(self):
+        spider = _RSSSpider()
+        records = []
+    
+        class Capture(logging.Handler):
+            def emit(self, record):
+                records.append(record.getMessage())
+    
+>       spider.logger.addHandler(Capture())
+        ^^^^^^^^^^^^^
+E       AttributeError: '_RSSSpider' object has no attribute 'logger'
+
+spiders/test_feed.py:169: AttributeError
+___________ TestXMLFeedSpider.test_parse_node_not_overridden_raises ____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7a4593b1d400>
+
+    @pytest.mark.asyncio
+    async def test_parse_node_not_overridden_raises(self):
+        class S(XMLFeedSpider):
+            name = "s"
+    
+        with pytest.raises(NotImplementedError, match="parse_node"):
+>           await _collect(S().parse(_make_response(RSS_XML)))
+
+spiders/test_feed.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider.test_parse_node_not_overridden_raises.<locals>.S object at 0x7a45932c3d10>
+response = <data='<html><body><rss version="2.0" xmlns:med...'>
+
+    async def parse(self, response):
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = await self._decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+            self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            return
+    
+        uri, name = self._get_itertag_namespace()
+        for node in self._iter_nodes(root, uri, name):
+>           async for result in self.parse_node(response, node):
+                                ^^^^^^^^^^^^^^^
+E           AttributeError: 'S' object has no attribute 'parse_node'
+
+../scrapling/spiders/templates/feed.py:58: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:17:48] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+____________ TestXMLFeedSpider.test_start_requests_uses_start_urls _____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7a4593b1d640>
+
+    @pytest.mark.asyncio
+    async def test_start_requests_uses_start_urls(self):
+>       requests = await _collect(_RSSSpider().start_requests())
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_RSSSpider' object has no attribute 'start_requests'
+
+spiders/test_feed.py:201: AttributeError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-DeficientEncapsulation-08/mistral/especifico/t1/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_prefixed_itertag_matches_by_namespace
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_unknown_itertag_prefix_raises
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_gzipped_feed_is_decompressed
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_invalid_gzip_yields_nothing[truncated]
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_invalid_gzip_yields_nothing[deflate]
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_malformed_xml_logs_warning_and_yields_nothing
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_parse_node_not_overridden_raises
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_start_requests_uses_start_urls
+======================= 8 failed, 2239 passed in 16.38s ========================

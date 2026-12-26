@@ -1,0 +1,625 @@
+[2026-12-18 18:19:11,450] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:19:12,162] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:19:12,166] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:19:12,224] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:19:12,281] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:19:12,337] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:19:12,364] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:19:12,430] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 18:19:12,480] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+......................................FFFFFFF.......F.F................. [ 92%]
+.F................F.....F............................................... [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+__________ TestSitemapSpiderFlow.test_urlset_dispatched_through_rules __________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x75f2c7d415b0>
+
+    @pytest.mark.asyncio
+    async def test_urlset_dispatched_through_rules(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(allow=r"/posts/"), callback=self.parse_post)]
+    
+            async def parse_post(self, response):
+                yield {"post": response.url}
+    
+        spider = S()
+>       out = await _collect(spider._parse_sitemap(_make_response(URLSET_XML)))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:142: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:104: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <...n    <lastmod>2026-02-20</lastmod>\n  </url>\n  <url>\n    <loc>https://example.com/about</loc>\n  </url>\n</urlset>\n'
+content_type = None
+
+    def _decompress(data: bytes, content_type: Optional[str] = None) -> bytes:
+        try:
+>           return zlib.decompress(data)
+                   ^^^^
+E           NameError: name 'zlib' is not defined. Did you forget to import 'zlib'
+
+../scrapling/spiders/templates/sitemap.py:98: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:19:22]:(s) INFO: Spider initialized
+[2026-12-18 18:19:22] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+______ TestSitemapSpiderFlow.test_gzipped_sitemap_handled_via_magic_bytes ______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7204f01628a0>
+
+    @pytest.mark.asyncio
+    async def test_gzipped_sitemap_handled_via_magic_bytes(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+        spider = S()
+        body = gzip.compress(URLSET_XML)
+>       out = await _collect(spider._parse_sitemap(_make_response(body, url="https://example.com/sitemap.xml.gz")))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:142: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:104: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b"\x1f\x8b\x08\x00Z\xa3%k\x02\xff\x95\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$P*\...x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd\xa4\x01\x00\x00"
+content_type = None
+
+    def _decompress(data: bytes, content_type: Optional[str] = None) -> bytes:
+        try:
+>           return zlib.decompress(data)
+                   ^^^^
+E           NameError: name 'zlib' is not defined. Did you forget to import 'zlib'
+
+../scrapling/spiders/templates/sitemap.py:98: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:19:22]:(s) INFO: Spider initialized
+[2026-12-18 18:19:22] INFO: Fetched (200) <GET https://example.com/sitemap.xml.gz> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml.gz> (referer: None)
+_ TestSitemapSpiderFlow.test_rule_without_callback_goes_to_parse_not_sitemap_parser _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7b949ae1f050>
+
+    @pytest.mark.asyncio
+    async def test_rule_without_callback_goes_to_parse_not_sitemap_parser(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+            def rules(self):
+                return [
+                    CrawlRule(LinkExtractor(allow=r"/posts/"), callback=self.parse_post),
+                    CrawlRule(LinkExtractor(allow=r"/about")),
+                ]
+    
+            async def parse_post(self, response):
+                yield {"post": response.url}
+    
+        spider = S()
+        response = _make_response(URLSET_XML)
+        response.request = Request(response.url, sid="default", callback=spider._parse_sitemap)
+>       out = await _collect(spider._parse_sitemap(response))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:142: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:104: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <...n    <lastmod>2026-02-20</lastmod>\n  </url>\n  <url>\n    <loc>https://example.com/about</loc>\n  </url>\n</urlset>\n'
+content_type = None
+
+    def _decompress(data: bytes, content_type: Optional[str] = None) -> bytes:
+        try:
+>           return zlib.decompress(data)
+                   ^^^^
+E           NameError: name 'zlib' is not defined. Did you forget to import 'zlib'
+
+../scrapling/spiders/templates/sitemap.py:98: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:19:22]:(s) INFO: Spider initialized
+[2026-12-18 18:19:22] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+_______ TestSitemapSpiderFlow.test_no_rules_means_all_urls_fall_through ________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x75f2c7d411c0>
+
+    @pytest.mark.asyncio
+    async def test_no_rules_means_all_urls_fall_through(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+        spider = S()
+>       out = await _collect(spider._parse_sitemap(_make_response(URLSET_XML)))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:142: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:104: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <...n    <lastmod>2026-02-20</lastmod>\n  </url>\n  <url>\n    <loc>https://example.com/about</loc>\n  </url>\n</urlset>\n'
+content_type = None
+
+    def _decompress(data: bytes, content_type: Optional[str] = None) -> bytes:
+        try:
+>           return zlib.decompress(data)
+                   ^^^^
+E           NameError: name 'zlib' is not defined. Did you forget to import 'zlib'
+
+../scrapling/spiders/templates/sitemap.py:98: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:19:22]:(s) INFO: Spider initialized
+[2026-12-18 18:19:22] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+__________ TestSitemapSpiderFlow.test_comments_in_sitemap_are_skipped __________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7b949ae1c0b0>
+
+    @pytest.mark.asyncio
+    async def test_comments_in_sitemap_are_skipped(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+        spider = S()
+>       out = await _collect(spider._parse_sitemap(_make_response(URLSET_WITH_COMMENTS)))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:142: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:104: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <!-- generat...ample.com -->\n  <url>\n    <loc>https://example.com/posts/1</loc>\n    <!-- pending review -->\n  </url>\n</urlset>\n'
+content_type = None
+
+    def _decompress(data: bytes, content_type: Optional[str] = None) -> bytes:
+        try:
+>           return zlib.decompress(data)
+                   ^^^^
+E           NameError: name 'zlib' is not defined. Did you forget to import 'zlib'
+
+../scrapling/spiders/templates/sitemap.py:98: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:19:22]:(s) INFO: Spider initialized
+[2026-12-18 18:19:22] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+______ TestSitemapSpiderFlow.test_invalid_gzip_yields_nothing[truncated] _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7204f0162ba0>
+damage = 'truncated'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the sitemap's existing error handling."""
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+        body = gzip.compress(URLSET_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(S()._parse_sitemap(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:142: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:104: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b"\x1f\x8b\x08\x00Z\xa3%k\x02\xff\x95\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$P*\...x92\x8b\xc9\xe5\x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd"
+content_type = None
+
+    def _decompress(data: bytes, content_type: Optional[str] = None) -> bytes:
+        try:
+>           return zlib.decompress(data)
+                   ^^^^
+E           NameError: name 'zlib' is not defined. Did you forget to import 'zlib'
+
+../scrapling/spiders/templates/sitemap.py:98: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:19:22]:(s) INFO: Spider initialized
+[2026-12-18 18:19:22] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+___ TestSitemapSpiderFlow.test_no_rules_urls_go_to_parse_not_sitemap_parser ____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x75f2c7d43650>
+
+    @pytest.mark.asyncio
+    async def test_no_rules_urls_go_to_parse_not_sitemap_parser(self):
+        """In a real crawl, the sitemap response's request carries `_parse_sitemap` as its callback,
+        which the page requests must not inherit."""
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+        spider = S()
+        response = _make_response(URLSET_XML)
+        response.request = Request(response.url, sid="default", callback=spider._parse_sitemap)
+>       out = await _collect(spider._parse_sitemap(response))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:142: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:104: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <...n    <lastmod>2026-02-20</lastmod>\n  </url>\n  <url>\n    <loc>https://example.com/about</loc>\n  </url>\n</urlset>\n'
+content_type = None
+
+    def _decompress(data: bytes, content_type: Optional[str] = None) -> bytes:
+        try:
+>           return zlib.decompress(data)
+                   ^^^^
+E           NameError: name 'zlib' is not defined. Did you forget to import 'zlib'
+
+../scrapling/spiders/templates/sitemap.py:98: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:19:22]:(s) INFO: Spider initialized
+[2026-12-18 18:19:22] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+________ TestSitemapSpiderFlow.test_sitemapindex_descends_into_children ________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7b949ae1cec0>
+
+    @pytest.mark.asyncio
+    async def test_sitemapindex_descends_into_children(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+        spider = S()
+>       out = await _collect(spider._parse_sitemap(_make_response(INDEX_XML)))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:142: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:104: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitem...s-sitemap.xml</loc></sitemap>\n  <sitemap><loc>https://example.com/skip-sitemap.xml</loc></sitemap>\n</sitemapindex>\n'
+content_type = None
+
+    def _decompress(data: bytes, content_type: Optional[str] = None) -> bytes:
+        try:
+>           return zlib.decompress(data)
+                   ^^^^
+E           NameError: name 'zlib' is not defined. Did you forget to import 'zlib'
+
+../scrapling/spiders/templates/sitemap.py:98: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:19:22]:(s) INFO: Spider initialized
+[2026-12-18 18:19:22] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+_______ TestSitemapSpiderFlow.test_invalid_gzip_yields_nothing[deflate] ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7204f0162d80>
+damage = 'deflate'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the sitemap's existing error handling."""
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+        body = gzip.compress(URLSET_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(S()._parse_sitemap(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:142: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:104: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b"\x1f\x8b\x08\x00Z\xa3%k\x02\xff\x07\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$P*\...x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd\xa4\x01\x00\x00"
+content_type = None
+
+    def _decompress(data: bytes, content_type: Optional[str] = None) -> bytes:
+        try:
+>           return zlib.decompress(data)
+                   ^^^^
+E           NameError: name 'zlib' is not defined. Did you forget to import 'zlib'
+
+../scrapling/spiders/templates/sitemap.py:98: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:19:22]:(s) INFO: Spider initialized
+[2026-12-18 18:19:22] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+_______ TestSitemapSpiderFlow.test_sitemap_follow_filters_child_sitemaps _______
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7b949ae1d7c0>
+
+    @pytest.mark.asyncio
+    async def test_sitemap_follow_filters_child_sitemaps(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+            sitemap_follow = LinkExtractor(allow=r"posts-sitemap")
+    
+        spider = S()
+>       out = await _collect(spider._parse_sitemap(_make_response(INDEX_XML)))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:142: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:104: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitem...s-sitemap.xml</loc></sitemap>\n  <sitemap><loc>https://example.com/skip-sitemap.xml</loc></sitemap>\n</sitemapindex>\n'
+content_type = None
+
+    def _decompress(data: bytes, content_type: Optional[str] = None) -> bytes:
+        try:
+>           return zlib.decompress(data)
+                   ^^^^
+E           NameError: name 'zlib' is not defined. Did you forget to import 'zlib'
+
+../scrapling/spiders/templates/sitemap.py:98: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:19:22]:(s) INFO: Spider initialized
+[2026-12-18 18:19:22] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+______ TestSitemapSpiderFlow.test_alternate_links_dispatched_when_enabled ______
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7b949ae1e570>
+
+    @pytest.mark.asyncio
+    async def test_alternate_links_dispatched_when_enabled(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+            sitemap_alternate_links = True
+    
+        spider = S()
+>       out = await _collect(spider._parse_sitemap(_make_response(URLSET_WITH_ALTERNATES)))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:142: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:104: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:x.../fr/page"/>\n    <xhtml:link rel="alternate" hreflang="de" href="https://example.com/de/page"/>\n  </url>\n</urlset>\n'
+content_type = None
+
+    def _decompress(data: bytes, content_type: Optional[str] = None) -> bytes:
+        try:
+>           return zlib.decompress(data)
+                   ^^^^
+E           NameError: name 'zlib' is not defined. Did you forget to import 'zlib'
+
+../scrapling/spiders/templates/sitemap.py:98: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:19:22]:(s) INFO: Spider initialized
+[2026-12-18 18:19:22] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+_ TestSitemapSpiderPickle.test_pickle_request_with_bound_method_callback_via_rules _
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderPickle object at 0x7f725228f020>
+
+    @pytest.mark.asyncio
+    async def test_pickle_request_with_bound_method_callback_via_rules(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(allow=r"/posts/"), callback=self.parse_post)]
+    
+            async def parse_post(self, response):
+                yield {"post": response.url}
+    
+        spider = S()
+>       out = await _collect(spider._parse_sitemap(_make_response(URLSET_XML)))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:325: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:142: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:104: in _sm_body
+    body = _decompress(body, content_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <...n    <lastmod>2026-02-20</lastmod>\n  </url>\n  <url>\n    <loc>https://example.com/about</loc>\n  </url>\n</urlset>\n'
+content_type = None
+
+    def _decompress(data: bytes, content_type: Optional[str] = None) -> bytes:
+        try:
+>           return zlib.decompress(data)
+                   ^^^^
+E           NameError: name 'zlib' is not defined. Did you forget to import 'zlib'
+
+../scrapling/spiders/templates/sitemap.py:98: NameError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 18:19:22]:(s) INFO: Spider initialized
+[2026-12-18 18:19:22] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-DeficientEncapsulation-10/mistral/especifico/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_urlset_dispatched_through_rules
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_gzipped_sitemap_handled_via_magic_bytes
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_rule_without_callback_goes_to_parse_not_sitemap_parser
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_no_rules_means_all_urls_fall_through
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_comments_in_sitemap_are_skipped
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_invalid_gzip_yields_nothing[truncated]
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_no_rules_urls_go_to_parse_not_sitemap_parser
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_sitemapindex_descends_into_children
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_invalid_gzip_yields_nothing[deflate]
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_sitemap_follow_filters_child_sitemaps
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_alternate_links_dispatched_when_enabled
+FAILED spiders/test_sitemap.py::TestSitemapSpiderPickle::test_pickle_request_with_bound_method_callback_via_rules
+======================= 12 failed, 2235 passed in 15.36s =======================

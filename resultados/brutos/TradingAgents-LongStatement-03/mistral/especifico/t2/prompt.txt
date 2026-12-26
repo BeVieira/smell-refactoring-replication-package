@@ -1,0 +1,50 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 557)
+- Finding: A line with 278 chars in ask_glm_platform_choice exceeds the maximum length of 120 characters.
+- LOC: 20
+- CC: 1
+- PC: 0
+
+Smell: Long statement (line 568)
+- Finding: A line with 206 chars in ask_glm_platform_choice exceeds the maximum length of 120 characters.
+- LOC: 20
+- CC: 1
+- PC: 0
+
+Code:
+```python
+def ask_glm_platform_choice():
+    choices = [
+        questionary.Choice(
+            "Z.AI — api.z.ai (international, uses ZHIPU_API_KEY)",
+            value=("glm", "https://api.z.ai/api/paas/v4/")
+        ),
+        questionary.Choice(
+            "BigModel — open.bigmodel.cn (China, uses ZHIPU_CN_API_KEY)",
+            value=("glm-cn", "https://open.bigmodel.cn/api/paas/v4/")
+        )
+    ]
+
+    return questionary.select(
+        "Select GLM platform:",
+        choices=choices,
+        style=questionary.Style([
+            ("selected", "fg:cyan noinherit"),
+            ("highlighted", "fg:cyan noinherit"),
+            ("pointer", "fg:cyan noinherit"),
+        ])
+    ).ask()
+
+def ask_glm_region() -> tuple[str, str]:
+    choice = ask_glm_platform_choice()
+    return choice
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-01",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "40d1e4f43afb2d6e",
+  "tokens_entrada": 739,
+  "tokens_saida": 513,
+  "total_duration": 37107533880,
+  "load_duration": 1684980,
+  "prompt_eval_duration": 1497205000,
+  "eval_duration": 35433774000,
+  "tempo_parede_s": 37.111,
+  "estado_proxima": {
+    "codigo": "def check_delivery(ctx: RunContext[Session], value: Any) -> None:\n    \"\"\"One-shot repair: a placeholder or links to unwritten files. Not on the run's last request (the repair after the\n    delivery-only turn): nothing can follow it, and the refused result was lost (status max_steps, ''). There the\n    result is delivered and the problem logged.\"\"\"\n    s = ctx.deps\n    text = as_text(value)\n    if s.checked_delivery:\n        return\n    problem = None  # (what is wrong, the retry's stats cause)\n    # '...', '' (a one-character answer like '7' is fine); a structured result with no value in it: Sonnet 5.5 sent\n    # finish({\"authors\": []}, success=False) with 34 authors in the REPL\n    if not re.search(r'[^\\W_]', text) or (not isinstance(value, str) and _holds_nothing(json.loads(text))):\n        problem = (f'The result {text[:MAX_PREVIEW_LENGTH]!r} is a placeholder, not the answer.', 'delivery_placeholder')\n    else:\n        missing = sorted(\n            {\n                t\n                for t in LINK.findall(text) + FILE.findall(text)\n                if not re.match(r'^([a-z][\\w+.-]*:|#|//)', t, re.I)\n                # downloads land in workspace/downloads; an answer names them by file name\n                and not any((d / t.split('#')[0]).exists() for d in (s.repl.workspace, s.repl.workspace / 'downloads'))\n            }\n        )\n        if missing:\n            problem = (f'These linked files do not exist in the workspace: {\", \".join(missing[:MAX_MISSING_FILES])}.', 'delivery_missing_files')\n    if problem is None:\n        return\n    what, cause = problem\n    if ctx.run_step > s.max_steps:\n        logger.warning(printable(f'Delivered as it is on the last request: {redact(what, s.repl.secrets)}'))\n        return\n    s.checked_delivery = True\n    s.rec.retry(cause)\n    raise ModelRetry(\n        f'{what} Deliver the actual result: finish_from_repl with the existing records, or '\n        'finish with the full answer inline. Do not repeat browser actions.'\n    )\n\nMAX_PREVIEW_LENGTH = 20\nMAX_MISSING_FILES = 10\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

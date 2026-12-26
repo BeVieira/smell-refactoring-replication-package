@@ -1,0 +1,31 @@
+ ```python
+NetworkRequestInfo = namedtuple("NetworkRequestInfo", ["id", "url", "method", "status_code", "headers", "content"])
+
+class Constants:
+    LIMIT = 50
+
+class NetworkRequestsModel:
+    LIMIT = Constants.LIMIT
+
+    def __init__(self, requests: List[NetworkRequestInfo], next_cursor: Optional[int] = None,
+                 has_more: bool = False, dropped_count: int = 0):
+        self.requests = requests
+        self.next_cursor = next_cursor
+        self.has_more = has_more
+        self.dropped_count = dropped_count
+
+    @staticmethod
+    def get_limit(limit: int) -> int:
+        return min(limit, NetworkRequestsModel.LIMIT)
+
+async def browser_network_requests(
+    session_id: str,
+    url_pattern: Optional[str] = None,
+    include_static: bool = False,
+    after_id: int = 0,
+    limit: int = NetworkRequestsModel.LIMIT,
+):
+    # ... (rest of the code remains the same)
+```
+
+In this refactoring, I've created a `Constants` class to encapsulate the magic number and made the limit constant accessible as a class attribute in the `NetworkRequestsModel` class. This way, the limit can be easily changed if needed without affecting other parts of the code.

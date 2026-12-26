@@ -1,0 +1,40 @@
+ ```python
+def _convert(self, notebook_content: dict) -> DocumentConverterResult:
+    md_output, title = [], None
+
+    def process_cell(cell):
+        cell_type = cell.get("cell_type", "")
+        source_lines = cell.get("source", [])
+
+        if cell_type == "markdown":
+            md_output.append("".join(source_lines))
+            title = find_title(source_lines)
+
+        elif cell_type in ("code", "raw"):
+            md_output.append(f"{f'```{cell_type}\n' + ''.join(source_lines) + f'\n```'}")
+
+    def find_title(lines):
+        for line in lines:
+            if line.startswith("# "):
+                return line.removeprefix("# ").strip()
+        return None
+
+    for cell in notebook_content.get("cells", []):
+        process_cell(cell)
+
+    md_text = "\n\n".join(md_output)
+
+    title = notebook_content.get("metadata", {}).get("title", title)
+
+    return DocumentConverterResult(
+        markdown=md_text,
+        title=title,
+    )
+
+except Exception as e:
+    raise FileConversionException(
+        f"Error converting .ipynb file: {str(e)}"
+    ) from e
+```
+
+In this refactored code, I've extracted the logic for processing cells and finding the title into helper functions, reducing the cyclomatic complexity of the main function.

@@ -1,0 +1,41 @@
+--- a/scrapling/core/storage.py
++++ b/scrapling/core/storage.py
+@@ -76,23 +76,22 @@
+     Mainly built, so the library can run in threaded frameworks like scrapy or threaded tools
+     > It's optimized for threaded applications, but running it without threads shouldn't make it slow."""
+ 
+-    def __init__(self, storage_file: str, url: Optional[str] = None):
+-        """
+-        :param storage_file: File to be used to store elements' data.
+-        :param url: URL of the website we are working on to separate it from other websites data
++    from sqlite3 import connect as db_connect
++    from threading import RLock
+ 
+-        """
+-        super().__init__(url)
+-        self.storage_file = storage_file
+-        self.lock = RLock()  # Better than Lock for reentrancy
+-        # >SQLite default mode in the earlier version is 1 not 2 (1=thread-safe 2=serialized)
+-        # `check_same_thread=False` to allow it to be used across different threads.
+-        self.connection = db_connect(self.storage_file, check_same_thread=False)
+-        # WAL (Write-Ahead Logging) allows for better concurrency.
+-        self.connection.execute("PRAGMA journal_mode=WAL")
+-        self.cursor = self.connection.cursor()
+-        self._setup_database()
+-        log.debug(f'Storage system loaded with arguments (storage_file="{storage_file}", url="{url}")')
++    class DatabaseManager:
++        def __init__(self, storage_file: str, url: Optional[str] = None):
++            super().__init__(url)
++            self.storage_file = storage_file
++            self.lock = RLock()
++            self.connection = db_connect(self.storage_file, check_same_thread=False)
++            self.connection.execute("PRAGMA journal_mode=WAL")
++            self.cursor = self.connection.cursor()
++            self._setup_database()
++
++        def _setup_database(self):
++            # Implement database setup logic here
++            pass
+ 
+     def _setup_database(self) -> None:
+         self.cursor.execute("""

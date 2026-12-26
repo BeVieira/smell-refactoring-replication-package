@@ -1,0 +1,1487 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+.s...........F....................F..F.................................. [ 30%]
+................s..........................................ss...F..F..F. [ 36%]
+......F.F..F.........F.sssssss.......sssss.............................. [ 42%]
+................F......................................................F [ 48%]
+F.....................................................FFF.F.F..F.F..F.F. [ 54%]
+.F....FFF...F..F.....FFFFF.....F........................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+..........................F.F........................................... [ 97%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+________________________________ test_file_uris ________________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_file_uris() -> None:
+        expected_path = os.path.abspath("/path/to/file.txt")
+    
+        # Test file URI with an empty host
+        file_uri = "file:///path/to/file.txt"
+>       netloc, path = file_uri_to_path(file_uri)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:199: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e37197730>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+__________________ test_convert_case_insensitive_uri_schemes ___________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-104/popen-gw4/test_convert_case_insensitive_0')
+
+    def test_convert_case_insensitive_uri_schemes(tmp_path) -> None:
+        markitdown = MarkItDown()
+        expected_path = os.path.abspath("/path/to/file.txt")
+    
+        data_result = markitdown.convert("DATA:text/plain;base64,SGVsbG8sIFdvcmxkIQ==")
+        assert data_result.markdown == "Hello, World!"
+    
+        text_file = tmp_path / "hello.txt"
+        text_file.write_text("Hello from file", encoding="utf-8")
+    
+>       file_result = markitdown.convert(text_file.as_uri().replace("file:", "FILE:", 1))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e371c4880>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_______________ test_file_uri_with_percent_encoded_windows_drive _______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x755e375a7ec0>
+
+    def test_file_uri_with_percent_encoded_windows_drive(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        from nturl2path import url2pathname as windows_url2pathname
+    
+        monkeypatch.setattr(uri_utils, "os", SimpleNamespace(name="nt", path=ntpath))
+        monkeypatch.setattr(uri_utils, "url2pathname", windows_url2pathname)
+    
+>       netloc, path = uri_utils.file_uri_to_path("file:///C%3A/Temp/example.md")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:256: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e3754a9b0>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+__________________ test_file_uri_rejects_unc_after_conversion __________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cb6400f58e0>
+
+    def test_file_uri_rejects_unc_after_conversion(monkeypatch: pytest.MonkeyPatch) -> None:
+        # Check the final guard independently of the URI prefix check. Replace only
+        # the helper's converter binding, leaving the stdlib functions unchanged.
+        monkeypatch.setattr(
+            uri_utils, "url2pathname", lambda _: "//server.example/share/x.txt"
+        )
+    
+        with pytest.raises(ValueError, match="UNC"):
+>           file_uri_to_path("file:///local.txt")
+
+tests/test_module_misc.py:670: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x7cb6400f4970>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+__________________ test_local_file_uri_conversion[-notes.txt] __________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-104/popen-gw6/test_local_file_uri_conversion0')
+filename = 'notes.txt', authority = ''
+
+    @pytest.mark.parametrize("filename", ["notes.txt", "notes café.txt", "%5C%5Cx.txt"])
+    @pytest.mark.parametrize("authority", ["", "localhost"])
+    def test_local_file_uri_conversion(
+        tmp_path: Path, filename: str, authority: str
+    ) -> None:
+        local_file = tmp_path / filename
+        local_file.write_text("Local file contents", encoding="utf-8")
+        uri = local_file.as_uri().replace("file://", f"file://{authority}", 1)
+    
+>       netloc, path = file_uri_to_path(uri)
+                       ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:682: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x7cb6402c8fd0>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+______________ test_local_file_uri_conversion[-notes caf\xe9.txt] ______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-104/popen-gw6/test_local_file_uri_conversion1')
+filename = 'notes café.txt', authority = ''
+
+    @pytest.mark.parametrize("filename", ["notes.txt", "notes café.txt", "%5C%5Cx.txt"])
+    @pytest.mark.parametrize("authority", ["", "localhost"])
+    def test_local_file_uri_conversion(
+        tmp_path: Path, filename: str, authority: str
+    ) -> None:
+        local_file = tmp_path / filename
+        local_file.write_text("Local file contents", encoding="utf-8")
+        uri = local_file.as_uri().replace("file://", f"file://{authority}", 1)
+    
+>       netloc, path = file_uri_to_path(uri)
+                       ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:682: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x7cb6402cbee0>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_________________ test_local_file_uri_conversion[-%5C%5Cx.txt] _________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-104/popen-gw6/test_local_file_uri_conversion2')
+filename = '%5C%5Cx.txt', authority = ''
+
+    @pytest.mark.parametrize("filename", ["notes.txt", "notes café.txt", "%5C%5Cx.txt"])
+    @pytest.mark.parametrize("authority", ["", "localhost"])
+    def test_local_file_uri_conversion(
+        tmp_path: Path, filename: str, authority: str
+    ) -> None:
+        local_file = tmp_path / filename
+        local_file.write_text("Local file contents", encoding="utf-8")
+        uri = local_file.as_uri().replace("file://", f"file://{authority}", 1)
+    
+>       netloc, path = file_uri_to_path(uri)
+                       ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:682: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x7cb6402cb3d0>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________ test_local_file_uri_conversion[localhost-notes.txt] ______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-104/popen-gw6/test_local_file_uri_conversion3')
+filename = 'notes.txt', authority = 'localhost'
+
+    @pytest.mark.parametrize("filename", ["notes.txt", "notes café.txt", "%5C%5Cx.txt"])
+    @pytest.mark.parametrize("authority", ["", "localhost"])
+    def test_local_file_uri_conversion(
+        tmp_path: Path, filename: str, authority: str
+    ) -> None:
+        local_file = tmp_path / filename
+        local_file.write_text("Local file contents", encoding="utf-8")
+        uri = local_file.as_uri().replace("file://", f"file://{authority}", 1)
+    
+>       netloc, path = file_uri_to_path(uri)
+                       ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:682: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x7cb64029c370>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_________ test_local_file_uri_conversion[localhost-notes caf\xe9.txt] __________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-104/popen-gw6/test_local_file_uri_conversion4')
+filename = 'notes café.txt', authority = 'localhost'
+
+    @pytest.mark.parametrize("filename", ["notes.txt", "notes café.txt", "%5C%5Cx.txt"])
+    @pytest.mark.parametrize("authority", ["", "localhost"])
+    def test_local_file_uri_conversion(
+        tmp_path: Path, filename: str, authority: str
+    ) -> None:
+        local_file = tmp_path / filename
+        local_file.write_text("Local file contents", encoding="utf-8")
+        uri = local_file.as_uri().replace("file://", f"file://{authority}", 1)
+    
+>       netloc, path = file_uri_to_path(uri)
+                       ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:682: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x7cb6402ca7d0>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+____________ test_local_file_uri_conversion[localhost-%5C%5Cx.txt] _____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-104/popen-gw6/test_local_file_uri_conversion5')
+filename = '%5C%5Cx.txt', authority = 'localhost'
+
+    @pytest.mark.parametrize("filename", ["notes.txt", "notes café.txt", "%5C%5Cx.txt"])
+    @pytest.mark.parametrize("authority", ["", "localhost"])
+    def test_local_file_uri_conversion(
+        tmp_path: Path, filename: str, authority: str
+    ) -> None:
+        local_file = tmp_path / filename
+        local_file.write_text("Local file contents", encoding="utf-8")
+        uri = local_file.as_uri().replace("file://", f"file://{authority}", 1)
+    
+>       netloc, path = file_uri_to_path(uri)
+                       ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:682: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x7cb64029f790>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+__________________________ test_speech_transcription ___________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+>           result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x755e370dc740>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3'>
+stream_info_guesses = [StreamInfo(mimetype='audio/mpeg', extension='.mp3', charset=None, filename='test.mp3', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - AudioConverter threw FileNotFoundError with message: [Errno 2] No such file or directory: 'ffprobe'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_ test_convert_rejects_remote_file_uri_before_file_access[file://server.example/share/x.txt-convert] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+no_file_access_markitdown = <tests.test_module_misc._NoFileAccessMarkItDown object at 0x702bd42b9ac0>
+method = 'convert', uri = 'file://server.example/share/x.txt'
+
+    @pytest.mark.parametrize("method", ["convert", "convert_uri"])
+    @pytest.mark.parametrize("uri", BLOCKED_URIS + ["file://server.example/share/x.txt"])
+    def test_convert_rejects_remote_file_uri_before_file_access(
+        no_file_access_markitdown: MarkItDown, method: str, uri: str
+    ) -> None:
+        with pytest.raises(ValueError, match="Unsupported file URI"):
+>           getattr(no_file_access_markitdown, method)(uri)
+
+tests/test_module_misc.py:639: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x702bd42de020>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_ test_convert_rejects_remote_file_uri_before_file_access[file://server.example/share/x.txt-convert_uri] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+no_file_access_markitdown = <tests.test_module_misc._NoFileAccessMarkItDown object at 0x702bd42b9ac0>
+method = 'convert_uri', uri = 'file://server.example/share/x.txt'
+
+    @pytest.mark.parametrize("method", ["convert", "convert_uri"])
+    @pytest.mark.parametrize("uri", BLOCKED_URIS + ["file://server.example/share/x.txt"])
+    def test_convert_rejects_remote_file_uri_before_file_access(
+        no_file_access_markitdown: MarkItDown, method: str, uri: str
+    ) -> None:
+        with pytest.raises(ValueError, match="Unsupported file URI"):
+>           getattr(no_file_access_markitdown, method)(uri)
+
+tests/test_module_misc.py:639: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x702bd44dec20>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector2] ______________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.xls', mimetype='application/vnd.ms-excel', charset=None, url=None, must_include=['## 090...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e35ddef80>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector3] ______________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentationml.presentati...ase of the caption is Human-written.](Picture4.jpg)'], must_not_include=['data:image/jpeg;base64,/9j/4AAQSkZJRgABAQE'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e35df9570>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector4] ______________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pptx_empty_title_run.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentat...pe', 'Preserved body text', '### Notes:\nPreserved speaker notes'], must_not_include=['Preserved slide title', 'None'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e36ee3b80>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector5] ______________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pptx_empty_body_run.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentati...', '# Preserved slide title', '### Notes:\nPreserved speaker notes'], must_not_include=['Preserved body text', 'None'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e35dcac20>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector6] ______________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pptx_notes_empty_run.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentat... empty shape', '# Preserved slide title', 'Preserved body text'], must_not_include=['Preserved speaker notes', 'None'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e36e9d270>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector7] ______________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pptx_notes_missing_body_frame.pptx', mimetype='application/vnd.openxmlformats-officedocument.... empty shape', '# Preserved slide title', 'Preserved body text'], must_not_include=['Preserved speaker notes', 'None'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e36ee3160>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector8] ______________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e36e85ea0>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector9] ______________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e35d40b20>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector10] _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_plain.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['Wh...emporaneous exploration of multi-agent approaches'], must_not_include=['ZAVA AUTO REPAIR', '| Customer Information |'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e35d3d660>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector11] _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e35d61990>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector12] _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e34c68eb0>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector13] _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_blog.html', mimetype='text/html', charset='utf-8', url='https://microsoft.github.io/auto... about inference parameters?', 'an example where high cost can easily prevent a generic complex'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e37100dc0>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector14] _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_wikipedia.html', mimetype='text/html', charset='utf-8', url='https://en.wikipedia.org/wi...Gates")'], must_not_include=['You are encouraged to create an account and log in', '154 languages', 'move to sidebar'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e35df8a00>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector15] _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_serp.html', mimetype='text/html', charset='utf-8', url='https://www.bing.com/search?q=mi..., Windows XP, and Xbox'], must_not_include=['https://www.bing.com/ck/a?!&&p=', 'data:image/svg+xml,%3Csvg%20width%3D'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e35d35c90>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector16] _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x755e36efb490>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector17] _____________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.json', mimetype='application/json', charset='ascii', url=None, must_include=['5b64c88c-b3c3-4510-bcb8-da0b200602d8', '9700dc99-6685-40b4-9a3a-5e406dcb37f3'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x75e86c49c670>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector18] _____________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='json_late_non_ascii.json', mimetype='application/json', charset='utf-8', url=None, must_inclu...d8', '9700dc99-6685-40b4-9a3a-5e406dcb37f3', '"notes": "Late Unicode: café, 日本語, 😀"'], must_not_include=['�', 'cafÃ©'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x75e86c3e05e0>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector19] _____________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_rss.xml', mimetype='text/xml', charset='utf-8', url=None, must_include=['# The Official ...he case of AI, it is absolutely true that the industry is moving incredibly fast'], must_not_include=['<rss', '<feed'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x75e86c441900>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector20] _____________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_notebook.ipynb', mimetype='application/json', charset='ascii', url=None, must_include=['...ok', '```python', 'print("markitdown")', '```', '## Code Cell Below'], must_not_include=['nbformat', 'nbformat_minor'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x75e86c4563e0>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector21] _____________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x75e86c336da0>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector22] _____________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.epub', mimetype='application/epub+zip', charset=None, url=None, must_include=['**Authors...r point', '# Chapter 2: More Content', '*different* style', '> This is a blockquote for testing'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x75e86c47eb60>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector0] ______________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.docx', mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document... Multi-Agent Conversation', 'data:image/png;base64...'], must_not_include=['data:image/png;base64,iVBORw0KGgoAAAANSU'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x702bd0113cd0>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+_____________________ test_convert_file_uri[test_vector1] ______________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:497: in convert_uri
+    netloc, path = file_uri_to_path(uri)
+                   ^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:45: in file_uri_to_path
+    if _is_unc_or_device_path(path):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_uri_utils.py:43: in _is_unc_or_device_path
+    return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x702bd012bd90>
+
+>   return any(path.startswith(prefix) for prefix in UNC_OR_DEVICE_PATH_PREFIXES)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: startswith first arg must be str or a tuple of str, not bytes
+
+src/markitdown/_uri_utils.py:43: TypeError
+=============================== warnings summary ===============================
+tests/test_module_misc.py::test_speech_transcription
+  /home/bernardo/tcc_work/venvs/markitdown/lib/python3.12/site-packages/pydub/utils.py:198: RuntimeWarning: Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work
+    warn("Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work", RuntimeWarning)
+
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_data_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_http_uri[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_module_misc.py::test_file_uris - TypeError: startswith firs...
+FAILED tests/test_module_misc.py::test_convert_case_insensitive_uri_schemes
+FAILED tests/test_module_misc.py::test_file_uri_with_percent_encoded_windows_drive
+FAILED tests/test_module_misc.py::test_file_uri_rejects_unc_after_conversion
+FAILED tests/test_module_misc.py::test_local_file_uri_conversion[-notes.txt]
+FAILED tests/test_module_misc.py::test_local_file_uri_conversion[-notes caf\xe9.txt]
+FAILED tests/test_module_misc.py::test_local_file_uri_conversion[-%5C%5Cx.txt]
+FAILED tests/test_module_misc.py::test_local_file_uri_conversion[localhost-notes.txt]
+FAILED tests/test_module_misc.py::test_local_file_uri_conversion[localhost-notes caf\xe9.txt]
+FAILED tests/test_module_misc.py::test_local_file_uri_conversion[localhost-%5C%5Cx.txt]
+FAILED tests/test_module_misc.py::test_speech_transcription - markitdown._exc...
+FAILED tests/test_module_misc.py::test_convert_rejects_remote_file_uri_before_file_access[file://server.example/share/x.txt-convert]
+FAILED tests/test_module_misc.py::test_convert_rejects_remote_file_uri_before_file_access[file://server.example/share/x.txt-convert_uri]
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector2] - Ty...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector3] - Ty...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector4] - Ty...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector5] - Ty...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector6] - Ty...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector7] - Ty...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector8] - Ty...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector9] - Ty...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector10] - T...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector11] - T...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector12] - T...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector13] - T...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector14] - T...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector15] - T...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector16] - T...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector17] - T...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector18] - T...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector19] - T...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector20] - T...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector21] - T...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector22] - T...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector0] - Ty...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector1] - Ty...
+36 failed, 1133 passed, 16 skipped, 8 warnings in 106.17s (0:01:46)

@@ -1,0 +1,84 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 25)
+- Finding: A line with 144 chars in create_bull_researcher exceeds the maximum length of 120 characters.
+- LOC: 61
+- CC: 0
+- PC: 1
+
+Smell: Long statement (line 31)
+- Finding: A line with 1544 chars in create_bull_researcher exceeds the maximum length of 120 characters.
+- LOC: 61
+- CC: 0
+- PC: 1
+
+Code:
+```python
+    def bull_node(state) -> dict:
+        investment_debate_state = state["investment_debate_state"]
+        history = investment_debate_state.get("history", "")
+        bull_history = investment_debate_state.get("bull_history", "")
+
+        current_response = opponent_argument_or_opening(
+            investment_debate_state.get("current_response", ""), "bear analyst"
+        )
+        market_research_report = report_or_absent(state["market_report"], "market")
+        sentiment_report = report_or_absent(state["sentiment_report"], "sentiment")
+        news_report = report_or_absent(state["news_report"], "news")
+        fundamentals_report = report_or_absent(state["fundamentals_report"], "fundamentals")
+        instrument_context = get_instrument_context_from_state(state)
+        asset_type = state.get("asset_type", "stock")
+        target_label = "stock" if asset_type == "stock" else "asset"
+        fundamentals_label = (
+            "Company fundamentals report"
+            if asset_type == "stock"
+            else "Asset fundamentals report (may be unavailable for crypto)"
+        )
+
+        prompt = (
+            f"You are a Bull Analyst advocating for investing in the {target_label}. "
+            "Your task is to build a strong, evidence-based case emphasizing growth potential, "
+            "competitive advantages, and positive market indicators. Leverage the provided "
+            "research and data to address concerns and counter bearish arguments effectively.\n\n"
+            "Key points to focus on:\n"
+            "- Growth Potential: Highlight the company's market opportunities, revenue projections, and scalability.\n"
+            "- Competitive Advantages: Emphasize factors like unique products, strong branding, or dominant market positioning.\n"
+            "- Positive Indicators: Use financial health, industry trends, and recent positive news as evidence.\n"
+            "- Bear Counterpoints: Critically analyze the bear argument with specific data and sound reasoning, "
+            "addressing concerns thoroughly and showing why the bull perspective holds stronger merit.\n"
+            "- Engagement: Present your argument in a conversational style, engaging directly with the bear analyst's "
+            "points and debating effectively rather than just listing data.\n\n"
+            "Resources available:\n"
+            f"{instrument_context}\n"
+            f"Market research report: {market_research_report}\n"
+            f"Social media sentiment report: {sentiment_report}\n"
+            f"Latest world affairs news: {news_report}\n"
+            f"{fundamentals_label}: {fundamentals_report}\n"
+            f"Conversation history of the debate: {history}\n"
+            f"Last bear argument: {current_response}\n"
+            "Use this information to deliver a compelling bull argument, refute the bear's concerns, "
+            "and engage in a dynamic debate that demonstrates the strengths of the bull position."
+        ) + get_language_instruction()
+
+        response = llm.invoke(prompt)
+
+        argument = f"Bull Analyst: {response.content}"
+
+        new_investment_debate_state = {
+            "history": history + "\n" + argument,
+            "bull_history": bull_history + "\n" + argument,
+            "bear_history": investment_debate_state.get("bear_history", ""),
+            "current_response": argument,
+            "count": investment_debate_state["count"] + 1,
+        }
+
+        return {"investment_debate_state": new_investment_debate_state}
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

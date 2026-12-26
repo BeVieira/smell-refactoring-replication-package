@@ -1,0 +1,38 @@
+```python
+class SitemapSpider(Spider):
+    """A Spider that seeds a crawl from sitemap(s), and follows the rules.
+
+    Override `rules()` to return a list of `CrawlRule`s.
+
+    If there are no rules provided, all non-sitemap urls will be redirected to `parse()`, which must be overridden or it will raise `NotImplementedError`.
+
+    :cvar sitemap_urls: Explicit list of sitemap (or robots.txt) URLs to fetch.
+    :cvar sitemap_follow: `LinkExtractor` filtering which child sitemaps inside a
+        `<sitemapindex>` to descend into. ``None`` means descend into all.
+    :cvar sitemap_alternate_links: When enabled, alternate-language URLs are also
+        routed through `rules()`.
+    """
+
+    sitemap_urls: List[str] = []
+    sitemap_follow: Optional[LinkExtractor] = None
+    sitemap_alternate_links: bool = False
+
+    def rules(self) -> List[CrawlRule]:
+        """Override to define dispatch rules for sitemap URLs."""
+        return []
+
+    async def start_requests(self) -> AsyncGenerator[Request, None]:
+        if self.sitemap_urls:
+            for url in self.sitemap_urls:
+                yield Request(url, callback=self._parse_sitemap)
+            return
+
+        raise RuntimeError("`SitemapSpider` needs `sitemap_urls` to be set.")
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Default callback for processing responses"""
+        raise NotImplementedError(f"{self.__class__.__name__} must implement parse() method")
+
+    def _parse_sitemap(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        # ... (Original code from the prompt)
+```

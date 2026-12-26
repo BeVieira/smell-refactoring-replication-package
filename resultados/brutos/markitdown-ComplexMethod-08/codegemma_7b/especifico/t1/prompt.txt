@@ -1,0 +1,66 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Complex method
+Smell description: The method has a cyclomatic complexity above the recommended limit (6), i.e., it has too many execution paths (conditionals, loops, exception handling). It is usually fixed by extracting pieces into helper methods, simplifying conditionals, or using guard clauses.
+
+Metrics reported by the tool:
+- Finding: Method '_fields_to_front_matter' has a cyclomatic complexity of 8, exceeding the max of 6.
+- LOC: 26
+- CC: 8
+- PC: 2
+
+Code:
+```python
+def _fields_to_front_matter(documents: Any, model_id: Optional[str] = None) -> str:
+    """
+    Build a YAML front matter block from ``AnalyzeResult.documents[*].fields``.
+
+    Returns an empty string when there are no documents or no non-empty fields.
+    A single document uses a ``fields`` mapping. Multiple documents use an
+    ordered ``documents`` list, each with its own ``fields`` mapping, so values
+    from different documents cannot overwrite or be combined with one another.
+
+    A single document has the following shape:
+
+        ---
+        modelId: prebuilt-invoice
+        fields:
+          VendorName: Contoso Ltd.
+          InvoiceTotal: 1250.0
+        ---
+    """
+    if not documents:
+        return ""
+
+    document_fields: List[dict] = []
+    for doc in documents:
+        extracted: dict = {}
+        fields = getattr(doc, "fields", None) or {}
+        for name, field in fields.items():
+            value = _field_value(field)
+            if value is None or value == "" or value == [] or value == {}:
+                continue
+            extracted[name] = value
+        document_fields.append(extracted)
+
+    if not any(document_fields):
+        return ""
+
+    payload: dict = {}
+    if model_id:
+        payload["modelId"] = model_id
+    if len(document_fields) == 1:
+        payload["fields"] = document_fields[0]
+    else:
+        payload["documents"] = [{"fields": fields} for fields in document_fields]
+
+    body = _yaml_dump(payload)
+    return f"---\n{body}\n---\n\n"
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

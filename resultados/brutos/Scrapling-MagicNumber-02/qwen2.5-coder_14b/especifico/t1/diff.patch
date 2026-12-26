@@ -1,0 +1,27 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -766,6 +766,9 @@
+         ] = True,
+     ) -> ResponseModel:
+         """Make an HTTP request without JavaScript. Suitable for low-to-mid protection."""
++        DEFAULT_TIMEOUT = 30
++        DEFAULT_MAX_REDIRECTS = 30
++
+         normalized_proxy_auth = _normalize_credentials(proxy_auth)
+         normalized_auth = _normalize_credentials(auth)
+ 
+@@ -777,12 +780,12 @@
+             params=params,
+             headers=headers,
+             cookies=cookies,
+-            timeout=timeout,
++            timeout=timeout if timeout is not None else DEFAULT_TIMEOUT,
+             retries=retries,
+             proxy_auth=normalized_proxy_auth,
+             retry_delay=retry_delay,
+             impersonate=impersonate,
+-            max_redirects=max_redirects,
++            max_redirects=max_redirects if max_redirects is not None else DEFAULT_MAX_REDIRECTS,
+             follow_redirects=follow_redirects,
+             stealthy_headers=stealthy_headers,
+         )

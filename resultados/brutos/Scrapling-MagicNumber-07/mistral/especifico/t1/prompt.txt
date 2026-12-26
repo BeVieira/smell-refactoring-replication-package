@@ -1,0 +1,33 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Magic number
+Smell description: An unexplained numeric literal is used directly in the code. The value should be replaced by a named constant that explains its meaning.
+
+Metrics reported by the tool:
+- Finding: Magic number 1000 used in __init__.
+- LOC: 12
+- CC: 2
+- PC: 3
+
+Code:
+```python
+    def __init__(self, enabled: bool = False, max_requests: int = 1000, asynchronous: bool = False):
+        if max_requests < 1:
+            raise ValueError("max_requests must be greater than zero.")
+        self.enabled = enabled
+        self.max_requests = max_requests
+        self.dropped_count = 0
+        self.last_id = 0
+        self._records: OrderedDict[int, Response] = OrderedDict()
+        self._contexts: Dict[Any, Dict[str, Callable[..., Any]]] = {}
+        self._body_bytes = 0
+        self._asynchronous = asynchronous
+        self._generation = 0
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

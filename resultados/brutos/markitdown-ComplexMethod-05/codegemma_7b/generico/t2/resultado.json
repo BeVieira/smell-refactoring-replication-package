@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-05",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Empty catch block:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "bb96a1fb870d507f",
+  "tokens_entrada": 690,
+  "tokens_saida": 532,
+  "total_duration": 13222718451,
+  "load_duration": 5243150,
+  "prompt_eval_duration": 616095000,
+  "eval_duration": 12057757000,
+  "tempo_parede_s": 13.237,
+  "estado_proxima": {
+    "codigo": "import struct\nimport zipfile\nfrom io import BytesIO\nfrom typing import BinaryIO\n\ndef _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:\n    \"\"\"\n    Fix ZIP files where local file header filenames differ in casing\n    from the central directory filenames.\n    \"\"\"\n    try:\n        with zipfile.ZipFile(BytesIO(input_docx.read()), \"r\") as zf:\n            cd_entries = {\n                zi.header_offset: (zi.orig_filename, zi.flag_bits)\n                for zi in zf.infolist()\n            }\n    except zipfile.BadZipFile:\n        return input_docx\n\n    patched = False\n    for offset, (cd_name, flag_bits) in cd_entries.items():\n        if not _is_valid_zip_header(raw, offset):\n            continue\n\n        local_name = _get_filename(raw, offset)\n        central_name = cd_name.encode(\"utf-8\" if flag_bits & 0x800 else \"cp437\")\n\n        if local_name != central_name and local_name.lower() == central_name.lower():\n            _patch_filename(raw, offset, central_name)\n            patched = True\n\n    if patched:\n        return BytesIO(bytes(raw))\n    return input_docx\n\ndef _is_valid_zip_header(raw: bytes, offset: int) -> bool:\n    return offset + 30 > len(raw) or raw[offset : offset + 4] == b\"PK\\x03\\x04\"\n\ndef _get_filename(raw: bytes, offset: int) -> bytes:\n    local_fname_len = struct.unpack_from(\"<H\", raw, offset + 26)[0]\n    return bytes(raw[offset + 30 : offset + 30 + local_fname_len])\n\ndef _patch_filename(raw: bytes, offset: int, central_name: bytes) -> None:\n    local_fname_len = len(central_name)\n    struct.pack_into(\"<H\", raw, offset + 26, local_fname_len)\n    raw[offset + 30 : offset + 30 + local_fname_len] = central_name\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

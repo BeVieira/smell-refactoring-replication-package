@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-06",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 4,
+  "n_ocorrencias_alvo_depois": 5,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b382a2b092d55de8",
+  "tokens_entrada": 912,
+  "tokens_saida": 769,
+  "total_duration": 54690806790,
+  "load_duration": 695700,
+  "prompt_eval_duration": 1446873000,
+  "eval_duration": 53169245000,
+  "tempo_parede_s": 54.694,
+  "estado_proxima": {
+    "codigo": "import os\nimport sys\nimport shutil\nfrom pathlib import Path\nfrom typing import Optional\n\ndef is_snap(path: str) -> bool:\n    # Placeholder for the actual implementation\n    pass\n\ndef _snap_error(path: str) -> str:\n    # Placeholder for the actual implementation\n    pass\n\ndef playwright_chromium() -> list[str]:\n    # Placeholder for the actual implementation\n    pass\n\ndef find_binary(executable_path: Optional[str] = None, *, chrome_only: bool = False) -> str:\n    \"\"\"Find the binary path for the browser executable. Searches in the given order:\n    executable_path, then BH_CHROME_PATH / CHROME_PATH (browser-harness's names), then the platform's Chrome,\n    Chromium and Edge. chrome_only: Google Chrome only (a copied Chrome profile's cookies decrypt only in Chrome).\"\"\"\n    if executable_path:\n        path = Path(executable_path).expanduser()\n        if not path.is_file():\n            raise FileNotFoundError(f'executable_path={executable_path!r} is not a file')\n        if is_snap(str(path)):\n            raise RuntimeError(_snap_error(executable_path))\n        return str(path)\n\n    tried = [Path(os.environ.get(k, '').strip()).expanduser() for k in ('BH_CHROME_PATH', 'CHROME_PATH') if os.environ.get(k)]\n    for path in tried:\n        if not path.is_file():\n            logger.warning('BH_CHROME_PATH / CHROME_PATH %r is not a file; looking for an installed browser instead', path)\n\n    on_path = []\n    if sys.platform == 'darwin':\n        apps = ['Google Chrome'] if chrome_only else ['Google Chrome', 'Chromium', 'Microsoft Edge', 'Google Chrome Canary']\n        tried += [\n            str(root / f'{a}.app/Contents/MacOS/{a}')\n            for a in apps\n            for root in (Path('/Applications'), Path.home() / 'Applications')\n        ]\n    elif sys.platform == 'win32':\n        rels = [r'Google\\Chrome\\Application\\chrome.exe']\n        rels += [] if chrome_only else [r'Chromium\\Application\\chrome.exe', r'Microsoft\\Edge\\Application\\msedge.exe']\n        roots = [Path(os.environ.get(k)) for k in ('PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA') if os.environ.get(k)]\n        tried += [str(root / rel) for rel in rels for root in roots]\n    else:\n        on_path = ['google-chrome-stable', 'google-chrome']\n        on_path += [] if chrome_only else ['chromium', 'chromium-browser', 'microsoft-edge-stable', 'microsoft-edge']\n        tried += [shutil.which(n) for n in on_path]\n\n    if not chrome_only:\n        tried += playwright_chromium()\n\n    snaps = []\n    for path in tried:\n        path = Path(path).expanduser()\n        if path.is_file():\n            if is_snap(str(path)):\n                snaps.append(path)\n                continue\n            return str(path)\n\n    if snaps:\n        raise RuntimeError(_snap_error(snaps[0]))\n\n    tried += [f'{n} on PATH' for n in on_path]\n    if chrome_only:\n        raise RuntimeError(\n            f'No Google Chrome found (tried {\", \".join(tried)}). Install it, or pass executable_path=... or set BH_CHROME_PATH.'\n        )\n    raise RuntimeError(\n        f'No Chrome, Chromium or Edge found (tried {\", \".join(tried)}). Install one or run `browser-use install` '\n        \"(Playwright's Chromium), or pass executable_path=... or set BH_CHROME_PATH.\"\n    )\n",
+    "relatorio": "Smell: Long statement (line 177)\n- Finding: A line with 306 chars in find_binary exceeds the maximum length of 120 characters.\n- LOC: 50\n- CC: 13\n- PC: 1\n\nSmell: Long statement (line 188)\n- Finding: A line with 122 chars in find_binary exceeds the maximum length of 120 characters.\n- LOC: 50\n- CC: 13\n- PC: 1\n\nSmell: Long statement (line 196)\n- Finding: A line with 136 chars in find_binary exceeds the maximum length of 120 characters.\n- LOC: 50\n- CC: 13\n- PC: 1\n\nSmell: Long statement (line 228)\n- Finding: A line with 136 chars in find_binary exceeds the maximum length of 120 characters.\n- LOC: 50\n- CC: 13\n- PC: 1\n\nSmell: Long statement (line 231)\n- Finding: A line with 201 chars in find_binary exceeds the maximum length of 120 characters.\n- LOC: 50\n- CC: 13\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

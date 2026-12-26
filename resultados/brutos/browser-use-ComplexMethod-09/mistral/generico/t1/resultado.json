@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-09",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "895b7ff1dac4e181",
+  "tokens_entrada": 572,
+  "tokens_saida": 512,
+  "total_duration": 9890661527,
+  "load_duration": 834258,
+  "prompt_eval_duration": 502506000,
+  "eval_duration": 9041609000,
+  "tempo_parede_s": 9.894,
+  "estado_proxima": {
+    "codigo": "\tfrom pathlib import Path, PurePath\n\timport json\n\timport os\n\timport contextlib\n\n\tclass Browser:\n\t    def __init__(self):\n\t        self.lock = contextlib.Lock()\n\t        self.names = {}\n\t        self.download_path = PurePath('downloads')\n\n\t    def name_download(self, params: dict) -> None:\n\t        guid = str(params.get('guid') or '')\n\t        if not guid or os.environ.get('BU_REMOTE_BROWSER') == '1':\n\t            return\n\n\t        file_path = Path(params['filePath']) if params.get('filePath') else self.download_path\n\t        if file_path.name == guid:\n\t            return\n\n\t        with self.lock:\n\t            self.names[guid] = self.get_name(guid)\n\n\t        file_path.rename(self.get_name(guid), replace_existing=True)\n\n\t    def get_name(self, guid):\n\t        if guid in self.names:\n\t            return self.names[guid]\n\n\t        try:\n\t            name = self.find_name_in_log(guid)\n\t        except FileNotFoundError:\n\t            return guid\n\n\t        self.names[guid] = name\n\t        return name\n\n\t    def find_name_in_log(self, guid):\n\t        for line in (self.download_path / 'downloads.jsonl').read_text(encoding='utf-8').splitlines():\n\t            try:\n\t                data = json.loads(line)\n\t                if data['guid'] == guid:\n\t                    return data['name']\n\t            except (ValueError, AttributeError):\n\t                pass\n\t        raise FileNotFoundError\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

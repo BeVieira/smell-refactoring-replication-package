@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-09",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "parcial",
+  "n_ocorrencias_alvo_antes": 8,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "8e1a35b678640a78",
+  "tokens_entrada": 1909,
+  "tokens_saida": 1102,
+  "total_duration": 22818715021,
+  "load_duration": 761659,
+  "prompt_eval_duration": 1368542000,
+  "eval_duration": 21293809000,
+  "tempo_parede_s": 22.826,
+  "estado_proxima": {
+    "codigo": "WORD_TOLERANCE = 3\nY_TOLERANCE = 5\nX_TOLERANCE_COL = 20\nMAX_COLUMNS = 10\nMIN_ROWS = 3\nMAX_LONG_CELLS = 0.3\n\ndef _extract_tables_from_words(page: Any) -> list[list[list[str]]]:\n    words = page.extract_words(keep_blank_chars=True, x_tolerance=WORD_TOLERANCE, y_tolerance=Y_TOLERANCE)\n    if not words:\n        return []\n\n    rows_by_y: dict[float, list[dict]] = {}\n    for word in words:\n        y_key = round(word[\"top\"] / Y_TOLERANCE) * Y_TOLERANCE\n        if y_key not in rows_by_y:\n            rows_by_y[y_key] = []\n        rows_by_y[y_key].append(word)\n\n    sorted_y_keys = sorted(rows_by_y.keys())\n\n    all_x_positions = []\n    for words_in_row in rows_by_y.values():\n        for word in words_in_row:\n            all_x_positions.append(word[\"x0\"])\n\n    if not all_x_positions:\n        return []\n\n    column_starts: list[float] = cluster_x_positions(all_x_positions, X_TOLERANCE_COL)\n\n    if len(column_starts) < 3 or len(column_starts) > MAX_COLUMNS:\n        return []\n\n    table_rows = []\n    for y_key in sorted_y_keys:\n        words_in_row = sorted(rows_by_y[y_key], key=lambda w: w[\"x0\"])\n\n        row_data = [\"\"] * len(column_starts)\n        for word in words_in_row:\n            best_col = find_closest_column(column_starts, word[\"x0\"])\n            row_data[best_col] = word[\"text\"]\n\n        non_empty = count_non_empty_cells(row_data)\n        if non_empty >= 2:\n            table_rows.append(row_data)\n\n    if len(table_rows) < MIN_ROWS:\n        return []\n\n    if has_long_cells(table_rows, MAX_LONG_CELLS):\n        return []\n\n    return [table_rows]\n\ndef count_non_empty_cells(row_data: list[str]) -> int:\n    return sum(1 for cell in row_data if cell.strip())\n\ndef find_closest_column(column_starts: list[float], x: float) -> int:\n    best_col = 0\n    min_dist = float(\"inf\")\n    for i, col_x in enumerate(column_starts):\n        dist = abs(x - col_x)\n        if dist < min_dist:\n            min_dist = dist\n            best_col = i\n    return best_col\n\ndef cluster_x_positions(positions: list[float], tolerance: int) -> list[float]:\n    positions.sort()\n    clusters: list[list[float]] = []\n    current_cluster: list[float] = []\n    for pos in positions:\n        if not current_cluster or pos - current_cluster[-1] > tolerance:\n            clusters.append(current_cluster)\n            current_cluster = [pos]\n        else:\n            current_cluster.append(pos)\n    clusters.append(current_cluster)\n    return [cluster for cluster in clusters if cluster]\n\ndef has_long_cells(table_rows: list[list[str]], max_long_cells_ratio: float) -> bool:\n    total_cell_count = sum([len(row) for row in table_rows])\n    long_cell_count = sum(1 for row in table_rows if has_long_cell(row) > total_cell_count * max_long_cells_ratio)\n    return total_cell_count > 0 and long_cell_count > 0\n\ndef has_long_cell(row: list[str]) -> int:\n    return sum(1 for cell in row if len(cell.strip()) > 30)\n",
+    "relatorio": "Smell: Magic number (line 429)\n- Finding: Magic number 3 used in _extract_tables_from_words.\n- LOC: 37\n- CC: 9\n- PC: 1\n\nSmell: Magic number (line 442)\n- Finding: Magic number 2 used in _extract_tables_from_words.\n- LOC: 37\n- CC: 9\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

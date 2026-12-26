@@ -1,0 +1,38 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 801)
+- Finding: Magic number 30000 used in browser_fetch_once.
+- LOC: 13
+- CC: 1
+- PC: 0
+
+Code:
+```python
+    async def browser_fetch_once(
+        self,
+        # ... (same parameters as before)
+    ) -> ResponseModel:
+        """Fetch a page with a stealth browser and JavaScript rendering."""
+        TIMEOUT_CONSTANT = 30000  # Define a constant for the timeout value
+
+        async with AsyncStealthySession(
+            wait=wait,
+            proxy=proxy,
+            locale=locale,
+            timeout=TIMEOUT_CONSTANT,  # Use the constant here
+            cookies=cookies,
+            headless=headless,
+            # ... (remaining parameters as before)
+        ) as session:
+            page = await session.fetch(url)
+
+        return _translate_response(page, extraction_type, css_selector, main_content_only)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

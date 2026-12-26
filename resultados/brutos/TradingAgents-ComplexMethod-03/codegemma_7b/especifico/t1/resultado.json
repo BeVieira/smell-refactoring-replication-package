@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-03",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Long identifier:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "5e41c5f060f5443d",
+  "tokens_entrada": 886,
+  "tokens_saida": 459,
+  "total_duration": 11675280689,
+  "load_duration": 1221092,
+  "prompt_eval_duration": 750965000,
+  "eval_duration": 10442842000,
+  "tempo_parede_s": 11.68,
+  "estado_proxima": {
+    "codigo": "def _build_run_config(selections: dict, checkpoint: bool | None) -> dict:\n    \"\"\"Assemble the run config from interactive selections, honoring env precedence.\"\"\"\n    config = _set_rounds_from_env_or_selection(selections)\n    config.update({\n        \"quick_think_llm\": selections[\"quick_think_llm\"],\n        \"deep_think_llm\": selections[\"deep_think_llm\"],\n        \"backend_url\": selections[\"backend_url\"],\n        \"llm_provider\": selections[\"llm_provider\"].lower(),\n        \"google_thinking_level\": selections.get(\"google_thinking_level\"),\n        \"openai_reasoning_effort\": selections.get(\"openai_reasoning_effort\"),\n        \"anthropic_effort\": selections.get(\"anthropic_effort\"),\n        \"output_language\": selections.get(\"output_language\", \"English\"),\n        \"checkpoint_enabled\": checkpoint or os.environ.get(\"TRADINGAGENTS_CHECKPOINT_ENABLED\"),\n    })\n    return config\n\ndef _set_rounds_from_env_or_selection(selections: dict) -> dict:\n    \"\"\"Set max debate and risk discussion rounds based on user selection or environment variable.\"\"\"\n    rounds = ((\"TRADINGAGENTS_MAX_DEBATE_ROUNDS\", \"max_debate_rounds\"),\n              (\"TRADINGAGENTS_MAX_RISK_ROUNDS\", \"max_risk_discuss_rounds\"))\n    config = {}\n    depth_was_asked = not depth_from_env()\n    for env_var, key in rounds:\n        if not os.environ.get(env_var):\n            config[key] = selections[\"research_depth\"]\n        elif depth_was_asked:\n            console.print(\n                f\"[green]✓ {key} from environment:[/green] {config[key]} \"\n                f\"(set by {env_var}, so the research depth you chose does not apply to it)\"\n            )\n    return config\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

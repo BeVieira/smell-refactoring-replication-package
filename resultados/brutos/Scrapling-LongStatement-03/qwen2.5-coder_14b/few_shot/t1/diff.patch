@@ -1,0 +1,28 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -696,10 +696,9 @@
+             await _stop_screencast(page)
+             if not frames:
+                 raise RuntimeError("No frames were captured. Try browser_screenshot or a longer observation window.")
+-            return [
+-                content
+-                for frame in frames.values()
+-                for content in (
++            
++            def create_contents(frame: Dict[str, Any]) -> List[Union[TextContent, ImageContent]]:
++                return [
+                     TextContent(
+                         type="text",
+                         text=dumps(
+@@ -712,8 +711,9 @@
+                         ),
+                     ),
+                     Image(data=frame["data"], format="jpeg").to_image_content(),
+-                )
+-            ]
++                ]
++
++            return [content for frame in frames.values() for content in create_contents(frame)]
+ 
+     @staticmethod
+     async def make_request(

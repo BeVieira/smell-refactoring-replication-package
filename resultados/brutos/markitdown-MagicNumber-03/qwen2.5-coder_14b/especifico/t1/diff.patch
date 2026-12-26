@@ -1,0 +1,22 @@
+--- a/packages/markitdown/src/markitdown/_uri_utils.py
++++ b/packages/markitdown/src/markitdown/_uri_utils.py
+@@ -40,14 +40,17 @@
+ 
+ 
+ def parse_data_uri(uri: str) -> Tuple[str | None, Dict[str, str], bytes]:
+-    if uri[:5].lower() != "data:":
++    DATA_URI_PREFIX = "data:"
++    DATA_URI_PREFIX_LEN = len(DATA_URI_PREFIX)
++
++    if uri[:DATA_URI_PREFIX_LEN].lower() != DATA_URI_PREFIX:
+         raise ValueError("Not a data URI")
+ 
+     header, _, data = uri.partition(",")
+     if not _:
+         raise ValueError("Malformed data URI, missing ',' separator")
+ 
+-    meta = header[5:]  # Strip 'data:'
++    meta = header[DATA_URI_PREFIX_LEN:]  # Strip 'data:'
+     parts = meta.split(";")
+ 
+     is_base64 = False

@@ -1,0 +1,3058 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+................s....................................................... [ 10%]
+........................................................................ [ 15%]
+.........................uuu............................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+..................................................F..................... [ 35%]
+......................F.......uuuuuuuu..uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 37%]
+uuuuuuuuu.uuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuuuu..uu................... [ 39%]
+........................................................................ [ 44%]
+........F............................................................... [ 49%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+.....F.................................................................. [ 69%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........F............................................................... [ 85%]
+.........................................F.........................F.... [ 90%]
+....FF.F...F...FF......F..F.......................F......uuuuuuuu...FF.. [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_the_price_cache_is_replaced_whole ____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c026afb7500>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-206/popen-gw6/test_the_price_cache_is_replac0')
+
+    @pytest.mark.unit
+    def test_the_price_cache_is_replaced_whole(monkeypatch, tmp_path):
+        frame = pd.DataFrame({"Date": pd.bdate_range("2026-01-02", periods=3), "Open": 1.0, "High": 1.0,
+                              "Low": 1.0, "Close": 1.0, "Volume": 1})
+        monkeypatch.setattr(ohlcv, "get_config", lambda: {"data_cache_dir": str(tmp_path)})
+        monkeypatch.setattr(ohlcv.yf, "Ticker", lambda s: type("T", (), {"history": lambda self, **k: frame.set_index("Date")})())
+        moves = _recording_replace(monkeypatch)
+    
+>       ohlcv.load_ohlcv("AAPL", "2026-01-06")
+
+tests/test_cache_writes.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:269: in load_ohlcv
+    _assert_ohlcv_not_stale(data, as_of_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+_____________________ test_get_yfin_requests_inclusive_end _____________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x749b55b39e50>
+
+    @pytest.mark.unit
+    def test_get_yfin_requests_inclusive_end(monkeypatch):
+        captured = {}
+    
+        class FakeTicker:
+            def __init__(self, symbol):
+                pass
+    
+            def history(self, start, end):
+                captured["start"] = start
+                captured["end"] = end
+                idx = pd.to_datetime(["2025-05-08", "2025-05-09"])
+                return pd.DataFrame(
+                    {"Open": [1.0, 2.0], "High": [1.0, 2.0], "Low": [1.0, 2.0],
+                     "Close": [1.0, 2.0], "Volume": [1, 2]},
+                    index=idx,
+                )
+    
+        monkeypatch.setattr(yfin.yf, "Ticker", FakeTicker)
+>       out = yfin.get_YFin_data_online("AAPL", "2025-05-01", "2025-05-09")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_date_boundaries.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/dataflows/vendors/yahoo/market.py:49: in get_YFin_data_online
+    _assert_ohlcv_not_stale(data, end_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+____________________ test_load_ohlcv_requests_inclusive_end ____________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x749b55b3a4e0>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-206/popen-gw0/test_load_ohlcv_requests_inclu0')
+
+    @pytest.mark.unit
+    def test_load_ohlcv_requests_inclusive_end(monkeypatch, tmp_path):
+        set_config({"data_cache_dir": str(tmp_path)})
+        captured = {}
+    
+        def fake_history(start, end, **kwargs):
+            captured["end"] = end
+            idx = pd.to_datetime([pd.Timestamp.today().normalize()])
+            return pd.DataFrame(
+                {"Open": [100.0], "High": [100.0], "Low": [100.0],
+                 "Close": [100.0], "Volume": [1]},
+                index=idx,
+            )
+    
+        monkeypatch.setattr(ohlcv.yf, "Ticker", lambda symbol: SimpleNamespace(history=fake_history))
+        today = pd.Timestamp.today().strftime("%Y-%m-%d")
+>       ohlcv.load_ohlcv("AAPL", today)
+
+tests/test_date_boundaries.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:269: in load_ohlcv
+    _assert_ohlcv_not_stale(data, as_of_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+________________ test_load_ohlcv_refetches_stale_same_day_cache ________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Date', 'Close'], dtype='str'), key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-206/popen-gw4/test_load_ohlcv_refetches_stal0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76e9130b8860>
+
+    @pytest.mark.unit
+    def test_load_ohlcv_refetches_stale_same_day_cache(tmp_path, monkeypatch):
+        """End-to-end: the freshness check is wired into load_ohlcv's cache branch."""
+        _write(tmp_path, age_seconds=STALE)
+        calls = []
+    
+        def _fake_download(*a, **k):
+            calls.append(1)
+            return pd.DataFrame(
+                {"Date": pd.to_datetime(["2026-07-17", "2026-07-18"]), "Close": [100.0, 222.0]}
+            ).set_index("Date")
+    
+>       out = _load(tmp_path, monkeypatch, "2026-07-18", _fake_download)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ohlcv_cache_freshness.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_ohlcv_cache_freshness.py:40: in _load
+    return ohlcv.load_ohlcv("AAPL", curr_date)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:269: in load_ohlcv
+    _assert_ohlcv_not_stale(data, as_of_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Date', 'Close'], dtype='str'), key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+_________________ test_load_ohlcv_reuses_fresh_same_day_cache __________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Date', 'Close'], dtype='str'), key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-206/popen-gw4/test_load_ohlcv_reuses_fresh_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76e9130b9a30>
+
+    @pytest.mark.unit
+    def test_load_ohlcv_reuses_fresh_same_day_cache(tmp_path, monkeypatch):
+        _write(tmp_path, last_date="2026-07-18")
+>       _load(tmp_path, monkeypatch, "2026-07-18", _fail_download)
+
+tests/test_ohlcv_cache_freshness.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_ohlcv_cache_freshness.py:40: in _load
+    return ohlcv.load_ohlcv("AAPL", curr_date)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:269: in load_ohlcv
+    _assert_ohlcv_not_stale(data, as_of_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Date', 'Close'], dtype='str'), key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+__________________ test_one_cache_file_per_symbol_across_days __________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Date', 'Close'], dtype='str'), key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-206/popen-gw4/test_one_cache_file_per_symbol0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76e91300e570>
+
+    @pytest.mark.unit
+    def test_one_cache_file_per_symbol_across_days(tmp_path, monkeypatch):
+        """A later day's download replaces the symbol's file instead of adding one (#1330)."""
+        monkeypatch.setattr(ohlcv, "get_config", lambda: {"data_cache_dir": str(tmp_path)})
+        frame = pd.DataFrame({"Date": pd.to_datetime(["2026-07-16", "2026-07-17"]), "Close": [1.0, 2.0]})
+        downloads = []
+        monkeypatch.setattr(ohlcv.yf, "Ticker", lambda symbol: SimpleNamespace(
+            history=lambda *a, **k: downloads.append(1) or frame.set_index("Date")))
+    
+        for day in ("2026-07-18 10:00", "2026-07-19 10:00", "2026-07-20 10:00"):
+            now = pd.Timestamp(day)
+            monkeypatch.setattr(ohlcv.pd.Timestamp, "today", staticmethod(lambda now=now: now))
+>           ohlcv.load_ohlcv("AAPL", "2026-07-17")
+
+tests/test_ohlcv_cache_freshness.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:269: in load_ohlcv
+    _assert_ohlcv_not_stale(data, as_of_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Date', 'Close'], dtype='str'), key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+_____ test_a_historical_run_is_not_told_todays_date[get_YFin_data_online] ______
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+func = <function get_YFin_data_online at 0x749b60102700>
+args = ('AAPL', '2025-06-02', '2025-06-06')
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("func, args", [
+        pytest.param(f, a, id=f.__name__) for f, a in (
+            (yahoo_market.get_YFin_data_online, ("AAPL", "2025-06-02", "2025-06-06")),
+            (yahoo_fundamentals.get_balance_sheet, ("AAPL", "quarterly", "2025-06-06")),
+            (yahoo_fundamentals.get_cashflow, ("AAPL", "quarterly", "2025-06-06")),
+            (yahoo_fundamentals.get_income_statement, ("AAPL", "quarterly", "2025-06-06")),
+            (yahoo_fundamentals.get_insider_transactions, ("AAPL", "2025-06-06")),
+        )
+    ])
+    def test_a_historical_run_is_not_told_todays_date(func, args):
+        """A header stamped with the wall clock tells a backtest when it is really running."""
+        from datetime import date
+    
+        statement = pd.DataFrame({pd.Timestamp("2025-03-31"): [1.0]}, index=["Total Assets"])
+        prices = pd.DataFrame({"Open": [1.0], "High": [1.0], "Low": [1.0], "Close": [1.0], "Volume": [1]},
+                              index=pd.DatetimeIndex(["2025-06-02"], name="Date"))
+        ticker = mock.Mock(quarterly_balance_sheet=statement, quarterly_cashflow=statement,
+                           quarterly_income_stmt=statement,
+                           insider_transactions=_insider_frame("2025-05-30"),
+                           history=lambda **k: prices)
+        with mock.patch.object(yahoo_market.yf, "Ticker", return_value=ticker):
+>           out = func(*args)
+                  ^^^^^^^^^^^
+
+tests/test_undated_tools_as_of.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/dataflows/vendors/yahoo/market.py:49: in get_YFin_data_online
+    _assert_ohlcv_not_stale(data, end_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+____ TestPricesKeepTheirDigits.test_the_price_table_shows_a_sub_cent_close _____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+self = <tests.test_yahoo_snapshot.TestPricesKeepTheirDigits object at 0x7c026a24da90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c026a5812b0>
+
+    def test_the_price_table_shows_a_sub_cent_close(self, monkeypatch):
+        from tradingagents.dataflows.vendors.yahoo import market
+    
+        days = pd.bdate_range("2026-05-11", "2026-05-15")
+        frame = pd.DataFrame({"Open": 0.00000501, "High": 0.00000512, "Low": 0.00000499,
+                              "Close": 0.00000503, "Volume": 10**9}, index=days)
+    
+        class _Ticker:
+            def __init__(self, symbol):
+                pass
+    
+            def history(self, **kwargs):
+                return frame
+    
+        monkeypatch.setattr(market.yf, "Ticker", _Ticker)
+>       text = market.get_YFin_data_online("SHIB-USD", "2026-05-11", "2026-05-15")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_yahoo_snapshot.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/dataflows/vendors/yahoo/market.py:49: in get_YFin_data_online
+    _assert_ohlcv_not_stale(data, end_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+_________ test_unsettled_latest_bar_is_served_as_the_last_settled_bar __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76e912d99430>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-206/popen-gw4/test_unsettled_latest_bar_is_s0')
+
+    @pytest.mark.unit
+    def test_unsettled_latest_bar_is_served_as_the_last_settled_bar(monkeypatch, tmp_path):
+        # Newest bar (the curr_date) has no close: serve the last settled bar rather
+        # than reporting the whole symbol as unavailable (#1289).
+        frame = pd.DataFrame({
+            "Date": ["2026-05-07", "2026-05-08"],
+            "Open": [100.0, 101.0], "High": [101.0, 102.0], "Low": [99.0, 100.0],
+            "Close": [100.5, float("nan")], "Volume": [1_000_000, 1_000_000],
+        })
+>       out = _run_load(monkeypatch, tmp_path, frame, "2026-05-08")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ohlcv_latest_bar.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_ohlcv_latest_bar.py:110: in _run_load
+    return ohlcv.load_ohlcv("AAPL", curr_date)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:269: in load_ohlcv
+    _assert_ohlcv_not_stale(data, as_of_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.dataflows.vendors.yahoo.ohlcv:ohlcv.py:256 AAPL: 1 trailing bar(s) through 2026-05-08 have no closing price; using 2026-05-07 as the latest close.
+__ StaleGuardPropagationTests.test_get_yfin_data_online_raises_on_stale_frame __
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+self = <tests.test_yfinance_stale_ohlcv_guard.StaleGuardPropagationTests testMethod=test_get_yfin_data_online_raises_on_stale_frame>
+
+    def test_get_yfin_data_online_raises_on_stale_frame(self):
+        stale = pd.DataFrame(
+            {
+                "Open": [280.0], "High": [286.0], "Low": [278.0],
+                "Close": [284.45], "Volume": [1_000_000],
+            },
+            index=pd.DatetimeIndex([pd.Timestamp("2025-06-11")], name="Date"),
+        )
+    
+        class DummyTicker:
+            def __init__(self, symbol):
+                pass
+    
+            def history(self, start, end):
+                return stale
+    
+        with mock.patch.object(yahoo_market.yf, "Ticker", DummyTicker), \
+                self.assertRaises(NoMarketDataError):
+>           yahoo_market.get_YFin_data_online("CB", "2026-06-01", "2026-06-11")
+
+tests/test_yfinance_stale_ohlcv_guard.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/dataflows/vendors/yahoo/market.py:49: in get_YFin_data_online
+    _assert_ohlcv_not_stale(data, end_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+_________________ test_the_indicator_path_retries_a_rate_limit _________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+yahoo = <_pytest.monkeypatch.MonkeyPatch object at 0x71b576eb75f0>
+
+    @pytest.mark.unit
+    def test_the_indicator_path_retries_a_rate_limit(yahoo):
+        """The prices behind every indicator were fetched with ``yf.download``, which
+        returns an empty frame for a 429, so they were never retried."""
+        bar = pd.DataFrame({"Open": [1.0], "High": [1.0], "Low": [1.0], "Close": [1.0],
+                            "Volume": [100]}, index=pd.DatetimeIndex([DAY], name="Date"))
+        answers = [YFRateLimitError(), bar]
+    
+        def history(self, **kwargs):
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+    
+        yahoo.setattr(yf.Ticker, "history", history)
+    
+>       assert ohlcv.load_ohlcv("AAPL", DAY)["Close"].tolist() == [1.0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_yahoo_rate_limit.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:269: in load_ohlcv
+    _assert_ohlcv_not_stale(data, as_of_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.dataflows.vendors.yahoo.common:common.py:82 Yahoo Finance rate limited, retrying in 2s (attempt 1/3)
+________ StaleGuardUnitTests.test_recent_prior_trading_day_is_accepted _________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+self = <tests.test_yfinance_stale_ohlcv_guard.StaleGuardUnitTests testMethod=test_recent_prior_trading_day_is_accepted>
+
+    def test_recent_prior_trading_day_is_accepted(self):
+        # 1 day before curr_date — well within the freshness window.
+>       _assert_ohlcv_not_stale(_frame("2026-06-10"), "2026-06-11", "CB")
+
+tests/test_yfinance_stale_ohlcv_guard.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+____ test_serving_the_last_settled_bar_does_not_bypass_the_staleness_check _____
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76e9130b9f40>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-206/popen-gw4/test_serving_the_last_settled_0')
+
+    @pytest.mark.unit
+    def test_serving_the_last_settled_bar_does_not_bypass_the_staleness_check(
+        monkeypatch, tmp_path
+    ):
+        # Falling back must not resurrect a long-dead series: once the closeless
+        # tail is gone, the remaining bar is judged on its age like any other.
+        frame = pd.DataFrame({
+            "Date": ["2026-01-05", "2026-05-08"],
+            "Open": [100.0, 101.0], "High": [101.0, 102.0], "Low": [99.0, 100.0],
+            "Close": [100.5, float("nan")], "Volume": [1_000_000, 1_000_000],
+        })
+        with pytest.raises(NoMarketDataError, match="stale"):
+>           _run_load(monkeypatch, tmp_path, frame, "2026-05-08")
+
+tests/test_ohlcv_latest_bar.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_ohlcv_latest_bar.py:110: in _run_load
+    return ohlcv.load_ohlcv("AAPL", curr_date)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:269: in load_ohlcv
+    _assert_ohlcv_not_stale(data, as_of_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.dataflows.vendors.yahoo.ohlcv:ohlcv.py:256 AAPL: 1 trailing bar(s) through 2026-05-08 have no closing price; using 2026-01-05 as the latest close.
+____ StaleGuardUnitTests.test_long_holiday_gap_within_threshold_is_accepted ____
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+self = <tests.test_yfinance_stale_ohlcv_guard.StaleGuardUnitTests testMethod=test_long_holiday_gap_within_threshold_is_accepted>
+
+    def test_long_holiday_gap_within_threshold_is_accepted(self):
+>       _assert_ohlcv_not_stale(_frame("2026-06-02"), "2026-06-11", "X")  # 9 days
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_yfinance_stale_ohlcv_guard.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+__________________ test_older_nan_close_row_is_still_dropped ___________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76e9130bbf50>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-206/popen-gw4/test_older_nan_close_row_is_st0')
+
+    @pytest.mark.unit
+    def test_older_nan_close_row_is_still_dropped(monkeypatch, tmp_path):
+        # A stale gap mid-series is dropped; the valid latest bar is served.
+        frame = pd.DataFrame({
+            "Date": ["2026-05-06", "2026-05-07", "2026-05-08"],
+            "Open": [100.0, 101.0, 102.0], "High": [101.0, 102.0, 103.0],
+            "Low": [99.0, 100.0, 101.0],
+            "Close": [100.5, float("nan"), 102.5], "Volume": [1_000_000, 1_000_000, 1_000_000],
+        })
+>       out = _run_load(monkeypatch, tmp_path, frame, "2026-05-08")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ohlcv_latest_bar.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_ohlcv_latest_bar.py:110: in _run_load
+    return ohlcv.load_ohlcv("AAPL", curr_date)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:269: in load_ohlcv
+    _assert_ohlcv_not_stale(data, as_of_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+________ StaleGuardUnitTests.test_year_old_row_is_rejected_with_detail _________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+self = <tests.test_yfinance_stale_ohlcv_guard.StaleGuardUnitTests testMethod=test_year_old_row_is_rejected_with_detail>
+
+    def test_year_old_row_is_rejected_with_detail(self):
+        with self.assertRaises(NoMarketDataError) as ctx:
+>           _assert_ohlcv_not_stale(_frame("2025-06-11"), "2026-06-11", "CB", "CB")
+
+tests/test_yfinance_stale_ohlcv_guard.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+________________ test_tz_aware_latest_bar_is_kept_at_the_cutoff ________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76e913096600>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-206/popen-gw4/test_tz_aware_latest_bar_is_ke0')
+
+    @pytest.mark.unit
+    def test_tz_aware_latest_bar_is_kept_at_the_cutoff(monkeypatch, tmp_path):
+        # A tz-aware/intraday latest bar on the cutoff day must not be filtered out
+        # by a naive-vs-aware comparison.
+        frame = pd.DataFrame({
+            "Date": ["2026-05-07 09:30:00-04:00", "2026-05-08 09:30:00-04:00"],
+            "Open": [100.0, 101.0], "High": [101.0, 102.0], "Low": [99.0, 100.0],
+            "Close": [100.5, 101.5], "Volume": [1_000_000, 1_000_000],
+        })
+>       out = _run_load(monkeypatch, tmp_path, frame, "2026-05-08")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ohlcv_latest_bar.py:176: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_ohlcv_latest_bar.py:110: in _run_load
+    return ohlcv.load_ohlcv("AAPL", curr_date)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:269: in load_ohlcv
+    _assert_ohlcv_not_stale(data, as_of_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+________ test_the_snapshot_does_not_present_a_filled_price_as_reported _________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'date'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76e912defda0>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-206/popen-gw4/test_the_snapshot_does_not_pre0')
+
+    @pytest.mark.unit
+    def test_the_snapshot_does_not_present_a_filled_price_as_reported(monkeypatch, tmp_path):
+        """Gap filling exists so indicators compute on a continuous series. The
+        verification snapshot is the one place a number must be what the vendor
+        reported, or the module built to stop invented prices supplies them."""
+        from tradingagents.dataflows.vendors.yahoo import ohlcv, snapshot
+    
+        frame = pd.DataFrame({
+            "Date": ["2026-05-06", "2026-05-07", "2026-05-08"],
+            "Open": [100.0, 104.5, ""],     # the latest bar has not settled
+            "High": [101.0, 105.5, ""],
+            "Low": [99.0, 103.5, ""],
+            "Close": [100.5, 105.0, 106.0],
+            "Volume": [1000000, 1000000, ""],
+        })
+        today = pd.Timestamp("2026-05-08 12:00")
+        monkeypatch.setattr(ohlcv, "get_config", lambda: {"data_cache_dir": str(tmp_path)})
+        monkeypatch.setattr(ohlcv.pd.Timestamp, "today", staticmethod(lambda: today))
+        cache = tmp_path / "AAPL-YFin-data.csv"
+        cache.write_text(frame.to_csv(index=False))
+        _stamp(cache, today)
+        monkeypatch.setattr(ohlcv.yf, "Ticker", lambda symbol: SimpleNamespace(
+            history=lambda *a, **k: (_ for _ in ()).throw(AssertionError("should read the seeded cache"))))
+    
+>       out = snapshot.build_verified_market_snapshot("AAPL", "2026-05-08", 3)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ohlcv_latest_bar.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/dataflows/vendors/yahoo/snapshot.py:77: in build_verified_market_snapshot
+    df = _verified_rows(symbol, as_of_date)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/snapshot.py:40: in _verified_rows
+    data = load_ohlcv(symbol, as_of_date, fill_gaps=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:269: in load_ohlcv
+    _assert_ohlcv_not_stale(data, as_of_date, symbol, canonical)
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:135: in _assert_ohlcv_not_stale
+    dates = _coerce_ohlcv_dates(data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/dataflows/vendors/yahoo/ohlcv.py:151: in _coerce_ohlcv_dates
+    return pd.to_datetime(data['date'], errors="coerce")
+                          ^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'], dtype='str')
+key = 'date'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'date'
+
+../../venvs/TradingAgents/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_cache_writes.py::test_the_price_cache_is_replaced_whole - K...
+FAILED tests/test_date_boundaries.py::test_get_yfin_requests_inclusive_end - ...
+FAILED tests/test_date_boundaries.py::test_load_ohlcv_requests_inclusive_end
+FAILED tests/test_ohlcv_cache_freshness.py::test_load_ohlcv_refetches_stale_same_day_cache
+FAILED tests/test_ohlcv_cache_freshness.py::test_load_ohlcv_reuses_fresh_same_day_cache
+FAILED tests/test_ohlcv_cache_freshness.py::test_one_cache_file_per_symbol_across_days
+FAILED tests/test_undated_tools_as_of.py::test_a_historical_run_is_not_told_todays_date[get_YFin_data_online]
+FAILED tests/test_yahoo_snapshot.py::TestPricesKeepTheirDigits::test_the_price_table_shows_a_sub_cent_close
+FAILED tests/test_ohlcv_latest_bar.py::test_unsettled_latest_bar_is_served_as_the_last_settled_bar
+FAILED tests/test_yfinance_stale_ohlcv_guard.py::StaleGuardPropagationTests::test_get_yfin_data_online_raises_on_stale_frame
+FAILED tests/test_yahoo_rate_limit.py::test_the_indicator_path_retries_a_rate_limit
+FAILED tests/test_yfinance_stale_ohlcv_guard.py::StaleGuardUnitTests::test_recent_prior_trading_day_is_accepted
+FAILED tests/test_ohlcv_latest_bar.py::test_serving_the_last_settled_bar_does_not_bypass_the_staleness_check
+FAILED tests/test_yfinance_stale_ohlcv_guard.py::StaleGuardUnitTests::test_long_holiday_gap_within_threshold_is_accepted
+FAILED tests/test_ohlcv_latest_bar.py::test_older_nan_close_row_is_still_dropped
+FAILED tests/test_yfinance_stale_ohlcv_guard.py::StaleGuardUnitTests::test_year_old_row_is_rejected_with_detail
+FAILED tests/test_ohlcv_latest_bar.py::test_tz_aware_latest_bar_is_kept_at_the_cutoff
+FAILED tests/test_ohlcv_latest_bar.py::test_the_snapshot_does_not_present_a_filled_price_as_reported
+18 failed, 1394 passed, 1 skipped, 24 warnings, 100 subtests passed in 22.49s

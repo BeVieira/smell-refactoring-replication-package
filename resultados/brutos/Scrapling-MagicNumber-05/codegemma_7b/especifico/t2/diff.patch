@@ -1,0 +1,21 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -987,7 +987,7 @@
+         json: Annotated[Optional[Dict | List], Field(description="JSON body; ignored for GET.")] = None,
+         headers: Annotated[Optional[Mapping[str, Optional[str]]], Field(description="Request headers.")] = None,
+         cookies: Annotated[Optional[Dict[str, str]], Field(description="Request cookies.")] = None,
+-        timeout: Annotated[Optional[int | float], Field(description="Timeout in seconds.")] = 30,
++        timeout: Annotated[Optional[int | float], Field(description="Timeout in seconds.")] = DEFAULT_TIMEOUT,
+         follow_redirects: Annotated[
+             FollowRedirects,
+             Field(
+@@ -1028,7 +1028,8 @@
+             follow_redirects=follow_redirects,
+             stealthy_headers=stealthy_headers,
+         )
+-        if method != "GET":
++
++        if method.lower() != "get":
+             request_kwargs.update(data=data, json=json)
+ 
+         page = await getattr(entry.session._client, method.lower())(url, **request_kwargs)

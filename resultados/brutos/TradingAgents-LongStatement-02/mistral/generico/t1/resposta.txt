@@ -1,0 +1,38 @@
+ ```python
+from typing import Optional
+import questionary
+
+class AnthropicEffort:
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+    MAX = "max"
+
+    @staticmethod
+    def choices():
+        return [
+            questionary.Choice(AnthropicEffort.get_label(level), level)
+            for level in (AnthropicEffort.HIGH, AnthropicEffort.MEDIUM, AnthropicEffort.LOW, AnthropicEffort.MAX)
+        ]
+
+    @staticmethod
+    def get_label(level):
+        if level == AnthropicEffort.MAX:
+            return "Max"
+        return f"{level.capitalize()} ({level})"
+
+    @staticmethod
+    def ask() -> Optional[str]:
+        style = questionary.Style([
+            ("selected", "fg:cyan noinherit"),
+            ("highlighted", "fg:cyan noinherit"),
+            ("pointer", "fg:cyan noinherit"),
+        ])
+        return questionary.select(
+            "Select Effort Level:",
+            choices=AnthropicEffort.choices(),
+            style=style
+        ).ask()
+```
+
+This refactored code creates a class `AnthropicEffort` that encapsulates the constants and utility functions related to the effort levels. The `ask()` function remains the same, but it now calls the new class methods to build the choices and style.

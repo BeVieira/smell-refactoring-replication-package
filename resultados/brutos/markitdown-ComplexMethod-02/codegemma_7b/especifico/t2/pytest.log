@@ -1,0 +1,2086 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+......................................................................s. [ 24%]
+..........................................F...F......................... [ 30%]
+...................................s.................................... [ 36%]
+.................................................F...ssssssssssssss..... [ 42%]
+........................................................................ [ 48%]
+.................................................F........F............. [ 54%]
+...F...............F.........F............................F...........F. [ 60%]
+................F.......F.....F.........F..F..........................F. [ 66%]
+............FF...........................F.............................. [ 72%]
+.......................F................................................ [ 78%]
+........................................................................ [ 85%]
+........F...........F...........................F.F...........F...F..... [ 91%]
+..F.....................................F...F...F....F...F...F...F.F..F. [ 97%]
+.F.F..F.F..F..F.F..F.F.FF........                                        [100%]
+=================================== FAILURES ===================================
+_______ test_convert_response_uses_rfc5987_content_disposition_filename ________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_convert_response_uses_rfc5987_content_disposition_filename() -> None:
+        markitdown = MarkItDown()
+>       result = markitdown.convert_response(
+            _response("attachment; filename*=UTF-8''data.csv")
+        )
+
+tests/test_module_misc.py:287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x743332ee38c0>
+response = <Response [200]>, stream_info = None, kwargs = {}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____ test_convert_response_prefers_extended_content_disposition_filename ______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_convert_response_prefers_extended_content_disposition_filename() -> None:
+        markitdown = MarkItDown()
+>       result = markitdown.convert_response(
+            _response("attachment; filename=fallback.txt; filename*=UTF-8''data.csv")
+        )
+
+tests/test_module_misc.py:302: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x743332eea720>
+response = <Response [200]>, stream_info = None, kwargs = {}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+__________________________ test_speech_transcription ___________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+>           result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x743332ee27b0>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3'>
+stream_info_guesses = [StreamInfo(mimetype='audio/mpeg', extension='.mp3', charset=None, filename='test.mp3', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - AudioConverter threw FileNotFoundError with message: [Errno 2] No such file or directory: 'ffprobe'
+
+src/markitdown/_markitdown.py:697: FileConversionException
+_____________________ test_convert_http_uri[test_vector9] ______________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f8885e6c90>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector10] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_plain.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['Wh...emporaneous exploration of multi-agent approaches'], must_not_include=['ZAVA AUTO REPAIR', '| Customer Information |'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f888630800>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector11] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f888c1ebd0>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector12] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f888c1d280>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector0] ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.docx', mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document... Multi-Agent Conversation', 'data:image/png;base64...'], must_not_include=['data:image/png;base64,iVBORw0KGgoAAAANSU'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ba1325bc5c0>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector13] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_blog.html', mimetype='text/html', charset='utf-8', url='https://microsoft.github.io/auto... about inference parameters?', 'an example where high cost can easily prevent a generic complex'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f8885fddf0>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': 'https://microsoft.github.io/autogen/blog/2023/04/21/LLM-tuning-math'}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector1] ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ba12c5c7560>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector14] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_wikipedia.html', mimetype='text/html', charset='utf-8', url='https://en.wikipedia.org/wi...Gates")'], must_not_include=['You are encouraged to create an account and log in', '154 languages', 'move to sidebar'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f8803edbb0>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': 'https://en.wikipedia.org/wiki/Microsoft'}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector2] ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.xls', mimetype='application/vnd.ms-excel', charset=None, url=None, must_include=['## 090...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ba1322c6d80>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector15] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_serp.html', mimetype='text/html', charset='utf-8', url='https://www.bing.com/search?q=mi..., Windows XP, and Xbox'], must_not_include=['https://www.bing.com/ck/a?!&&p=', 'data:image/svg+xml,%3Csvg%20width%3D'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f8886cf590>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': 'https://www.bing.com/search?q=microsoft+wikipedia'}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector3] ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentationml.presentati...ase of the caption is Human-written.](Picture4.jpg)'], must_not_include=['data:image/jpeg;base64,/9j/4AAQSkZJRgABAQE'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ba12cc7c170>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector16] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f88a846a20>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector4] ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pptx_empty_title_run.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentat...pe', 'Preserved body text', '### Notes:\nPreserved speaker notes'], must_not_include=['Preserved slide title', 'None'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ba12c5c65d0>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+____________________________ test_markitdown_remote ____________________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    def test_markitdown_remote() -> None:
+        markitdown = MarkItDown()
+    
+        # By URL
+>       result = markitdown.convert(PDF_TEST_URL)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pdf.py:1381: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x704012141340>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector17] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.json', mimetype='application/json', charset='ascii', url=None, must_include=['5b64c88c-b3c3-4510-bcb8-da0b200602d8', '9700dc99-6685-40b4-9a3a-5e406dcb37f3'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f8803798b0>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector5] ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pptx_empty_body_run.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentati...', '# Preserved slide title', '### Notes:\nPreserved speaker notes'], must_not_include=['Preserved body text', 'None'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ba12c5eda90>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector18] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='json_late_non_ascii.json', mimetype='application/json', charset='utf-8', url=None, must_inclu...d8', '9700dc99-6685-40b4-9a3a-5e406dcb37f3', '"notes": "Late Unicode: café, 日本語, 😀"'], must_not_include=['�', 'cafÃ©'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f8801f93d0>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector6] ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pptx_notes_empty_run.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentat... empty shape', '# Preserved slide title', 'Preserved body text'], must_not_include=['Preserved speaker notes', 'None'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ba12e2fd940>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector19] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_rss.xml', mimetype='text/xml', charset='utf-8', url=None, must_include=['# The Official ...he case of AI, it is absolutely true that the industry is moving incredibly fast'], must_not_include=['<rss', '<feed'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f8886c36b0>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector7] ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pptx_notes_missing_body_frame.pptx', mimetype='application/vnd.openxmlformats-officedocument.... empty shape', '# Preserved slide title', 'Preserved body text'], must_not_include=['Preserved speaker notes', 'None'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ba12c5c60c0>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector20] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_notebook.ipynb', mimetype='application/json', charset='ascii', url=None, must_include=['...ok', '```python', 'print("markitdown")', '```', '## Code Cell Below'], must_not_include=['nbformat', 'nbformat_minor'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f8886a6660>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector8] ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ba12c5c7bf0>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector21] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f8886a5fd0>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+_____________________ test_convert_http_uri[test_vector22] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test.epub', mimetype='application/epub+zip', charset=None, url=None, must_include=['**Authors...r point', '# Chapter 2: More Content', '*different* style', '> This is a blockquote for testing'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f87868b8c0>
+response = <Response [200]>, stream_info = None
+kwargs = {'file_extension': None, 'url': None}
+
+    def convert_response(
+        self,
+        response: requests.Response,
+        *,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> DocumentConverterResult:
+        # Extract mimetype and charset from content-type header
+>       mimetype, charset = _extract_mimetype_charset(response.headers)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       NameError: name '_extract_mimetype_charset' is not defined
+
+src/markitdown/_markitdown.py:551: NameError
+________________________ test_convert_url[test_vector0] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test.docx', mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document... Multi-Agent Conversation', 'data:image/png;base64...'], must_not_include=['data:image/png;base64,iVBORw0KGgoAAAANSU'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+________________________ test_convert_url[test_vector1] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test.xlsx', mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', cha...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+________________________ test_convert_url[test_vector2] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test.xls', mimetype='application/vnd.ms-excel', charset=None, url=None, must_include=['## 090...17-9d07-3c046eb', '6ff4173b-42a5-4784-9b19-f49caff4d93d', 'affc7dad-52dc-4b98-9b5d-51e65d8a8ad0'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+________________________ test_convert_url[test_vector3] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentationml.presentati...ase of the caption is Human-written.](Picture4.jpg)'], must_not_include=['data:image/jpeg;base64,/9j/4AAQSkZJRgABAQE'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+________________________ test_convert_url[test_vector4] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='pptx_empty_title_run.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentat...pe', 'Preserved body text', '### Notes:\nPreserved speaker notes'], must_not_include=['Preserved slide title', 'None'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+________________________ test_convert_url[test_vector5] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='pptx_empty_body_run.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentati...', '# Preserved slide title', '### Notes:\nPreserved speaker notes'], must_not_include=['Preserved body text', 'None'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+________________________ test_convert_url[test_vector6] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='pptx_notes_empty_run.pptx', mimetype='application/vnd.openxmlformats-officedocument.presentat... empty shape', '# Preserved slide title', 'Preserved body text'], must_not_include=['Preserved speaker notes', 'None'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+________________________ test_convert_url[test_vector7] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='pptx_notes_missing_body_frame.pptx', mimetype='application/vnd.openxmlformats-officedocument.... empty shape', '# Preserved slide title', 'Preserved body text'], must_not_include=['Preserved speaker notes', 'None'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+________________________ test_convert_url[test_vector8] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+________________________ test_convert_url[test_vector9] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+_______________________ test_convert_url[test_vector10] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='pdf_cleanup_plain.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['Wh...emporaneous exploration of multi-agent approaches'], must_not_include=['ZAVA AUTO REPAIR', '| Customer Information |'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+_______________________ test_convert_url[test_vector11] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+_______________________ test_convert_url[test_vector12] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+_______________________ test_convert_url[test_vector13] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+_______________________ test_convert_url[test_vector14] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test.json', mimetype='application/json', charset='ascii', url=None, must_include=['5b64c88c-b3c3-4510-bcb8-da0b200602d8', '9700dc99-6685-40b4-9a3a-5e406dcb37f3'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+_______________________ test_convert_url[test_vector15] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='json_late_non_ascii.json', mimetype='application/json', charset='utf-8', url=None, must_inclu...d8', '9700dc99-6685-40b4-9a3a-5e406dcb37f3', '"notes": "Late Unicode: café, 日本語, 😀"'], must_not_include=['�', 'cafÃ©'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+_______________________ test_convert_url[test_vector16] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test_rss.xml', mimetype='text/xml', charset='utf-8', url=None, must_include=['# The Official ...he case of AI, it is absolutely true that the industry is moving incredibly fast'], must_not_include=['<rss', '<feed'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+_______________________ test_convert_url[test_vector17] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test_notebook.ipynb', mimetype='application/json', charset='ascii', url=None, must_include=['...ok', '```python', 'print("markitdown")', '```', '## Code Cell Below'], must_not_include=['nbformat', 'nbformat_minor'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+_______________________ test_convert_url[test_vector18] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test_files.zip', mimetype='application/zip', charset=None, url=None, must_include=['314b0a30-...s own version of [Unix]', 'Microsoft was founded by [Bill Gates](/wiki/Bill_Gates "Bill Gates")'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+_______________________ test_convert_url[test_vector19] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-141/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test.epub', mimetype='application/epub+zip', charset=None, url=None, must_include=['**Authors...r point', '# Chapter 2: More Content', '*different* style', '> This is a blockquote for testing'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 551, in convert_response\n    mimetype, charset = _extract_mimetype_charset(response.headers)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...^^\nNameError: name \'_extract_mimetype_charset\' is not defined. Did you mean: \'self._extract_mimetype_charset\'?\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+=============================== warnings summary ===============================
+tests/test_module_misc.py::test_speech_transcription
+  /home/bernardo/tcc_work/venvs/markitdown/lib/python3.12/site-packages/pydub/utils.py:198: RuntimeWarning: Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work
+    warn("Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work", RuntimeWarning)
+
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_file_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_data_uri[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_module_misc.py::test_convert_response_uses_rfc5987_content_disposition_filename
+FAILED tests/test_module_misc.py::test_convert_response_prefers_extended_content_disposition_filename
+FAILED tests/test_module_misc.py::test_speech_transcription - markitdown._exc...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector9] - Na...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector10] - N...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector11] - N...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector12] - N...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector0] - Na...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector13] - N...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector1] - Na...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector14] - N...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector2] - Na...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector15] - N...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector3] - Na...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector16] - N...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector4] - Na...
+FAILED tests/test_pdf.py::test_markitdown_remote - NameError: name '_extract_...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector17] - N...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector5] - Na...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector18] - N...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector6] - Na...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector19] - N...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector7] - Na...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector20] - N...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector8] - Na...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector21] - N...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector22] - N...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector0] - AssertionE...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector1] - AssertionE...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector2] - AssertionE...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector3] - AssertionE...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector4] - AssertionE...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector5] - AssertionE...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector6] - AssertionE...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector7] - AssertionE...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector8] - AssertionE...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector9] - AssertionE...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector10] - Assertion...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector11] - Assertion...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector12] - Assertion...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector13] - Assertion...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector14] - Assertion...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector15] - Assertion...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector16] - Assertion...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector17] - Assertion...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector18] - Assertion...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector19] - Assertion...
+47 failed, 1122 passed, 16 skipped, 8 warnings in 103.65s (0:01:43)

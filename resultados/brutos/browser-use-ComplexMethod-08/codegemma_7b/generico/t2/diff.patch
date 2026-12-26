@@ -1,0 +1,22 @@
+--- a/browser_use/repl/session.py
++++ b/browser_use/repl/session.py
+@@ -421,8 +421,8 @@
+ 			exited = asyncio.ensure_future(_exited(self.proc))
+ 			try:
+ 				done, _ = await asyncio.wait({connected, exited}, timeout=60, return_when=asyncio.FIRST_COMPLETED)
+-			finally:
+-				exited.cancel()
++			except asyncio.TimeoutError:
++				raise RuntimeError(f'REPL worker failed to start; see {self.state / "worker.log"}') from e
+ 			if connected not in done:
+ 				raise RuntimeError(f'REPL worker failed to start; see {self.state / "worker.log"}')
+ 			self.reader, self.writer = connected.result()
+@@ -433,7 +433,7 @@
+ 				raise ConnectionError('worker exited')
+ 		except BaseException as e:  # cancelled or failed half way: never leave a half-started worker behind
+ 			await self.close()
+-			if isinstance(e, (TimeoutError, ConnectionError)):
++			if isinstance(e, ConnectionError):
+ 				raise RuntimeError(f'REPL worker failed to start; see {self.state / "worker.log"}') from e
+ 			raise
+ 		finally:

@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-10",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "a3c6be685a67dbe1",
+  "tokens_entrada": 1657,
+  "tokens_saida": 1426,
+  "total_duration": 26951807790,
+  "load_duration": 747000,
+  "prompt_eval_duration": 1175865000,
+  "eval_duration": 25538985000,
+  "tempo_parede_s": 26.957,
+  "estado_proxima": {
+    "codigo": "from typing import List, Optional, Union\nimport etree\nfrom scrapy.linkextractors import LinkExtractor\nfrom scrapy.spiders import Spider\nfrom scrapy.http import Request, Response\nfrom scrapy.utils.response import urlsplit\nfrom scrapy.utils.python import to_bytes\nfrom scrapy.utils.xml.protego import Protego\nfrom scrapy.exceptions import NotImplementedError\nfrom scrapy.crawler import CrawlerProcess, CrawlRequest, CrawlSpider\nfrom scrapy.selector import Selector\nfrom scrapy.utils.request import request_fingerprint\nfrom scrapy.utils.misc import get_as_bytes\nfrom scrapy.http._responses import SitemapResult\n\nclass SitemapSpider(CrawlSpider):\n    def __init__(self, *args, **kwargs):\n        super().__init__(*args, **kwargs)\n        self._sitemap_urls = self._sitemap_urls or []\n        self._sitemap_follow = self._sitemap_follow or LinkExtractor()\n        self._sitemap_alternate_links = self._sitemap_alternate_links or False\n\n    async def start_requests(self):\n        if not self._sitemap_urls:\n            raise RuntimeError(\"`SitemapSpider` needs `_sitemap_urls` to be set.\")\n        for url in self._sitemap_urls:\n            yield CrawlRequest(url, callback=self._parse_sitemap)\n\n    async def parse(self, response: Response):\n        \"\"\"Default callback for processing responses\"\"\"\n        raise NotImplementedError(f\"{self.__class__.__name__} must implement parse() method\")\n\n    def _get_sitemaps_from_robots(self, response: Response) -> List[str]:\n        try:\n            text = response.body.decode(response.encoding, errors=\"replace\")\n            parser = Protego.parse(text.removeprefix(\"\\N{BYTE ORDER MARK}\"))\n        except Exception as e:\n            self.logger.warning(f\"Failed to parse robots.txt: {e}\")\n            return []\n        return list(parser.sitemaps)\n\n    def _extract_urls(self, root: etree._Element) -> List[str]:\n        urls: List[str] = []\n        for url_el in root:\n            if self._get_type(url_el) != \"url\":\n                continue\n\n            for child in url_el:\n                name = self._get_type(child)\n                if name == \"loc\" and child.text:\n                    urls.append(child.text.strip())\n                elif self._sitemap_alternate_links and name == \"link\":\n                    href = child.get(\"href\")\n                    if href:\n                        urls.append(href.strip())\n        return urls\n\n    @staticmethod\n    def _get_type(el: etree._Element) -> str:\n        if not isinstance(el.tag, str):\n            return \"\"\n        return etree.QName(el.tag).localname\n\n    def _parse_sitemap(self, response: Response):\n        if urlsplit(response.url).path.endswith(\"/robots.txt\"):\n            sitemaps = self._get_sitemaps_from_robots(response)\n            if not sitemaps:\n                self.logger.warning(f\"No Sitemaps found in {response.url}\")\n\n            for sitemap_url in sitemaps:\n                yield CrawlRequest(sitemap_url, callback=self._parse_sitemap)\n        else:\n            content_type = response.headers.get(\"content-type\") if response.headers else None\n            result = self._parse_sitemap_xml(response, content_type)\n\n            for child_url in result.sitemaps:\n                if not self._sitemap_follow.matches(child_url):\n                    continue\n                yield CrawlRequest(child_url, callback=self._parse_sitemap)\n\n            rules = self.rules\n            for url in result.urls:\n                req = self._dispatch(response, url, rules)\n                if req is not None:\n                    yield req\n\n    def _parse_sitemap_xml(self, response: Response, content_type: Optional[str] = None) -> SitemapResult:\n        content_type = content_type or response.headers.get(\"content-type\")\n        body = to_bytes(response.body) if not content_type else get_as_bytes(response.body, content_type)\n        try:\n            root = etree.fromstring(body)\n        except etree.XMLSyntaxError as e:\n            self.logger.warning(f\"Failed to parse sitemap XML: {e}\")\n            return SitemapResult()\n\n        root_name = self._get_type(root)\n        if root_name == \"sitemapindex\":\n            locs = []\n            for sm_el in root:\n                if self._get_type(sm_el) == \"sitemap\":\n                    for child in sm_el:\n                        if self._get_type(child) == \"loc\" and child.text:\n                            locs.append(child.text.strip())\n                            break\n            return SitemapResult(sitemaps=locs)\n        if root_name == \"urlset\":\n            return SitemapResult(urls=self._extract_urls(root))\n\n        self.logger.warning(f\"Unknown sitemap root element: {root_name!r}\")\n        return SitemapResult()\n",
+    "relatorio": "Smell: Deficient encapsulation (line 84)\n- Finding: Class 'SitemapSpider' accesses non-public code elements _Element from _extract_urls\n- LOC: 87\n- WMC: 34\n- NOM: 8\n- NOPM: 2\n- NOF: 3\n- NOPF: 0\n- LCOM: 0.12\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 2"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

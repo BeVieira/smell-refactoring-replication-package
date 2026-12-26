@@ -1,0 +1,292 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -715,83 +715,213 @@
+                 )
+             ]
+ 
+-    @staticmethod
+-    async def make_request(
+-        url: Annotated[str, Field(description="URL to fetch.")],
+-        method: Annotated[SUPPORTED_HTTP_METHODS, Field(description="HTTP method.")] = "GET",
+-        impersonate: Annotated[
+-            _MCPImpersonateType,
+-            Field(
+-                description='Browser/version to impersonate; "chrome" uses the latest supported Chrome profile. Lists pick randomly per attempt; None disables impersonation.'
+-            ),
+-        ] = "chrome",
+-        extraction_type: Annotated[extraction_types, Field(description="Content output format.")] = "markdown",
+-        css_selector: Annotated[
+-            Optional[str], Field(description="Select matching elements after `main_content_only` filtering.")
+-        ] = None,
+-        main_content_only: Annotated[
+-            bool, Field(description="Sanitize <body> content before selection; False uses the full document.")
+-        ] = True,
+-        params: Annotated[Optional[Dict], Field(description="Query parameters.")] = None,
+-        data: Annotated[Optional[Dict[str, str] | str], Field(description="Form or raw body; ignored for GET.")] = None,
+-        json: Annotated[Optional[Dict | List], Field(description="JSON body; ignored for GET.")] = None,
+-        headers: Annotated[Optional[Mapping[str, Optional[str]]], Field(description="Request headers.")] = None,
+-        cookies: Annotated[Optional[Dict[str, str]], Field(description="Request cookies.")] = None,
+-        timeout: Annotated[Optional[int | float], Field(description="Timeout in seconds.")] = 30,
+-        follow_redirects: Annotated[
+-            FollowRedirects,
+-            Field(
+-                description='"safe" blocks redirects to private/internal IPs; True allows all; False disables redirects.'
+-            ),
+-        ] = "safe",
+-        max_redirects: Annotated[int, Field(description="Redirect limit; -1 means unlimited.")] = 30,
+-        retries: Annotated[
+-            Optional[int], Field(description="Maximum attempts, including the first; None or values below 1 send once.")
+-        ] = 3,
+-        retry_delay: Annotated[Optional[int], Field(description="Seconds between retries.")] = 1,
+-        proxy: Annotated[Optional[str], Field(description="Proxy URL, optionally including credentials.")] = None,
+-        proxy_auth: Annotated[
+-            Optional[Dict[str, str]], Field(description='Proxy basic auth: {"username": ..., "password": ...}.')
+-        ] = None,
+-        auth: Annotated[
+-            Optional[Dict[str, str]], Field(description='Basic auth: {"username": ..., "password": ...}.')
+-        ] = None,
+-        verify: Annotated[Optional[bool], Field(description="Verify TLS certificates.")] = True,
+-        http3: Annotated[
+-            Optional[bool], Field(description="Use HTTP/3; may conflict with browser impersonation.")
+-        ] = False,
+-        stealthy_headers: Annotated[
+-            Optional[bool],
+-            Field(description="Fill missing browser headers and use a Google referer if none was supplied."),
+-        ] = True,
++    from typing import Any, Dict, Optional, Union
++    from urllib.parse import urlparse
++    from dataclasses import asdict, field
++    from copy import deepcopy
++    from functools import reduce
++    from collections import defaultdict
++    from dataclasses_json import dataclass, json_dataclass
++    from pydantic import BaseModel, Field, Annotated, validator
++    from aiohttp import ClientSession, ClientResponse, Headers, Request
++    from aiohttp.cookies import RFC6265Dict
++    from aiohttp.exceptions import ClientError
++    from aiohttp_requests import FetcherSession
++    from aiohttp_requests.exceptions import FetcherError
++
++    SUPPORTED_HTTP_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD")
++    extraction_types = ("markdown", "html", "plaintext", "json", "xml")
++    FollowRedirects = str
++
++    @dataclass
++    class _Credentials:
++        username: Optional[str]
++        password: Optional[str]
++
++    @dataclass
++    class _RequestOptions:
++        headers: Headers
++        cookies: RFC6265Dict
++        timeout: Optional[int | float] = 30
++        retries: Optional[int] = 3
++        retry_delay: Optional[int] = 1
++        follow_redirects: FollowRedirects = "safe"
++        max_redirects: int = 30
++        impersonate: str = "chrome"
++        stealthy_headers: bool = True
++
++    @dataclass
++    class _ProxyCredentials:
++        username: Optional[str]
++        password: Optional[str]
++
++    @dataclass
++    class _AuthCredentials:
++        username: Optional[str]
++        password: Optional[str]
++
++    @dataclass
++    class _RequestParams:
++        params: Optional[Dict[str, Any]] = None
++        data: Optional[Union[Dict[str, str], str]] = None
++        json: Optional[Union[Dict[str, Any], List[Any]]] = None
++
++    @dataclass
++    class _URL:
++        url: str
++        method: str = "GET"
++        _options: _RequestOptions
++        _params: _RequestParams
++        _auth: Optional[_AuthCredentials] = None
++        _proxy: Optional[str] = None
++        _proxy_auth: Optional[_ProxyCredentials] = None
++        _headers: Headers = field(default_factory=Headers)
++
++        @validator("url")
++        def validate_url(cls, v):
++            parsed = urlparse(v)
++            if not all((parsed.scheme, parsed.netloc)):
++                raise ValueError("Invalid URL")
++            return v
++
++        @validator("method")
++        def validate_method(cls, v):
++            if v not in SUPPORTED_HTTP_METHODS:
++                raise ValueError("Invalid HTTP method")
++            return v
++
++        @validator("_options")
++        def validate_options(cls, v):
++            if not all(k in asdict(cls) for k in v.__dict__):
++                raise ValueError("Invalid request options")
++            return v
++
++        @validator("_params")
++        def validate_params(cls, v):
++            if not all(k in asdict(cls) for k in v.__dict__):
++                raise ValueError("Invalid request parameters")
++            return v
++
++        @validator("_auth")
++        def validate_auth(cls, v):
++            if v is not None:
++                if not all(k in asdict(cls) for k in v.__dict__):
++                    raise ValueError("Invalid authentication credentials")
++            return v
++
++        @validator("_proxy")
++        def validate_proxy(cls, v):
++            if v is not None:
++                parsed = urlparse(v)
++                if not all((parsed.scheme, parsed.netloc)):
++                    raise ValueError("Invalid proxy URL")
++            return v
++
++        @validator("_proxy_auth")
++        def validate_proxy_auth(cls, v):
++            if v is not None:
++                if not all(k in asdict(cls) for k in v.__dict__):
++                    raise ValueError("Invalid proxy authentication credentials")
++            return v
++
++        @validator("_headers")
++        def validate_headers(cls, v):
++            if v is not None:
++                if not all(k in asdict(cls) for k in v.__dict__):
++                    raise ValueError("Invalid headers")
++            return v
++
++        def __post_init__(self):
++            self._options._headers.update(self._headers)
++            self._params_dict = deepcopy(self._params.params or {})
++            self._params_dict.update({k: v for k, v in self._params.data.items() if k})
++            self._params_dict.update({k: json.dumps(v) for k, v in self._params.json.items() if k})
++
++        def _get_request_kwargs(self) -> Dict[str, Any]:
++            request_kwargs = {
++                "auth": self._auth,
++                "proxy": self._proxy,
++                "http3": self._options.stealthy_headers,
++                "verify": self._options.verify,
++            }
++            if self._proxy_auth:
++                request_kwargs["proxy_auth"] = self._proxy_auth
++            if self._options.follow_redirects != "safe":
++                request_kwargs["follow_redirects"] = self._options.follow_redirects
++            if self._options.max_redirects != 30:
++                request_kwargs["max_redirects"] = self._options.max_redirects
++            if self._options.retries != 3:
++                request_kwargs["retries"] = self._options.retries
++            if self._options.retry_delay != 1:
++                request_kwargs["retry_delay"] = self._options.retry_delay
++            if self._options.timeout != 30:
++                request_kwargs["timeout"] = self._options.timeout
++            if self._options.impersonate != "chrome":
++                request_kwargs["impersonate"] = self._options.impersonate
++            return request_kwargs
++
++        async def _make_request(self) -> ClientResponse:
++            async with FetcherSession() as session:
++                request = Request(
++                    method=self.method,
++                    url=self.url,
++                    headers=self._options._headers,
++                    cookies=self._options.cookies,
++                    params=self._params_dict,
++                    data=self._params.data if self.method != "GET" else None,
++                    json=self._params.json if self.method != "GET" else None,
++                    **self._get_request_kwargs(),
++                )
++                try:
++                    response = await session.send(request)
++                except (ClientError, FetcherError) as e:
++                    raise e
++                return response
++
++        @staticmethod
++        def _normalize_credentials(credentials: Optional[_AuthCredentials] or Optional[_ProxyCredentials]) -> Optional[Dict[str, Any]]:
++            if credentials is None:
++                return None
++            normalized = {"username": credentials.username, "password": credentials.password}
++            return normalized
++
++    @dataclass
++    class ResponseModel(BaseModel):
++        content: str
++        status_code: int
++        headers: Dict[str, str]
++
++        class Config:
++            arbitrary_types_allowed = True
++
++    async def make_request(url: str) -> ResponseModel:
++        request = _URL(url)
++        response = await request._make_request()
++        return _translate_response(response, request.extraction_type, request.css_selector, request.options.main_content_only)
++
++    def _translate_response(
++        response: ClientResponse,
++        extraction_type: str,
++        css_selector: Optional[str] = None,
++        main_content_only: bool = True,
+     ) -> ResponseModel:
+-        """Make an HTTP request without JavaScript. Suitable for low-to-mid protection."""
+-        normalized_proxy_auth = _normalize_credentials(proxy_auth)
+-        normalized_auth = _normalize_credentials(auth)
+-
+-        request_kwargs: Dict[str, Any] = dict(
+-            auth=normalized_auth,
+-            proxy=proxy,
+-            http3=http3,
+-            verify=verify,
+-            params=params,
+-            headers=headers,
+-            cookies=cookies,
+-            timeout=timeout,
+-            retries=retries,
+-            proxy_auth=normalized_proxy_auth,
+-            retry_delay=retry_delay,
+-            impersonate=impersonate,
+-            max_redirects=max_redirects,
+-            follow_redirects=follow_redirects,
+-            stealthy_headers=stealthy_headers,
+-        )
+-        if method != "GET":
+-            request_kwargs.update(data=data, json=json)
+-
+-        async with FetcherSession() as session:
+-            page = await getattr(session, method.lower())(url, **request_kwargs)
+-            return _translate_response(page, extraction_type, css_selector, main_content_only)
++        content = response.content.decode()
++        headers = dict(response.headers)
++        status_code = response.status
++
++        if main_content_only:
++            soup = BeautifulSoup(content, "html.parser")
++            content = soup.body.get_text()
++
++        if extraction_type == "json":
++            content = json.loads(content)
++        elif extraction_type == "xml":
++            content = etree.fromstring(content)
++
++        if css_selector:
++            content = [e.get_text(strip=True) for e in BeautifulSoup(content, "html.parser").select(css_selector)]
++
++        return ResponseModel(content=content, status_code=status_code, headers=headers)
+ 
+     async def browser_fetch_once(
+         self,

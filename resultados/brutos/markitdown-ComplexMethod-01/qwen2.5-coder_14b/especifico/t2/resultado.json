@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-01",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f618857fe1175c29",
+  "tokens_entrada": 730,
+  "tokens_saida": 496,
+  "total_duration": 60152244855,
+  "load_duration": 914466,
+  "prompt_eval_duration": 1453915000,
+  "eval_duration": 58424253000,
+  "tempo_parede_s": 60.155,
+  "estado_proxima": {
+    "codigo": "def main():\n    import argparse\n    import sys\n\n    def parse_arguments():\n        parser = argparse.ArgumentParser(description=\"Run a MarkItDown MCP server\")\n\n        parser.add_argument(\n            \"--http\",\n            action=\"store_true\",\n            help=\"Run the server with Streamable HTTP and SSE transport rather than STDIO (default: False)\",\n        )\n        parser.add_argument(\n            \"--sse\",\n            action=\"store_true\",\n            help=\"(Deprecated) An alias for --http (default: False)\",\n        )\n        parser.add_argument(\n            \"--host\", default=None, help=\"Host to bind to (default: 127.0.0.1)\"\n        )\n        parser.add_argument(\n            \"--port\", type=int, default=None, help=\"Port to listen on (default: 3001)\"\n        )\n        return parser.parse_args()\n\n    def validate_arguments(args):\n        use_http = args.http or args.sse\n        if not use_http and (args.host or args.port):\n            parser.error(\n                \"Host and port arguments are only valid when using streamable HTTP or SSE transport (see: --http).\"\n            )\n            sys.exit(1)\n        return use_http\n\n    def handle_http(args):\n        host = args.host if args.host else \"127.0.0.1\"\n        if args.host and args.host not in (\"127.0.0.1\", \"localhost\"):\n            print(\n                \"\\n\"\n                \"WARNING: The server is being bound to a non-localhost interface \"\n                f\"({host}).\\n\"\n                \"This exposes the server to other machines on the network or Internet.\\n\"\n                \"The server has NO authentication and runs with your user's privileges.\\n\"\n                \"Any process or user that can reach this interface can read files and\\n\"\n                \"fetch network resources accessible to this user.\\n\"\n                \"Only proceed if you understand the security implications.\\n\",\n                file=sys.stderr,\n            )\n        starlette_app = create_starlette_app(mcp, host=host, debug=True)\n        uvicorn.run(\n            starlette_app,\n            host=host,\n            port=args.port if args.port else 3001,\n        )\n\n    args = parse_arguments()\n    use_http = validate_arguments(args)\n\n    if use_http:\n        handle_http(args)\n    else:\n        mcp.run()\n",
+    "relatorio": "Smell: Complex method (line 83)\n- Finding: Method 'main' has a cyclomatic complexity of 7, exceeding the max of 6.\n- LOC: 57\n- CC: 7\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

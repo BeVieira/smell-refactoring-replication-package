@@ -1,0 +1,37 @@
+--- a/packages/markitdown/src/markitdown/_uri_utils.py
++++ b/packages/markitdown/src/markitdown/_uri_utils.py
+@@ -12,14 +12,21 @@
+     return drive.replace("\\", "/").startswith("//")
+ 
+ 
++from urllib.parse import urlparse, unquote_to_bytes, url2pathname
++import os
++
++FILE_URI_PREFIX = "file://"
++UNC_PATH_PREFIX = "\\\\"
++DEVICE_PATH_PREFIX = "/"
++
+ def file_uri_to_path(file_uri: str) -> Tuple[str | None, str]:
+     """Convert a file URI to a path, rejecting UNC and Windows device paths."""
+     parsed = urlparse(file_uri)
+-    if parsed.scheme != "file":
++    if parsed.scheme != FILE_URI_PREFIX:
+         raise ValueError(f"Not a file URL: {file_uri}")
+ 
+     decoded_path = unquote_to_bytes(parsed.path).replace(b"\\", b"/")
+-    if decoded_path.startswith(b"//"):
++    if decoded_path.startswith(bUNC_PATH_PREFIX):
+         raise ValueError(
+             f"Unsupported file URI: {file_uri}. "
+             "UNC and Windows device paths are not supported."
+@@ -37,6 +44,10 @@
+             "UNC and Windows device paths are not supported."
+         )
+     return netloc, path
++
++def _is_unc_or_device_path(path: str) -> bool:
++    """Internal helper function to check for UNC or device paths."""
++    return path.startswith(UNC_PATH_PREFIX) or path.startswith(DEVICE_PATH_PREFIX) and os.path.exists(path)
+ 
+ 
+ def parse_data_uri(uri: str) -> Tuple[str | None, Dict[str, str], bytes]:

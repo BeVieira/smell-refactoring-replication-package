@@ -1,0 +1,56 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 69)
+- Finding: A line with 148 chars in accepts exceeds the maximum length of 120 characters.
+- LOC: 28
+- CC: 3
+- PC: 2
+
+Code:
+```python
+    def accepts(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Any,
+    ) -> bool:
+        cur_pos = file_stream.tell()
+        try:
+            # Read operations advance the position
+            data = file_stream.read(100)
+            # ... peek at the first 100 bytes, etc.
+
+            # Check if the converter should attempt converting the document
+            # based on `stream_info` (typically, `stream_info.mimetype`, `stream_info.extension`).
+            # In cases where the data is retrieved via HTTP, the `stream_info.url` might also be referenced to
+            # make a determination (e.g., special converters for Wikipedia, YouTube etc).
+            # Finally, it is conceivable that the `stream_info.filename` might be used in cases
+            # where the filename is well-known (e.g., `Dockerfile`, `Makefile`, etc)
+
+            # Reset the position to the original position
+            file_stream.seek(cur_pos)
+
+            # Raise an error if the subclass has not implemented the accepts() method
+            if not self.can_handle_document():
+                raise NotImplementedError(
+                    f"The subclass, {type(self).__name__}, must implement the accepts() method to determine if they can handle the document."
+                )
+
+            return True
+        except Exception as e:
+            # Handle any exceptions that might occur during the read operation
+            file_stream.seek(cur_pos)
+            raise e
+
+    def can_handle_document(self) -> bool:
+        # Check if the subclass can handle the document
+        return True
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

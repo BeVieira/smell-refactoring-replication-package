@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-05",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 5,
+  "n_ocorrencias_alvo_depois": 6,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d917d5b5763f7e0c",
+  "tokens_entrada": 939,
+  "tokens_saida": 699,
+  "total_duration": 13501580536,
+  "load_duration": 766059,
+  "prompt_eval_duration": 750785000,
+  "eval_duration": 12546378000,
+  "tempo_parede_s": 13.508,
+  "estado_proxima": {
+    "codigo": "def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:\n    class ZipFileWrapper:\n        def __init__(self, raw: bytes):\n            self.raw = raw\n\n        def __getattr__(self, item):\n            return lambda: getattr(zipfile.ZipFile(BytesIO(self.raw), \"r\"), item)\n\n    def get_filename_offset(raw, entry):\n        return 26 + struct.calcsize(\"<H\")\n\n    def get_filename_length(raw, offset):\n        return struct.unpack_from(\"<H\", raw, offset)[0]\n\n    input_docx.seek(0)\n    raw = bytearray(input_docx.read())\n\n    with ZipFileWrapper(raw) as zf:\n        cd_entries = {\n            zi.header_offset: (zi.orig_filename, zi.flag_bits)\n            for zi in zf.infolist()\n        }\n\n    patched = False\n    for offset, (cd_name, flag_bits) in cd_entries.items():\n        if not is_valid_entry_location(raw, offset):\n            continue\n\n        local_fname_len = get_filename_length(raw, offset)\n        if not is_valid_entry_data_length(raw, offset, local_fname_len):\n            continue\n\n        local_name = get_filename_data(raw, offset)\n        central_name = cd_name.encode(\"utf-8\" if flag_bits & 0x800 else \"cp437\")\n\n        if (\n            local_name != central_name\n            and len(local_name) == len(central_name)\n            and local_name.lower() == central_name.lower()\n        ):\n            set_filename_data(raw, offset, central_name)\n            patched = True\n\n    if patched:\n        return BytesIO(bytes(raw))\n    input_docx.seek(0)\n    return input_docx\n\ndef is_valid_entry_location(raw, offset):\n    return offset + 30 <= len(raw) and raw[offset : offset + 4] == b\"PK\\x03\\x04\"\n\ndef is_valid_entry_data_length(raw, offset, length):\n    return offset + 30 + length <= len(raw)\n\ndef get_filename_data(raw, offset):\n    return bytes(raw[offset + 30 : offset + 30 + get_filename_length(raw, offset)])\n\ndef set_filename_data(raw, offset, new_name):\n    raw[offset + 30 : offset + 30 + len(new_name)] = new_name\n",
+    "relatorio": "Smell: Magic number (line 156)\n- Finding: Magic number 26 used in _fix_zip_filename_casing.\n- LOC: 41\n- CC: 3\n- PC: 1\n\nSmell: Magic number (line 196)\n- Finding: Magic number 30 used in is_valid_entry_location.\n- LOC: 2\n- CC: 2\n- PC: 2\n\nSmell: Magic number (line 196)\n- Finding: Magic number 4 used in is_valid_entry_location.\n- LOC: 2\n- CC: 2\n- PC: 2\n\nSmell: Magic number (line 199)\n- Finding: Magic number 30 used in is_valid_entry_data_length.\n- LOC: 2\n- CC: 1\n- PC: 3\n\nSmell: Magic number (line 205)\n- Finding: Magic number 30 used in set_filename_data.\n- LOC: 2\n- CC: 1\n- PC: 3\n\nSmell: Magic number (line 205)\n- Finding: Magic number 30 used in set_filename_data.\n- LOC: 2\n- CC: 1\n- PC: 3"
+  },
+  "dpy_modo": "projeto_fatiado"
+}

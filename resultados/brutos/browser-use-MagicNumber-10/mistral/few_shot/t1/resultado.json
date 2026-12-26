@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-10",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "114f941b914d7074",
+  "tokens_entrada": 1322,
+  "tokens_saida": 646,
+  "total_duration": 12451328470,
+  "load_duration": 758542,
+  "prompt_eval_duration": 960202000,
+  "eval_duration": 11398736000,
+  "tempo_parede_s": 12.455,
+  "estado_proxima": {
+    "codigo": "REPO_OUTPUT_PATH = DEFAULT_REPO_OUTPUT_PATH\nHARNESS_OUTPUT_PATH = Path(str(importlib.resources.files('browser_use').joinpath('skills/browser-use/SKILL.md')))\nCHECK_OUTPUT_PATHS = [REPO_OUTPUT_PATH, HARNESS_OUTPUT_PATH]\nMAX_EMPTY_READS = 3\n\ndef main(argv: list[str] | None = None) -> int:\n\targs = _build_parser().parse_args(argv)\n\ttry:\n\t\texpected = _to_browser_use_skill(_read_source(args.source))\n\texcept HarnessMismatch as exc:\n\t\tprint(exc, file=sys.stderr)\n\t\treturn 2\n\tpackage_copy = DEFAULT_PACKAGE_OUTPUT_PATH if not (ROOT / 'browser_use').is_dir() else HARNESS_OUTPUT_PATH\n\toutput_paths = args.output or CHECK_OUTPUT_PATHS\n\n\tif args.check:\n\t\tstale = False\n\t\tfor output_path in output_paths:\n\t\t\tactual = output_path.read_text(encoding='utf-8') if output_path.exists() else ''\n\t\t\tif actual == expected:\n\t\t\t\tcontinue\n\t\t\tstale = True\n\t\t\tdiff = ''.join(\n\t\t\t\tdifflib.unified_diff(\n\t\t\t\t\tactual.splitlines(keepends=True),\n\t\t\t\t\texpected.splitlines(keepends=True),\n\t\t\t\t\tfromfile=str(output_path),\n\t\t\t\t\ttofile=f'{output_path} (expected)',\n\t\t\t\t)\n\t\t\t)\n\t\t\tprint(diff, file=sys.stderr)\n\t\treturn 1 if stale else 0\n\n\tfor output_path in output_paths:\n\t\toutput_path.parent.mkdir(parents=True, exist_ok=True)\n\t\toutput_path.write_text(expected, encoding='utf-8')\n\t\tprint(f'Synced {output_path} from {args.source or \"the pinned browser-harness\"}')\n\treturn 0\n",
+    "relatorio": "Smell: Magic number (line 92)\n- Finding: Magic number 2 used in main.\n- LOC: 31\n- CC: 6\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

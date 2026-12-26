@@ -1,0 +1,29 @@
+--- a/cli/display.py
++++ b/cli/display.py
+@@ -538,12 +538,6 @@
+ 
+ 
+ def classify_message_type(message) -> tuple[str, str | None]:
+-    """Classify LangChain message into display type and extract content.
+-
+-    Returns:
+-        (type, content) - type is one of: User, Agent, Data, Control
+-                        - content is extracted string or None
+-    """
+     from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+ 
+     content = extract_content_string(getattr(message, 'content', None))
+@@ -559,8 +553,11 @@
+     if isinstance(message, AIMessage):
+         return ("Agent", content)
+ 
+-    # Fallback for unknown types
+-    return ("System", content)
++    unknown_type = type(message)
++    if unknown_type not in (HumanMessage, ToolMessage, AIMessage):
++        return ("System", content)
++
++    return ("System", None)
+ 
+ 
+ def format_tool_args(args, max_length=80) -> str:

@@ -1,0 +1,82 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Deficient encapsulation (line 33)
+- Finding: Class 'SessionManager' accesses non-public code elements _session_kwargs from fetch
+- LOC: 32
+- WMC: 6
+- NOM: 2
+- NOPM: 1
+- NOF: 0
+- NOPF: 0
+- LCOM: 1
+- Fan-In: 14
+- Fan-Out: 0
+- DIT: 0
+
+Smell: Deficient encapsulation (line 32)
+- Finding: Class 'SessionManager' accesses non-public code elements _ASyncSessionLogic from fetch
+- LOC: 32
+- WMC: 6
+- NOM: 2
+- NOPM: 1
+- NOF: 0
+- NOPF: 0
+- LCOM: 1
+- Fan-In: 14
+- Fan-Out: 0
+- DIT: 0
+
+Code:
+```python
+from typing import cast
+
+class SessionManager:
+    """Manages pre-configured session instances."""
+
+    def __init__(self) -> None:
+        self._sessions: dict[str, Session] = {}
+        self._default_session_id: str | None = None
+        self._started: bool = False
+
+    # ... (existing code)
+
+    async def fetch(self, request: Request) -> Response:
+        sid = request.sid if request.sid else self.default_session_id
+        session = self.get(sid)
+
+        if session:
+            if isinstance(session, FetcherSession):
+                client = session.client  # Use client property instead of accessing private member
+
+                if isinstance(client, _ASyncSessionLogic):
+                    kwargs = request._session_kwargs.copy()
+                    method = cast(SUPPORTED_HTTP_METHODS, kwargs.pop("method", "GET"))
+                    if "stealthy_headers" in kwargs:
+                        kwargs["stealth"] = kwargs.pop("stealthy_headers")
+                    response = await client.make_request(  # Use make_request method instead of accessing private member
+                        method=method,
+                        url=request.url,
+                        **kwargs,
+                    )
+                else:
+                    # Sync session or other types - shouldn't happen in async context
+                    raise TypeError(f"Session type {type(client)} not supported for async fetch")
+            else:
+                response = await session.fetch(url=request.url, **request._session_kwargs)
+
+            response.request = request
+            # Merge request meta into response meta (response meta takes priority)
+            response.meta = {**request.meta, **response.meta}
+            return response
+        raise RuntimeError("No session found with the request session id")
+
+    # ... (remaining code)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

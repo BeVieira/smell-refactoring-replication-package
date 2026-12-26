@@ -1,0 +1,30 @@
+    def __init__(
+        self,
+        message: Optional[str] = None,
+        attempts: Optional[List[FailedConversionAttempt]] = None,
+    ):
+        if message is None:
+            if attempts is None:
+                message = "File conversion failed."
+            else:
+                message = self._build_error_message(attempts)
+
+        super().__init__(message)
+
+    def _build_error_message(self, attempts: List[FailedConversionAttempt]) -> str:
+        error_messages = [self._get_error_message(attempt) for attempt in attempts]
+        return "\n".join(error_messages)
+
+    def _get_error_message(self, attempt: FailedConversionAttempt) -> str:
+        if attempt.exc_info is None:
+            return f" -  {type(attempt.converter).__name__} provided no execution info."
+
+        message = f" - {type(attempt.converter).__name__} threw {attempt.exc_info[0].__name__} with message: {attempt.exc_info[1]}"
+
+        if isinstance(attempt.exc_info[1], UnicodeDecodeError):
+            message += (
+                "\nThe charset may have been automatically guessed incorrectly. "
+                "If you didn't specify the charset, please retry with an explicitly defined one."
+            )
+
+        return message

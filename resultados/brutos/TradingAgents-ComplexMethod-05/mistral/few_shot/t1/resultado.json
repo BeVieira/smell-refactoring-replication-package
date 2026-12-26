@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-05",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "8d0d9736fba24838",
+  "tokens_entrada": 1503,
+  "tokens_saida": 507,
+  "total_duration": 9235608496,
+  "load_duration": 773483,
+  "prompt_eval_duration": 995761000,
+  "eval_duration": 8133492000,
+  "tempo_parede_s": 9.24,
+  "estado_proxima": {
+    "codigo": "def _check_tier_providers(main_provider: str, backend_url: str | None = None) -> None:\n    used_providers = set()\n    for tier in (\"quick\", \"deep\"):\n        provider = (DEFAULT_CONFIG.get(f\"{tier}_think_provider\") or main_provider).lower()\n        on_main = provider == main_provider.lower()\n        if not on_main:\n            _check_variable(tier, provider)\n        _check_endpoint(provider, url := DEFAULT_CONFIG.get(f\"{tier}_think_backend_url\") or (backend_url if on_main else None))\n        used_providers.add(provider)\n    _check_signed_in(used_providers)\n    _check_api_key(used_providers)\n\ndef _check_variable(tier: str, provider: str) -> None:\n    variable = f\"TRADINGAGENTS_{tier.upper()}_THINK_LLM\"\n    if not os.environ.get(variable):\n        console.print(f\"[red]The {tier} tier runs on {provider}; set {variable} to one of its models.[/red]\")\n        raise typer.Exit(code=1)\n\ndef _check_endpoint(provider: str, url: str | None) -> None:\n    if url is None:\n        return\n    try:\n        check_endpoint(provider, url)\n    except ValueError as exc:\n        console.print(f\"[red]{exc}[/red]\")\n        raise typer.Exit(code=1) from None\n\ndef _check_signed_in(providers: set[str]) -> None:\n    for provider in providers:\n        ensure_signed_in(provider)\n\ndef _check_api_key(providers: set[str]) -> None:\n    for provider in providers:\n        ensure_api_key(provider)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

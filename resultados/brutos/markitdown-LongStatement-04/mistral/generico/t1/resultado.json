@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-04",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "4f98e5afef527b4f",
+  "tokens_entrada": 1644,
+  "tokens_saida": 996,
+  "total_duration": 20421277168,
+  "load_duration": 772200,
+  "prompt_eval_duration": 1267652000,
+  "eval_duration": 19044840000,
+  "tempo_parede_s": 20.43,
+  "estado_proxima": {
+    "codigo": "    from pathlib import Path\n    import os\n    import shutil\n    from typing import Dict\n\n    class ConverterRegistry:\n        def __init__(self):\n            self._converters = []\n            self._builtins_enabled = True\n\n        def register_converter(self, converter, priority=PRIORITY_GENERIC_FILE_FORMAT):\n            self._converters.insert(0, (priority, converter))\n\n        def get_converters(self):\n            return sorted(self._converters, key=lambda x: x[0])\n\n    class BuiltinConfig:\n        def __init__(\n            self,\n            llm_client=None,\n            llm_model=None,\n            llm_prompt=None,\n            exiftool_path=None,\n            style_map=None,\n            docintel_endpoint=None,\n            docintel_credential=None,\n            docintel_file_types=None,\n            docintel_api_version=None,\n            docintel_model_id=None,\n            docintel_features=None,\n            docintel_query_fields=None,\n            cu_endpoint=None,\n            cu_credential=None,\n            cu_analyzer_id=None,\n            cu_file_types=None,\n        ):\n            self.llm_client = llm_client\n            self.llm_model = llm_model\n            self.llm_prompt = llm_prompt\n            self.exiftool_path = self._get_exiftool_path(exiftool_path)\n            self.style_map = style_map\n            self.docintel_endpoint = docintel_endpoint\n            self.docintel_credential = docintel_credential\n            self.docintel_file_types = docintel_file_types\n            self.docintel_api_version = docintel_api_version\n            self.docintel_model_id = docintel_model_id\n            self.docintel_features = docintel_features\n            self.docintel_query_fields = docintel_query_fields\n            self.cu_endpoint = cu_endpoint\n            self.cu_credential = cu_credential\n            self.cu_analyzer_id = cu_analyzer_id\n            self.cu_file_types = cu_file_types\n\n        @staticmethod\n        def _get_exiftool_path(exiftool_path):\n            if exiftool_path is None:\n                exiftool_path = os.getenv(\"EXIFTOOL_PATH\")\n\n                if exiftool_path is None:\n                    candidate = shutil.which(\"exiftool\")\n                    if candidate:\n                        candidate = Path(candidate).absolute()\n                        candidate_dir = candidate.parent\n                        for well_known_path in [\n                            Path(\"/usr/bin\"),\n                            Path(\"/usr/local/bin\"),\n                            Path(\"/opt\"),\n                            Path(\"/opt/bin\"),\n                            Path(\"/opt/local/bin\"),\n                            Path(\"/opt/homebrew/bin\"),\n                            Path(\"C:\\\\Windows\\\\System32\"),\n                            Path(\"C:\\\\Program Files\"),\n                            Path(\"C:\\\\Program Files (x86)\"),\n                        ]:\n                            if candidate_dir in well_known_path:\n                                exiftool_path = str(candidate)\n                                break\n\n            return exiftool_path\n\n    def enable_builtins(registry: ConverterRegistry, **kwargs) -> None:\n        config = BuiltinConfig(**kwargs)\n        registry._converters = registry.get_converters() + config.get_converters().get_converters()\n        registry._builtins_enabled = True\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

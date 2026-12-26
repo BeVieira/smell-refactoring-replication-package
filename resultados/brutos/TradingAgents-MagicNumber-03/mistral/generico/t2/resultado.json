@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-03",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "5bdb771df6ecff72",
+  "tokens_entrada": 926,
+  "tokens_saida": 706,
+  "total_duration": 14084575777,
+  "load_duration": 657983,
+  "prompt_eval_duration": 770356000,
+  "eval_duration": 12804797000,
+  "tempo_parede_s": 14.088,
+  "estado_proxima": {
+    "codigo": "import os\nimport time\nimport random\nimport requests\nfrom typing import Dict, Any\nfrom urllib.parse import urlparse\nfrom functools import lru_cache\n\nclass RetryAfter:\n    def __call__(self, attempts: int, backoff: float, retry_after: float) -> float:\n        if attempts > 1:\n            time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))\n            backoff *= 2\n        return backoff\n\nclass TypeSafeError(Exception):\n    pass\n\n_DEFAULT_MODEL = \"default_model\"\n_ATTEMPTS = 5\n_TIMEOUT = 10\n_TRANSIENT = (requests.ConnectionError, requests.Timeout, requests.HTTPError)\n_RETRY_STATUSES = (429, 500, 502, 503, 504)\n\n_RETRY_AFTER_DELAY = 1.0\n_RETRY_AFTER_FUNCTION = lru_cache(maxsize=None)(RetryAfter)\n\ndef _url() -> str:\n    return os.environ.get(\"TYPESAFE_URL\", \"https://api.typesafe.com\")\n\ndef _answers(response: requests.Response, questions: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:\n    return {question: response.json()[question] for question in questions}\n\ndef _retry_after(response: requests.Response) -> float:\n    return _RETRY_AFTER_FUNCTION(len(_ATTEMPTS), _RETRY_AFTER_DELAY, response.status_code)\n\ndef system_one(state: Any, questions: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:\n    body = {\n        \"state\": state,\n        \"model\": os.environ.get(\"TYPESAFE_DEFAULT_MODEL\") or _DEFAULT_MODEL,\n        \"questions\": questions,\n    }\n    headers = {\"Authorization\": f\"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}\"}\n    for attempt in range(_ATTEMPTS):\n        try:\n            response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)\n        except requests.RequestException as exc:\n            if isinstance(exc, _TRANSIENT):\n                continue\n            raise TypeSafeError(f\"Request exception: {exc}\")\n        if response.status_code == 200:\n            return _answers(response, questions)\n        raise TypeSafeError(f\"HTTP {response.status_code}\") from None\n",
+    "relatorio": "Smell: Magic number (line 118)\n- Finding: Magic number 200 used in system_one.\n- LOC: 17\n- CC: 6\n- PC: 2\n\nSmell: Magic number (line 80)\n- Finding: Magic number 2 used in __call__.\n- LOC: 5\n- CC: 2\n- PC: 3"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

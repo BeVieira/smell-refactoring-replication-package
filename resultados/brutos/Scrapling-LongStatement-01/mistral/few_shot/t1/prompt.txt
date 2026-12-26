@@ -1,0 +1,145 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Long statement
+Smell description: A statement (line) exceeds the recommended maximum length (120 characters), which hurts readability. It is usually fixed by splitting the expression into parts, introducing well-named local variables, or extracting pieces into helper functions.
+
+Metrics reported by the tool:
+- Finding: A line with 2043 chars in _common_browser_options exceeds the maximum length of 120 characters.
+- LOC: 79
+- CC: 2
+- PC: 1
+
+Here are examples of refactorings that eliminate this same kind of smell:
+
+### Example 1
+
+Input code:
+```python
+def build_report_line(order, customer, tax_rate):
+    return "Order #" + str(order["id"]) + " for " + customer["first_name"].strip().title() + " " + customer["last_name"].strip().title() + " totals " + format(sum(i["price"] * i["qty"] for i in order["items"]) * (1 + tax_rate), ".2f") + " USD"
+```
+
+Refactored code:
+```python
+def build_report_line(order, customer, tax_rate):
+    full_name = f'{customer["first_name"].strip().title()} {customer["last_name"].strip().title()}'
+    subtotal = sum(item["price"] * item["qty"] for item in order["items"])
+    total = format(subtotal * (1 + tax_rate), ".2f")
+    return f'Order #{order["id"]} for {full_name} totals {total} USD'
+```
+
+### Example 2
+
+Input code:
+```python
+class Inventory:
+    def low_stock_names(self, products, threshold):
+        return sorted([p.name.lower() for p in products if p.quantity is not None and p.quantity < threshold and not p.discontinued and p.warehouse in self.active_warehouses])
+```
+
+Refactored code:
+```python
+class Inventory:
+    def low_stock_names(self, products, threshold):
+        low_stock = [
+            p for p in products
+            if p.quantity is not None
+            and p.quantity < threshold
+            and not p.discontinued
+            and p.warehouse in self.active_warehouses
+        ]
+        return sorted(p.name.lower() for p in low_stock)
+```
+
+Now refactor the following code.
+
+Code:
+```python
+def _common_browser_options(f):
+    """Apply Click options for browser fetching."""
+    decorators = [
+        option(
+            "--ai-targeted",
+            is_flag=True,
+            default=False,
+            help="Extract only main content and sanitize hidden elements for AI consumption (default: False)",
+        ),
+        option(
+            "--executable-path",
+            type=str,
+            default=None,
+            help="Path to a custom Chromium-compatible browser executable. Falls back to the SCRAPLING_EXECUTABLE_PATH environment variable when not set.",
+        ),
+        option(
+            "--extra-headers",
+            "-H",
+            multiple=True,
+            help='Extra headers in format "Key: Value" (can be used multiple times)',
+        ),
+        option("--proxy", help='Proxy URL in format "http://username:password@host:port"'),
+        option(
+            "--real-chrome/--no-real-chrome",
+            default=False,
+            help="If you have a Chrome browser installed on your device, enable this, and the Fetcher will launch an instance of your browser and use it. (default: False)",
+        ),
+        option("--locale", default=None, help="Specify user locale. Defaults to the system default locale."),
+        option("--wait-selector", help="CSS selector to wait for before proceeding"),
+        option(
+            "--css-selector",
+            "-s",
+            help="CSS selector to extract specific content from the page. It returns all matches.",
+        ),
+        option(
+            "--wait",
+            type=int,
+            default=0,
+            help="Additional wait time in milliseconds after page load (default: 0)",
+        ),
+        option(
+            "--timeout",
+            type=int,
+            default=30000,
+            help="Timeout in milliseconds (default: 30000)",
+        ),
+        option(
+            "--pierce-shadow/--no-pierce-shadow",
+            default=False,
+            help="Include open Shadow DOM content (default: False)",
+        ),
+        option(
+            "--network-idle/--no-network-idle",
+            default=False,
+            help="Wait for network idle (default: False)",
+        ),
+        option(
+            "--disable-resources/--enable-resources",
+            default=False,
+            help="Drop unnecessary resources for speed boost (default: False)",
+        ),
+        option(
+            "--headless/--no-headless",
+            default=True,
+            help="Run browser in headless mode (default: True)",
+        ),
+        option(
+            "--dns-over-https/--no-dns-over-https",
+            default=False,
+            help="Route DNS through Cloudflare's DoH to prevent DNS leaks when using proxies (default: False)",
+        ),
+        option(
+            "--block-ads/--no-block-ads",
+            default=False,
+            help="Block requests to known ad and tracker domains (default: False)",
+        ),
+    ]
+    for decorator in decorators:
+        f = decorator(f)
+    return f
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-04",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f8e9f7715d0f606d",
+  "tokens_entrada": 2107,
+  "tokens_saida": 624,
+  "total_duration": 13131676643,
+  "load_duration": 727742,
+  "prompt_eval_duration": 1524791000,
+  "eval_duration": 11531427000,
+  "tempo_parede_s": 13.137,
+  "estado_proxima": {
+    "codigo": "\tdef _build(self) -> None:\n\t    model, settings = resolve_model(self.llm)\n\t    self._model = model\n\t    self._model_name = getattr(model, 'model_name', str(model))\n\t    system = getattr(model, 'system', None)\n\t    base_url = str(getattr(model, 'base_url', ''))\n\n\t    self._model_ref = self._set_model_ref(system, base_url)\n\t    self._gateway = gateway_llm(model)\n\t    self._provider = getattr(self.llm, 'provider', None) or getattr(model, 'system', '')\n\t    self._search = self._web_search()\n\n\t    self._agent = build_agent(\n\t        model,\n\t        output_type=self.output_model_schema,\n\t        reasoning_effort=self._get_reasoning_effort(),\n\t        instructions=self._get_instructions(),\n\t        max_context_chars=self.max_context_chars,\n\t        mode=self.mode,\n\t        tools=self.tools.functions if self.tools else (),\n\t        model_settings=settings,\n\t    )\n\n\tdef _set_model_ref(self, system, base_url):\n\t    if system == 'openai' and base_url and urlparse(base_url).hostname != 'api.openai.com':\n\t        system = calc_price(RequestUsage(), model_ref=self._model_name, provider_api_url=base_url).provider.id\n\t    return f'{system}:{self._model_name}' if system and ':' not in self._model_name else self._model_name\n\n\tdef _get_reasoning_effort(self):\n\t    alias = bool(self._gateway and self._gateway.model.startswith('bu-'))\n\t    return self.reasoning or (None if alias else 'medium')\n\n\tdef _get_instructions(self):\n\t    instructions = []\n\t    if self.browser.use_cloud:\n\t        instructions.append(f'{CLOUD_PROMPT} {CAPTCHA_PROMPT if self.browser.captcha_solver else NO_CAPTCHA_PROMPT}')\n\t    if self._launched():\n\t        instructions.append(LOCAL_PROMPT)\n\t    if self._search:\n\t        instructions.append(SEARCH_PROMPT)\n\t    instructions.append(self.browser.domains.prompt(browser_blocks=not self.browser._attached()))\n\t    instructions.append(redact(self.extend_system_message, self.sensitive_data))\n\t    return instructions\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

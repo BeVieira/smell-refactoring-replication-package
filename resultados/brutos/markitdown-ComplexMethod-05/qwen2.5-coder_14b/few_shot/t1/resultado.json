@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-05",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Long identifier:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "5ff2522448491d60",
+  "tokens_entrada": 1422,
+  "tokens_saida": 516,
+  "total_duration": 64490315760,
+  "load_duration": 867600,
+  "prompt_eval_duration": 2424603000,
+  "eval_duration": 61808367000,
+  "tempo_parede_s": 64.494,
+  "estado_proxima": {
+    "codigo": "def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:\n    input_docx.seek(0)\n    raw = bytearray(input_docx.read())\n\n    try:\n        cd_entries = _read_central_directory(raw)\n    except zipfile.BadZipFile:\n        input_docx.seek(0)\n        return input_docx\n\n    patched = False\n    for offset, (cd_name, flag_bits) in cd_entries.items():\n        if not _verify_local_file_header_signature(raw, offset):\n            continue\n\n        local_name = _read_local_filename(raw, offset)\n        central_name = _encode_central_name(cd_name, flag_bits)\n\n        if _should_patch_filenames(local_name, central_name):\n            _patch_filename(raw, offset, central_name)\n            patched = True\n\n    if patched:\n        return BytesIO(bytes(raw))\n    input_docx.seek(0)\n    return input_docx\n\n\ndef _read_central_directory(raw: bytearray) -> dict:\n    with zipfile.ZipFile(BytesIO(raw), \"r\") as zf:\n        return {\n            zi.header_offset: (zi.orig_filename, zi.flag_bits)\n            for zi in zf.infolist()\n        }\n\n\ndef _verify_local_file_header_signature(raw: bytearray, offset: int) -> bool:\n    return offset + 30 <= len(raw) and raw[offset : offset + 4] == b\"PK\\x03\\x04\"\n\n\ndef _read_local_filename(raw: bytearray, offset: int) -> bytes:\n    local_fname_len = struct.unpack_from(\"<H\", raw, offset + 26)[0]\n    return bytes(raw[offset + 30 : offset + 30 + local_fname_len])\n\n\ndef _encode_central_name(cd_name: str, flag_bits: int) -> bytes:\n    return cd_name.encode(\"utf-8\" if flag_bits & 0x800 else \"cp437\")\n\n\ndef _should_patch_filenames(local_name: bytes, central_name: bytes) -> bool:\n    return (\n        local_name != central_name\n        and len(local_name) == len(central_name)\n        and local_name.lower() == central_name.lower()\n    )\n\n\ndef _patch_filename(raw: bytearray, offset: int, central_name: bytes) -> None:\n    local_fname_len = struct.unpack_from(\"<H\", raw, offset + 26)[0]\n    raw[offset + 30 : offset + 30 + local_fname_len] = central_name\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

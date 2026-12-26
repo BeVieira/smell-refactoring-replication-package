@@ -1,0 +1,542 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+............s........................................................... [ 10%]
+........................................................................ [ 15%]
+................uuu..................................................... [ 20%]
+.................................................................uuuuu.u [ 24%]
+uu...................................................................... [ 29%]
+........................F............................................... [ 34%]
+.............F....F........F.................F.......................... [ 39%]
+.................................F..........F...........F..........uuuu. [ 44%]
+uuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.Fuuuuuuuuuuuuuuuuuu [ 45%]
+uu..uuuuuuuuuuuu.....uu................................................. [ 48%]
+........................................................................ [ 54%]
+.................................................F...................... [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_save_and_show_answer_the_questions_after_the_run _____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a35164919a0>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-53/popen-gw6/test_save_and_show_answer_the_0')
+
+    @pytest.mark.unit
+    def test_save_and_show_answer_the_questions_after_the_run(monkeypatch, tmp_path):
+        def no_prompt(*a, **k):
+            raise AssertionError("prompted although --save/--show answered")
+    
+        monkeypatch.setattr(run.typer, "prompt", no_prompt)
+        monkeypatch.setattr(run, "_graphical_browser", lambda: _Browser())   # even at a desktop
+        shown = []
+        monkeypatch.setattr(run, "display_complete_report", lambda state: shown.append(state))
+        from tradingagents.graph.trading_graph import TradingAgentsGraph
+    
+        graph = object.__new__(TradingAgentsGraph)
+        graph.config = {"results_dir": str(tmp_path)}
+        graph.run_settings = lambda: {}
+        state = {"market_report": "M", "final_trade_decision": "**Rating**: Hold"}
+    
+>       run._offer_reports(state, graph, "NVDA", save=True, show=False)
+
+tests/test_cli_headless.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/run.py:428: in _offer_reports
+    save_path = _get_save_path(should_save, graph, ticker)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+should_save = False
+graph = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x7a3516922ae0>
+ticker = 'NVDA'
+
+    def _get_save_path(should_save, graph, ticker):
+        if should_save:
+            save_path = typer.prompt("Save path (press Enter for default)", default=str(graph.default_report_path(ticker))).strip()
+            save_path = Path(save_path)
+>       return save_path
+               ^^^^^^^^^
+E       UnboundLocalError: cannot access local variable 'save_path' where it is not associated with a value
+
+cli/run.py:440: UnboundLocalError
+__________ test_a_saved_report_includes_the_html_page_unless_declined __________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3515f762a0>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-53/popen-gw6/test_a_saved_report_includes_t0')
+
+    @pytest.mark.unit
+    def test_a_saved_report_includes_the_html_page_unless_declined(monkeypatch, tmp_path):
+        monkeypatch.setattr(run, "display_complete_report", lambda state: None)
+    
+>       run._offer_reports(STATE, _report_graph(tmp_path / "a"), "NVDA", save=True, show=False)
+
+tests/test_cli_headless.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/run.py:428: in _offer_reports
+    save_path = _get_save_path(should_save, graph, ticker)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+should_save = False
+graph = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x7a3515f77e30>
+ticker = 'NVDA'
+
+    def _get_save_path(should_save, graph, ticker):
+        if should_save:
+            save_path = typer.prompt("Save path (press Enter for default)", default=str(graph.default_report_path(ticker))).strip()
+            save_path = Path(save_path)
+>       return save_path
+               ^^^^^^^^^
+E       UnboundLocalError: cannot access local variable 'save_path' where it is not associated with a value
+
+cli/run.py:440: UnboundLocalError
+_________ test_an_interactive_run_asks_for_the_html_page_and_opens_it __________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3515e435f0>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-53/popen-gw6/test_an_interactive_run_asks_f0')
+
+    @pytest.mark.unit
+    def test_an_interactive_run_asks_for_the_html_page_and_opens_it(monkeypatch, tmp_path):
+        asked = _answer(monkeypatch, {"Save report": "Y", "Save path": "rel/out", "HTML": "Y",
+                                      "browser": "Y", "Display full report": "N"})
+        browser = _Browser()
+        monkeypatch.setattr(run, "_graphical_browser", lambda: browser)
+        monkeypatch.chdir(tmp_path)
+    
+        run._offer_reports(STATE, _report_graph(tmp_path), "NVDA")
+    
+        page = tmp_path / "rel" / "out" / "complete_report.html"
+>       assert page.exists() and browser.opened == [page.resolve().as_uri()]
+E       AssertionError: assert (False)
+E        +  where False = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-bernardo/pytest-53/popen-gw6/test_an_interactive_run_asks_f0/rel/out/complete_report.html').exists
+
+/home/bernardo/tcc_work/proj/TradingAgents/tests/test_cli_headless.py:268: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Error saving report: name 'final_state' is not defined
+  HTML report: complete_report.html
+______ test_without_a_browser_window_the_page_is_not_offered_for_opening _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3515f75100>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-53/popen-gw6/test_without_a_browser_window_0')
+
+    @pytest.mark.unit
+    def test_without_a_browser_window_the_page_is_not_offered_for_opening(monkeypatch, tmp_path):
+        asked = _answer(monkeypatch, {"Save report": "Y", "Save path": None, "HTML": "Y",
+                                      "Display full report": "N"})
+        monkeypatch.setattr(run, "_graphical_browser", lambda: None)
+    
+        run._offer_reports(STATE, _report_graph(tmp_path), "NVDA")
+    
+        assert not [q for q in asked if "browser" in q]
+>       assert list(tmp_path.glob("reports/NVDA_*/complete_report.html"))
+E       AssertionError: assert []
+E        +  where [] = list(<generator object Path.glob at 0x7a3515e2fab0>)
+E        +    where <generator object Path.glob at 0x7a3515e2fab0> = glob('reports/NVDA_*/complete_report.html')
+E        +      where glob = PosixPath('/tmp/pytest-of-bernardo/pytest-53/popen-gw6/test_without_a_browser_window_0').glob
+
+tests/test_cli_headless.py:281: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Error saving report: name 'final_state' is not defined
+  HTML report: complete_report.html
+_____________ test_declining_the_html_page_saves_only_the_markdown _____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3515f3dfa0>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-53/popen-gw6/test_declining_the_html_page_s0')
+
+    @pytest.mark.unit
+    def test_declining_the_html_page_saves_only_the_markdown(monkeypatch, tmp_path):
+        asked = _answer(monkeypatch, {"Save report": "Y", "Save path": None, "HTML": "N",
+                                      "Display full report": "N"})
+        monkeypatch.setattr(run, "_graphical_browser", lambda: _Browser())
+    
+>       run._offer_reports(STATE, _report_graph(tmp_path), "NVDA")
+
+tests/test_cli_headless.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/run.py:431: in _offer_reports
+    save_and_display_report(save_report, save_path, graph, ticker, html, should_html)
+cli/run.py:460: in save_and_display_report
+    _open_page(page)
+cli/run.py:416: in _open_page
+    if browser is None or not _yes("Open it in your browser?"):
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+cli/run.py:393: in _yes
+    return typer.prompt(question, default="Y").strip().upper() in ("Y", "YES", "")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'Open it in your browser?', default = 'Y', k = {}
+
+    def prompt(text, default=None, **k):
+        asked.append(text)
+        for question, answer in answers.items():
+            if question in text:
+                return default if answer is None else answer
+>       raise AssertionError(f"unexpected question: {text}")
+E       AssertionError: unexpected question: Open it in your browser?
+
+tests/test_cli_headless.py:250: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Error saving report: name 'final_state' is not defined
+  HTML report: complete_report.html
+_______________ test_cli_run_uses_the_memory_log_like_propagate ________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-53/popen-gw6/test_cli_run_uses_the_memory_l0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3515f74350>
+
+    @pytest.mark.unit
+    def test_cli_run_uses_the_memory_log_like_propagate(tmp_path, monkeypatch):
+        fake = _FakeGraph()
+>       _run_cli(monkeypatch, tmp_path, fake)
+
+tests/test_cli_memory_log.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_cli_memory_log.py:138: in _run_cli
+    cli_run.run_analysis()
+cli/run.py:388: in run_analysis
+    _offer_reports(final_state, graph, selections["ticker"],
+cli/run.py:428: in _offer_reports
+    save_path = _get_save_path(should_save, graph, ticker)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+should_save = True
+graph = <tests.test_cli_memory_log._FakeGraph object at 0x7a3515f75ca0>
+ticker = 'NVDA'
+
+    def _get_save_path(should_save, graph, ticker):
+        if should_save:
+>           save_path = typer.prompt("Save path (press Enter for default)", default=str(graph.default_report_path(ticker))).strip()
+                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: '_FakeGraph' object has no attribute 'default_report_path'
+
+cli/run.py:438: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+Analysis Complete!
+
+Analyst wall time: Market 0.00s
+___________ test_the_cli_run_says_whether_it_resumed[True-resuming] ____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-53/popen-gw6/test_the_cli_run_says_whether_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3515f3ef00>
+resuming = True, said = 'resuming'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("resuming, said", [(True, "resuming"), (False, "starting fresh")])
+    def test_the_cli_run_says_whether_it_resumed(tmp_path, monkeypatch, resuming, said):
+        """The README promises the run view tells a resumed run from a fresh one."""
+>       buffer = _run_cli(monkeypatch, tmp_path, _FakeGraph(resuming=resuming))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli_memory_log.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_cli_memory_log.py:138: in _run_cli
+    cli_run.run_analysis()
+cli/run.py:388: in run_analysis
+    _offer_reports(final_state, graph, selections["ticker"],
+cli/run.py:428: in _offer_reports
+    save_path = _get_save_path(should_save, graph, ticker)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+should_save = True
+graph = <tests.test_cli_memory_log._FakeGraph object at 0x7a3515f3ecf0>
+ticker = 'NVDA'
+
+    def _get_save_path(should_save, graph, ticker):
+        if should_save:
+>           save_path = typer.prompt("Save path (press Enter for default)", default=str(graph.default_report_path(ticker))).strip()
+                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: '_FakeGraph' object has no attribute 'default_report_path'
+
+cli/run.py:438: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+Analysis Complete!
+
+Analyst wall time: Market 0.00s
+________ test_the_cli_run_says_whether_it_resumed[False-starting fresh] ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-53/popen-gw6/test_the_cli_run_says_whether_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3515f3d730>
+resuming = False, said = 'starting fresh'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("resuming, said", [(True, "resuming"), (False, "starting fresh")])
+    def test_the_cli_run_says_whether_it_resumed(tmp_path, monkeypatch, resuming, said):
+        """The README promises the run view tells a resumed run from a fresh one."""
+>       buffer = _run_cli(monkeypatch, tmp_path, _FakeGraph(resuming=resuming))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli_memory_log.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_cli_memory_log.py:138: in _run_cli
+    cli_run.run_analysis()
+cli/run.py:388: in run_analysis
+    _offer_reports(final_state, graph, selections["ticker"],
+cli/run.py:428: in _offer_reports
+    save_path = _get_save_path(should_save, graph, ticker)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+should_save = True
+graph = <tests.test_cli_memory_log._FakeGraph object at 0x7a3515f74ce0>
+ticker = 'NVDA'
+
+    def _get_save_path(should_save, graph, ticker):
+        if should_save:
+>           save_path = typer.prompt("Save path (press Enter for default)", default=str(graph.default_report_path(ticker))).strip()
+                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: '_FakeGraph' object has no attribute 'default_report_path'
+
+cli/run.py:438: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+Analysis Complete!
+
+Analyst wall time: Market 0.00s
+_________ test_a_run_without_checkpointing_says_nothing_about_resuming _________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-53/popen-gw6/test_a_run_without_checkpointi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3515e0e540>
+
+    @pytest.mark.unit
+    def test_a_run_without_checkpointing_says_nothing_about_resuming(tmp_path, monkeypatch):
+>       buffer = _run_cli(monkeypatch, tmp_path, _FakeGraph())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli_memory_log.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_cli_memory_log.py:138: in _run_cli
+    cli_run.run_analysis()
+cli/run.py:388: in run_analysis
+    _offer_reports(final_state, graph, selections["ticker"],
+cli/run.py:428: in _offer_reports
+    save_path = _get_save_path(should_save, graph, ticker)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+should_save = True
+graph = <tests.test_cli_memory_log._FakeGraph object at 0x7a3515e42ae0>
+ticker = 'NVDA'
+
+    def _get_save_path(should_save, graph, ticker):
+        if should_save:
+>           save_path = typer.prompt("Save path (press Enter for default)", default=str(graph.default_report_path(ticker))).strip()
+                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: '_FakeGraph' object has no attribute 'default_report_path'
+
+cli/run.py:438: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+Analysis Complete!
+
+Analyst wall time: Market 0.00s
+____________ test_the_cli_says_when_a_run_produced_no_usable_rating ____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a3515fffc50>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-53/popen-gw6/test_the_cli_says_when_a_run_p0')
+capsys = <_pytest.capture.CaptureFixture object at 0x7a3515fec470>
+
+    @pytest.mark.unit
+    def test_the_cli_says_when_a_run_produced_no_usable_rating(monkeypatch, tmp_path, capsys):
+        """The CLI is the primary entry point; an unreadable decision must be
+        visible there, not only in the log."""
+        import cli.main as m
+        from cli.models import AnalystType
+    
+        printed = []
+    
+        class _Graph:
+            graph = propagator = None
+    
+            def create_run_state(self, *a, **k):
+                return {"messages": []}
+    
+            def record_decision(self, *a, **k):
+                pass
+    
+            def get_graph_args(self, callbacks=None):
+                return {}
+    
+            def begin_checkpoint(self, *a, **k):
+                return None
+    
+            def checkpoint_input(self, state):
+                return state
+    
+            def clear_checkpoint_on_success(self, *a, **k):
+                pass
+    
+            def end_checkpoint(self):
+                pass
+    
+            def stream_run(self, *a, **k):
+                yield [], {"messages": [], "final_trade_decision": REFUSAL, "final_rating": RATING_REVIEW}
+    
+        fake = _Graph()
+        fake.graph = fake
+        fake.propagator = fake
+        monkeypatch.setattr(cli_run, "TradingAgentsGraph", lambda *a, **k: fake)
+        monkeypatch.setattr(cli_run, "create_layout", lambda: None)
+        monkeypatch.setattr(cli_run, "update_display", lambda *a, **k: None)
+        monkeypatch.setattr(cli_run, "Live", type("L", (), {"__init__": lambda s, *a, **k: None,
+                                                      "__enter__": lambda s: s,
+                                                      "__exit__": lambda s, *a: False}))
+        monkeypatch.setattr(m.console, "print", lambda *a, **k: printed.append(" ".join(str(x) for x in a)))
+        monkeypatch.setattr(cli_run, "display_complete_report", lambda *a, **k: None)
+        monkeypatch.setattr(m.typer, "prompt", lambda *a, **k: "N")
+        monkeypatch.setattr(cli_run, "get_user_selections", lambda flags=None: {
+            "ticker": "NVDA", "analysis_date": "2026-01-10",
+            "analysts": [AnalystType.MARKET], "asset_type": "stock",
+        })
+        monkeypatch.setattr(cli_run, "_build_run_config", lambda s, c: {
+            "data_cache_dir": str(tmp_path / "c"), "results_dir": str(tmp_path / "r")})
+    
+>       cli_run.run_analysis()
+
+tests/test_rating_integrity.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/run.py:388: in run_analysis
+    _offer_reports(final_state, graph, selections["ticker"],
+cli/run.py:428: in _offer_reports
+    save_path = _get_save_path(should_save, graph, ticker)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+should_save = True
+graph = <tests.test_rating_integrity.test_the_cli_says_when_a_run_produced_no_usable_rating.<locals>._Graph object at 0x7a3515fecda0>
+ticker = 'NVDA'
+
+    def _get_save_path(should_save, graph, ticker):
+        if should_save:
+>           save_path = typer.prompt("Save path (press Enter for default)", default=str(graph.default_report_path(ticker))).strip()
+                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: '_Graph' object has no attribute 'default_report_path'
+
+cli/run.py:438: AttributeError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_cli_headless.py::test_save_and_show_answer_the_questions_after_the_run
+FAILED tests/test_cli_headless.py::test_a_saved_report_includes_the_html_page_unless_declined
+FAILED tests/test_cli_headless.py::test_an_interactive_run_asks_for_the_html_page_and_opens_it
+FAILED tests/test_cli_headless.py::test_without_a_browser_window_the_page_is_not_offered_for_opening
+FAILED tests/test_cli_headless.py::test_declining_the_html_page_saves_only_the_markdown
+FAILED tests/test_cli_memory_log.py::test_cli_run_uses_the_memory_log_like_propagate
+FAILED tests/test_cli_memory_log.py::test_the_cli_run_says_whether_it_resumed[True-resuming]
+FAILED tests/test_cli_memory_log.py::test_the_cli_run_says_whether_it_resumed[False-starting fresh]
+FAILED tests/test_cli_memory_log.py::test_a_run_without_checkpointing_says_nothing_about_resuming
+FAILED tests/test_rating_integrity.py::test_the_cli_says_when_a_run_produced_no_usable_rating
+10 failed, 1402 passed, 1 skipped, 24 warnings, 100 subtests passed in 17.02s

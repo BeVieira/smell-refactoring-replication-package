@@ -1,0 +1,47 @@
+```python
+    def _get_stream_info_guesses(
+        self, file_stream: BinaryIO, base_guess: StreamInfo
+    ) -> List[StreamInfo]:
+        """
+        Given a base guess, attempt to guess or expand on the stream info using the stream content (via magika).
+        """
+        guesses: List[StreamInfo] = []
+
+        # Enhance the base guess with information based on the extension or mimetype
+        enhanced_guess = self._enhance_base_guess(base_guess)
+
+        # Call magika to guess from the stream
+        cur_pos = file_stream.tell()
+        try:
+            result = self._magika.identify_stream(file_stream)
+            if result.status == "ok" and result.prediction.output.label != "unknown":
+                # Determine if the magika guess is compatible with the base guess
+                compatible = self._is_compatible(base_guess, result.prediction.output)
+
+                if compatible:
+                    # Add the compatible base guess
+                    guesses.append(enhanced_guess)
+                else:
+                    # The magika guess was incompatible with the base guess, so add both guesses
+                    guesses.append(enhanced_guess)
+                    guesses.append(self._create_magika_guess(result.prediction.output))
+            else:
+                # There were no other guesses, so just add the base guess
+                guesses.append(enhanced_guess)
+        finally:
+            file_stream.seek(cur_pos)
+
+        return guesses
+
+    def _enhance_base_guess(self, base_guess: StreamInfo) -> StreamInfo:
+        # Enhance the base guess with information based on the extension or mimetype
+        # ...
+
+    def _is_compatible(self, base_guess: StreamInfo, magika_output: MagikaOutput) -> bool:
+        # Determine if the magika guess is compatible with the base guess
+        # ...
+
+    def _create_magika_guess(self, magika_output: MagikaOutput) -> StreamInfo:
+        # Create a new StreamInfo object based on the magika output
+        # ...
+```

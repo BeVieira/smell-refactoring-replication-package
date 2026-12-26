@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-08",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "cef3fd381e187be3",
+  "tokens_entrada": 1263,
+  "tokens_saida": 497,
+  "total_duration": 10126130208,
+  "load_duration": 706934,
+  "prompt_eval_duration": 957160000,
+  "eval_duration": 9028655000,
+  "tempo_parede_s": 10.13,
+  "estado_proxima": {
+    "codigo": "\tMAX_BYTES = 32\n\n\tdef _event(self, job: Job) -> dict[str, Any]:\n\t    if job.event is not None:\n\t        return job.event\n\n\t    from browser_use.utils import get_browser_use_version\n\n\t    started = time.perf_counter_ns()\n\t    props: dict[str, Any] = {}\n\t    size = 0\n\t    for steps, keys in LEVELS:\n\t        props = job.build(steps, keys)\n\t        size = len(json.dumps(props, separators=(',', ':'), default=str))\n\t        if size <= MAX_BYTES:\n\t            break\n\n\t    if 'tel_build_us' in props:\n\t        props.update(\n\t            tel_build_us=(time.perf_counter_ns() - started) // 1000, tel_bytes=size, tel_prev_send_fail=self.send_failures\n\t        )\n\n\t    props.update({'$lib': 'browser-use', '$lib_version': get_browser_use_version()})\n\t    job.event = {\n\t        'event': job.name,\n\t        'distinct_id': get_or_create_device_id() if self.enabled else os.environ.get('BROWSER_USE_DEVICE_ID') or _PROCESS_ID,\n\t        'uuid': get_uuid_from_run_id(job.run_id),\n\t        'timestamp': job.timestamp,\n\t        'properties': props,\n\t    }\n\t    return job.event\n\n\tdef get_uuid_from_run_id(run_id: str) -> str:\n\t    if len(run_id) == 32:\n\t        return str(uuid.UUID(run_id))\n\t    return run_id\n",
+    "relatorio": "Smell: Magic number (line 384)\n- Finding: Magic number 32 used in get_uuid_from_run_id.\n- LOC: 4\n- CC: 1\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

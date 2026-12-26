@@ -1,0 +1,53 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 515)
+- Finding: A line with 222 chars in ask_anthropic_effort exceeds the maximum length of 120 characters.
+- LOC: 17
+- CC: 1
+- PC: 0
+
+Smell: Long statement (line 521)
+- Finding: A line with 163 chars in ask_anthropic_effort exceeds the maximum length of 120 characters.
+- LOC: 17
+- CC: 1
+- PC: 0
+
+Smell: Long statement (line 526)
+- Finding: A line with 134 chars in ask_anthropic_effort exceeds the maximum length of 120 characters.
+- LOC: 17
+- CC: 1
+- PC: 0
+
+Code:
+```python
+def ask_anthropic_effort() -> str | None:
+    """Ask for Anthropic effort level.
+
+    Controls token usage and response thoroughness on Claude 4.5 / 4.6 / 4.7
+    models. The API also accepts "max"; we expose low/medium/high as the
+    common selection range.
+    """
+    choices = [
+        questionary.Choice("High (recommended)", "high"),
+        questionary.Choice("Medium (balanced)", "medium"),
+        questionary.Choice("Low (faster, cheaper)", "low"),
+    ]
+    style = questionary.Style([
+        ("selected", "fg:cyan noinherit"),
+        ("highlighted", "fg:cyan noinherit"),
+        ("pointer", "fg:cyan noinherit"),
+    ])
+    return questionary.select(
+        "Select Effort Level:",
+        choices=choices,
+        style=style,
+    ).ask()
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

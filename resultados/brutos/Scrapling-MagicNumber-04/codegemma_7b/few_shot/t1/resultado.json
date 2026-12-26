@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "932d16cfb9900d4a",
+  "tokens_entrada": 1658,
+  "tokens_saida": 993,
+  "total_duration": 26579598367,
+  "load_duration": 739292,
+  "prompt_eval_duration": 1219753000,
+  "eval_duration": 23750669000,
+  "tempo_parede_s": 26.586,
+  "estado_proxima": {
+    "codigo": "    _STEALTH_FETCH_KEYS = {\n        \"wait\",\n        \"timeout\",\n        \"google_search\",\n        \"network_idle\",\n        \"pierce_shadow\",\n        \"load_dom\",\n        \"disable_resources\",\n        \"wait_selector\",\n        \"wait_selector_state\",\n        \"extra_headers\",\n        \"blocked_domains\",\n        \"solve_cloudflare\",\n    }\n\n\n    async def browser_fetch(\n        self,\n        url: Annotated[str, Field(description=\"URL to fetch.\")],\n        session_id: Annotated[str, Field(description=\"Browser session ID.\")],\n        extraction_type: Annotated[\n            SessionExtractionType, Field(description=\"Content output format; snapshots include element bounding boxes.\")\n        ] = \"markdown\",\n        css_selector: Annotated[\n            Optional[str],\n            Field(description=\"Select after `main_content_only` filtering; snapshots require exactly one match.\"),\n        ] = None,\n        main_content_only: Annotated[\n            bool,\n            Field(description=\"Sanitize <body> before selection; False uses the full document. Ignored for snapshots.\"),\n        ] = True,\n        wait: Annotated[\n            int | float, Field(description=\"Extra milliseconds after the page is ready, before returning.\")\n        ] = 0,\n        timeout: Annotated[\n            int | float, Field(description=\"Navigation and page-operation timeout in milliseconds.\")\n        ] = 30000,\n        google_search: Annotated[\n            bool, Field(description=\"Set a Google referer, overriding any supplied referer.\")\n        ] = True,\n        network_idle: Annotated[\n            bool, Field(description=\"Try to wait for 500 ms without network activity; continue if the wait fails.\")\n        ] = False,\n        load_dom: Annotated[bool, Field(description=\"Wait for DOMContentLoaded.\")] = True,\n        disable_resources: Annotated[\n            bool,\n            Field(\n                description=\"Block font, image, media, beacon, object, imageset, texttrack, websocket, csp_report, and stylesheet requests.\"\n            ),\n        ] = False,\n        wait_selector: Annotated[\n            Optional[str], Field(description=\"Wait for the first CSS match; continue if the wait fails.\")\n        ] = None,\n        wait_selector_state: Annotated[\n            SelectorWaitStates, Field(description=\"Target state of `wait_selector`.\")\n        ] = \"attached\",\n        extra_headers: Annotated[Optional[Dict[str, str]], Field(description=\"Additional request headers.\")] = None,\n        blocked_domains: Annotated[\n            Optional[Set[str]], Field(description=\"Block requests to these domains and their subdomains.\")\n        ] = None,\n        solve_cloudflare: Annotated[\n            bool, Field(description=\"Attempt to solve Cloudflare Turnstile/interstitial challenges.\")\n        ] = False,\n        pierce_shadow: Annotated[\n            bool, Field(description=\"Include open Shadow DOM content; ignored for snapshots.\")\n        ] = False,\n    ) -> ResponseModel:\n        \"\"\"Fetch a URL in an open stealthy browser session. Options apply only to this request.\"\"\"\n        entry = self._get_session(session_id, expected_type=[\"stealthy\"])\n        fetch_params = dict(\n            wait=wait,\n            timeout=timeout,\n            google_search=google_search,\n            network_idle=network_idle,\n            pierce_shadow=pierce_shadow,\n            load_dom=load_dom,\n            disable_resources=disable_resources,\n            wait_selector=wait_selector,\n            wait_selector_state=wait_selector_state,\n            extra_headers=extra_headers,\n            blocked_domains=blocked_domains,\n            solve_cloudflare=solve_cloudflare,\n        )\n        page = await entry.session.fetch(\n            url, **{name: value for name, value in fetch_params.items() if name in _STEALTH_FETCH_KEYS}\n        )\n        if extraction_type == \"snapshot\":\n            return ResponseModel(\n                status=page.status, content=[await self._browser_snapshot(session_id, css_selector)], url=page.url\n            )\n        return _translate_response(page, extraction_type, css_selector, main_content_only)\n",
+    "relatorio": "Smell: Magic number (line 933)\n- Finding: Magic number 30000 used in browser_fetch.\n- LOC: 24\n- CC: 1\n- PC: 17"
+  },
+  "dpy_modo": "arquivo_unico"
+}

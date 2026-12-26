@@ -1,0 +1,79 @@
+--- a/scrapling/core/mixins.py
++++ b/scrapling/core/mixins.py
+@@ -8,19 +8,18 @@
+     Inspiration: https://searchfox.org/mozilla-central/source/devtools/shared/inspector/css-logic.js#591
+     """
+ 
+-    # Note: This is a mixin class meant to be used with Selector.
+-    # The methods access Selector attributes (._root, .parent, .attrib, .tag, etc.)
+-    # through self, which will be a Selector instance at runtime.
++    def __init__(self, selector: "Selector"):
++        self.selector = selector
+ 
+-    def _general_selection(self: Any, selection: str = "css", full_path: bool = False) -> str:
++    def _general_selection(self, selection: str = "css", full_path: bool = False) -> str:
+         """Generate a selector for the current element.
+         :return: A string of the generated selector.
+         """
+-        if self._is_text_node(self._root):
++        if self.selector.is_text_node():
+             return ""
+ 
+         selectorPath = []
+-        target = self
++        target = self.selector
+         css = selection.lower() == "css"
+         while target is not None:
+             if target.parent:
+@@ -37,17 +36,12 @@
+                         return " > ".join(reversed(selectorPath)) if css else "//*" + "/".join(reversed(selectorPath))
+                 else:
+                     part = f"{target.tag}"
+-                    # We won't use classes anymore because I some websites share exact classes between elements
+-                    # classes = target.attrib.get('class', '').split()
+-                    # if classes and css:
+-                    #     part += f".{'.'.join(classes)}"
+-                    # else:
+                     counter: Dict[str, int] = {}
+                     position = 1
+                     for child in target.parent.children:
+                         counter.setdefault(child.tag, 0)
+                         counter[child.tag] += 1
+-                        if child._root == target._root:
++                        if child == self.selector:
+                             position = counter[child.tag]
+ 
+                     if counter[target.tag] > 1:
+@@ -63,28 +57,28 @@
+         return " > ".join(reversed(selectorPath)) if css else "//" + "/".join(reversed(selectorPath))
+ 
+     @property
+-    def generate_css_selector(self: Any) -> str:
++    def generate_css_selector(self) -> str:
+         """Generate a CSS selector for the current element
+         :return: A string of the generated selector.
+         """
+         return self._general_selection()
+ 
+     @property
+-    def generate_full_css_selector(self: Any) -> str:
++    def generate_full_css_selector(self) -> str:
+         """Generate a complete CSS selector for the current element
+         :return: A string of the generated selector.
+         """
+         return self._general_selection(full_path=True)
+ 
+     @property
+-    def generate_xpath_selector(self: Any) -> str:
++    def generate_xpath_selector(self) -> str:
+         """Generate an XPath selector for the current element
+         :return: A string of the generated selector.
+         """
+         return self._general_selection("xpath")
+ 
+     @property
+-    def generate_full_xpath_selector(self: Any) -> str:
++    def generate_full_xpath_selector(self) -> str:
+         """Generate a complete XPath selector for the current element
+         :return: A string of the generated selector.
+         """

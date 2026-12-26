@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-01",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "4cefa1b40b91a1e9",
+  "tokens_entrada": 658,
+  "tokens_saida": 408,
+  "total_duration": 8138227196,
+  "load_duration": 802908,
+  "prompt_eval_duration": 604465000,
+  "eval_duration": 7309902000,
+  "tempo_parede_s": 8.141,
+  "estado_proxima": {
+    "codigo": "\tasync def _prune_and_update_messages(self, ctx: RunContext[Session], pruned=None):\n\t    s = ctx.deps\n\t    s.messages = ctx.messages\n\t    if pruned is not None:\n\t        ctx.messages[:] = pruned\n\t        request_context = ctx.copy()\n\t        request_context.messages = pruned.copy()\n\t        return request_context\n\n\t    if not s.finalizing:\n\t        if ctx.run_step >= s.max_steps:\n\t            s.budget_hit = 'max_steps'\n\t        elif time.monotonic() - s.started >= s.delivery_at():\n\t            s.budget_hit = 'timeout'\n\t        if s.budget_hit:\n\t            s.finalizing = True\n\t            s.rec.deliver()\n\t            ctx.enqueue(DELIVER_NOW)\n\n\t    if s.finalizing:\n\t        settings = dict(request_context.model_settings or {})\n\t        settings['tool_choice'] = delivery_tool_choice(request_context.model, settings)\n\t        request_context.model_settings = settings\n\t        return request_context\n\n\t    return await self.before_model_request(ctx, request_context)\n\n\tasync def before_model_request(self, ctx: RunContext[Session], request_context: ModelRequestContext):\n\t    return await self._prune_and_update_messages(ctx, _prune_images(ctx.messages))\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

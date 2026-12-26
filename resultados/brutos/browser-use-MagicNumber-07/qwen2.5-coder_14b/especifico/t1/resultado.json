@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-07",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "4ec4652089a43c31",
+  "tokens_entrada": 792,
+  "tokens_saida": 547,
+  "total_duration": 40439467710,
+  "load_duration": 788130,
+  "prompt_eval_duration": 1509052000,
+  "eval_duration": 38521026000,
+  "tempo_parede_s": 40.443,
+  "estado_proxima": {
+    "codigo": "def _read_api_key_stdin() -> str:\n\t\"\"\"The key for `login --api-key-stdin`, checked before anything is stored.\"\"\"\n\timport ssl\n\timport urllib.error\n\timport urllib.request\n\n\tfrom browser_harness import auth\n\n\tfrom browser_use.auth import KEYS_URL\n\tfrom browser_use.utils import urlopen_keyed\n\n\tkey = auth._read_manual_api_key()  # piped stdin, or a hidden prompt on a terminal; rejects empty and short input\n\tif not key.startswith('bu_'):\n\t\traise auth.AuthError(f'that is not a Browser Use API key (they start with bu_); create one at {KEYS_URL} and paste it')\n\tif not key.isascii() or any(c.isspace() or not c.isprintable() for c in key):  # stored, it would break every request\n\t\traise auth.AuthError(\n\t\t\tf'the key has a space, line break, control or non-ASCII character inside it; copy it again from {KEYS_URL} and paste it whole'\n\t\t)\n\trequest = urllib.request.Request(f'{auth.auth_base()}/api/v4/browsers?pageSize=1', headers={'X-Browser-Use-API-Key': key})\n\ttry:  # one read-only call, so a mistyped or revoked key is never stored and \"Signed in\" is true\n\t\turlopen_keyed(request, 15).close()\n\texcept urllib.error.HTTPError as e:\n\t\tif e.code == HTTP_UNAUTHORIZED:  # a 403 is a real key without the browser scope: it still works for the bu-* models\n\t\t\traise auth.AuthError(\n\t\t\t\tf'Browser Use Cloud rejected that key (HTTP 401); create one at {KEYS_URL} and paste it'\n\t\t\t) from None\n\texcept OSError as e:\n\t\treason = getattr(e, 'reason', e)  # urllib wraps the handshake's error in URLError\n\t\tif isinstance(reason, ssl.SSLError):  # a certificate the TLS check refused is not offline\n\t\t\twhy = getattr(reason, 'verify_message', None) or reason  # the certificate problem itself, when there is one\n\t\t\traise auth.AuthError(\n\t\t\t\tf'could not check the key: the TLS connection to {auth.auth_base()} failed ({why}); '\n\t\t\t\t'the key was not stored. Behind a TLS-inspecting proxy, set SSL_CERT_FILE to its CA bundle and retry'\n\t\t\t) from None\n\t\t# offline: store it; the first cloud call reports a bad key\n\treturn key\n\nHTTP_UNAUTHORIZED = 401\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

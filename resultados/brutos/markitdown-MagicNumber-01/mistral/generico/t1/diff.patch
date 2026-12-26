@@ -1,0 +1,64 @@
+--- a/packages/markitdown/src/markitdown/_markitdown.py
++++ b/packages/markitdown/src/markitdown/_markitdown.py
+@@ -70,32 +70,36 @@
+     return extended_filename or fallback_filename
+ 
+ 
+-def _read_charset_sample(file_stream: BinaryIO) -> bytes:
+-    """Read a 64 KiB sample, completing a trailing split UTF-8 character."""
+-    sample = file_stream.read(65536)
+-    if len(sample) < 65536:
++from codecs import getincrementaldecoder, UnicodeDecodeError
++from io import BinaryIO
++
++class Utf8SplitCharsetSampleReader:
++    def __init__(self, decoder=codecs.getincrementaldecoder("utf-8", errors="strict")):
++        self.decoder = decoder
++        self.suffix = b''
++
++    def read(self, file_stream: BinaryIO) -> bytes:
++        sample = file_stream.read(65536)
++        if len(sample) < 65536:
++            return sample
++
++        try:
++            self.decoder.decode(sample, final=False)
++            if not self.decoder.getstate()[0]:
++                return sample
++
++            while True:
++                chunk = file_stream.read(1)
++                if not chunk:
++                    break
++                self.suffix += chunk
++                self.decoder.decode(chunk, final=False)
++                if not self.decoder.getstate()[0]:
++                    return sample + self.suffix
++        except UnicodeDecodeError:
++            pass
++
+         return sample
+-
+-    decoder = codecs.getincrementaldecoder("utf-8")(errors="strict")
+-    try:
+-        decoder.decode(sample, final=False)
+-        if not decoder.getstate()[0]:
+-            return sample
+-
+-        suffix = b""
+-        for _ in range(3):
+-            chunk = file_stream.read(1)
+-            if not chunk:
+-                break
+-            suffix += chunk
+-            decoder.decode(chunk, final=False)
+-            if not decoder.getstate()[0]:
+-                return sample + suffix
+-    except UnicodeDecodeError:
+-        # Leave invalid UTF-8 unchanged for the existing charset detector.
+-        pass
+-
+-    return sample
+ 
+ 
+ # Lower priority values are tried first.

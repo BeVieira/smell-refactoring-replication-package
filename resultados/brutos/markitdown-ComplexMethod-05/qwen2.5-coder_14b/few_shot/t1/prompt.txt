@@ -1,0 +1,175 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Complex method
+Smell description: The method has a cyclomatic complexity above the recommended limit (6), i.e., it has too many execution paths (conditionals, loops, exception handling). It is usually fixed by extracting pieces into helper methods, simplifying conditionals, or using guard clauses.
+
+Metrics reported by the tool:
+- Finding: Method '_fix_zip_filename_casing' has a cyclomatic complexity of 7, exceeding the max of 6.
+- LOC: 42
+- CC: 7
+- PC: 1
+
+Here are examples of refactorings that eliminate this same kind of smell:
+
+### Example 1
+
+Input code:
+```python
+def classify_ticket(ticket):
+    if ticket is None:
+        return "invalid"
+    if ticket.get("status") == "closed":
+        return "archived"
+    if ticket.get("priority") == "high":
+        if ticket.get("age_days", 0) > 7:
+            return "escalate"
+        else:
+            return "urgent"
+    elif ticket.get("priority") == "medium":
+        if ticket.get("assignee"):
+            return "in_progress"
+        else:
+            return "triage"
+    else:
+        return "backlog"
+```
+
+Refactored code:
+```python
+def classify_ticket(ticket):
+    if ticket is None:
+        return "invalid"
+    if ticket.get("status") == "closed":
+        return "archived"
+    priority = ticket.get("priority")
+    if priority == "high":
+        return _classify_high_priority(ticket)
+    if priority == "medium":
+        return "in_progress" if ticket.get("assignee") else "triage"
+    return "backlog"
+
+
+def _classify_high_priority(ticket):
+    return "escalate" if ticket.get("age_days", 0) > 7 else "urgent"
+```
+
+### Example 2
+
+Input code:
+```python
+class OrderProcessor:
+    def process(self, orders):
+        results = []
+        for order in orders:
+            if order.items:
+                total = 0
+                for item in order.items:
+                    if item.available:
+                        total += item.price * item.qty
+                    else:
+                        self.log.append(f"unavailable: {item.sku}")
+                if total > 0:
+                    if order.coupon and order.coupon.valid:
+                        total -= total * order.coupon.rate
+                    results.append((order.id, total))
+        return results
+```
+
+Refactored code:
+```python
+class OrderProcessor:
+    def process(self, orders):
+        results = []
+        for order in orders:
+            if not order.items:
+                continue
+            total = self._available_items_total(order)
+            if total > 0:
+                results.append((order.id, self._apply_coupon(order, total)))
+        return results
+
+    def _available_items_total(self, order):
+        total = 0
+        for item in order.items:
+            if item.available:
+                total += item.price * item.qty
+            else:
+                self.log.append(f"unavailable: {item.sku}")
+        return total
+
+    def _apply_coupon(self, order, total):
+        if order.coupon and order.coupon.valid:
+            return total - total * order.coupon.rate
+        return total
+```
+
+Now refactor the following code.
+
+Code:
+```python
+def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:
+    """
+    Fix ZIP files where local file header filenames differ in casing
+    from the central directory filenames.
+
+    Some document generators (e.g. certain Microsoft Word versions,
+    legal document systems) produce .docx/.pptx files where the central
+    directory records one casing (e.g. 'customXml/item2.xml') but
+    the local file headers record another (e.g. 'customXML/item2.xml').
+    Python's zipfile module raises BadZipFile when reading such files.
+
+    This function patches local file header filenames to match the
+    central directory, which is the authoritative source used by
+    zipfile.ZipFile.
+    """
+    input_docx.seek(0)
+    raw = bytearray(input_docx.read())
+
+    # Read the central directory to get authoritative filenames
+    try:
+        with zipfile.ZipFile(BytesIO(raw), "r") as zf:
+            cd_entries = {
+                zi.header_offset: (zi.orig_filename, zi.flag_bits)
+                for zi in zf.infolist()
+            }
+    except zipfile.BadZipFile:
+        # Can't even read central directory — return as-is, let it fail later
+        input_docx.seek(0)
+        return input_docx
+
+    patched = False
+    for offset, (cd_name, flag_bits) in cd_entries.items():
+        # Verify local file header signature
+        if offset + 30 > len(raw) or raw[offset : offset + 4] != b"PK\x03\x04":
+            continue
+
+        local_fname_len = struct.unpack_from("<H", raw, offset + 26)[0]
+        if offset + 30 + local_fname_len > len(raw):
+            continue
+
+        local_name = bytes(raw[offset + 30 : offset + 30 + local_fname_len])
+        # ZIP filenames are cp437 unless flag bit 11 marks them as UTF-8, which is
+        # how zipfile decoded orig_filename in the first place.
+        central_name = cd_name.encode("utf-8" if flag_bits & 0x800 else "cp437")
+
+        # Only patch if lengths match but content differs (casing mismatch)
+        if (
+            local_name != central_name
+            and len(local_name) == len(central_name)
+            and local_name.lower() == central_name.lower()
+        ):
+            raw[offset + 30 : offset + 30 + local_fname_len] = central_name
+            patched = True
+
+    if patched:
+        return BytesIO(bytes(raw))
+    input_docx.seek(0)
+    return input_docx
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

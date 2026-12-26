@@ -1,0 +1,161 @@
+--- a/packages/markitdown/src/markitdown/_markitdown.py
++++ b/packages/markitdown/src/markitdown/_markitdown.py
+@@ -748,101 +748,111 @@
+             0, ConverterRegistration(converter=converter, priority=priority)
+         )
+ 
++    from typing import List, Optional
++    import mimetypes
++    from io import BinaryIO
++
++    class StreamInfo:
++        def __init__(
++            self,
++            mimetype: Optional[str] = None,
++            extension: Optional[str] = None,
++            charset: Optional[str] = None,
++            filename: Optional[str] = None,
++            local_path: Optional[str] = None,
++            url: Optional[str] = None,
++        ):
++            self.mimetype = mimetype
++            self.extension = extension
++            self.charset = charset
++            self.filename = filename
++            self.local_path = local_path
++            self.url = url
++
++        def copy_and_update(self, **kwargs):
++            return StreamInfo(
++                mimetype=self.mimetype if "mimetype" not in kwargs else kwargs["mimetype"],
++                extension=self.extension if "extension" not in kwargs else kwargs["extension"],
++                charset=self.charset if "charset" not in kwargs else kwargs["charset"],
++                filename=self.filename if "filename" not in kwargs else kwargs["filename"],
++                local_path=self.local_path if "local_path" not in kwargs else kwargs["local_path"],
++                url=self.url if "url" not in kwargs else kwargs["url"],
++            )
++
+     def _get_stream_info_guesses(
+         self, file_stream: BinaryIO, base_guess: StreamInfo
+     ) -> List[StreamInfo]:
+-        """
+-        Given a base guess, attempt to guess or expand on the stream info using the stream content (via magika).
+-        """
+-        guesses: List[StreamInfo] = []
+-
+-        # Enhance the base guess with information based on the extension or mimetype
++        guesses = []
++
+         enhanced_guess = base_guess.copy_and_update()
+ 
+-        # If there's an extension and no mimetype, try to guess the mimetype
+         if base_guess.mimetype is None and base_guess.extension is not None:
+-            _m, _ = mimetypes.guess_type(
+-                "placeholder" + base_guess.extension, strict=False
+-            )
+-            if _m is not None:
+-                enhanced_guess = enhanced_guess.copy_and_update(mimetype=_m)
+-
+-        # If there's a mimetype and no extension, try to guess the extension
++            _, mimetype = mimetypes.guess_type("placeholder" + base_guess.extension, strict=False)
++            if mimetype is not None:
++                enhanced_guess = enhanced_guess.copy_and_update(mimetype=mimetype)
++
+         if base_guess.mimetype is not None and base_guess.extension is None:
+-            _e = mimetypes.guess_all_extensions(base_guess.mimetype, strict=False)
+-            if len(_e) > 0:
+-                enhanced_guess = enhanced_guess.copy_and_update(extension=_e[0])
+-
+-        # Call magika to guess from the stream
++            extensions = mimetypes.guess_all_extensions(base_guess.mimetype, strict=False)
++            if len(extensions) > 0:
++                enhanced_guess = enhanced_guess.copy_and_update(extension=extensions[0])
++
+         cur_pos = file_stream.tell()
+         try:
+             result = self._magika.identify_stream(file_stream)
+             if result.status == "ok" and result.prediction.output.label != "unknown":
+-                # If it's text, also guess the charset
+-                charset = None
++                result_mimetype = result.prediction.output.mime_type
++                result_extension = result.prediction.output.extensions[0] if len(
++                    result.prediction.output.extensions
++                ) > 0 else None
++                result_charset = None
+                 if result.prediction.output.is_text:
+-                    # Complete a split UTF-8 character at the sample boundary.
+-                    file_stream.seek(cur_pos)
+                     stream_page = _read_charset_sample(file_stream)
+-                    charset_result = charset_normalizer.from_bytes(stream_page).best()
+-
+-                    if charset_result is not None:
+-                        charset = self._normalize_charset(charset_result.encoding)
+-
+-                # Normalize the first extension listed
+-                guessed_extension = None
+-                if len(result.prediction.output.extensions) > 0:
+-                    guessed_extension = "." + result.prediction.output.extensions[0]
+-
+-                # Determine if the guess is compatible with the base guess
++                    result_charset = charset_normalizer.from_bytes(stream_page).best().encoding
++
+                 compatible = True
+                 if (
+                     base_guess.mimetype is not None
+-                    and base_guess.mimetype != result.prediction.output.mime_type
++                    and base_guess.mimetype != result_mimetype
+                 ):
+                     compatible = False
+ 
+                 if (
+                     base_guess.extension is not None
+                     and base_guess.extension.lstrip(".")
+-                    not in result.prediction.output.extensions
++                    not in result_extension
+                 ):
+                     compatible = False
+ 
+                 if (
+                     base_guess.charset is not None
+-                    and self._normalize_charset(base_guess.charset) != charset
++                    and self._normalize_charset(base_guess.charset) != self._normalize_charset(result_charset)
+                 ):
+                     compatible = False
+ 
+                 if compatible:
+-                    # Add the compatible base guess
+                     guesses.append(
+                         StreamInfo(
+-                            mimetype=base_guess.mimetype
+-                            or result.prediction.output.mime_type,
+-                            extension=base_guess.extension or guessed_extension,
+-                            charset=base_guess.charset or charset,
++                            mimetype=result_mimetype,
++                            extension=result_extension,
++                            charset=result_charset,
+                             filename=base_guess.filename,
+                             local_path=base_guess.local_path,
+                             url=base_guess.url,
+                         )
+                     )
+                 else:
+-                    # The magika guess was incompatible with the base guess, so add both guesses
+                     guesses.append(enhanced_guess)
+                     guesses.append(
+                         StreamInfo(
+-                            mimetype=result.prediction.output.mime_type,
+-                            extension=guessed_extension,
+-                            charset=charset,
++                            mimetype=result_mimetype,
++                            extension=result_extension,
++                            charset=result_charset,
+                             filename=base_guess.filename,
+                             local_path=base_guess.local_path,
+                             url=base_guess.url,
+                         )
+                     )
+             else:
+-                # There were no other guesses, so just add the base guess
+                 guesses.append(enhanced_guess)
+         finally:
+             file_stream.seek(cur_pos)

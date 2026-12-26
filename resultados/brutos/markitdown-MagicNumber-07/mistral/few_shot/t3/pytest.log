@@ -1,0 +1,3365 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+.....................................................................s.. [ 24%]
+....................................................s................... [ 30%]
+........................................................................ [ 36%]
+.................sssssss.sssssss.F...................................... [ 42%]
+........................................................................ [ 48%]
+.............F....................F...................................F. [ 54%]
+F...............F...........F.FFF.F.FF.F..F..FFFFFF.F.FFFFFFFFFFFFFF.F.F [ 60%]
+F....F.................................................................. [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+..........................................................F............. [ 91%]
+..................................................F.F..................F [ 97%]
+..................F..............                                        [100%]
+=================================== FAILURES ===================================
+__________________________ test_speech_transcription ___________________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+>           result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ac53a7ef470>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3'>
+stream_info_guesses = [StreamInfo(mimetype='audio/mpeg', extension='.mp3', charset=None, filename='test.mp3', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - AudioConverter threw FileNotFoundError with message: [Errno 2] No such file or directory: 'ffprobe'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_________________ test_convert_stream_with_hints[test_vector8] _________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_with_hints(test_vector):
+        """Test the conversion of a stream with full stream info."""
+        markitdown = MarkItDown()
+    
+        stream_info = StreamInfo(
+            extension=os.path.splitext(test_vector.filename)[1],
+            mimetype=test_vector.mimetype,
+            charset=test_vector.charset,
+        )
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+>           result = markitdown.convert(
+                stream, stream_info=stream_info, url=test_vector.url
+            )
+
+tests/test_module_vectors.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:376: in convert
+    return self.convert_stream(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f3de435f10>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_outlook_msg.msg'>
+stream_info_guesses = [StreamInfo(mimetype='application/vnd.ms-outlook', extension='.msg', charset=None, filename=None, local_path=None, url...eamInfo(mimetype='application/vnd.ms-outlook', extension=None, charset=None, filename=None, local_path=None, url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 3 attempts:
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_______________________ test_convert_local[test_vector8] _______________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_local(test_vector):
+        """Test the conversion of a local file."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            os.path.join(TEST_FILES_DIR, test_vector.filename), url=test_vector.url
+        )
+
+tests/test_module_vectors.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ac5381ec500>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_outlook_msg.msg'>
+stream_info_guesses = [StreamInfo(mimetype=None, extension='.msg', charset=None, filename='test_outlook_msg.msg', local_path='/home/bernardo...al_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_outlook_msg.msg', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 3 attempts:
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_____________________ test_convert_file_uri[test_vector8] ______________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+>       result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:502: in convert_uri
+    return self.convert_local(
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ac530364260>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_outlook_msg.msg'>
+stream_info_guesses = [StreamInfo(mimetype=None, extension='.msg', charset=None, filename='test_outlook_msg.msg', local_path='/home/bernardo...al_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_outlook_msg.msg', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 3 attempts:
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_______________ test_convert_stream_without_hints[test_vector8] ________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_without_hints(test_vector):
+        """Test the conversion of a stream with no stream info."""
+        markitdown = MarkItDown()
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+>           result = markitdown.convert(stream, url=test_vector.url)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_vectors.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:376: in convert
+    return self.convert_stream(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ef2a91a8e00>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_outlook_msg.msg'>
+stream_info_guesses = [StreamInfo(mimetype='application/vnd.ms-outlook', extension=None, charset=None, filename=None, local_path=None, url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 2 attempts:
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_____________________ test_convert_data_uri[test_vector8] ______________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+>       result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+
+tests/test_module_vectors.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:520: in convert_uri
+    return self.convert_stream(
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x70f3dac516d0>
+file_stream = <_io.BytesIO object at 0x70f3dadd6a20>
+stream_info_guesses = [StreamInfo(mimetype='application/vnd.ms-outlook', extension=None, charset=None, filename=None, local_path=None, url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 2 attempts:
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_________________ test_ansi_terminators_are_removed[\x00-1252] _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 1252, terminator = b'\x00'
+
+    @pytest.mark.parametrize("codepage", [1252, 0, 99999, 20127])
+    @pytest.mark.parametrize("terminator", [b"\x00", b"\x00\x00"])
+    def test_ansi_terminators_are_removed(codepage: int, terminator: bytes) -> None:
+        """Strip terminators with declared, detected, and contradicted code pages."""
+        streams = _ansi_streams(codepage=codepage)
+        for path in streams:
+            if path.endswith("001E"):
+                streams[path] = b" \t" + streams[path] + b"\r\n " + terminator
+    
+>       result = _convert_result(streams)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a915b5f0>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a9163bc0>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+________________ test_ansi_terminators_are_removed[\x00-99999] _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 99999, terminator = b'\x00'
+
+    @pytest.mark.parametrize("codepage", [1252, 0, 99999, 20127])
+    @pytest.mark.parametrize("terminator", [b"\x00", b"\x00\x00"])
+    def test_ansi_terminators_are_removed(codepage: int, terminator: bytes) -> None:
+        """Strip terminators with declared, detected, and contradicted code pages."""
+        streams = _ansi_streams(codepage=codepage)
+        for path in streams:
+            if path.endswith("001E"):
+                streams[path] = b" \t" + streams[path] + b"\r\n " + terminator
+    
+>       result = _convert_result(streams)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a5dcbd40>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a915bec0>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+________________ test_ansi_terminators_are_removed[\x00-20127] _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 20127, terminator = b'\x00'
+
+    @pytest.mark.parametrize("codepage", [1252, 0, 99999, 20127])
+    @pytest.mark.parametrize("terminator", [b"\x00", b"\x00\x00"])
+    def test_ansi_terminators_are_removed(codepage: int, terminator: bytes) -> None:
+        """Strip terminators with declared, detected, and contradicted code pages."""
+        streams = _ansi_streams(codepage=codepage)
+        for path in streams:
+            if path.endswith("001E"):
+                streams[path] = b" \t" + streams[path] + b"\r\n " + terminator
+    
+>       result = _convert_result(streams)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a9160b90>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a91628a0>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_______________ test_ansi_terminators_are_removed[\x00\x00-1252] _______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 1252, terminator = b'\x00\x00'
+
+    @pytest.mark.parametrize("codepage", [1252, 0, 99999, 20127])
+    @pytest.mark.parametrize("terminator", [b"\x00", b"\x00\x00"])
+    def test_ansi_terminators_are_removed(codepage: int, terminator: bytes) -> None:
+        """Strip terminators with declared, detected, and contradicted code pages."""
+        streams = _ansi_streams(codepage=codepage)
+        for path in streams:
+            if path.endswith("001E"):
+                streams[path] = b" \t" + streams[path] + b"\r\n " + terminator
+    
+>       result = _convert_result(streams)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a911e7b0>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a911e960>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+______________ test_ansi_terminators_are_removed[\x00\x00-99999] _______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 99999, terminator = b'\x00\x00'
+
+    @pytest.mark.parametrize("codepage", [1252, 0, 99999, 20127])
+    @pytest.mark.parametrize("terminator", [b"\x00", b"\x00\x00"])
+    def test_ansi_terminators_are_removed(codepage: int, terminator: bytes) -> None:
+        """Strip terminators with declared, detected, and contradicted code pages."""
+        streams = _ansi_streams(codepage=codepage)
+        for path in streams:
+            if path.endswith("001E"):
+                streams[path] = b" \t" + streams[path] + b"\r\n " + terminator
+    
+>       result = _convert_result(streams)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a5c078c0>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a5c040e0>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+______________ test_ansi_terminators_are_removed[\x00\x00-20127] _______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 20127, terminator = b'\x00\x00'
+
+    @pytest.mark.parametrize("codepage", [1252, 0, 99999, 20127])
+    @pytest.mark.parametrize("terminator", [b"\x00", b"\x00\x00"])
+    def test_ansi_terminators_are_removed(codepage: int, terminator: bytes) -> None:
+        """Strip terminators with declared, detected, and contradicted code pages."""
+        streams = _ansi_streams(codepage=codepage)
+        for path in streams:
+            if path.endswith("001E"):
+                streams[path] = b" \t" + streams[path] + b"\r\n " + terminator
+    
+>       result = _convert_result(streams)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a91cf2c0>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a91cdd60>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+________________ test_empty_ansi_properties_are_omitted[-1252] _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 1252, value = b''
+
+    @pytest.mark.parametrize("codepage", [1252, 0])
+    @pytest.mark.parametrize("value", [b"", b"\x00", b"\x00\x00"])
+    def test_empty_ansi_properties_are_omitted(codepage: int, value: bytes) -> None:
+        streams = _ansi_streams(codepage=codepage)
+        for path in streams:
+            if path.endswith("001E"):
+                streams[path] = value
+    
+>       result = _convert_result(streams)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a918bc50>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a91891f0>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+______________ test_empty_ansi_properties_are_omitted[\x00-1252] _______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 1252, value = b'\x00'
+
+    @pytest.mark.parametrize("codepage", [1252, 0])
+    @pytest.mark.parametrize("value", [b"", b"\x00", b"\x00\x00"])
+    def test_empty_ansi_properties_are_omitted(codepage: int, value: bytes) -> None:
+        streams = _ansi_streams(codepage=codepage)
+        for path in streams:
+            if path.endswith("001E"):
+                streams[path] = value
+    
+>       result = _convert_result(streams)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a5c05400>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a5c060c0>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+____________ test_empty_ansi_properties_are_omitted[\x00\x00-1252] _____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 1252, value = b'\x00\x00'
+
+    @pytest.mark.parametrize("codepage", [1252, 0])
+    @pytest.mark.parametrize("value", [b"", b"\x00", b"\x00\x00"])
+    def test_empty_ansi_properties_are_omitted(codepage: int, value: bytes) -> None:
+        streams = _ansi_streams(codepage=codepage)
+        for path in streams:
+            if path.endswith("001E"):
+                streams[path] = value
+    
+>       result = _convert_result(streams)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a5c04590>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a911d6d0>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_ test_japanese_codepages_decode_without_detection[50220-\x1b$BF|K\8l\x1b(B-\u65e5\u672c\u8a9e] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50220, value = b'\x1b$BF|K\\8l\x1b(B', expected = '日本語'
+
+    @pytest.mark.parametrize(
+        "codepage, value, expected",
+        [
+            (50220, b"\x1b$BF|K\\8l\x1b(B", "日本語"),
+            (50221, b"\x1b(I6@6E\x1b(B", "ｶﾀｶﾅ"),
+            (50221, b"\x1b$BF|K\\\x1b(I6@6E\x1b(B ABC", "日本ｶﾀｶﾅ ABC"),
+            (50222, b"Plain ASCII", "Plain ASCII"),
+            (50222, b"\x0e6@6E\x0f", "ｶﾀｶﾅ"),
+            (50222, b"ABC \x0e6@6E\x0f XYZ", "ABC ｶﾀｶﾅ XYZ"),
+            # SI must restore the preceding designation, which may not be ASCII.
+            (50222, b"\x1b$BF|\x0e6@6E\x0fK\\\x1b(B", "日ｶﾀｶﾅ本"),
+            (50222, b"\x1b(J\\\x0e6@6E\x0f~\x1b(B", "¥ｶﾀｶﾅ‾"),
+            (50222, b"\x0e6@\x0f/\x0e6E\x0f", "ｶﾀ/ｶﾅ"),
+            (50222, b"\x0e6@6E", "ｶﾀｶﾅ"),
+        ],
+    )
+    def test_japanese_codepages_decode_without_detection(
+        codepage: int, value: bytes, expected: str
+    ) -> None:
+        """Use literal wire bytes so an incorrect encoder cannot mask a decoder bug."""
+        streams = {
+            f"__substg1.0_{tag}001E": value + b"\x00"
+            for tag in (SENDER_TAG, RECIPIENT_TAG, SUBJECT_TAG, BODY_TAG)
+        }
+        streams["__properties_version1.0"] = _properties_stream(
+            {PR_MESSAGE_CODEPAGE: codepage}
+        )
+        with patch(
+            "markitdown.converters._outlook_msg_converter.from_bytes",
+            side_effect=AssertionError("The declared Japanese code page must be honored"),
+        ):
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a91d8050>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a91d9df0>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_ test_japanese_codepages_decode_without_detection[50221-\x1b(I6@6E\x1b(B-\uff76\uff80\uff76\uff85] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50221, value = b'\x1b(I6@6E\x1b(B', expected = 'ｶﾀｶﾅ'
+
+    @pytest.mark.parametrize(
+        "codepage, value, expected",
+        [
+            (50220, b"\x1b$BF|K\\8l\x1b(B", "日本語"),
+            (50221, b"\x1b(I6@6E\x1b(B", "ｶﾀｶﾅ"),
+            (50221, b"\x1b$BF|K\\\x1b(I6@6E\x1b(B ABC", "日本ｶﾀｶﾅ ABC"),
+            (50222, b"Plain ASCII", "Plain ASCII"),
+            (50222, b"\x0e6@6E\x0f", "ｶﾀｶﾅ"),
+            (50222, b"ABC \x0e6@6E\x0f XYZ", "ABC ｶﾀｶﾅ XYZ"),
+            # SI must restore the preceding designation, which may not be ASCII.
+            (50222, b"\x1b$BF|\x0e6@6E\x0fK\\\x1b(B", "日ｶﾀｶﾅ本"),
+            (50222, b"\x1b(J\\\x0e6@6E\x0f~\x1b(B", "¥ｶﾀｶﾅ‾"),
+            (50222, b"\x0e6@\x0f/\x0e6E\x0f", "ｶﾀ/ｶﾅ"),
+            (50222, b"\x0e6@6E", "ｶﾀｶﾅ"),
+        ],
+    )
+    def test_japanese_codepages_decode_without_detection(
+        codepage: int, value: bytes, expected: str
+    ) -> None:
+        """Use literal wire bytes so an incorrect encoder cannot mask a decoder bug."""
+        streams = {
+            f"__substg1.0_{tag}001E": value + b"\x00"
+            for tag in (SENDER_TAG, RECIPIENT_TAG, SUBJECT_TAG, BODY_TAG)
+        }
+        streams["__properties_version1.0"] = _properties_stream(
+            {PR_MESSAGE_CODEPAGE: codepage}
+        )
+        with patch(
+            "markitdown.converters._outlook_msg_converter.from_bytes",
+            side_effect=AssertionError("The declared Japanese code page must be honored"),
+        ):
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a9163d10>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a5dc9130>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_ test_japanese_codepages_decode_without_detection[50221-\x1b$BF|K\\x1b(I6@6E\x1b(B ABC-\u65e5\u672c\uff76\uff80\uff76\uff85 ABC] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50221, value = b'\x1b$BF|K\\\x1b(I6@6E\x1b(B ABC'
+expected = '日本ｶﾀｶﾅ ABC'
+
+    @pytest.mark.parametrize(
+        "codepage, value, expected",
+        [
+            (50220, b"\x1b$BF|K\\8l\x1b(B", "日本語"),
+            (50221, b"\x1b(I6@6E\x1b(B", "ｶﾀｶﾅ"),
+            (50221, b"\x1b$BF|K\\\x1b(I6@6E\x1b(B ABC", "日本ｶﾀｶﾅ ABC"),
+            (50222, b"Plain ASCII", "Plain ASCII"),
+            (50222, b"\x0e6@6E\x0f", "ｶﾀｶﾅ"),
+            (50222, b"ABC \x0e6@6E\x0f XYZ", "ABC ｶﾀｶﾅ XYZ"),
+            # SI must restore the preceding designation, which may not be ASCII.
+            (50222, b"\x1b$BF|\x0e6@6E\x0fK\\\x1b(B", "日ｶﾀｶﾅ本"),
+            (50222, b"\x1b(J\\\x0e6@6E\x0f~\x1b(B", "¥ｶﾀｶﾅ‾"),
+            (50222, b"\x0e6@\x0f/\x0e6E\x0f", "ｶﾀ/ｶﾅ"),
+            (50222, b"\x0e6@6E", "ｶﾀｶﾅ"),
+        ],
+    )
+    def test_japanese_codepages_decode_without_detection(
+        codepage: int, value: bytes, expected: str
+    ) -> None:
+        """Use literal wire bytes so an incorrect encoder cannot mask a decoder bug."""
+        streams = {
+            f"__substg1.0_{tag}001E": value + b"\x00"
+            for tag in (SENDER_TAG, RECIPIENT_TAG, SUBJECT_TAG, BODY_TAG)
+        }
+        streams["__properties_version1.0"] = _properties_stream(
+            {PR_MESSAGE_CODEPAGE: codepage}
+        )
+        with patch(
+            "markitdown.converters._outlook_msg_converter.from_bytes",
+            side_effect=AssertionError("The declared Japanese code page must be honored"),
+        ):
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a91c8350>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a91cafc0>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_ test_japanese_codepages_decode_without_detection[50222-Plain ASCII-Plain ASCII] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50222, value = b'Plain ASCII', expected = 'Plain ASCII'
+
+    @pytest.mark.parametrize(
+        "codepage, value, expected",
+        [
+            (50220, b"\x1b$BF|K\\8l\x1b(B", "日本語"),
+            (50221, b"\x1b(I6@6E\x1b(B", "ｶﾀｶﾅ"),
+            (50221, b"\x1b$BF|K\\\x1b(I6@6E\x1b(B ABC", "日本ｶﾀｶﾅ ABC"),
+            (50222, b"Plain ASCII", "Plain ASCII"),
+            (50222, b"\x0e6@6E\x0f", "ｶﾀｶﾅ"),
+            (50222, b"ABC \x0e6@6E\x0f XYZ", "ABC ｶﾀｶﾅ XYZ"),
+            # SI must restore the preceding designation, which may not be ASCII.
+            (50222, b"\x1b$BF|\x0e6@6E\x0fK\\\x1b(B", "日ｶﾀｶﾅ本"),
+            (50222, b"\x1b(J\\\x0e6@6E\x0f~\x1b(B", "¥ｶﾀｶﾅ‾"),
+            (50222, b"\x0e6@\x0f/\x0e6E\x0f", "ｶﾀ/ｶﾅ"),
+            (50222, b"\x0e6@6E", "ｶﾀｶﾅ"),
+        ],
+    )
+    def test_japanese_codepages_decode_without_detection(
+        codepage: int, value: bytes, expected: str
+    ) -> None:
+        """Use literal wire bytes so an incorrect encoder cannot mask a decoder bug."""
+        streams = {
+            f"__substg1.0_{tag}001E": value + b"\x00"
+            for tag in (SENDER_TAG, RECIPIENT_TAG, SUBJECT_TAG, BODY_TAG)
+        }
+        streams["__properties_version1.0"] = _properties_stream(
+            {PR_MESSAGE_CODEPAGE: codepage}
+        )
+        with patch(
+            "markitdown.converters._outlook_msg_converter.from_bytes",
+            side_effect=AssertionError("The declared Japanese code page must be honored"),
+        ):
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a918be90>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a918ac30>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_ test_japanese_codepages_decode_without_detection[50222-\x0e6@6E\x0f-\uff76\uff80\uff76\uff85] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50222, value = b'\x0e6@6E\x0f', expected = 'ｶﾀｶﾅ'
+
+    @pytest.mark.parametrize(
+        "codepage, value, expected",
+        [
+            (50220, b"\x1b$BF|K\\8l\x1b(B", "日本語"),
+            (50221, b"\x1b(I6@6E\x1b(B", "ｶﾀｶﾅ"),
+            (50221, b"\x1b$BF|K\\\x1b(I6@6E\x1b(B ABC", "日本ｶﾀｶﾅ ABC"),
+            (50222, b"Plain ASCII", "Plain ASCII"),
+            (50222, b"\x0e6@6E\x0f", "ｶﾀｶﾅ"),
+            (50222, b"ABC \x0e6@6E\x0f XYZ", "ABC ｶﾀｶﾅ XYZ"),
+            # SI must restore the preceding designation, which may not be ASCII.
+            (50222, b"\x1b$BF|\x0e6@6E\x0fK\\\x1b(B", "日ｶﾀｶﾅ本"),
+            (50222, b"\x1b(J\\\x0e6@6E\x0f~\x1b(B", "¥ｶﾀｶﾅ‾"),
+            (50222, b"\x0e6@\x0f/\x0e6E\x0f", "ｶﾀ/ｶﾅ"),
+            (50222, b"\x0e6@6E", "ｶﾀｶﾅ"),
+        ],
+    )
+    def test_japanese_codepages_decode_without_detection(
+        codepage: int, value: bytes, expected: str
+    ) -> None:
+        """Use literal wire bytes so an incorrect encoder cannot mask a decoder bug."""
+        streams = {
+            f"__substg1.0_{tag}001E": value + b"\x00"
+            for tag in (SENDER_TAG, RECIPIENT_TAG, SUBJECT_TAG, BODY_TAG)
+        }
+        streams["__properties_version1.0"] = _properties_stream(
+            {PR_MESSAGE_CODEPAGE: codepage}
+        )
+        with patch(
+            "markitdown.converters._outlook_msg_converter.from_bytes",
+            side_effect=AssertionError("The declared Japanese code page must be honored"),
+        ):
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a5daf6e0>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a5dae390>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_ test_japanese_codepages_decode_without_detection[50222-ABC \x0e6@6E\x0f XYZ-ABC \uff76\uff80\uff76\uff85 XYZ] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50222, value = b'ABC \x0e6@6E\x0f XYZ', expected = 'ABC ｶﾀｶﾅ XYZ'
+
+    @pytest.mark.parametrize(
+        "codepage, value, expected",
+        [
+            (50220, b"\x1b$BF|K\\8l\x1b(B", "日本語"),
+            (50221, b"\x1b(I6@6E\x1b(B", "ｶﾀｶﾅ"),
+            (50221, b"\x1b$BF|K\\\x1b(I6@6E\x1b(B ABC", "日本ｶﾀｶﾅ ABC"),
+            (50222, b"Plain ASCII", "Plain ASCII"),
+            (50222, b"\x0e6@6E\x0f", "ｶﾀｶﾅ"),
+            (50222, b"ABC \x0e6@6E\x0f XYZ", "ABC ｶﾀｶﾅ XYZ"),
+            # SI must restore the preceding designation, which may not be ASCII.
+            (50222, b"\x1b$BF|\x0e6@6E\x0fK\\\x1b(B", "日ｶﾀｶﾅ本"),
+            (50222, b"\x1b(J\\\x0e6@6E\x0f~\x1b(B", "¥ｶﾀｶﾅ‾"),
+            (50222, b"\x0e6@\x0f/\x0e6E\x0f", "ｶﾀ/ｶﾅ"),
+            (50222, b"\x0e6@6E", "ｶﾀｶﾅ"),
+        ],
+    )
+    def test_japanese_codepages_decode_without_detection(
+        codepage: int, value: bytes, expected: str
+    ) -> None:
+        """Use literal wire bytes so an incorrect encoder cannot mask a decoder bug."""
+        streams = {
+            f"__substg1.0_{tag}001E": value + b"\x00"
+            for tag in (SENDER_TAG, RECIPIENT_TAG, SUBJECT_TAG, BODY_TAG)
+        }
+        streams["__properties_version1.0"] = _properties_stream(
+            {PR_MESSAGE_CODEPAGE: codepage}
+        )
+        with patch(
+            "markitdown.converters._outlook_msg_converter.from_bytes",
+            side_effect=AssertionError("The declared Japanese code page must be honored"),
+        ):
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a5daff20>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a5daf980>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_ test_japanese_codepages_decode_without_detection[50222-\x1b$BF|\x0e6@6E\x0fK\\x1b(B-\u65e5\uff76\uff80\uff76\uff85\u672c] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50222, value = b'\x1b$BF|\x0e6@6E\x0fK\\\x1b(B', expected = '日ｶﾀｶﾅ本'
+
+    @pytest.mark.parametrize(
+        "codepage, value, expected",
+        [
+            (50220, b"\x1b$BF|K\\8l\x1b(B", "日本語"),
+            (50221, b"\x1b(I6@6E\x1b(B", "ｶﾀｶﾅ"),
+            (50221, b"\x1b$BF|K\\\x1b(I6@6E\x1b(B ABC", "日本ｶﾀｶﾅ ABC"),
+            (50222, b"Plain ASCII", "Plain ASCII"),
+            (50222, b"\x0e6@6E\x0f", "ｶﾀｶﾅ"),
+            (50222, b"ABC \x0e6@6E\x0f XYZ", "ABC ｶﾀｶﾅ XYZ"),
+            # SI must restore the preceding designation, which may not be ASCII.
+            (50222, b"\x1b$BF|\x0e6@6E\x0fK\\\x1b(B", "日ｶﾀｶﾅ本"),
+            (50222, b"\x1b(J\\\x0e6@6E\x0f~\x1b(B", "¥ｶﾀｶﾅ‾"),
+            (50222, b"\x0e6@\x0f/\x0e6E\x0f", "ｶﾀ/ｶﾅ"),
+            (50222, b"\x0e6@6E", "ｶﾀｶﾅ"),
+        ],
+    )
+    def test_japanese_codepages_decode_without_detection(
+        codepage: int, value: bytes, expected: str
+    ) -> None:
+        """Use literal wire bytes so an incorrect encoder cannot mask a decoder bug."""
+        streams = {
+            f"__substg1.0_{tag}001E": value + b"\x00"
+            for tag in (SENDER_TAG, RECIPIENT_TAG, SUBJECT_TAG, BODY_TAG)
+        }
+        streams["__properties_version1.0"] = _properties_stream(
+            {PR_MESSAGE_CODEPAGE: codepage}
+        )
+        with patch(
+            "markitdown.converters._outlook_msg_converter.from_bytes",
+            side_effect=AssertionError("The declared Japanese code page must be honored"),
+        ):
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a5dadbb0>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a5dad970>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_ test_japanese_codepages_decode_without_detection[50222-\x1b(J\\x0e6@6E\x0f~\x1b(B-\xa5\uff76\uff80\uff76\uff85\u203e] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50222, value = b'\x1b(J\\\x0e6@6E\x0f~\x1b(B', expected = '¥ｶﾀｶﾅ‾'
+
+    @pytest.mark.parametrize(
+        "codepage, value, expected",
+        [
+            (50220, b"\x1b$BF|K\\8l\x1b(B", "日本語"),
+            (50221, b"\x1b(I6@6E\x1b(B", "ｶﾀｶﾅ"),
+            (50221, b"\x1b$BF|K\\\x1b(I6@6E\x1b(B ABC", "日本ｶﾀｶﾅ ABC"),
+            (50222, b"Plain ASCII", "Plain ASCII"),
+            (50222, b"\x0e6@6E\x0f", "ｶﾀｶﾅ"),
+            (50222, b"ABC \x0e6@6E\x0f XYZ", "ABC ｶﾀｶﾅ XYZ"),
+            # SI must restore the preceding designation, which may not be ASCII.
+            (50222, b"\x1b$BF|\x0e6@6E\x0fK\\\x1b(B", "日ｶﾀｶﾅ本"),
+            (50222, b"\x1b(J\\\x0e6@6E\x0f~\x1b(B", "¥ｶﾀｶﾅ‾"),
+            (50222, b"\x0e6@\x0f/\x0e6E\x0f", "ｶﾀ/ｶﾅ"),
+            (50222, b"\x0e6@6E", "ｶﾀｶﾅ"),
+        ],
+    )
+    def test_japanese_codepages_decode_without_detection(
+        codepage: int, value: bytes, expected: str
+    ) -> None:
+        """Use literal wire bytes so an incorrect encoder cannot mask a decoder bug."""
+        streams = {
+            f"__substg1.0_{tag}001E": value + b"\x00"
+            for tag in (SENDER_TAG, RECIPIENT_TAG, SUBJECT_TAG, BODY_TAG)
+        }
+        streams["__properties_version1.0"] = _properties_stream(
+            {PR_MESSAGE_CODEPAGE: codepage}
+        )
+        with patch(
+            "markitdown.converters._outlook_msg_converter.from_bytes",
+            side_effect=AssertionError("The declared Japanese code page must be honored"),
+        ):
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a5dae810>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a5dacbc0>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_ test_japanese_codepages_decode_without_detection[50222-\x0e6@\x0f/\x0e6E\x0f-\uff76\uff80/\uff76\uff85] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50222, value = b'\x0e6@\x0f/\x0e6E\x0f', expected = 'ｶﾀ/ｶﾅ'
+
+    @pytest.mark.parametrize(
+        "codepage, value, expected",
+        [
+            (50220, b"\x1b$BF|K\\8l\x1b(B", "日本語"),
+            (50221, b"\x1b(I6@6E\x1b(B", "ｶﾀｶﾅ"),
+            (50221, b"\x1b$BF|K\\\x1b(I6@6E\x1b(B ABC", "日本ｶﾀｶﾅ ABC"),
+            (50222, b"Plain ASCII", "Plain ASCII"),
+            (50222, b"\x0e6@6E\x0f", "ｶﾀｶﾅ"),
+            (50222, b"ABC \x0e6@6E\x0f XYZ", "ABC ｶﾀｶﾅ XYZ"),
+            # SI must restore the preceding designation, which may not be ASCII.
+            (50222, b"\x1b$BF|\x0e6@6E\x0fK\\\x1b(B", "日ｶﾀｶﾅ本"),
+            (50222, b"\x1b(J\\\x0e6@6E\x0f~\x1b(B", "¥ｶﾀｶﾅ‾"),
+            (50222, b"\x0e6@\x0f/\x0e6E\x0f", "ｶﾀ/ｶﾅ"),
+            (50222, b"\x0e6@6E", "ｶﾀｶﾅ"),
+        ],
+    )
+    def test_japanese_codepages_decode_without_detection(
+        codepage: int, value: bytes, expected: str
+    ) -> None:
+        """Use literal wire bytes so an incorrect encoder cannot mask a decoder bug."""
+        streams = {
+            f"__substg1.0_{tag}001E": value + b"\x00"
+            for tag in (SENDER_TAG, RECIPIENT_TAG, SUBJECT_TAG, BODY_TAG)
+        }
+        streams["__properties_version1.0"] = _properties_stream(
+            {PR_MESSAGE_CODEPAGE: codepage}
+        )
+        with patch(
+            "markitdown.converters._outlook_msg_converter.from_bytes",
+            side_effect=AssertionError("The declared Japanese code page must be honored"),
+        ):
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a91626f0>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a9163b00>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_ test_japanese_codepages_decode_without_detection[50222-\x0e6@6E-\uff76\uff80\uff76\uff85] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50222, value = b'\x0e6@6E', expected = 'ｶﾀｶﾅ'
+
+    @pytest.mark.parametrize(
+        "codepage, value, expected",
+        [
+            (50220, b"\x1b$BF|K\\8l\x1b(B", "日本語"),
+            (50221, b"\x1b(I6@6E\x1b(B", "ｶﾀｶﾅ"),
+            (50221, b"\x1b$BF|K\\\x1b(I6@6E\x1b(B ABC", "日本ｶﾀｶﾅ ABC"),
+            (50222, b"Plain ASCII", "Plain ASCII"),
+            (50222, b"\x0e6@6E\x0f", "ｶﾀｶﾅ"),
+            (50222, b"ABC \x0e6@6E\x0f XYZ", "ABC ｶﾀｶﾅ XYZ"),
+            # SI must restore the preceding designation, which may not be ASCII.
+            (50222, b"\x1b$BF|\x0e6@6E\x0fK\\\x1b(B", "日ｶﾀｶﾅ本"),
+            (50222, b"\x1b(J\\\x0e6@6E\x0f~\x1b(B", "¥ｶﾀｶﾅ‾"),
+            (50222, b"\x0e6@\x0f/\x0e6E\x0f", "ｶﾀ/ｶﾅ"),
+            (50222, b"\x0e6@6E", "ｶﾀｶﾅ"),
+        ],
+    )
+    def test_japanese_codepages_decode_without_detection(
+        codepage: int, value: bytes, expected: str
+    ) -> None:
+        """Use literal wire bytes so an incorrect encoder cannot mask a decoder bug."""
+        streams = {
+            f"__substg1.0_{tag}001E": value + b"\x00"
+            for tag in (SENDER_TAG, RECIPIENT_TAG, SUBJECT_TAG, BODY_TAG)
+        }
+        streams["__properties_version1.0"] = _properties_stream(
+            {PR_MESSAGE_CODEPAGE: codepage}
+        )
+        with patch(
+            "markitdown.converters._outlook_msg_converter.from_bytes",
+            side_effect=AssertionError("The declared Japanese code page must be honored"),
+        ):
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a5daf110>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a5dae2d0>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_____ test_japanese_internet_codepage_decodes_body[50221-\x1b(I6@6E\x1b(B] _____
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50221, body = b'\x1b(I6@6E\x1b(B'
+
+    @pytest.mark.parametrize(
+        "codepage, body",
+        [(50221, b"\x1b(I6@6E\x1b(B"), (50222, b"\x0e6@6E\x0f")],
+    )
+    def test_japanese_internet_codepage_decodes_body(codepage: int, body: bytes) -> None:
+        streams = {
+            "__substg1.0_0037001E": AMBIGUOUS_LATIN.encode("cp1252") + b"\x00",
+            "__substg1.0_1000001E": body + b"\x00",
+            "__properties_version1.0": _properties_stream(
+                {PR_MESSAGE_CODEPAGE: 1252, PR_INTERNET_CPID: codepage}
+            ),
+        }
+        with patch(
+            "markitdown.converters._outlook_msg_converter.from_bytes",
+            side_effect=AssertionError("The declared code pages must be honored"),
+        ):
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a5dadbb0>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a5daf4d0>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_______ test_japanese_internet_codepage_decodes_body[50222-\x0e6@6E\x0f] _______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50222, body = b'\x0e6@6E\x0f'
+
+    @pytest.mark.parametrize(
+        "codepage, body",
+        [(50221, b"\x1b(I6@6E\x1b(B"), (50222, b"\x0e6@6E\x0f")],
+    )
+    def test_japanese_internet_codepage_decodes_body(codepage: int, body: bytes) -> None:
+        streams = {
+            "__substg1.0_0037001E": AMBIGUOUS_LATIN.encode("cp1252") + b"\x00",
+            "__substg1.0_1000001E": body + b"\x00",
+            "__properties_version1.0": _properties_stream(
+                {PR_MESSAGE_CODEPAGE: 1252, PR_INTERNET_CPID: codepage}
+            ),
+        }
+        with patch(
+            "markitdown.converters._outlook_msg_converter.from_bytes",
+            side_effect=AssertionError("The declared code pages must be honored"),
+        ):
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a91d9e20>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a91d8c20>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+___ test_invalid_japanese_bytes_fall_back_to_detection[50221-\x1b(I~\x1b(B] ____
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50221, value = b'\x1b(I~\x1b(B'
+
+    @pytest.mark.parametrize(
+        "codepage, value",
+        [(50221, b"\x1b(I~\x1b(B"), (50222, b"\x0e~\x0f")],
+    )
+    def test_invalid_japanese_bytes_fall_back_to_detection(
+        codepage: int, value: bytes
+    ) -> None:
+        """Invalid Katakana must still reach detection with the original bytes."""
+        streams = {
+            "__substg1.0_0037001E": value + b"\x00",
+            "__properties_version1.0": _properties_stream({PR_MESSAGE_CODEPAGE: codepage}),
+        }
+        with patch("markitdown.converters._outlook_msg_converter.from_bytes") as detect:
+            detect.return_value.best.return_value = "Recovered subject"
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a97cf050>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a97cc620>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_____ test_invalid_japanese_bytes_fall_back_to_detection[50222-\x0e~\x0f] ______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+codepage = 50222, value = b'\x0e~\x0f'
+
+    @pytest.mark.parametrize(
+        "codepage, value",
+        [(50221, b"\x1b(I~\x1b(B"), (50222, b"\x0e~\x0f")],
+    )
+    def test_invalid_japanese_bytes_fall_back_to_detection(
+        codepage: int, value: bytes
+    ) -> None:
+        """Invalid Katakana must still reach detection with the original bytes."""
+        streams = {
+            "__substg1.0_0037001E": value + b"\x00",
+            "__properties_version1.0": _properties_stream({PR_MESSAGE_CODEPAGE: codepage}),
+        }
+        with patch("markitdown.converters._outlook_msg_converter.from_bytes") as detect:
+            detect.return_value.best.return_value = "Recovered subject"
+>           result = _convert_result(streams)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a91d81d0>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a91da930>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+___________________ test_ansi_message_keeps_headers_and_body ___________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_ansi_message_keeps_headers_and_body() -> None:
+        """A non-Unicode .msg must convert like its Unicode counterpart."""
+>       markdown = _convert(_ansi_streams())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:124: in _convert
+    return _convert_result(streams).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a97ce840>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a97ccf80>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+___________________ test_ansi_message_is_not_silently_empty ____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_ansi_message_is_not_silently_empty() -> None:
+        """The failure mode was scaffolding with every field dropped."""
+>       markdown = _convert(_ansi_streams())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:124: in _convert
+    return _convert_result(streams).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a97cd1f0>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a97ce900>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+_______________ test_declared_codepage_decodes_cyrillic_headers ________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_declared_codepage_decodes_cyrillic_headers() -> None:
+        """A CP1251 header is decoded from the declared code page, not detected.
+    
+        Detection reads this subject as CP1125 and yields "╧ЁштхҐ ьшЁ".
+        """
+        streams = {
+            "__substg1.0_0037001E": AMBIGUOUS_CYRILLIC.encode("cp1251"),
+            "__properties_version1.0": _properties_stream({PR_MESSAGE_CODEPAGE: 1251}),
+        }
+    
+>       assert f"**Subject:** {AMBIGUOUS_CYRILLIC}" in _convert(streams)
+                                                       ^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:285: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:124: in _convert
+    return _convert_result(streams).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a911da90>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a911ef90>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+______________ test_declared_codepage_decodes_short_latin_headers ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_declared_codepage_decodes_short_latin_headers() -> None:
+        """A short CP1252 header is decoded from the declared code page.
+    
+        Detection reads these six bytes as UTF-16BE and yields "勩獵淩".
+        """
+        streams = {
+            "__substg1.0_0037001E": AMBIGUOUS_LATIN.encode("cp1252"),
+            "__properties_version1.0": _properties_stream({PR_MESSAGE_CODEPAGE: 1252}),
+        }
+    
+>       assert f"**Subject:** {AMBIGUOUS_LATIN}" in _convert(streams)
+                                                    ^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:298: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:124: in _convert
+    return _convert_result(streams).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a910f740>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a910d580>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+___________________ test_internet_codepage_decodes_the_body ____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_internet_codepage_decodes_the_body() -> None:
+        """PidTagInternetCodepage describes the body, PidTagMessageCodepage the rest."""
+        streams = {
+            "__substg1.0_0037001E": AMBIGUOUS_LATIN.encode("cp1252"),
+            "__substg1.0_1000001E": AMBIGUOUS_CYRILLIC.encode("cp1251"),
+            "__properties_version1.0": _properties_stream(
+                {PR_MESSAGE_CODEPAGE: 1252, PR_INTERNET_CPID: 1251}
+            ),
+        }
+>       markdown = _convert(streams)
+                   ^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:310: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:124: in _convert
+    return _convert_result(streams).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a5dae6f0>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a5dad910>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+________________________ test_greek_codepage_is_honored ________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_greek_codepage_is_honored() -> None:
+        """CP1253 bytes are Greek, however little of the alphabet a header shows."""
+        subject = "Ελληνικά"
+        streams = {
+            "__substg1.0_0037001E": subject.encode("cp1253"),
+            "__properties_version1.0": _properties_stream({PR_MESSAGE_CODEPAGE: 1253}),
+        }
+    
+>       assert f"**Subject:** {subject}" in _convert(streams)
+                                            ^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:324: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:124: in _convert
+    return _convert_result(streams).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a91b7ef0>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a91b6750>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+________________ test_codepage_needing_a_codec_alias_is_honored ________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_codepage_needing_a_codec_alias_is_honored() -> None:
+        """Code pages whose codec is not named "cp<CPID>" still have to map.
+    
+        Python has no "cp28595" -- ISO 8859-5 is reached under its own name.
+        """
+        subject = AMBIGUOUS_CYRILLIC
+        streams = {
+            "__substg1.0_0037001E": subject.encode("iso8859-5"),
+            "__properties_version1.0": _properties_stream({PR_MESSAGE_CODEPAGE: 28595}),
+        }
+    
+>       assert f"**Subject:** {subject}" in _convert(streams)
+                                            ^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:124: in _convert
+    return _convert_result(streams).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a97cd4c0>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a97ce990>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+________________________ test_utf8_codepage_is_honored _________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_utf8_codepage_is_honored() -> None:
+        """PT_STRING8 may be UTF-8, which the message declares as code page 65001."""
+        streams = {
+            "__substg1.0_0037001E": SUBJECT.encode("utf-8"),
+            "__properties_version1.0": _properties_stream({PR_MESSAGE_CODEPAGE: 65001}),
+        }
+    
+>       assert f"**Subject:** {SUBJECT}" in _convert(streams)
+                                            ^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:124: in _convert
+    return _convert_result(streams).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a911ef90>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a911d400>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+______________ test_unsupported_codepage_falls_back_to_detection _______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_unsupported_codepage_falls_back_to_detection() -> None:
+        """A code page Python cannot decode must not lose the message either."""
+        streams = _ansi_streams()
+        streams["__properties_version1.0"] = _properties_stream(
+            {PR_MESSAGE_CODEPAGE: 99999}
+        )
+>       markdown = _convert(streams)
+                   ^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:365: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:124: in _convert
+    return _convert_result(streams).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a5dae510>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a5dad790>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+________________ test_undecodable_bytes_fall_back_to_detection _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_undecodable_bytes_fall_back_to_detection() -> None:
+        """A declaration the bytes contradict must not raise, nor drop the field."""
+        streams = {
+            # US-ASCII (code page 20127) cannot represent the accents in the body.
+            "__substg1.0_1000001E": BODY.encode("cp1252"),
+            "__properties_version1.0": _properties_stream({PR_MESSAGE_CODEPAGE: 20127}),
+        }
+    
+>       assert "Te confirmo la reunión del martes" in _convert(streams)
+                                                      ^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:379: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outlook_msg.py:124: in _convert
+    return _convert_result(streams).markdown
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_outlook_msg.py:118: in _convert_result
+    return OutlookMsgConverter().convert(
+src/markitdown/converters/_outlook_msg_converter.py:156: in convert
+    long_properties = self._get_long_properties(msg)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown.converters._outlook_msg_converter.OutlookMsgConverter object at 0x7ef2a910e450>
+msg = <tests.test_outlook_msg._fake_olefile.<locals>._FakeOleFileIO object at 0x7ef2a910ce30>
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        """Helper to read the message's PT_LONG properties, keyed by property id.
+    
+        Fixed-width properties carry no stream of their own: they sit in the
+        message's property stream, whose entries are 8 bytes of tag, flags and
+        value, following a 32-byte header for a top-level message.
+        """
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+    
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+    
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+>           tag, _flags, value = struct.unpack("<" + str(PROPERTY_ENTRY_TAG_SIZE) + "Q" + str(PROPERTY_ENTRY_VALUE_SIZE), entry)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+E           NameError: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/converters/_outlook_msg_converter.py:229: NameError
+___________________ test_real_unicode_fixture_still_converts ___________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_real_unicode_fixture_still_converts() -> None:
+        """Regression guard over the checked-in .msg, read through real olefile."""
+>       result = MarkItDown().convert(os.path.join(TEST_FILES_DIR, "test_outlook_msg.msg"))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outlook_msg.py:394: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7ef2a91b4980>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_outlook_msg.msg'>
+stream_info_guesses = [StreamInfo(mimetype=None, extension='.msg', charset=None, filename='test_outlook_msg.msg', local_path='/home/bernardo...al_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test_outlook_msg.msg', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 3 attempts:
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_____________________ test_convert_http_uri[test_vector8] ______________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+>       result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+
+tests/test_module_vectors.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:531: in convert_uri
+    return self.convert_response(
+src/markitdown/_markitdown.py:614: in convert_response
+    return self._convert(file_stream=buffer, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7c191974c560>
+file_stream = <_io.BytesIO object at 0x7c19196307c0>
+stream_info_guesses = [StreamInfo(mimetype='application/octet-stream', extension='.msg', charset=None, filename='test_outlook_msg.msg', loca...githubusercontent.com/microsoft/markitdown/refs/heads/main/packages/markitdown/tests/test_files/test_outlook_msg.msg')]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 3 attempts:
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E            - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_____________________ test_output_to_stdout[test_vector8] ______________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-109/popen-gw0/pytest_tmp0')
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_stdout(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to stdout correctly."""
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: Traceback (most recent call last):
+E           File "<frozen runpy>", line 198, in _run_module_as_main
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>
+E             main()
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main
+E             result = markitdown.convert(
+E                      ^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 363, in convert
+E             return self.convert_local(source, stream_info=stream_info, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 417, in convert_local
+E             return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 704, in _convert
+E             raise FileConversionException(attempts=failed_attempts)
+E         markitdown._exceptions.FileConversionException: File conversion failed after 3 attempts:
+E          - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E          - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E          - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', '/home/bernardo/tcc_...not defined\n - OutlookMsgConverter threw NameError with message: name \'PROPERTY_ENTRY_TAG_SIZE\' is not defined\n\n').returncode
+
+tests/test_cli_vectors.py:59: AssertionError
+______________________ test_output_to_file[test_vector8] _______________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-109/popen-gw1/pytest_tmp0')
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_file(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to a file correctly."""
+    
+        output_file = os.path.join(shared_tmp_dir, test_vector.filename + ".output")
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                "-o",
+                output_file,
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: Traceback (most recent call last):
+E           File "<frozen runpy>", line 198, in _run_module_as_main
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>
+E             main()
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main
+E             result = markitdown.convert(
+E                      ^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 363, in convert
+E             return self.convert_local(source, stream_info=stream_info, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 417, in convert_local
+E             return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 704, in _convert
+E             raise FileConversionException(attempts=failed_attempts)
+E         markitdown._exceptions.FileConversionException: File conversion failed after 3 attempts:
+E          - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E          - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E          - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', '-o', '/tmp/pytest-o...not defined\n - OutlookMsgConverter threw NameError with message: name \'PROPERTY_ENTRY_TAG_SIZE\' is not defined\n\n').returncode
+
+tests/test_cli_vectors.py:84: AssertionError
+________________________ test_convert_url[test_vector8] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-109/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+E       AssertionError: CLI exited with error: b'Traceback (most recent call last):\n  File "<frozen runpy>", line 198, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>\n    main()\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 303, in main\n    result = markitdown.convert(\n             ^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 361, in convert\n    return self.convert_uri(source, stream_info=stream_info, **_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 531, in convert_uri\n    return self.convert_response(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 614, in convert_response\n    return self._convert(file_stream=buffer, stream_info_guesses=guesses, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 704, in _convert\n    raise FileConversionException(attempts=failed_attempts)\nmarkitdown._exceptions.FileConversionException: File conversion failed after 3 attempts:\n - OutlookMsgConverter threw NameError with message: name \'PROPERTY_ENTRY_TAG_SIZE\' is not defined\n - OutlookMsgConverter threw NameError with message: name \'PROPERTY_ENTRY_TAG_SIZE\' is not defined\n - OutlookMsgConverter threw NameError with message: name \'PROPERTY_ENTRY_TAG_SIZE\' is not defined\n\n'
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', 'https://raw.githubu...not defined\n - OutlookMsgConverter threw NameError with message: name \'PROPERTY_ENTRY_TAG_SIZE\' is not defined\n\n').returncode
+
+tests/test_cli_vectors.py:151: AssertionError
+______________ test_input_from_stdin_without_hints[test_vector8] _______________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-109/popen-gw1/pytest_tmp0')
+test_vector = FileTestVector(filename='test_outlook_msg.msg', mimetype='application/vnd.ms-outlook', charset=None, url=None, must_in...', '**Subject:** Test Email Message', '## Content', 'This is the body of the test email message'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_input_from_stdin_without_hints(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI reads from stdin correctly."""
+    
+        test_input = b""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            test_input = stream.read()
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+            ],
+            input=test_input,
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+>       assert (
+            result.returncode == 0
+        ), f"CLI exited with error: {result.stderr.decode('utf-8')}"
+E       AssertionError: CLI exited with error: Traceback (most recent call last):
+E           File "<frozen runpy>", line 198, in _run_module_as_main
+E           File "<frozen runpy>", line 88, in _run_code
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 328, in <module>
+E             main()
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/__main__.py", line 297, in main
+E             result = markitdown.convert_stream(
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 460, in convert_stream
+E             return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/_markitdown.py", line 704, in _convert
+E             raise FileConversionException(attempts=failed_attempts)
+E         markitdown._exceptions.FileConversionException: File conversion failed after 2 attempts:
+E          - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E          - OutlookMsgConverter threw NameError with message: name 'PROPERTY_ENTRY_TAG_SIZE' is not defined
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown'], returncode=1, stdou...not defined\n - OutlookMsgConverter threw NameError with message: name \'PROPERTY_ENTRY_TAG_SIZE\' is not defined\n\n').returncode
+
+tests/test_cli_vectors.py:119: AssertionError
+=============================== warnings summary ===============================
+tests/test_module_misc.py::test_speech_transcription
+  /home/bernardo/tcc_work/venvs/markitdown/lib/python3.12/site-packages/pydub/utils.py:198: RuntimeWarning: Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work
+    warn("Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work", RuntimeWarning)
+
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_http_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_data_uri[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_module_vectors.py::test_convert_file_uri[test_vector2]
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_module_misc.py::test_speech_transcription - markitdown._exc...
+FAILED tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector8]
+FAILED tests/test_module_vectors.py::test_convert_local[test_vector8] - marki...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector8] - ma...
+FAILED tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector8]
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector8] - ma...
+FAILED tests/test_outlook_msg.py::test_ansi_terminators_are_removed[\x00-1252]
+FAILED tests/test_outlook_msg.py::test_ansi_terminators_are_removed[\x00-99999]
+FAILED tests/test_outlook_msg.py::test_ansi_terminators_are_removed[\x00-20127]
+FAILED tests/test_outlook_msg.py::test_ansi_terminators_are_removed[\x00\x00-1252]
+FAILED tests/test_outlook_msg.py::test_ansi_terminators_are_removed[\x00\x00-99999]
+FAILED tests/test_outlook_msg.py::test_ansi_terminators_are_removed[\x00\x00-20127]
+FAILED tests/test_outlook_msg.py::test_empty_ansi_properties_are_omitted[-1252]
+FAILED tests/test_outlook_msg.py::test_empty_ansi_properties_are_omitted[\x00-1252]
+FAILED tests/test_outlook_msg.py::test_empty_ansi_properties_are_omitted[\x00\x00-1252]
+FAILED tests/test_outlook_msg.py::test_japanese_codepages_decode_without_detection[50220-\x1b$BF|K\8l\x1b(B-\u65e5\u672c\u8a9e]
+FAILED tests/test_outlook_msg.py::test_japanese_codepages_decode_without_detection[50221-\x1b(I6@6E\x1b(B-\uff76\uff80\uff76\uff85]
+FAILED tests/test_outlook_msg.py::test_japanese_codepages_decode_without_detection[50221-\x1b$BF|K\\x1b(I6@6E\x1b(B ABC-\u65e5\u672c\uff76\uff80\uff76\uff85 ABC]
+FAILED tests/test_outlook_msg.py::test_japanese_codepages_decode_without_detection[50222-Plain ASCII-Plain ASCII]
+FAILED tests/test_outlook_msg.py::test_japanese_codepages_decode_without_detection[50222-\x0e6@6E\x0f-\uff76\uff80\uff76\uff85]
+FAILED tests/test_outlook_msg.py::test_japanese_codepages_decode_without_detection[50222-ABC \x0e6@6E\x0f XYZ-ABC \uff76\uff80\uff76\uff85 XYZ]
+FAILED tests/test_outlook_msg.py::test_japanese_codepages_decode_without_detection[50222-\x1b$BF|\x0e6@6E\x0fK\\x1b(B-\u65e5\uff76\uff80\uff76\uff85\u672c]
+FAILED tests/test_outlook_msg.py::test_japanese_codepages_decode_without_detection[50222-\x1b(J\\x0e6@6E\x0f~\x1b(B-\xa5\uff76\uff80\uff76\uff85\u203e]
+FAILED tests/test_outlook_msg.py::test_japanese_codepages_decode_without_detection[50222-\x0e6@\x0f/\x0e6E\x0f-\uff76\uff80/\uff76\uff85]
+FAILED tests/test_outlook_msg.py::test_japanese_codepages_decode_without_detection[50222-\x0e6@6E-\uff76\uff80\uff76\uff85]
+FAILED tests/test_outlook_msg.py::test_japanese_internet_codepage_decodes_body[50221-\x1b(I6@6E\x1b(B]
+FAILED tests/test_outlook_msg.py::test_japanese_internet_codepage_decodes_body[50222-\x0e6@6E\x0f]
+FAILED tests/test_outlook_msg.py::test_invalid_japanese_bytes_fall_back_to_detection[50221-\x1b(I~\x1b(B]
+FAILED tests/test_outlook_msg.py::test_invalid_japanese_bytes_fall_back_to_detection[50222-\x0e~\x0f]
+FAILED tests/test_outlook_msg.py::test_ansi_message_keeps_headers_and_body - ...
+FAILED tests/test_outlook_msg.py::test_ansi_message_is_not_silently_empty - N...
+FAILED tests/test_outlook_msg.py::test_declared_codepage_decodes_cyrillic_headers
+FAILED tests/test_outlook_msg.py::test_declared_codepage_decodes_short_latin_headers
+FAILED tests/test_outlook_msg.py::test_internet_codepage_decodes_the_body - N...
+FAILED tests/test_outlook_msg.py::test_greek_codepage_is_honored - NameError:...
+FAILED tests/test_outlook_msg.py::test_codepage_needing_a_codec_alias_is_honored
+FAILED tests/test_outlook_msg.py::test_utf8_codepage_is_honored - NameError: ...
+FAILED tests/test_outlook_msg.py::test_unsupported_codepage_falls_back_to_detection
+FAILED tests/test_outlook_msg.py::test_undecodable_bytes_fall_back_to_detection
+FAILED tests/test_outlook_msg.py::test_real_unicode_fixture_still_converts - ...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector8] - ma...
+FAILED tests/test_cli_vectors.py::test_output_to_stdout[test_vector8] - Asser...
+FAILED tests/test_cli_vectors.py::test_output_to_file[test_vector8] - Asserti...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector8] - AssertionE...
+FAILED tests/test_cli_vectors.py::test_input_from_stdin_without_hints[test_vector8]
+45 failed, 1124 passed, 16 skipped, 9 warnings in 109.59s (0:01:49)

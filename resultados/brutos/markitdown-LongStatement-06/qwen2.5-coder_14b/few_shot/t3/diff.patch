@@ -1,0 +1,34 @@
+--- a/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
++++ b/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
+@@ -63,15 +63,26 @@
+     Returns:
+         Tag: A BeautifulSoup Tag object representing the replacement element.
+     """
++    latex_content = _convert_omath_to_latex(tag)
++    latex_content = _wrap_latex(latex_content, block)
++    
+     t_tag = Tag(name="w:t")
+-    t_tag.string = (
+-        f"$${_convert_omath_to_latex(tag)}$$"
+-        if block
+-        else f"${_convert_omath_to_latex(tag)}$"
+-    )
++    t_tag.string = latex_content
+     r_tag = Tag(name="w:r")
+     r_tag.append(t_tag)
+     return r_tag
++
++def _wrap_latex(latex_content: str, block: bool) -> str:
++    if block:
++        return _wrap_block_latex(latex_content)
++    else:
++        return _wrap_inline_latex(latex_content)
++
++def _wrap_block_latex(latex_content: str) -> str:
++    return f"$${latex_content}$$"
++
++def _wrap_inline_latex(latex_content: str) -> str:
++    return f"${latex_content}$"
+ 
+ 
+ def _replace_equations(tag: Tag):

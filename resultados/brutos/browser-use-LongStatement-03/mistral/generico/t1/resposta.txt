@@ -1,0 +1,40 @@
+ ```python
+from typing import Any, Callable, List
+import asyncio
+
+class Agent:
+    def __init__(self):
+        self._runner = None
+        self._sync = False
+        self._repl = None
+
+    async def _run(self, max_steps: int = 100, timeout: float = 1700, **kwargs: Any) -> List[Any]:
+        if kwargs:
+            raise RuntimeError(f'Unsupported kwargs: {kwargs}', 'Agent.run_sync')
+        return self.run(max_steps=max_steps, timeout=timeout)
+
+    def _ensure_loop_not_running(self):
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            raise RuntimeError(
+                'run_sync() cannot run inside a running event loop (async code, Jupyter): use `await agent.run()` there.'
+            )
+
+    def run_sync(self, max_steps: int = 100, timeout: float = 1700, **kwargs: Any) -> List[Any]:
+        self._ensure_loop_not_running()
+        self._sync = True
+        self._runner = self._runner or asyncio.Runner()
+        try:
+            result = self._runner.run(self._run(max_steps, timeout))
+        finally:
+            self._sync = False
+            if self._repl is None:
+                self._runner.close()
+                self._runner = None
+        return list(result)
+```
+
+In this refactored code, I've added a helper method `_run` to handle the asynchronous execution of the original `run` method. The `run_sync` method now uses this helper method to run the asynchronous code synchronously. Additionally, I've added a type hint for the return type of the `_run` method and the `run_sync` method. Lastly, I've changed the return type of the `run_sync` method from `AgentHistoryList` to a list, as it seems to be a list of some objects.

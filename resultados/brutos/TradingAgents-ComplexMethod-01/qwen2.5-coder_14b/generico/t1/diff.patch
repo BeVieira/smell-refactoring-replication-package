@@ -1,0 +1,88 @@
+--- a/cli/display.py
++++ b/cli/display.py
+@@ -381,35 +381,31 @@
+     console.print()
+     console.print(Rule("Complete Analysis Report", style="bold green"))
+ 
++    def print_team_reports(team_name, team_data, border_style):
++        if team_data:
++            console.print(Panel(f"[bold]{team_name}[/bold]", border_style=border_style))
++            for title, content in team_data:
++                console.print(Panel(Markdown(content), title=title, border_style="blue", padding=(1, 2)))
++
+     # I. Analyst Team Reports
+-    analysts = []
+-    if final_state.get("market_report"):
+-        analysts.append(("Market Analyst", final_state["market_report"]))
+-    if final_state.get("sentiment_report"):
+-        analysts.append(("Sentiment Analyst", final_state["sentiment_report"]))
+-    if final_state.get("news_report"):
+-        analysts.append(("News Analyst", final_state["news_report"]))
+-    if final_state.get("fundamentals_report"):
+-        analysts.append(("Fundamentals Analyst", final_state["fundamentals_report"]))
+-    if analysts:
+-        console.print(Panel("[bold]I. Analyst Team Reports[/bold]", border_style="cyan"))
+-        for title, content in analysts:
+-            console.print(Panel(Markdown(content), title=title, border_style="blue", padding=(1, 2)))
++    analysts = [
++        ("Market Analyst", final_state.get("market_report")),
++        ("Sentiment Analyst", final_state.get("sentiment_report")),
++        ("News Analyst", final_state.get("news_report")),
++        ("Fundamentals Analyst", final_state.get("fundamentals_report")),
++    ]
++    analysts = [(title, content) for title, content in analysts if content]
++    print_team_reports("I. Analyst Team Reports", analysts, "cyan")
+ 
+     # II. Research Team Reports
+-    if final_state.get("investment_debate_state"):
+-        debate = final_state["investment_debate_state"]
+-        research = []
+-        if debate.get("bull_history"):
+-            research.append(("Bull Researcher", debate["bull_history"]))
+-        if debate.get("bear_history"):
+-            research.append(("Bear Researcher", debate["bear_history"]))
+-        if final_state.get("investment_plan"):
+-            research.append(("Research Manager", final_state["investment_plan"]))
+-        if research:
+-            console.print(Panel("[bold]II. Research Team Decision[/bold]", border_style="magenta"))
+-            for title, content in research:
+-                console.print(Panel(Markdown(content), title=title, border_style="blue", padding=(1, 2)))
++    debate = final_state.get("investment_debate_state", {})
++    research = [
++        ("Bull Researcher", debate.get("bull_history")),
++        ("Bear Researcher", debate.get("bear_history")),
++        ("Research Manager", final_state.get("investment_plan")),
++    ]
++    research = [(title, content) for title, content in research if content]
++    print_team_reports("II. Research Team Decision", research, "magenta")
+ 
+     # III. Trading Team
+     if final_state.get("trader_investment_plan"):
+@@ -417,19 +413,14 @@
+         console.print(Panel(Markdown(final_state["trader_investment_plan"]), title="Trader", border_style="blue", padding=(1, 2)))
+ 
+     # IV. Risk Management Team
+-    if final_state.get("risk_debate_state"):
+-        risk = final_state["risk_debate_state"]
+-        risk_reports = []
+-        if risk.get("aggressive_history"):
+-            risk_reports.append(("Aggressive Analyst", risk["aggressive_history"]))
+-        if risk.get("conservative_history"):
+-            risk_reports.append(("Conservative Analyst", risk["conservative_history"]))
+-        if risk.get("neutral_history"):
+-            risk_reports.append(("Neutral Analyst", risk["neutral_history"]))
+-        if risk_reports:
+-            console.print(Panel("[bold]IV. Risk Management Team Decision[/bold]", border_style="red"))
+-            for title, content in risk_reports:
+-                console.print(Panel(Markdown(content), title=title, border_style="blue", padding=(1, 2)))
++    risk = final_state.get("risk_debate_state", {})
++    risk_reports = [
++        ("Aggressive Analyst", risk.get("aggressive_history")),
++        ("Conservative Analyst", risk.get("conservative_history")),
++        ("Neutral Analyst", risk.get("neutral_history")),
++    ]
++    risk_reports = [(title, content) for title, content in risk_reports if content]
++    print_team_reports("IV. Risk Management Team Decision", risk_reports, "red")
+ 
+     # V. Portfolio Manager Decision
+     if final_state.get("final_trade_decision"):

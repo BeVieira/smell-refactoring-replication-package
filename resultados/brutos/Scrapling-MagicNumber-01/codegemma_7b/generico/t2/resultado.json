@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-01",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "6ab93a1a7b9d7a79",
+  "tokens_entrada": 565,
+  "tokens_saida": 363,
+  "total_duration": 8552252838,
+  "load_duration": 974325,
+  "prompt_eval_duration": 428460000,
+  "eval_duration": 7731821000,
+  "tempo_parede_s": 8.556,
+  "estado_proxima": {
+    "codigo": "    async def browser_network_requests(\n        self,\n        session_id: Annotated[str, Field(description=\"Browser session ID.\")],\n        url_pattern: Annotated[Optional[str], Field(description=\"Filter URLs by regular expression.\")] = None,\n        include_static: Annotated[bool, Field(description=\"Include successful non-API requests too.\")] = False,\n        after_id: Annotated[\n            int, Field(ge=0, description=\"Return requests with a higher ID; use next_cursor for more.\")\n        ] = 0,\n        limit: Annotated[int, Field(ge=1, le=200, description=\"Maximum requests to return.\")] = 50,\n    ) -> NetworkRequestsModel:\n        \"\"\"List completed requests across page changes, with IDs and pagination. Recording starts when the browser session opens and closing does not wait for running captures.\"\"\"\n        network = self._get_session(session_id, [\"stealthy\"]).session.network\n        records = network.search(\n            url_pattern=url_pattern, include_static=include_static, after_id=after_id, limit=limit + 1\n        )\n        shown = records[:limit]\n        return NetworkRequestsModel(\n            requests=[NetworkRequestInfo.model_validate(record, from_attributes=True) for record in shown],\n            next_cursor=shown[-1].meta[\"network_id\"] if shown else max(after_id, network.last_id),\n            has_more=len(records) > limit,\n            dropped_count=network.dropped_count,\n        )\n",
+    "relatorio": "Smell: Magic number (line 444)\n- Finding: Magic number 50 used in browser_network_requests.\n- LOC: 12\n- CC: 1\n- PC: 5"
+  },
+  "dpy_modo": "arquivo_unico"
+}

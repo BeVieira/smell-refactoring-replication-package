@@ -1,0 +1,29 @@
+--- a/tradingagents/dataflows/vendors/yahoo/ohlcv.py
++++ b/tradingagents/dataflows/vendors/yahoo/ohlcv.py
+@@ -133,14 +133,23 @@
+     if dates.empty:
+         return
+     latest = dates.max().normalize()
+-    stale_days = (requested - latest).days
+-    if stale_days > max_stale_days:
++    if (requested - latest).days > max_stale_days:
+         raise NoMarketDataError(
+             symbol,
+             canonical,
+-            f"latest row is {latest.date()}, {stale_days} days before the "
++            f"latest row is {latest.date()}, {(requested - latest).days} days before the "
+             f"requested {requested.date()} (stale) — refusing to use it",
+         )
++
++    # Refactored code starts here
++    if latest > requested:
++        raise NoMarketDataError(
++            symbol,
++            canonical,
++            f"latest row is {latest.date()}, {(latest - requested).days} days after the "
++            f"requested {requested.date()} (stale) — refusing to use it",
++        )
++    # Refactored code ends here
+ 
+ 
+ def _cache_is_fresh(data_file, as_of_dt, now) -> bool:

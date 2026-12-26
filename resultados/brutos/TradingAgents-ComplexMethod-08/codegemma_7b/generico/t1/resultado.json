@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-08",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e88a73f6f777e30f",
+  "tokens_entrada": 699,
+  "tokens_saida": 238,
+  "total_duration": 5921434182,
+  "load_duration": 671734,
+  "prompt_eval_duration": 573020000,
+  "eval_duration": 4862129000,
+  "tempo_parede_s": 5.926,
+  "estado_proxima": {
+    "codigo": "def normalize_symbol(raw: str) -> str:\n    \"\"\"Map a user/broker symbol to its canonical Yahoo Finance symbol.\"\"\"\n    if not isinstance(raw, str) or not raw.strip():\n        return raw\n\n    s = raw.strip().upper()\n    s = s.rstrip(\"+\")\n\n    crypto = _normalize_crypto(s)\n    if s in _ALIASES:\n        canonical = _ALIASES[s]\n    elif crypto is not None:\n        canonical = crypto\n    elif len(s) == 6 and s[:3] in _FOREX_CURRENCIES and s[3:] in _FOREX_CURRENCIES:\n        canonical = f\"{s}=X\"\n    elif hk := _HK_CODE.match(s):\n        canonical = f\"{int(hk.group(1)):04d}.HK\"\n    elif sh := _SHANGHAI_SH.match(s):\n        canonical = f\"{sh.group(1)}.SS\"\n    else:\n        canonical = s\n\n    return canonical\n",
+    "relatorio": "Smell: Complex method (line 103)\n- Finding: Method 'normalize_symbol' has a cyclomatic complexity of 8, exceeding the max of 6.\n- LOC: 19\n- CC: 8\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,37 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -715,7 +715,15 @@
+                 )
+             ]
+ 
+-    @staticmethod
++    HEAVY_PARCEL_KG = 20
++    HEAVY_BASE_FEE = 15.0
++    HEAVY_RATE_PER_KM = 0.12
++    STANDARD_BASE_FEE = 5.0
++    STANDARD_RATE_PER_KM = 0.08
++    LONG_DISTANCE_KM = 500
++    LONG_DISTANCE_SURCHARGE = 1.25
++
++
+     async def make_request(
+         url: Annotated[str, Field(description="URL to fetch.")],
+         method: Annotated[SUPPORTED_HTTP_METHODS, Field(description="HTTP method.")] = "GET",
+@@ -737,7 +745,7 @@
+         json: Annotated[Optional[Dict | List], Field(description="JSON body; ignored for GET.")] = None,
+         headers: Annotated[Optional[Mapping[str, Optional[str]]], Field(description="Request headers.")] = None,
+         cookies: Annotated[Optional[Dict[str, str]], Field(description="Request cookies.")] = None,
+-        timeout: Annotated[Optional[int | float], Field(description="Timeout in seconds.")] = 30,
++        timeout: Annotated[Optional[int | float], Field(description="Timeout in seconds.")] = None,
+         follow_redirects: Annotated[
+             FollowRedirects,
+             Field(
+@@ -777,7 +785,7 @@
+             params=params,
+             headers=headers,
+             cookies=cookies,
+-            timeout=timeout,
++            timeout=timeout or HEAVY_BASE_FEE,  # Refactored line
+             retries=retries,
+             proxy_auth=normalized_proxy_auth,
+             retry_delay=retry_delay,

@@ -1,0 +1,25 @@
+ Here's the refactored version of the function:
+
+```python
+from typing import Mapping, Optional
+from functools import cached_property
+
+class State:
+    def __init__(self, company_of_interest, asset_type: Optional[str] = None, instrument_context: Optional[str] = None):
+        self.company_of_interest = company_of_interest
+        self.asset_type = asset_type
+        self.instrument_context = instrument_context
+
+    @cached_property
+    def instrument_context(self) -> str:
+        return self._instrument_context if self._instrument_context else build_instrument_context(self.company_of_interest, self.asset_type)
+
+    @property
+    def _instrument_context(self) -> Optional[str]:
+        return self.instrument_context
+
+def get_instrument_context_from_state(state: State) -> str:
+    return state.instrument_context
+```
+
+In this refactored version, I've created a `State` class that encapsulates the state data and provides a cached property for the `instrument_context`. The original function `get_instrument_context_from_state` now simply returns the `instrument_context` property of the provided `State` instance. This refactoring makes the code more modular and easier to maintain.

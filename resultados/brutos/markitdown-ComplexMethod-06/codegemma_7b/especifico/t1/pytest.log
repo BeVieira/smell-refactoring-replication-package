@@ -1,0 +1,87 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+.................................................................s...... [ 24%]
+...........................................F............................ [ 30%]
+...................................................s.................... [ 36%]
+............................F........................................... [ 42%]
+.........sssss.....sssssssss............................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_speech_transcription_uses_https _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x744796bc4a40>
+
+    def test_speech_transcription_uses_https(monkeypatch: pytest.MonkeyPatch) -> None:
+        from speech_recognition.recognizers import google
+    
+        requests_sent = []
+    
+        def fake_urlopen(request, timeout=None):
+            requests_sent.append(request)
+            return io.BytesIO(
+                b'{"result":[{"alternative":[{"transcript":"one two three four five"}]}]}'
+            )
+    
+        monkeypatch.setattr(google, "urlopen", fake_urlopen)
+    
+        result = MarkItDown().convert(os.path.join(TEST_FILES_DIR, "test.wav"))
+    
+>       assert "one two three four five" in result.text_content
+E       AssertionError: assert 'one two three four five' in ''
+E        +  where '' = <markitdown._base_converter.DocumentConverterResult object at 0x744796ae89e0>.text_content
+
+tests/test_module_misc.py:346: AssertionError
+__________________________ test_speech_transcription ___________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+            result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+            result_lower = result.text_content.lower()
+>           assert (
+                ("1" in result_lower or "one" in result_lower)
+                and ("2" in result_lower or "two" in result_lower)
+                and ("3" in result_lower or "three" in result_lower)
+                and ("4" in result_lower or "four" in result_lower)
+                and ("5" in result_lower or "five" in result_lower)
+            )
+E           AssertionError: assert (('1' in '' or 'one' in ''))
+
+tests/test_module_misc.py:368: AssertionError
+=============================== warnings summary ===============================
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_http_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_data_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_file_uri[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_module_misc.py::test_speech_transcription_uses_https - Asse...
+FAILED tests/test_module_misc.py::test_speech_transcription - AssertionError:...
+2 failed, 1167 passed, 16 skipped, 8 warnings in 109.47s (0:01:49)

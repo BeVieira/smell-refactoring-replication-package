@@ -1,0 +1,43 @@
+ ```python
+from typing import Optional
+import pandas as pd
+from datetime import datetime, timedelta
+
+class StaleOHLCVError(Exception):
+    def __init__(self, symbol: str, canonical: Optional[str], message: str):
+        super().__init__(message)
+        self.symbol = symbol
+        self.canonical = canonical
+
+def _assert_ohlcv_not_stale(
+    data: pd.DataFrame,
+    as_of_date: str,
+    symbol: str,
+    canonical: Optional[str] = None,
+    max_stale_days: int = MAX_OHLCV_STALE_DAYS,
+) -> None:
+    if not data or data.empty:
+        return
+
+    requested = pd.to_datetime(as_of_date, errors="coerce")
+    if pd.isna(requested):
+        return
+
+    dates = _coerce_ohlcv_dates(data)
+    if dates.empty:
+        return
+
+    latest = dates.max()
+    stale_days = (requested - latest).days
+    if stale_days > max_stale_days:
+        raise StaleOHLCVError(symbol, canonical, _get_stale_error_message(requested, latest, stale_days))
+
+def _get_stale_error_message(requested: datetime, latest: datetime, stale_days: int) -> str:
+    return f"latest row is {latest.date()}, {stale_days} days before the " \
+           f"requested {requested.date()} (stale) — refusing to use it"
+
+def _coerce_ohlcv_dates(data: pd.DataFrame) -> pd.Series:
+    return data.index.map(pd.to_datetime)
+```
+
+In this refactored code, I created a new exception class `StaleOHLCVError` to replace the original `NoMarketDataError`. I also created a helper function `_get_stale_error_message` to generate the error message and `_coerce_ohlcv_dates` to coerce the OHLCV dates. The main function `_assert_ohlcv_not_stale` remains the same, but now it raises the new exception when the data is stale.

@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-03",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "parcial",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b05f0d19cc7a5015",
+  "tokens_entrada": 914,
+  "tokens_saida": 486,
+  "total_duration": 9264584070,
+  "load_duration": 846450,
+  "prompt_eval_duration": 710112000,
+  "eval_duration": 8483119000,
+  "tempo_parede_s": 9.269,
+  "estado_proxima": {
+    "codigo": "    async def browser_observe(\n        session_id: str,\n        duration_ms: int = 1500,\n        max_frames: int = 12,\n    ) -> List[ImageContent | TextContent]:\n        def capture(frame: Dict[str, Any]):\n            elapsed = (monotonic() - started) * 1000\n            if elapsed < duration_ms:\n                frames[int(elapsed * max_frames / duration_ms)] = frame\n\n        started = monotonic()\n        frames: Dict[int, Dict[str, Any]] = {}\n\n        try:\n            await page.screencast.start(on_frame=capture, quality=60, size={\"width\": 800, \"height\": 800})\n            await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))\n        except BaseException as error:\n            try:\n                await _stop_screencast(page)\n            except Exception as cleanup_error:\n                raise error from cleanup_error\n            raise\n        await _stop_screencast(page)\n\n        if not frames:\n            raise RuntimeError(\"No frames were captured. Try browser_screenshot or a longer observation window.\")\n\n        return [\n            content\n            for frame in frames.values()\n            for content in (\n                TextContent(\n                    type=\"text\",\n                    text=dumps(\n                        {\n                            \"timestamp_ms\": frame[\"timestamp\"],\n                            \"viewport_width\": frame[\"viewportWidth\"],\n                            \"viewport_height\": frame[\"viewportHeight\"],\n                        },\n                        separators=(\",\", \":\"),\n                    ),\n                ),\n                Image(data=frame[\"data\"], format=\"jpeg\").to_image_content(),\n            )\n        ]\n",
+    "relatorio": "Smell: Long statement (line 696)\n- Finding: A line with 307 chars in browser_observe exceeds the maximum length of 120 characters.\n- LOC: 37\n- CC: 5\n- PC: 3"
+  },
+  "dpy_modo": "arquivo_unico"
+}

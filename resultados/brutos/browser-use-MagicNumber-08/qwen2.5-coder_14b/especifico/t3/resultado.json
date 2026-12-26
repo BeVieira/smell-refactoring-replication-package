@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-08",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d8ba1bc4a7c565db",
+  "tokens_entrada": 514,
+  "tokens_saida": 288,
+  "total_duration": 19714751460,
+  "load_duration": 864090,
+  "prompt_eval_duration": 787820000,
+  "eval_duration": 18785757000,
+  "tempo_parede_s": 19.718,
+  "estado_proxima": {
+    "codigo": "\tdef _event(self, job: Job) -> dict[str, Any]:\n\t    \"\"\"job.event, built once: properties at the first level that fits MAX_BYTES.\"\"\"\n\t    if job.event is not None:\n\t        return job.event\n\t    from browser_use.utils import get_browser_use_version\n\n\t    started = time.perf_counter_ns()\n\t    props: dict[str, Any] = {}\n\t    size = 0\n\t    for steps, keys in LEVELS:\n\t        props = job.build(steps, keys)\n\t        size = len(json.dumps(props, separators=(',', ':'), default=str))\n\t        if size <= MAX_BYTES:\n\t            break\n\t    if 'tel_build_us' in props:\n\t        props.update(\n\t            tel_build_us=(time.perf_counter_ns() - started) // 1000, tel_bytes=size, tel_prev_send_fail=self.send_failures\n\t        )\n\t    props.update({'$lib': 'browser-use', '$lib_version': get_browser_use_version()})\n\t    job.event = {\n\t        'event': job.name,\n\t        'distinct_id': get_or_create_device_id() if self.enabled else os.environ.get('BROWSER_USE_DEVICE_ID') or _PROCESS_ID,\n\t        'uuid': str(uuid.UUID(job.run_id)) if len(job.run_id) == UUID_LENGTH else job.run_id,\n\t        'timestamp': job.timestamp,\n\t        'properties': props,\n\t    }\n\t    return job.event\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

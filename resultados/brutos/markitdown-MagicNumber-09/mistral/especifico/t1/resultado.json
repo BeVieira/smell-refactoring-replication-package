@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-09",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: expected an indented block after function definition on line 7 (linha 8)",
+  "arquivo_valido": false,
+  "hash_prompt": "40be28d863410392",
+  "tokens_entrada": 1330,
+  "tokens_saida": 264,
+  "total_duration": 5840913312,
+  "load_duration": 798233,
+  "prompt_eval_duration": 946668000,
+  "eval_duration": 4838908000,
+  "tempo_parede_s": 5.858,
+  "estado_proxima": {
+    "codigo": "def _extract_tables_from_words(page: Any) -> list[list[list[str]]]:\n    \"\"\"\n    Extract tables from a PDF page by analyzing word positions.\n    This handles borderless tables where words are aligned in columns.\n\n    This function is designed for structured tabular data (like invoices),\n    not for multi-column text layouts in scientific documents.\n    \"\"\"\n    words = page.extract_words(keep_blank_chars=True, x_tolerance=3, y_tolerance=3)\n    if not words:\n        return []\n\n    # Group words by their Y position (rows)\n    y_tolerance = 5\n    rows_by_y: dict[float, list[dict]] = {}\n    for word in words:\n        y_key = round(word[\"top\"] / y_tolerance) * y_tolerance\n        if y_key not in rows_by_y:\n            rows_by_y[y_key] = []\n        rows_by_y[y_key].append(word)\n\n    # Sort rows by Y position\n    sorted_y_keys = sorted(rows_by_y.keys())\n\n    # Find potential column boundaries by analyzing x positions across all rows\n    all_x_positions = []\n    for words_in_row in rows_by_y.values():\n        for word in words_in_row:\n            all_x_positions.append(word[\"x0\"])\n\n    if not all_x_positions:\n        return []\n\n    # Cluster x positions to find column starts\n    all_x_positions.sort()\n    x_tolerance_col = 20\n    column_starts: list[float] = []\n    for x in all_x_positions:\n        if not column_starts or x - column_starts[-1] > x_tolerance_col:\n            column_starts.append(x)\n\n    # Need at least 3 columns but not too many (likely text layout, not table)\n    if len(column_starts) < 3 or len(column_starts) > 10:\n        return []\n\n    # Find rows that span multiple columns (potential table rows)\n    table_rows = []\n    for y_key in sorted_y_keys:\n        words_in_row = sorted(rows_by_y[y_key], key=lambda w: w[\"x0\"])\n\n        # Assign words to columns\n        row_data = [\"\"] * len(column_starts)\n        for word in words_in_row:\n            # Find the closest column\n            best_col = 0\n            min_dist = float(\"inf\")\n            for i, col_x in enumerate(column_starts):\n                dist = abs(word[\"x0\"] - col_x)\n                if dist < min_dist:\n                    min_dist = dist\n                    best_col = i\n\n            if row_data[best_col]:\n                row_data[best_col] += \" \" + word[\"text\"]\n            else:\n                row_data[best_col] = word[\"text\"]\n\n        # Only include rows that have content in multiple columns\n        non_empty = sum(1 for cell in row_data if cell.strip())\n        if non_empty >= 2:\n            table_rows.append(row_data)\n\n    # Validate table quality - tables should have:\n    # 1. Enough rows (at least 3 including header)\n    # 2. Short cell content (tables have concise data, not paragraphs)\n    # 3. Consistent structure across rows\n    if len(table_rows) < 3:\n        return []\n\n    # Check if cells contain short, structured data (not long text)\n    long_cell_count = 0\n    total_cell_count = 0\n    for row in table_rows:\n        for cell in row:\n            if cell.strip():\n                total_cell_count += 1\n                # If cell has more than 30 chars, it's likely prose text\n                if len(cell.strip()) > 30:\n                    long_cell_count += 1\n\n    # If more than 30% of cells are long, this is probably not a table\n    if total_cell_count > 0 and long_cell_count / total_cell_count > 0.3:\n        return []\n\n    return [table_rows]\n",
+    "relatorio": "SyntaxError: expected an indented block after function definition on line 7 (linha 8)",
+    "por_sintaxe": true
+  }
+}

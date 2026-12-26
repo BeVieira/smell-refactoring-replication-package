@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-01",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "54144fbb06ba3b0d",
+  "tokens_entrada": 776,
+  "tokens_saida": 640,
+  "total_duration": 11977059960,
+  "load_duration": 801630,
+  "prompt_eval_duration": 635685000,
+  "eval_duration": 11223434000,
+  "tempo_parede_s": 11.982,
+  "estado_proxima": {
+    "codigo": "    from pydantic import Annotated, Field\n    from typing import Optional, List, Union\n    from fastapi import HTTP_VERSION_ALPHA\n    from fastapi.responses import JSONResponse\n    from fastapi.encoders import jsonable_encoder\n    from fastapi.requests import Request\n    from fastapi.responses import Response\n    from requests_html import HTMLSession\n    from re import compile\n    from collections import namedtuple\n    from math import min\n\n    NetworkRequestInfo = namedtuple(\"NetworkRequestInfo\", [\"id\", \"url\", \"method\", \"status_code\", \"headers\", \"content\"])\n\n    class NetworkRequestsModel:\n        requests: List[NetworkRequestInfo]\n        next_cursor: Optional[int]\n        has_more: bool\n        dropped_count: int\n\n        def __init__(self, requests: List[NetworkRequestInfo], next_cursor: Optional[int] = None,\n                     has_more: bool = False, dropped_count: int = 0):\n            self.requests = requests\n            self.next_cursor = next_cursor\n            self.has_more = has_more\n            self.dropped_count = dropped_count\n\n    def get_limit(limit: int) -> int:\n        return min(limit, 50)\n\n    async def browser_network_requests(\n        session_id: str,\n        url_pattern: Optional[str] = None,\n        include_static: bool = False,\n        after_id: int = 0,\n        limit: int = 50,\n    ):\n        session = HTMLSession()\n        network = session.get(f\"{session.base_url}/session/{session_id}/networkEntries\", headers={\"User-Agent\": HTTP_VERSION_ALPHA})\n        network.raise_for_status()\n\n        network_data = jsonable_encoder(network.json())\n        records = [\n            NetworkRequestInfo(*record[\"request\"])\n            for record in network_data[\"value\"]\n            if (url_pattern is None or compile(url_pattern).match(record[\"request\"][\"url\"]))\n            and (record[\"request\"][\"id\"] > after_id)\n        ]\n\n        shown = records[:get_limit(limit)]\n        response = NetworkRequestsModel(requests=shown, next_cursor=shown[-1].id if shown else network_data[\"nextCursor\"],\n                                         has_more=len(records) > get_limit(limit), dropped_count=network_data[\"droppedCount\"])\n\n        return response\n",
+    "relatorio": "Smell: Magic number (line 471)\n- Finding: Magic number 50 used in browser_network_requests.\n- LOC: 15\n- CC: 3\n- PC: 5"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

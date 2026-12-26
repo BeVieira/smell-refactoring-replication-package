@@ -1,0 +1,40 @@
+--- a/cli/prompts.py
++++ b/cli/prompts.py
+@@ -512,24 +512,22 @@
+ 
+ 
+ def ask_anthropic_effort() -> str | None:
+-    """Ask for Anthropic effort level.
+-
+-    Controls token usage and response thoroughness on Claude 4.5 / 4.6 / 4.7
+-    models. The API also accepts "max"; we expose low/medium/high as the
+-    common selection range.
+-    """
+-    return questionary.select(
+-        "Select Effort Level:",
+-        choices=[
++    EFFORT_CHOICES = [
+         questionary.Choice("High (recommended)", "high"),
+         questionary.Choice("Medium (balanced)", "medium"),
+         questionary.Choice("Low (faster, cheaper)", "low"),
+-        ],
+-        style=questionary.Style([
+-            ("selected", "fg:cyan noinherit"),
+-            ("highlighted", "fg:cyan noinherit"),
+-            ("pointer", "fg:cyan noinherit"),
+-        ]),
++    ]
++
++    STYLE = [
++        ("selected", "fg:cyan noinherit"),
++        ("highlighted", "fg:cyan noinherit"),
++        ("pointer", "fg:cyan noinherit"),
++    ]
++
++    choices_and_style = zip(EFFORT_CHOICES, STYLE)
++    return questionary.select(
++        "Select Effort Level:",
++        choices=list(choices_and_style),
+     ).ask()
+ 
+ 

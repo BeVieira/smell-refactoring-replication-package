@@ -1,0 +1,35 @@
+--- a/tradingagents/agents/context.py
++++ b/tradingagents/agents/context.py
+@@ -169,6 +169,8 @@
+     return context
+ 
+ 
++from typing import Mapping, Any
++
+ def get_instrument_context_from_state(state: Mapping[str, Any]) -> str:
+     """Return the instrument context for the current run.
+ 
+@@ -179,12 +181,18 @@
+     consumer is never forced to make a yfinance call mid-graph.
+     """
+     context = state.get("instrument_context")
+-    if isinstance(context, str) and context.strip():
++    if is_valid_context(context):
+         return context
+-    return build_instrument_context(
+-        str(state["company_of_interest"]),
+-        state.get("asset_type", "stock"),
+-    )
++    company_of_interest = str(state["company_of_interest"])
++    asset_type = state.get("asset_type", "stock")
++    return build_instrument_context(company_of_interest, asset_type)
++
++def is_valid_context(context: Any) -> bool:
++    return isinstance(context, str) and context.strip()
++
++def build_instrument_context(company_of_interest: str, asset_type: str) -> str:
++    # Placeholder for the actual implementation of build_instrument_context
++    return f"{company_of_interest}:{asset_type}"
+ 
+ 
+ def report_or_absent(text: str, source: str) -> str:

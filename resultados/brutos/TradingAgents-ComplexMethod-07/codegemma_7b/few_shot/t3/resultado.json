@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-07",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "Broken modularization:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "ba88119d86cbe67a",
+  "tokens_entrada": 881,
+  "tokens_saida": 654,
+  "total_duration": 15603519286,
+  "load_duration": 740942,
+  "prompt_eval_duration": 706510000,
+  "eval_duration": 14543178000,
+  "tempo_parede_s": 15.609,
+  "estado_proxima": {
+    "codigo": "from typing import List, Dict, Optional\n\nclass RatingScore:\n    def __init__(self, count: int, hit_rate: Optional[float], mean_alpha: float):\n        self.count = count\n        self.hit_rate = hit_rate\n        self.mean_alpha = mean_alpha\n\nclass BacktestSummary:\n    def __init__(self, resolved: int, pending: int, by_rating: Dict[str, RatingScore], unscored: int, holding: str):\n        self.resolved = resolved\n        self.pending = pending\n        self.by_rating = by_rating\n        self.unscored = unscored\n        self.holding = holding\n\ndef summarize(source: BacktestResult | str | Path) -> BacktestSummary:\n    \"\"\"Score the settled decisions of a backtest, or of a memory log at a path, by rating.\"\"\"\n    if isinstance(source, BacktestResult):\n        path = source.log_path or Path()  # Handle empty log paths\n    elif Path(source).is_file():\n        path = Path(source)\n    else:\n        raise FileNotFoundError(f\"no memory log at {source}\")\n\n    entries = TradingMemoryLog({\"memory_log_path\": str(path)}).load_entries()\n    resolved_entries = [entry for entry in entries if not entry[\"pending\"] and entry[\"rating\"] != RATING_REVIEW]\n\n    def calculate_rating_score(entry):\n        rating = entry[\"rating\"]\n        alpha = _alpha(entry)\n\n        if rating not in rating_scores:\n            direction = _DIRECTION.get(rating, 0)\n            rating_scores[rating] = RatingScore(\n                count=0,\n                hit_rate=None,\n                mean_alpha=0,\n            )\n\n        rating_scores[rating].count += 1\n        rating_scores[rating].mean_alpha += alpha\n\n        if alpha is not None and direction is not None:\n            if alpha * direction > 0:\n                rating_scores[rating].hit_rate = (rating_scores[rating].hit_rate or 0) + 1 / rating_scores[rating].count\n\n    [calculate_rating_score(entry) for entry in resolved_entries]\n\n    unscored_entries = [entry for entry in entries if entry[\"rating\"] == RATING_REVIEW]\n    holding_windows = {entry[\"holding\"][:-1] for entry in resolved_entries if entry.get(\"holding\")}\n\n    return BacktestSummary(\n        resolved=len(resolved_entries),\n        pending=len(entries) - len(resolved_entries) - len(unscored_entries),\n        by_rating={rating: score for rating, score in rating_scores.items()},\n        unscored=len(unscored_entries),\n        holding=\", \".join(sorted(holding_windows)) or \"the configured window\",\n    )\n",
+    "relatorio": "Smell: Complex method (line 222)\n- Finding: Method 'summarize' has a cyclomatic complexity of 11, exceeding the max of 6.\n- LOC: 37\n- CC: 11\n- PC: 1"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

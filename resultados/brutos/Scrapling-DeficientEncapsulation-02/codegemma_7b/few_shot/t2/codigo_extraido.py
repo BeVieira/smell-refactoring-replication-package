@@ -1,0 +1,85 @@
+class Convertor:
+    """Utils for the extract shell command"""
+
+    _extension_map: Dict[str, extraction_types] = {
+        "md": "markdown",
+        "html": "html",
+        "txt": "text",
+    }
+
+    @classmethod
+    def _sanitize_for_ai(cls, page: Selector) -> Selector:
+        """Strip hidden content that could be used for prompt injection."""
+        clean_root = deepcopy(page._root)
+        for element in cast(list, _HIDDEN_XPATH(clean_root)):
+            if _is_hidden_element(element):
+                element.drop_tree()
+        for element in clean_root.iter():
+            if element.text:
+                element.text = _CONTROL_CHARS_PATTERN.sub("", _ZWC_PATTERN.sub("", element.text))
+            if element.tail:
+                element.tail = _CONTROL_CHARS_PATTERN.sub("", _ZWC_PATTERN.sub("", element.tail))
+        return Selector(root=clean_root, url=page.url, keep_comments=False)
+
+    @classmethod
+    def _extract_content(
+        cls,
+        page: Selector,
+        extraction_type: extraction_types = "markdown",
+        css_selector: Optional[str] = None,
+        main_content_only: bool = False,
+    ) -> str:
+        """Extract the content of a Selector"""
+        if not page or not isinstance(page, Selector):  # pragma: no cover
+            raise TypeError("Input must be of type `Selector`")
+        elif not extraction_type or extraction_type not in cls._extension_map.values():
+            raise ValueError(f"Unknown extraction type: {extraction_type}")
+        else:
+            if main_content_only:
+                page = cast(Selector, page.css("body").first) or page
+                page = cls._strip_noise_tags(page)
+                page = cls._sanitize_for_ai(page)
+
+            match extraction_type:
+                case "markdown":
+                    return cls._convert_to_markdown(page.html_content)
+                case "html":
+                    return page.html_content
+                case "text":
+                    txt_content = page.get_all_text(
+                        strip=True, ignore_tags=("script", "style", "noscript", "svg", "iframe")
+                    )
+                    for s in (
+                        "\n",
+                        "\r",
+                        "\t",
+                        " ",
+                    ):
+                        # Remove consecutive white-spaces
+                        txt_content = TextHandler(re_sub(f"[{s}]+", s, txt_content))
+                    return txt_content
+
+    @classmethod
+    def write_content_to_file(
+        cls, page: Selector, filename: str, css_selector: Optional[str] = None, main_content_only: bool = False
+    ) -> None:
+        """Write a Selector's content to a file"""
+        if not page or not isinstance(page, Selector):  # pragma: no cover
+            raise TypeError("Input must be of type `Selector`")
+        elif not filename or not isinstance(filename, str) or not filename.strip():
+            raise ValueError("Filename must be provided")
+        elif not filename.endswith((".md", ".html", ".txt")):
+            raise ValueError("Unknown file type: filename must end with '.md', '.html', or '.txt'")
+        else:
+            extension = filename.split(".")[-1]
+            content = cls._extract_content(
+                page,
+                cls._extension_map[extension],
+                css_selector=css_selector,
+                main_content_only=main_content_only,
+            )
+            # Build the whole text before opening the file so a failure can't leave an empty file behind
+            text = ("\n\n" if extension == "md" else "").join(filter(None, content))
+            # Markdown and text are produced by the converter, so they don't depend on the page charset
+            with open(filename, "w", encoding=page.encoding if extension == "html" else "utf-8") as f:
+                f.write(text)

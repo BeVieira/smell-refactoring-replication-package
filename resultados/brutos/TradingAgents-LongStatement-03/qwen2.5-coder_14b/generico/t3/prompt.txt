@@ -1,0 +1,56 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 557)
+- Finding: A line with 229 chars in ask_glm_region exceeds the maximum length of 120 characters.
+- LOC: 18
+- CC: 0
+- PC: 0
+
+Smell: Long statement (line 562)
+- Finding: A line with 230 chars in ask_glm_region exceeds the maximum length of 120 characters.
+- LOC: 18
+- CC: 0
+- PC: 0
+
+Smell: Long statement (line 567)
+- Finding: A line with 134 chars in ask_glm_region exceeds the maximum length of 120 characters.
+- LOC: 18
+- CC: 0
+- PC: 0
+
+Code:
+```python
+def ask_glm_region() -> tuple[str, str]:
+    """Ask which GLM platform (Z.AI international vs BigModel China) to use.
+
+    Zhipu serves the same GLM models under two brands with separate
+    accounts; keys aren't interchangeable. Returns (provider_key, backend_url).
+    """
+    choices = [
+        ("Z.AI — api.z.ai (international, uses ZHIPU_API_KEY)", ("glm", "https://api.z.ai/api/paas/v4/")),
+        ("BigModel — open.bigmodel.cn (China, uses ZHIPU_CN_API_KEY)", ("glm-cn", "https://open.bigmodel.cn/api/paas/v4/")),
+    ]
+
+    style = questionary.Style([
+        ("selected", "fg:cyan noinherit"),
+        ("highlighted", "fg:cyan noinherit"),
+        ("pointer", "fg:cyan noinherit"),
+    ])
+
+    def create_choices(choices):
+        return [questionary.Choice(label, value) for label, value in choices]
+
+    return questionary.select(
+        "Select GLM platform:",
+        choices=create_choices(choices),
+        style=style,
+    ).ask()
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

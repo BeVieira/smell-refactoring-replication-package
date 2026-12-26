@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-01",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "036978d5d1eaff50",
+  "tokens_entrada": 766,
+  "tokens_saida": 426,
+  "total_duration": 10074265482,
+  "load_duration": 787784,
+  "prompt_eval_duration": 630078000,
+  "eval_duration": 8907339000,
+  "tempo_parede_s": 10.078,
+  "estado_proxima": {
+    "codigo": "DELIVERY_PLACEHOLDER_REGEX = r'[^\\W_]'\nDELIVERY_MISSING_FILES_REGEX = r'^([a-z][\\w+.-]*:|#|//)'\n\ndef check_delivery(ctx: RunContext[Session], value: Any) -> None:\n\t\"\"\"One-shot repair: a placeholder or links to unwritten files. Not on the run's last request (the repair after the\n\tdelivery-only turn): nothing can follow it, and the refused result was lost (status max_steps, ''). There the\n\tresult is delivered and the problem logged.\"\"\"\n\ts = ctx.deps\n\ttext = as_text(value)\n\tif s.checked_delivery:\n\t\treturn\n\tif not re.search(DELIVERY_PLACEHOLDER_REGEX, text) or (not isinstance(value, str) and _holds_nothing(json.loads(text))):\n\t\traise ModelRetry(f'The result {text[:20]!r} is a placeholder, not the answer.')\n\tmissing = sorted(\n\t\t{\n\t\t\tt\n\t\t\tfor t in LINK.findall(text) + FILE.findall(text)\n\t\t\tif not re.match(DELIVERY_MISSING_FILES_REGEX, t, re.I)\n\t\t\t# downloads land in workspace/downloads; an answer names them by file name\n\t\t\tand not any((d / t.split('#')[0]).exists() for d in (s.repl.workspace, s.repl.workspace / 'downloads'))\n\t\t}\n\t)\n\tif missing:\n\t\traise ModelRetry(f'These linked files do not exist in the workspace: {\", \".join(missing[:10])}.')\n\ts.checked_delivery = True\n\traise ModelRetry(\n\t\tf'Deliver the actual result: finish_from_repl with the existing records, or '\n\t\t'finish with the full answer inline. Do not repeat browser actions.'\n\t)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

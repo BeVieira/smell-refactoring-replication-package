@@ -1,0 +1,52 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Complex method (line 74)
+- Finding: Method '_check_tier_providers' has a cyclomatic complexity of 8, exceeding the max of 6.
+- LOC: 18
+- CC: 8
+- PC: 2
+
+Code:
+```python
+def _check_tier_providers(main_provider: str, backend_url: str | None = None) -> None:
+    """Check each provider the model tiers use (#1440) before the run.
+
+    A tier on another provider needs its model from its variable, since the
+    model question offers the main provider's models. Each provider a tier uses
+    has its endpoint, sign-in and key checked now, prompting for a missing key,
+    rather than at its first call, which for the deep tier comes after everything
+    else has been paid for; a provider no tier uses needs no key.
+    """
+    used = []
+    for tier in ("quick", "deep"):
+        provider = (DEFAULT_CONFIG.get(f"{tier}_think_provider") or main_provider).lower()
+        on_main = provider == main_provider.lower()
+        if not on_main:
+            variable = f"TRADINGAGENTS_{tier.upper()}_THINK_LLM"
+            if not os.environ.get(variable):
+                console.print(f"[red]The {tier} tier runs on {provider}; set {variable} to one of its models.[/red]")
+                raise typer.Exit(code=1)
+        url = DEFAULT_CONFIG.get(f"{tier}_think_backend_url") or (backend_url if on_main else None)
+        _check_provider_endpoint(provider, url)
+        if provider not in used:
+            used.append(provider)
+    for provider in used:
+        ensure_signed_in(provider)
+        ensure_api_key(provider)
+
+
+def _check_provider_endpoint(provider: str, url: str | None) -> None:
+    try:
+        check_endpoint(provider, url)
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from None
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

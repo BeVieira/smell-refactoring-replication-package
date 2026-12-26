@@ -1,0 +1,106 @@
+--- a/cli/run.py
++++ b/cli/run.py
+@@ -56,43 +56,76 @@
+         message_buffer.add_message("System", f"Starting fresh for {ticker} on {trade_date}")
+ 
+ 
+-def _build_run_config(selections: dict, checkpoint: bool | None) -> dict:
+-    """Assemble the run config from interactive selections, honoring env precedence.
+-
+-    Round counts and checkpoint follow "explicit env/flag wins": an env-applied
+-    value on DEFAULT_CONFIG is preserved unless the user overrode it on the CLI.
+-    """
++from collections.abc import MutableMapping
++import os
++from typing import Dict, Any
++import console
++
++class ConfigurableDict(MutableMapping):
++    def __init__(self, config: Dict[str, Any]):
++        self._config = config.copy()
++
++    def __getitem__(self, key: str) -> Any:
++        return self._config[key]
++
++    def __setitem__(self, key: str, value: Any):
++        self._config[key] = value
++
++    def __delitem__(self, key: str):
++        del self._config[key]
++
++    def __len__(self) -> int:
++        return len(self._config)
++
++    def items(self) -> Dict[str, Any]:
++        return self._config.items()
++
++DEFAULT_CONFIG = ConfigurableDict({
++    "max_debate_rounds": None,
++    "max_risk_discuss_rounds": None,
++    "quick_think_llm": None,
++    "deep_think_llm": None,
++    "backend_url": None,
++    "llm_provider": None,
++    "google_thinking_level": None,
++    "openai_reasoning_effort": None,
++    "anthropic_effort": None,
++    "output_language": "English",
++    "checkpoint_enabled": False,
++})
++
++def _env_var_precedence(selections: Dict[str, Any], key: str) -> Any:
++    env_var = f"TRADINGAGENTS_{key.upper()}_ENABLED"
++    if os.environ.get(env_var):
++        return os.environ.get(env_var)
++    return selections.get(key)
++
++def _build_run_config(selections: Dict[str, Any], checkpoint: bool | None) -> Dict[str, Any]:
+     config = DEFAULT_CONFIG.copy()
+-    # Research depth sets both round counts, but an explicit env override
+-    # (TRADINGAGENTS_MAX_DEBATE_ROUNDS / _MAX_RISK_ROUNDS) wins over the
+-    # interactive selection — leave the env-applied value in place (#977).
+-    rounds = (("TRADINGAGENTS_MAX_DEBATE_ROUNDS", "max_debate_rounds"),
+-              ("TRADINGAGENTS_MAX_RISK_ROUNDS", "max_risk_discuss_rounds"))
++
++    rounds = [
++        ("max_debate_rounds", "TRADINGAGENTS_MAX_DEBATE_ROUNDS"),
++        ("max_risk_discuss_rounds", "TRADINGAGENTS_MAX_RISK_ROUNDS"),
++    ]
++
+     depth_was_asked = not depth_from_env()
+-    for env_var, key in rounds:
+-        if not os.environ.get(env_var):
+-            config[key] = selections["research_depth"]
+-        elif depth_was_asked:
+-            # The depth question appeared (it is skipped only when both are
+-            # set), so say which half of the answer the environment overrode.
+-            console.print(
+-                f"[green]✓ {key} from environment:[/green] {config[key]} "
+-                f"(set by {env_var}, so the research depth you chose does not apply to it)"
+-            )
++
++    for key, env_var in rounds:
++        config[key] = _env_var_precedence(selections, key) if not depth_was_asked else selections["research_depth"]
++
+     config["quick_think_llm"] = selections["quick_think_llm"]
+     config["deep_think_llm"] = selections["deep_think_llm"]
+     config["backend_url"] = selections["backend_url"]
+     config["llm_provider"] = selections["llm_provider"].lower()
+-    # Provider-specific thinking configuration. Only the main provider's is
+-    # asked; a tier on another provider keeps its configured value (#1440).
++
+     for key in ("google_thinking_level", "openai_reasoning_effort", "anthropic_effort"):
+-        if selections.get(key) is not None:
+-            config[key] = selections[key]
++        config[key] = selections.get(key) if selections.get(key) is not None else config[key]
++
+     config["output_language"] = selections.get("output_language", "English")
+-    # --checkpoint/--no-checkpoint overrides only when explicitly given; omitting
+-    # the flag preserves TRADINGAGENTS_CHECKPOINT_ENABLED / the default (#976).
++
+     if checkpoint is not None:
+         config["checkpoint_enabled"] = checkpoint
++
+     return config
+ 
+ 

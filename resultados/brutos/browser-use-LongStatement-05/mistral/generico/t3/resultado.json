@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-05",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "195b8ceca9961f4b",
+  "tokens_entrada": 549,
+  "tokens_saida": 367,
+  "total_duration": 7012822078,
+  "load_duration": 656700,
+  "prompt_eval_duration": 523613000,
+  "eval_duration": 6416223000,
+  "tempo_parede_s": 7.016,
+  "estado_proxima": {
+    "codigo": "\tclass RuntimeError(Exception):\n\t    def __init__(self, message: str):\n\t        super().__init__(message)\n\n\tdef _evaluate(self, fn: str) -> Any:\n\t    result = self.cdp('Runtime.evaluate', {\n\t        'expression': f'({fn})()',\n\t        'timeout': CDP_TIMEOUT_MS,\n\t        'awaitPromise': True,\n\t        'returnByValue': True,\n\t        'userGesture': True\n\t    })\n\n\t    exception_details = result.get('exceptionDetails')\n\t    if exception_details:\n\t        exception_description = exception_details.get('exception')['description'] or exception_details['text']\n\t        raise RuntimeError(exception_description)\n\n\t    result_value = result.get('result').get('value')\n\t    if not isinstance(result_value, dict):\n\t        return result_value\n\n\t    exception_value = result_value.get('exception')\n\t    if exception_value:\n\t        exception_description = exception_value.get('description') or exception_value['text']\n\t        raise RuntimeError(exception_description)\n\n\t    value = result_value.get('value')\n\t    return value\n\n\t    # Helper function to handle exception details\n\t    def _get_exception_description(exception_details):\n\t        return exception_details.get('exception')['description'] or exception_details['text']\n",
+    "relatorio": "Smell: Long statement (line 396)\n- Finding: A line with 159 chars in _evaluate exceeds the maximum length of 120 characters.\n- LOC: 23\n- CC: 5\n- PC: 1"
+  },
+  "dpy_modo": "projeto_fatiado"
+}

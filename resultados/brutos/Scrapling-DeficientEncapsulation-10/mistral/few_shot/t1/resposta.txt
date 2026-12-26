@@ -1,0 +1,49 @@
+ Here's the refactored code with an added public method `get_sitemap_urls` to expose the non-public attribute `sitemap_urls`:
+
+```python
+class SitemapSpider(Spider):
+    sitemap_urls: List[str] = []
+    sitemap_follow: Optional[LinkExtractor] = None
+    sitemap_alternate_links: bool = False
+
+    def get_sitemap_urls(self) -> List[str]:
+        return self.sitemap_urls
+
+    def rules(self) -> List[CrawlRule]:
+        """Override to define dispatch rules for sitemap URLs."""
+        return []
+
+    async def start_requests(self) -> AsyncGenerator[Request, None]:
+        if self.get_sitemap_urls():
+            for url in self.get_sitemap_urls():
+                yield Request(url, callback=self._parse_sitemap)
+            return
+
+        raise RuntimeError("`SitemapSpider` needs `sitemap_urls` to be set.")
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Default callback for processing responses"""
+        raise NotImplementedError(f"{self.__class__.__name__} must implement parse() method")
+        yield  # Make this a generator for type checkers
+
+    def _robots_body(self, response: "Response") -> List[str]:
+        # ... (same as before)
+
+    def _extract_urls(self, root: Any) -> List[str]:
+        # ... (same as before)
+
+    @staticmethod
+    def _get_type(el: Any) -> str:
+        # ... (same as before)
+
+    def _sm_body(self, body: bytes, content_type: Optional[str] = None) -> SitemapResult:
+        # ... (same as before)
+
+    async def _parse_sitemap(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        # ... (same as before, but with get_sitemap_urls instead of sitemap_urls)
+
+    def _dispatch(self, response: "Response", url: str, rules: List[CrawlRule]) -> Optional[Request]:
+        # ... (same as before)
+```
+
+This refactoring exposes the non-public attribute `sitemap_urls` through a public method `get_sitemap_urls`, which should help to improve encapsulation.

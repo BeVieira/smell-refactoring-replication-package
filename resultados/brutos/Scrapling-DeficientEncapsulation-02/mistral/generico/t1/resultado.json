@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-02",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "16eead45880e0917",
+  "tokens_entrada": 1548,
+  "tokens_saida": 1191,
+  "total_duration": 27767322885,
+  "load_duration": 4754678453,
+  "prompt_eval_duration": 1163446000,
+  "eval_duration": 21840371000,
+  "tempo_parede_s": 27.774,
+  "estado_proxima": {
+    "codigo": "from typing import Dict, Generator, Optional, TextIO, Union\nimport re\nfrom deep_diff import DeepDiff\nfrom markdownify import markdownify\nfrom scrapy.selector import Selector\n\nclass Convertor:\n    _extension_map: Dict[str, str] = {\"md\": \"markdown\", \"html\": \"html\", \"txt\": \"text\"}\n\n    @classmethod\n    def _import_markdownify(cls):\n        try:\n            from markdownify import markdownify\n        except (ImportError, ModuleNotFoundError) as e:\n            raise ModuleNotFoundError(\n                'Markdown conversion requires the \"markdownify\" package. Install it with: pip install \"scrapling[rag]\"'\n            ) from e\n\n    @classmethod\n    def _strip_noise_tags(cls, page: Selector) -> Selector:\n        clean_root = deepcopy(page._root)\n        for element in list(clean_root.iter(*{\"script\", \"style\", \"noscript\", \"svg\"})):\n            element.drop_tree()\n        return Selector(root=clean_root, url=page.url)\n\n    @classmethod\n    def _sanitize_for_ai(cls, page: Selector) -> Selector:\n        clean_root = deepcopy(page._root)\n        for element in cast(list, _HIDDEN_XPATH(clean_root)):\n            if _is_hidden_element(element):\n                element.drop_tree()\n        for element in clean_root.iter():\n            if element.text:\n                element.text = _CONTROL_CHARS_PATTERN.sub(\"\", _ZWC_PATTERN.sub(\"\", element.text))\n            if element.tail:\n                element.tail = _CONTROL_CHARS_PATTERN.sub(\"\", _ZWC_PATTERN.sub(\"\", element.tail))\n        return Selector(root=clean_root, url=page.url, keep_comments=False)\n\n    @classmethod\n    def _extract_content(\n        cls,\n        page: Selector,\n        extraction_type: str = \"markdown\",\n        css_selector: Optional[str] = None,\n        main_content_only: bool = False,\n    ) -> Generator[str, None, None]:\n        cls._import_markdownify()\n\n        if not page or not isinstance(page, Selector):\n            raise TypeError(\"Input must be of type `Selector`\")\n        elif extraction_type not in cls._extension_map.values():\n            raise ValueError(f\"Unknown extraction type: {extraction_type}\")\n        else:\n            page = cast(Selector, page.css(\"body\").first) if main_content_only else page\n            page = cls._strip_noise_tags(page)\n            page = cls._sanitize_for_ai(page)\n\n            pages = [page] if not css_selector else cast(Selectors, page.css(css_selector))\n            for page in pages:\n                match extraction_type:\n                    case \"markdown\":\n                        yield markdownify(page.get_all_text(strip=True))\n                    case \"html\":\n                        yield page.get_all_text(strip=True)\n                    case \"text\":\n                        txt_content = page.get_all_text(\n                            strip=True, ignore_tags=(\"script\", \"style\", \"noscript\", \"svg\", \"iframe\")\n                        )\n                        for s in (\n                            \"\\n\",\n                            \"\\r\",\n                            \"\\t\",\n                            \" \",\n                        ):\n                            txt_content = TextHandler(re_sub(f\"[{s}]+\", s, txt_content))\n                        yield txt_content\n            yield \"\"\n\n    @classmethod\n    def write_content_to_file(\n        cls, page: Selector, filename: str, css_selector: Optional[str] = None, main_content_only: bool = False\n    ) -> None:\n        if not filename or not isinstance(filename, str) or not filename.strip():\n            raise ValueError(\"Filename must be provided\")\n        elif not filename.endswith((\".md\", \".html\", \".txt\")):\n            raise ValueError(\"Unknown file type: filename must end with '.md', '.html', or '.txt'\")\n        else:\n            extension = filename.split(\".\")[-1]\n            content = cls._extract_content(\n                page, cls._extension_map[extension], css_selector, main_content_only\n            )\n            content = \"\".join(content)\n            with open(filename, \"w\", encoding=\"utf-8\") as f:\n                f.write(content)\n",
+    "relatorio": "Smell: Deficient encapsulation (line 637)\n- Finding: Class 'Convertor' accesses non-public code elements _root from _strip_noise_tags\n- LOC: 68\n- WMC: 23\n- NOM: 5\n- NOPM: 1\n- NOF: 0\n- NOPF: 0\n- LCOM: 1\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 0"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

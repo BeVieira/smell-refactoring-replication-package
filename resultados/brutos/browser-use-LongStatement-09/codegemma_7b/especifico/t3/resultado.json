@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-09",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "491fc4e644361fed",
+  "tokens_entrada": 624,
+  "tokens_saida": 407,
+  "total_duration": 9264577292,
+  "load_duration": 681542,
+  "prompt_eval_duration": 430811000,
+  "eval_duration": 8540885000,
+  "tempo_parede_s": 9.268,
+  "estado_proxima": {
+    "codigo": "def _install_browser_use_tool() -> None:\n\tuv = shutil.which('uv')\n\tif not uv:\n\t\traise RuntimeError('Installing the Browser Use skill requires `uv`. Install uv, then rerun `browser-use skill install`.')\n\n\tversion = get_browser_use_version()\n\tif version == 'unknown':\n\t\traise RuntimeError('Cannot tell which browser-use version is running; rerun without --install-cli.')\n\n\ttool_dir = _get_tool_dir()\n\tif not tool_dir:\n\t\traise RuntimeError('Cannot determine uv tool directory.')\n\n\tif Path(sys.prefix).resolve() == (Path(tool_dir) / 'browser-use').resolve():\n\t\tprint(f'browser-use {version} is already installed as a uv tool (this one); not reinstalling it.')\n\t\treturn\n\n\tinstall_args = ['tool', 'install', '--python', f'{sys.version_info[0]}.{sys.version_info[1]}', '--upgrade', '--force', f'browser-use=={version}']\n\n\ttry:\n\t\tsubprocess.run([uv, *install_args], check=True)\n\texcept subprocess.CalledProcessError as e:\n\t\traise RuntimeError(f'Failed to install browser-use with `uv {\" \".join(install_args)}`.') from e\n\ndef _get_tool_dir() -> str:\n\ttry:\n\t\tprobe = subprocess.run([uv, 'tool', 'dir'], capture_output=True, text=True)\n\t\tif probe.returncode != 0 or not probe.stdout.strip():\n\t\t\traise ValueError('Unexpected tool directory output.')\n\t\treturn probe.stdout.strip()\n\texcept subprocess.CalledProcessError:\n\t\traise RuntimeError('Failed to determine uv tool directory.') from e\n",
+    "relatorio": "Smell: Long statement (line 59)\n- Finding: A line with 121 chars in _install_browser_use_tool exceeds the maximum length of 120 characters.\n- LOC: 18\n- CC: 6\n- PC: 0\n\nSmell: Long statement (line 73)\n- Finding: A line with 145 chars in _install_browser_use_tool exceeds the maximum length of 120 characters.\n- LOC: 18\n- CC: 6\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

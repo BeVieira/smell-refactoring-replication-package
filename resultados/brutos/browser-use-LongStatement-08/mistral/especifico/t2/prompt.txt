@@ -1,0 +1,62 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 679)
+- Finding: A line with 184 chars in _start_own_chromium exceeds the maximum length of 120 characters.
+- LOC: 38
+- CC: 5
+- PC: 2
+
+Code:
+```python
+def _start_own_chromium(why: str, setup: RuntimeError | None) -> str:
+    from browser_use.auth import browser_use_api_key
+    from browser_use.browser import local
+    from browser_use.mcp.cli_mcp import _install_chromium, no_browser_text
+    from shutil import rmtree
+    from sys import stderr
+
+    def _own_chromium_dir() -> str:
+        return 'temp_chromium_profile'
+
+    udd = _own_chromium_dir()
+    rmtree(udd, ignore_errors=True)
+
+    def start_chromium():
+        chromium = local.LocalBrowser()
+        return chromium.start(user_data_dir=udd)
+
+    try:
+        chromium = start_chromium()
+    except RuntimeError as e:
+        if not str(e).startswith('No Chrome, Chromium or Edge found') or local.has_display():
+            raise
+        _install_chromium()
+        chromium = start_chromium()
+
+    except Exception as e:
+        chromium.stop()
+        if setup is not None:
+            raise setup from None
+        try:
+            browser_use_api_key()
+        except RuntimeError:
+            cloud = ', or start a cloud browser: start_remote_daemon()'
+        else:
+            cloud = ', or for a Browser Use Cloud browser: browser-use login, then start_remote_daemon()'
+        raise RuntimeError(no_browser_text(f"no Chrome to attach ({why}), and browser-use's own Chromium", e, cloud)) from None
+
+    print(
+        f"browser-use: Browser: browser-use's own Chromium on a temp profile, not your Chrome ({why}). Later calls "
+        f'use it too; `browser-use --reload` closes it.{installed}',
+        file=stderr,
+    )
+    return chromium
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

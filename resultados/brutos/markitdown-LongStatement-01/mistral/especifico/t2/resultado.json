@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-01",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: unindent does not match any outer indentation level (linha 45)",
+  "arquivo_valido": false,
+  "hash_prompt": "a8f7720d5bae5fbe",
+  "tokens_entrada": 765,
+  "tokens_saida": 670,
+  "total_duration": 12676648966,
+  "load_duration": 1095508,
+  "prompt_eval_duration": 625050000,
+  "eval_duration": 11919054000,
+  "tempo_parede_s": 12.683,
+  "estado_proxima": {
+    "codigo": "    def extract_text(\n            self,\n            image_stream: BinaryIO,\n            prompt: str | None = None,\n            stream_info: StreamInfo | None = None,\n            **kwargs: Any,\n        ) -> OCRResult:\n            if self.client is None:\n                return OCRResult(\n                    text=\"\",\n                    backend_used=\"llm_vision\",\n                    error=\"LLM client not configured\",\n                )\n\n            image_stream.seek(0)\n\n            content_type = get_content_type(stream_info)\n\n            base64_image = base64_encode_and_decode(image_stream.read())\n            data_uri = f\"data:{content_type};base64,{base64_image}\"\n\n            actual_prompt = prompt or self.default_prompt\n            response = self.client.chat.completions.create(\n                model=self.model,\n                messages=[\n                    {\n                        \"role\": \"user\",\n                        \"content\": [\n                            {\"type\": \"text\", \"text\": actual_prompt},\n                            {\n                                \"type\": \"image_url\",\n                                \"image_url\": {\"url\": data_uri},\n                            },\n                        ],\n                    }\n                ],\n            )\n\n            text = response.choices[0].message.content\n            return OCRResult(\n                text=text.strip() if text else \"\",\n                backend_used=\"llm_vision\",\n            )\n\n    def get_content_type(stream_info: StreamInfo) -> str | None:\n        if stream_info:\n            return stream_info.mimetype\n\n        try:\n            from PIL import Image\n\n            img = Image.open(io.BytesIO(stream_info.data))\n            fmt = img.format.lower() if img.format else \"png\"\n            return f\"image/{fmt}\"\n        except Exception:\n            return \"image/png\"\n\n    def base64_encode_and_decode(data: bytes) -> str:\n        return base64.b64encode(data).decode(\"utf-8\")\n",
+    "relatorio": "SyntaxError: unindent does not match any outer indentation level (linha 45)",
+    "por_sintaxe": true
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-04",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "04a2c08ab0d53f3e",
+  "tokens_entrada": 1553,
+  "tokens_saida": 374,
+  "total_duration": 7885480054,
+  "load_duration": 878075,
+  "prompt_eval_duration": 1151751000,
+  "eval_duration": 6650490000,
+  "tempo_parede_s": 7.889,
+  "estado_proxima": {
+    "codigo": "\tCAP_MS = 800\n\tQUIET_MS = 80\n\tIDLE_POLL_MS = 20\n\tLONG_POLL_MS = 3000\n\n\tdef settle(self, cap_ms=CAP_MS, quiet_ms=QUIET_MS, since=0) -> dict:\n\t    cap, quiet, start = cap_ms, quiet_ms, now()\n\t    ...\n\t    def inflight() -> int:\n\t        if not session:\n\t            return 0\n\t        with self._lock:\n\t            return sum(now() - t < 1500 for t in self.inflight.get(session, {}).values())\n\t    ...\n\t    def net_busy() -> bool:\n\t        nonlocal pending\n\t        try:\n\t            self._pump()\n\t        except Exception:\n\t            pass\n\t        pending = inflight()\n\t        return pending > 0 or ((now() - self.last_net.get(session, 0)) if session else quiet) < quiet\n\t    ...\n\t    while now() - start < cap:\n\t        ...\n\t        # Probe again once the DOM can have been quiet for quiet_ms; wait out in-flight requests here, not in the page.\n\t        time.sleep((max(IDLE_POLL_MS, quiet - probe['idle']) if probe and probe['ready'] != 'loading' else LONG_POLL_MS) / 1000)\n\t        while probe and probe['idle'] >= quiet and net_busy() and now() - start < cap:\n\t            time.sleep(0.02)\n\t    ...\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

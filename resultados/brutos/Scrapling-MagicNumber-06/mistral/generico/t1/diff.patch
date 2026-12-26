@@ -1,0 +1,48 @@
+--- a/scrapling/engines/_browsers/_base.py
++++ b/scrapling/engines/_browsers/_base.py
+@@ -495,24 +495,27 @@
+     @overload
+     def __validate_routine__(self, params: Dict, model: type[PlaywrightConfig]) -> PlaywrightConfig: ...
+ 
+-    def __validate_routine__(
+-        self, params: Dict, model: type[PlaywrightConfig] | type[StealthConfig]
+-    ) -> PlaywrightConfig | StealthConfig:
+-        # Dark color scheme bypasses the 'prefersLightColor' check in creepjs
+-        self._context_options: Dict[str, Any] = {"color_scheme": "dark", "device_scale_factor": 2}
+-        self._browser_options: Dict[str, Any] = {
+-            "args": DEFAULT_ARGS,
+-            "ignore_default_args": HARMFUL_ARGS,
+-        }
+-        if "__max_pages" in params:
+-            params["max_pages"] = params.pop("__max_pages")
+-
+-        config = validate(params, model=model)
+-        self._headers_keys = (
+-            {header.lower() for header in config.extra_headers.keys()} if config.extra_headers else set()
+-        )
+-
+-        return config
++    from typing import Dict, Type
++    import setops
++
++    class ConfigValidator:
++        def __init__(self):
++            self._context_options = {"color_scheme": "dark", "device_scale_factor": 2}
++            self._browser_options = {
++                "args": DEFAULT_ARGS,
++                "ignore_default_args": HARMFUL_ARGS
++            }
++
++        def _process_params(self, params: Dict) -> Dict:
++            if "__max_pages" in params:
++                params["max_pages"] = params.pop("__max_pages")
++            return params
++
++        def validate(self, params: Dict, model: Type[...]) -> model:
++            params = self._process_params(params)
++            config = validate(params, model=model)
++            self._headers_keys = setops.Set(config.extra_headers.keys()) if config.extra_headers else set()
++            return config
+ 
+     def __generate_context_options__(self) -> None:
+         config: PlaywrightConfig | StealthConfig = self._config

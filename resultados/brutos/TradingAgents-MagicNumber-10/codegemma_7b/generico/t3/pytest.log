@@ -1,0 +1,832 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+............s........................................................... [ 10%]
+........................................................................ [ 15%]
+...............................................................uuu...... [ 20%]
+........................................................................ [ 25%]
+............................................u.uuuuuu.u.................. [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+...........................................................uuuu..uuuuuu. [ 44%]
+uuuuuuuuuuuuuuuu.uu.uuuuuuuuuuuuuu..uuuuuuuuuuuuuuuuuu.uuuuuuuuuuuu.uuuu [ 44%]
+uuuuu.uuuuuu...uu.F..................................................... [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+.......................F................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+...................FFFF.........FF.F..F................................. [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_a_token_near_expiry_is_renewed_with_the_stored_refresh_token _______
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-136/popen-gw2/test_a_token_near_expiry_is_re0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x711080405b80>
+
+    @pytest.mark.unit
+    def test_a_token_near_expiry_is_renewed_with_the_stored_refresh_token(home, openai):
+        _signed_in(expires_at=time.time() + 60)
+        openai.token_body = _renewal
+>       assert auth.access_token() == "a2"
+               ^^^^^^^^^^^^^^^^^^^
+
+tests/test_chatgpt_auth.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/chatgpt_auth.py:236: in access_token
+    data = _refresh(data, now())
+           ^^^^^^^^^^^^^^^^^^^^^
+tradingagents/llm_clients/chatgpt_auth.py:197: in _refresh
+    return {**data, "tokens": _token_record(body, now, tokens)}
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = {'access_token': 'a2', 'refresh_token': 'r2', 'expires_in': 3600, 'id_token': 'eyJhbGciOiAiUlMyNTYiLCAia2lkIjogImsxIn0...jJ0owdL2k6wtsie_iVoC74HV3mNgE0G0sud8QYeaxXzIR7X2pPJ5BfuUZN_JIyaf61O928Mxaxdut44yzGpBuFGbkfG3Omc0LTC1uwpwB7zuZ3qA', ...}
+now = 1797613721.6329858
+previous = {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797613781.6323235, 'earliest_refresh_at': None}
+
+    def _token_record(response: dict, now: float, previous: dict | None = None) -> dict:
+        previous = previous or {}
+        return {
+            "access_token": response["access_token"],
+            "refresh_token": response.get("refresh_token") or previous.get("refresh_token"),
+            "expires_at": now + int(response.get("expires_in") or 3600),
+            "earliest_refresh_at": response.get("earliest_refresh_at"),
+>           "scopes": sorted((response.get("scope") or "").split()) or previous.get("scopes", []),
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+E       AttributeError: 'ellipsis' object has no attribute 'split'
+
+tradingagents/llm_clients/chatgpt_auth.py:152: AttributeError
+____ test_concurrent_runs_renew_once_and_never_replay_a_used_refresh_token _____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-136/popen-gw2/test_concurrent_runs_renew_onc0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x71108045e2d0>
+
+    @pytest.mark.unit
+    def test_concurrent_runs_renew_once_and_never_replay_a_used_refresh_token(home, openai):
+        _signed_in(expires_at=time.time() + 60)
+        openai.token_body = _renewal
+        tokens = []
+        threads = [threading.Thread(target=lambda: tokens.append(auth.access_token())) for _ in range(4)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+>       assert tokens == ["a2"] * 4
+E       AssertionError: assert [] == ['a2', 'a2', 'a2', 'a2']
+E         
+E         Right contains 4 more items, first extra item: 'a2'
+E         Use -v to get more diff
+
+tests/test_chatgpt_auth.py:191: AssertionError
+_______ test_signing_in_by_pasting_the_redirect_saves_a_private_sign_in ________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-136/popen-gw2/test_signing_in_by_pasting_the0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x71108040a630>
+
+    @pytest.mark.unit
+    def test_signing_in_by_pasting_the_redirect_saves_a_private_sign_in(home, openai):
+        printed = []
+    
+        def token(data):
+            assert data["grant_type"] == "authorization_code" and data["client_id"] == CLIENT
+            assert data["code"] == "c1" and data["code_verifier"]
+            return {"access_token": "a1", "refresh_token": "r1", "expires_in": 3600,
+                    "id_token": _id_token(nonce=_nonce_of(printed)), "scope": auth.SCOPE}
+    
+        openai.token_body = token
+>       email = auth.sign_in(say=printed.append, read_line=_paster(printed), timeout=10, port=0)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_chatgpt_auth.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+say = <built-in method append of list object at 0x7110805c91c0>
+read_line = <function _paster.<locals>.read_line at 0x7110809e6fc0>
+timeout = 10, port = 0
+
+    def sign_in(say: Callable[[str], None] = print, read_line: Callable[[], str] = input,
+                timeout: float = 600, port: int = DEFAULT_PORT) -> str:
+        """Sign in with ChatGPT and save the result; returns the account's email."""
+    
+        def read_pasted():
+            try:
+                while not callback.received.is_set():
+                    if not callback.accept(read_line()) and not callback.received.is_set():
+                        say("That is not the address this sign-in ends on; paste the whole address.")
+            except (EOFError, OSError):
+                pass
+    
+        data = _read()
+        host_id = _host_id(data)
+        account = data.get("account") or {}
+        client_id = account.get("client_id") or DYNAMIC_CLIENT_ID
+        state, nonce, verifier = (_b64url(secrets.token_bytes(32)), _b64url(secrets.token_bytes(32)),
+                                  _b64url(secrets.token_bytes(64)))
+        callback = _Callback(state)
+        server = _listen(callback, port)
+    
+        try:
+            redirect_uri = f"http://127.0.0.1:{server.server_address[1]}{CALLBACK_PATH}"
+            params = {
+                "client_id": client_id, "ext_agent_host_id": host_id, "response_type": "code",
+                "redirect_uri": redirect_uri, "scope": SCOPE, "resource": API_BASE, "state": state,
+                "nonce": nonce, "code_challenge_method": "S256",
+                "code_challenge": _b64url(hashlib.sha256(verifier.encode()).digest()),
+            }
+            if client_id == DYNAMIC_CLIENT_ID:
+                params["agent_name_hint"] = APP_NAME
+            elif account.get("email"):
+                params["login_hint"] = account["email"]
+            say("Continue with ChatGPT: open this address and sign in with your Plus or Pro plan:")
+            say(f"{AUTHORIZE_URL}?{urllib.parse.urlencode(params, quote_via=urllib.parse.quote)}")
+            say("If the browser cannot reach this machine, paste here the address it ends up on.")
+    
+            threading.Thread(target=read_pasted, daemon=True).start()
+            if not callback.received.wait(timeout):
+>               raise ChatGPTAuthError("Signing in with ChatGPT timed out; run `tradingagents login chatgpt` again.")
+E               tradingagents.llm_clients.chatgpt_auth.ChatGPTAuthError: Signing in with ChatGPT timed out; run `tradingagents login chatgpt` again.
+
+tradingagents/llm_clients/chatgpt_auth.py:383: ChatGPTAuthError
+____________ test_an_answer_for_another_sign_in_attempt_is_ignored _____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-136/popen-gw2/test_an_answer_for_another_sig0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x7110804098b0>
+
+    @pytest.mark.unit
+    def test_an_answer_for_another_sign_in_attempt_is_ignored(home, openai):
+        printed = []
+        with pytest.raises(auth.ChatGPTAuthError, match="timed out"):
+            auth.sign_in(say=printed.append, read_line=_paster(printed, lambda q: {**q, "state": "forged"}),
+                         timeout=1, port=0)
+>       assert any("not the address" in line for line in printed)
+E       assert False
+E        +  where False = any(<generator object test_an_answer_for_another_sign_in_attempt_is_ignored.<locals>.<genexpr> at 0x711080434e10>)
+
+tests/test_chatgpt_auth.py:263: AssertionError
+_____ test_the_browser_answer_reaches_the_loopback_and_strays_are_ignored ______
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-136/popen-gw2/test_the_browser_answer_reache0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x71108045f6b0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71108045d9d0>
+
+    @pytest.mark.unit
+    def test_the_browser_answer_reaches_the_loopback_and_strays_are_ignored(home, openai, monkeypatch):
+        refused_connect, refused_lookup = socket.socket.connect, socket.getaddrinfo
+        monkeypatch.setattr(socket.socket, "connect", lambda sock, address: (
+            _CONNECT if address[0] == "127.0.0.1" else refused_connect)(sock, address))
+        monkeypatch.setattr(socket, "getaddrinfo", lambda host, *a, **k: (
+            _GETADDRINFO if host == "127.0.0.1" else refused_lookup)(host, *a, **k))
+        printed = []
+        openai.token_body = lambda data: {"access_token": "a1", "refresh_token": "r1", "expires_in": 3600,
+                                          "id_token": _id_token(nonce=_nonce_of(printed)), "scope": auth.SCOPE}
+    
+        def browser():
+            while not any(line.startswith(auth.AUTHORIZE_URL) for line in printed):
+                time.sleep(0.01)
+            asked = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(printed[1]).query))
+            results.append(_status(f"{asked['redirect_uri']}?error=access_denied"))
+            results.append(_status(f"{asked['redirect_uri']}?code=c1&state={asked['state']}&client_id={CLIENT}"))
+    
+        results = []
+        threading.Thread(target=browser, daemon=True).start()
+>       email = auth.sign_in(say=printed.append, read_line=threading.Event().wait, timeout=10, port=0)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_chatgpt_auth.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+say = <built-in method append of list object at 0x711080b7a2c0>
+read_line = <bound method Event.wait of <threading.Event at 0x71108045fad0: unset>>
+timeout = 10, port = 0
+
+    def sign_in(say: Callable[[str], None] = print, read_line: Callable[[], str] = input,
+                timeout: float = 600, port: int = DEFAULT_PORT) -> str:
+        """Sign in with ChatGPT and save the result; returns the account's email."""
+    
+        def read_pasted():
+            try:
+                while not callback.received.is_set():
+                    if not callback.accept(read_line()) and not callback.received.is_set():
+                        say("That is not the address this sign-in ends on; paste the whole address.")
+            except (EOFError, OSError):
+                pass
+    
+        data = _read()
+        host_id = _host_id(data)
+        account = data.get("account") or {}
+        client_id = account.get("client_id") or DYNAMIC_CLIENT_ID
+        state, nonce, verifier = (_b64url(secrets.token_bytes(32)), _b64url(secrets.token_bytes(32)),
+                                  _b64url(secrets.token_bytes(64)))
+        callback = _Callback(state)
+        server = _listen(callback, port)
+    
+        try:
+            redirect_uri = f"http://127.0.0.1:{server.server_address[1]}{CALLBACK_PATH}"
+            params = {
+                "client_id": client_id, "ext_agent_host_id": host_id, "response_type": "code",
+                "redirect_uri": redirect_uri, "scope": SCOPE, "resource": API_BASE, "state": state,
+                "nonce": nonce, "code_challenge_method": "S256",
+                "code_challenge": _b64url(hashlib.sha256(verifier.encode()).digest()),
+            }
+            if client_id == DYNAMIC_CLIENT_ID:
+                params["agent_name_hint"] = APP_NAME
+            elif account.get("email"):
+                params["login_hint"] = account["email"]
+            say("Continue with ChatGPT: open this address and sign in with your Plus or Pro plan:")
+            say(f"{AUTHORIZE_URL}?{urllib.parse.urlencode(params, quote_via=urllib.parse.quote)}")
+            say("If the browser cannot reach this machine, paste here the address it ends up on.")
+    
+            threading.Thread(target=read_pasted, daemon=True).start()
+            if not callback.received.wait(timeout):
+>               raise ChatGPTAuthError("Signing in with ChatGPT timed out; run `tradingagents login chatgpt` again.")
+E               tradingagents.llm_clients.chatgpt_auth.ChatGPTAuthError: Signing in with ChatGPT timed out; run `tradingagents login chatgpt` again.
+
+tradingagents/llm_clients/chatgpt_auth.py:383: ChatGPTAuthError
+_________________ test_a_sign_in_without_plan_usage_is_refused _________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-136/popen-gw2/test_a_sign_in_without_plan_us0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x71108040a0c0>
+
+    @pytest.mark.unit
+    def test_a_sign_in_without_plan_usage_is_refused(home, openai):
+        printed = []
+        openai.token_body = lambda data: {"access_token": "a1", "refresh_token": "r1", "expires_in": 3600,
+                                          "id_token": _id_token(nonce=_nonce_of(printed)),
+                                          "scope": "openid email offline_access"}
+>       with pytest.raises(auth.ChatGPTAuthError, match="approve plan usage"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'approve plan usage'
+E         Actual message: 'Signing in with ChatGPT timed out; run `tradingagents login chatgpt` again.'
+
+tests/test_chatgpt_auth.py:304: AssertionError
+______________ test_signing_in_again_revokes_the_replaced_sign_in ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-136/popen-gw2/test_signing_in_again_revokes_0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x7110807910a0>
+
+    @pytest.mark.unit
+    def test_signing_in_again_revokes_the_replaced_sign_in(home, openai):
+        _signed_in(expires_at=time.time() + 3000, refresh_token="old")
+        printed = []
+        openai.token_body = lambda data: {"access_token": "a2", "refresh_token": "r2", "expires_in": 3600,
+                                          "id_token": _id_token(nonce=_nonce_of(printed)), "scope": auth.SCOPE}
+>       auth.sign_in(say=printed.append, read_line=_paster(printed), timeout=10, port=0)
+
+tests/test_chatgpt_auth.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+say = <built-in method append of list object at 0x711080be0780>
+read_line = <function _paster.<locals>.read_line at 0x711080755ee0>
+timeout = 10, port = 0
+
+    def sign_in(say: Callable[[str], None] = print, read_line: Callable[[], str] = input,
+                timeout: float = 600, port: int = DEFAULT_PORT) -> str:
+        """Sign in with ChatGPT and save the result; returns the account's email."""
+    
+        def read_pasted():
+            try:
+                while not callback.received.is_set():
+                    if not callback.accept(read_line()) and not callback.received.is_set():
+                        say("That is not the address this sign-in ends on; paste the whole address.")
+            except (EOFError, OSError):
+                pass
+    
+        data = _read()
+        host_id = _host_id(data)
+        account = data.get("account") or {}
+        client_id = account.get("client_id") or DYNAMIC_CLIENT_ID
+        state, nonce, verifier = (_b64url(secrets.token_bytes(32)), _b64url(secrets.token_bytes(32)),
+                                  _b64url(secrets.token_bytes(64)))
+        callback = _Callback(state)
+        server = _listen(callback, port)
+    
+        try:
+            redirect_uri = f"http://127.0.0.1:{server.server_address[1]}{CALLBACK_PATH}"
+            params = {
+                "client_id": client_id, "ext_agent_host_id": host_id, "response_type": "code",
+                "redirect_uri": redirect_uri, "scope": SCOPE, "resource": API_BASE, "state": state,
+                "nonce": nonce, "code_challenge_method": "S256",
+                "code_challenge": _b64url(hashlib.sha256(verifier.encode()).digest()),
+            }
+            if client_id == DYNAMIC_CLIENT_ID:
+                params["agent_name_hint"] = APP_NAME
+            elif account.get("email"):
+                params["login_hint"] = account["email"]
+            say("Continue with ChatGPT: open this address and sign in with your Plus or Pro plan:")
+            say(f"{AUTHORIZE_URL}?{urllib.parse.urlencode(params, quote_via=urllib.parse.quote)}")
+            say("If the browser cannot reach this machine, paste here the address it ends up on.")
+    
+            threading.Thread(target=read_pasted, daemon=True).start()
+            if not callback.received.wait(timeout):
+>               raise ChatGPTAuthError("Signing in with ChatGPT timed out; run `tradingagents login chatgpt` again.")
+E               tradingagents.llm_clients.chatgpt_auth.ChatGPTAuthError: Signing in with ChatGPT timed out; run `tradingagents login chatgpt` again.
+
+tradingagents/llm_clients/chatgpt_auth.py:383: ChatGPTAuthError
+____________ test_another_account_cannot_replace_the_signed_in_one _____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-136/popen-gw2/test_another_account_cannot_re0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x711080793260>
+
+    @pytest.mark.unit
+    def test_another_account_cannot_replace_the_signed_in_one(home, openai):
+        _signed_in(expires_at=time.time() + 3000)
+        printed = []
+        openai.token_body = lambda data: {"access_token": "a2", "refresh_token": "r2", "expires_in": 3600,
+                                          "id_token": _id_token(nonce=_nonce_of(printed), sub="someone-else"),
+                                          "scope": auth.SCOPE}
+>       with pytest.raises(auth.ChatGPTAuthError, match="logout chatgpt"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'logout chatgpt'
+E         Actual message: 'Signing in with ChatGPT timed out; run `tradingagents login chatgpt` again.'
+
+tests/test_chatgpt_auth.py:378: AssertionError
+__ test_after_a_temporary_failure_renewal_waits_a_minute_before_trying_again ___
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-136/popen-gw2/test_after_a_temporary_failure0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x7110807914c0>
+
+    @pytest.mark.unit
+    def test_after_a_temporary_failure_renewal_waits_a_minute_before_trying_again(home, openai):
+        _signed_in(expires_at=time.time() + 200)
+        openai.post_error = auth.requests.ConnectionError("reset")
+        clock = [time.time()]
+        assert auth.access_token(now=lambda: clock[0]) == "a1"
+        assert auth.access_token(now=lambda: clock[0] + 30) == "a1"
+        assert len(openai.posts) == 1
+        openai.post_error, openai.token_body = None, _renewal
+>       assert auth.access_token(now=lambda: clock[0] + 61) == "a2"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_chatgpt_auth.py:400: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/chatgpt_auth.py:236: in access_token
+    data = _refresh(data, now())
+           ^^^^^^^^^^^^^^^^^^^^^
+tradingagents/llm_clients/chatgpt_auth.py:197: in _refresh
+    return {**data, "tokens": _token_record(body, now, tokens)}
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = {'access_token': 'a2', 'refresh_token': 'r2', 'expires_in': 3600, 'id_token': 'eyJhbGciOiAiUlMyNTYiLCAia2lkIjogImsxIn0...2eofXItcXYPxDB8rbGc632ZxYNH97q2BS7ioeqvFKS_sN_yMv1SUgqWE71Vgzqj7V-Mj9vrulkC60BQ8_BsVwUNIBDMo80aoiKLXk8une0jnvaCw', ...}
+now = 1797613837.7225866
+previous = {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797613976.7222672, 'earliest_refresh_at': None}
+
+    def _token_record(response: dict, now: float, previous: dict | None = None) -> dict:
+        previous = previous or {}
+        return {
+            "access_token": response["access_token"],
+            "refresh_token": response.get("refresh_token") or previous.get("refresh_token"),
+            "expires_at": now + int(response.get("expires_in") or 3600),
+            "earliest_refresh_at": response.get("earliest_refresh_at"),
+>           "scopes": sorted((response.get("scope") or "").split()) or previous.get("scopes", []),
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        }
+E       AttributeError: 'ellipsis' object has no attribute 'split'
+
+tradingagents/llm_clients/chatgpt_auth.py:152: AttributeError
+______ test_a_network_failure_while_signing_in_is_reported_not_raised_raw ______
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-136/popen-gw2/test_a_network_failure_while_s0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x711080793b60>
+
+    @pytest.mark.unit
+    def test_a_network_failure_while_signing_in_is_reported_not_raised_raw(home, openai):
+        printed = []
+        openai.post_error = auth.requests.ConnectionError("reset")
+        with pytest.raises(auth.ChatGPTUnreachable, match="sign you in to ChatGPT.*try again"):
+>           auth.sign_in(say=printed.append, read_line=_paster(printed), timeout=10, port=0)
+
+tests/test_chatgpt_auth.py:426: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+say = <built-in method append of list object at 0x711080439d80>
+read_line = <function _paster.<locals>.read_line at 0x7110807b8180>
+timeout = 10, port = 0
+
+    def sign_in(say: Callable[[str], None] = print, read_line: Callable[[], str] = input,
+                timeout: float = 600, port: int = DEFAULT_PORT) -> str:
+        """Sign in with ChatGPT and save the result; returns the account's email."""
+    
+        def read_pasted():
+            try:
+                while not callback.received.is_set():
+                    if not callback.accept(read_line()) and not callback.received.is_set():
+                        say("That is not the address this sign-in ends on; paste the whole address.")
+            except (EOFError, OSError):
+                pass
+    
+        data = _read()
+        host_id = _host_id(data)
+        account = data.get("account") or {}
+        client_id = account.get("client_id") or DYNAMIC_CLIENT_ID
+        state, nonce, verifier = (_b64url(secrets.token_bytes(32)), _b64url(secrets.token_bytes(32)),
+                                  _b64url(secrets.token_bytes(64)))
+        callback = _Callback(state)
+        server = _listen(callback, port)
+    
+        try:
+            redirect_uri = f"http://127.0.0.1:{server.server_address[1]}{CALLBACK_PATH}"
+            params = {
+                "client_id": client_id, "ext_agent_host_id": host_id, "response_type": "code",
+                "redirect_uri": redirect_uri, "scope": SCOPE, "resource": API_BASE, "state": state,
+                "nonce": nonce, "code_challenge_method": "S256",
+                "code_challenge": _b64url(hashlib.sha256(verifier.encode()).digest()),
+            }
+            if client_id == DYNAMIC_CLIENT_ID:
+                params["agent_name_hint"] = APP_NAME
+            elif account.get("email"):
+                params["login_hint"] = account["email"]
+            say("Continue with ChatGPT: open this address and sign in with your Plus or Pro plan:")
+            say(f"{AUTHORIZE_URL}?{urllib.parse.urlencode(params, quote_via=urllib.parse.quote)}")
+            say("If the browser cannot reach this machine, paste here the address it ends up on.")
+    
+            threading.Thread(target=read_pasted, daemon=True).start()
+            if not callback.received.wait(timeout):
+>               raise ChatGPTAuthError("Signing in with ChatGPT timed out; run `tradingagents login chatgpt` again.")
+E               tradingagents.llm_clients.chatgpt_auth.ChatGPTAuthError: Signing in with ChatGPT timed out; run `tradingagents login chatgpt` again.
+
+tradingagents/llm_clients/chatgpt_auth.py:383: ChatGPTAuthError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_chatgpt_auth.py::test_concurrent_runs_renew_once_and_never_replay_a_used_refresh_token
+  /home/bernardo/tcc_work/venvs/TradingAgents/lib/python3.12/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-4 (<lambda>)
+  
+  Traceback (most recent call last):
+    File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+      self.run()
+    File "/usr/lib/python3.12/threading.py", line 1010, in run
+      self._target(*self._args, **self._kwargs)
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 186, in <lambda>
+      threads = [threading.Thread(target=lambda: tokens.append(auth.access_token())) for _ in range(4)]
+                                                               ^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 236, in access_token
+      data = _refresh(data, now())
+             ^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 197, in _refresh
+      return {**data, "tokens": _token_record(body, now, tokens)}
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 152, in _token_record
+      "scopes": sorted((response.get("scope") or "").split()) or previous.get("scopes", []),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  AttributeError: 'ellipsis' object has no attribute 'split'
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_chatgpt_auth.py::test_concurrent_runs_renew_once_and_never_replay_a_used_refresh_token
+  /home/bernardo/tcc_work/venvs/TradingAgents/lib/python3.12/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-3 (<lambda>)
+  
+  Traceback (most recent call last):
+    File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+      self.run()
+    File "/usr/lib/python3.12/threading.py", line 1010, in run
+      self._target(*self._args, **self._kwargs)
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 186, in <lambda>
+      threads = [threading.Thread(target=lambda: tokens.append(auth.access_token())) for _ in range(4)]
+                                                               ^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 236, in access_token
+      data = _refresh(data, now())
+             ^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 197, in _refresh
+      return {**data, "tokens": _token_record(body, now, tokens)}
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 152, in _token_record
+      "scopes": sorted((response.get("scope") or "").split()) or previous.get("scopes", []),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  AttributeError: 'ellipsis' object has no attribute 'split'
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_chatgpt_auth.py::test_concurrent_runs_renew_once_and_never_replay_a_used_refresh_token
+  /home/bernardo/tcc_work/venvs/TradingAgents/lib/python3.12/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-2 (<lambda>)
+  
+  Traceback (most recent call last):
+    File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+      self.run()
+    File "/usr/lib/python3.12/threading.py", line 1010, in run
+      self._target(*self._args, **self._kwargs)
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 186, in <lambda>
+      threads = [threading.Thread(target=lambda: tokens.append(auth.access_token())) for _ in range(4)]
+                                                               ^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 236, in access_token
+      data = _refresh(data, now())
+             ^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 197, in _refresh
+      return {**data, "tokens": _token_record(body, now, tokens)}
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 152, in _token_record
+      "scopes": sorted((response.get("scope") or "").split()) or previous.get("scopes", []),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  AttributeError: 'ellipsis' object has no attribute 'split'
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_chatgpt_auth.py::test_concurrent_runs_renew_once_and_never_replay_a_used_refresh_token
+  /home/bernardo/tcc_work/venvs/TradingAgents/lib/python3.12/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-1 (<lambda>)
+  
+  Traceback (most recent call last):
+    File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+      self.run()
+    File "/usr/lib/python3.12/threading.py", line 1010, in run
+      self._target(*self._args, **self._kwargs)
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 186, in <lambda>
+      threads = [threading.Thread(target=lambda: tokens.append(auth.access_token())) for _ in range(4)]
+                                                               ^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 236, in access_token
+      data = _refresh(data, now())
+             ^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 197, in _refresh
+      return {**data, "tokens": _token_record(body, now, tokens)}
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 152, in _token_record
+      "scopes": sorted((response.get("scope") or "").split()) or previous.get("scopes", []),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  AttributeError: 'ellipsis' object has no attribute 'split'
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_chatgpt_auth.py::test_signing_in_by_pasting_the_redirect_saves_a_private_sign_in
+  /home/bernardo/tcc_work/venvs/TradingAgents/lib/python3.12/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-6 (read_pasted)
+  
+  Traceback (most recent call last):
+    File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+      self.run()
+    File "/usr/lib/python3.12/threading.py", line 1010, in run
+      self._target(*self._args, **self._kwargs)
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 351, in read_pasted
+      if not callback.accept(read_line()) and not callback.received.is_set():
+                             ^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 226, in read_line
+      url = next(line for line in printed if line.startswith(auth.AUTHORIZE_URL))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 226, in <genexpr>
+      url = next(line for line in printed if line.startswith(auth.AUTHORIZE_URL))
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  TypeError: startswith first arg must be str or a tuple of str, not ellipsis
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_chatgpt_auth.py::test_an_answer_for_another_sign_in_attempt_is_ignored
+  /home/bernardo/tcc_work/venvs/TradingAgents/lib/python3.12/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-8 (read_pasted)
+  
+  Traceback (most recent call last):
+    File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+      self.run()
+    File "/usr/lib/python3.12/threading.py", line 1010, in run
+      self._target(*self._args, **self._kwargs)
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 351, in read_pasted
+      if not callback.accept(read_line()) and not callback.received.is_set():
+                             ^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 226, in read_line
+      url = next(line for line in printed if line.startswith(auth.AUTHORIZE_URL))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 226, in <genexpr>
+      url = next(line for line in printed if line.startswith(auth.AUTHORIZE_URL))
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  TypeError: startswith first arg must be str or a tuple of str, not ellipsis
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_chatgpt_auth.py::test_the_browser_answer_reaches_the_loopback_and_strays_are_ignored
+  /home/bernardo/tcc_work/venvs/TradingAgents/lib/python3.12/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-9 (browser)
+  
+  Traceback (most recent call last):
+    File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+      self.run()
+    File "/usr/lib/python3.12/threading.py", line 1010, in run
+      self._target(*self._args, **self._kwargs)
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 286, in browser
+      while not any(line.startswith(auth.AUTHORIZE_URL) for line in printed):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 286, in <genexpr>
+      while not any(line.startswith(auth.AUTHORIZE_URL) for line in printed):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  TypeError: startswith first arg must be str or a tuple of str, not ellipsis
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_chatgpt_auth.py::test_a_sign_in_without_plan_usage_is_refused
+  /home/bernardo/tcc_work/venvs/TradingAgents/lib/python3.12/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-13 (read_pasted)
+  
+  Traceback (most recent call last):
+    File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+      self.run()
+    File "/usr/lib/python3.12/threading.py", line 1010, in run
+      self._target(*self._args, **self._kwargs)
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 351, in read_pasted
+      if not callback.accept(read_line()) and not callback.received.is_set():
+                             ^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 226, in read_line
+      url = next(line for line in printed if line.startswith(auth.AUTHORIZE_URL))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 226, in <genexpr>
+      url = next(line for line in printed if line.startswith(auth.AUTHORIZE_URL))
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  TypeError: startswith first arg must be str or a tuple of str, not ellipsis
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_chatgpt_auth.py::test_signing_in_again_revokes_the_replaced_sign_in
+  /home/bernardo/tcc_work/venvs/TradingAgents/lib/python3.12/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-15 (read_pasted)
+  
+  Traceback (most recent call last):
+    File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+      self.run()
+    File "/usr/lib/python3.12/threading.py", line 1010, in run
+      self._target(*self._args, **self._kwargs)
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 351, in read_pasted
+      if not callback.accept(read_line()) and not callback.received.is_set():
+                             ^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 226, in read_line
+      url = next(line for line in printed if line.startswith(auth.AUTHORIZE_URL))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 226, in <genexpr>
+      url = next(line for line in printed if line.startswith(auth.AUTHORIZE_URL))
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  TypeError: startswith first arg must be str or a tuple of str, not ellipsis
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_chatgpt_auth.py::test_another_account_cannot_replace_the_signed_in_one
+  /home/bernardo/tcc_work/venvs/TradingAgents/lib/python3.12/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-17 (read_pasted)
+  
+  Traceback (most recent call last):
+    File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+      self.run()
+    File "/usr/lib/python3.12/threading.py", line 1010, in run
+      self._target(*self._args, **self._kwargs)
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 351, in read_pasted
+      if not callback.accept(read_line()) and not callback.received.is_set():
+                             ^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 226, in read_line
+      url = next(line for line in printed if line.startswith(auth.AUTHORIZE_URL))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 226, in <genexpr>
+      url = next(line for line in printed if line.startswith(auth.AUTHORIZE_URL))
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  TypeError: startswith first arg must be str or a tuple of str, not ellipsis
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_chatgpt_auth.py::test_a_network_failure_while_signing_in_is_reported_not_raised_raw
+  /home/bernardo/tcc_work/venvs/TradingAgents/lib/python3.12/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-19 (read_pasted)
+  
+  Traceback (most recent call last):
+    File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+      self.run()
+    File "/usr/lib/python3.12/threading.py", line 1010, in run
+      self._target(*self._args, **self._kwargs)
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/chatgpt_auth.py", line 351, in read_pasted
+      if not callback.accept(read_line()) and not callback.received.is_set():
+                             ^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 226, in read_line
+      url = next(line for line in printed if line.startswith(auth.AUTHORIZE_URL))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/bernardo/tcc_work/proj/TradingAgents/tests/test_chatgpt_auth.py", line 226, in <genexpr>
+      url = next(line for line in printed if line.startswith(auth.AUTHORIZE_URL))
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  TypeError: startswith first arg must be str or a tuple of str, not ellipsis
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_chatgpt_auth.py::test_a_token_near_expiry_is_renewed_with_the_stored_refresh_token
+FAILED tests/test_chatgpt_auth.py::test_concurrent_runs_renew_once_and_never_replay_a_used_refresh_token
+FAILED tests/test_chatgpt_auth.py::test_signing_in_by_pasting_the_redirect_saves_a_private_sign_in
+FAILED tests/test_chatgpt_auth.py::test_an_answer_for_another_sign_in_attempt_is_ignored
+FAILED tests/test_chatgpt_auth.py::test_the_browser_answer_reaches_the_loopback_and_strays_are_ignored
+FAILED tests/test_chatgpt_auth.py::test_a_sign_in_without_plan_usage_is_refused
+FAILED tests/test_chatgpt_auth.py::test_signing_in_again_revokes_the_replaced_sign_in
+FAILED tests/test_chatgpt_auth.py::test_another_account_cannot_replace_the_signed_in_one
+FAILED tests/test_chatgpt_auth.py::test_after_a_temporary_failure_renewal_waits_a_minute_before_trying_again
+FAILED tests/test_chatgpt_auth.py::test_a_network_failure_while_signing_in_is_reported_not_raised_raw
+10 failed, 1402 passed, 1 skipped, 35 warnings, 100 subtests passed in 76.99s (0:01:16)

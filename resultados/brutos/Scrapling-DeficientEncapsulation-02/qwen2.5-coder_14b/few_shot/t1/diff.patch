@@ -1,0 +1,20 @@
+--- a/scrapling/core/shell.py
++++ b/scrapling/core/shell.py
+@@ -638,7 +638,7 @@
+     @classmethod
+     def _strip_noise_tags(cls, page: Selector) -> Selector:
+         """Return a copy of the Selector with noise tags removed."""
+-        clean_root = deepcopy(page._root)
++        clean_root = deepcopy(page.root)
+         # Collect first: dropping a match mid-walk sends the iterator into the detached subtree, where it ends
+         for element in list(clean_root.iter(*{"script", "style", "noscript", "svg"})):
+             element.drop_tree()
+@@ -652,7 +652,7 @@
+         HTML comments, zero-width Unicode characters, and XML-incompatible
+         control characters.
+         """
+-        clean_root = deepcopy(page._root)
++        clean_root = deepcopy(page.root)
+         for element in cast(list, _HIDDEN_XPATH(clean_root)):
+             if _is_hidden_element(element):
+                 element.drop_tree()

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-02",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: expected an indented block after function definition on line 20 (linha 23)",
+  "arquivo_valido": false,
+  "hash_prompt": "c3284f6a823627e5",
+  "tokens_entrada": 869,
+  "tokens_saida": 825,
+  "total_duration": 21376442125,
+  "load_duration": 4570465637,
+  "prompt_eval_duration": 812519000,
+  "eval_duration": 15986870000,
+  "tempo_parede_s": 21.381,
+  "estado_proxima": {
+    "codigo": "def usage_and_cost(messages: list[ModelMessage], model_ref: str) -> tuple[dict[str, int], float | None]:\n\t\"\"\"Tokens and USD cost of these messages. A gateway response's cost is what the gateway charged (browser_use.charge_usd);\n\tothers are priced by genai-prices. Cost is None when any request has no known price, and for a gateway model\n\t('browser-use:...') when any response has no charge: never a retail estimate in place of the charge.\"\"\"\n\ttotal = {'input': 0, 'output': 0, 'cache_read': 0, 'cache_write': 0, 'requests': 0}\n\tcost: float | None = 0.0\n\tprovider = 'openai'\n\tif ':' in model_ref:  # 'anthropic:claude-...'; the eval passes a bare OpenAI name\n\t\tprovider, model_ref = model_ref.split(':', 1)\n\t\tprovider = provider.removesuffix('-responses').removesuffix('-chat')\n\tfor m in messages:\n\t\tif isinstance(m, ModelResponse):\n\t\t\tu = m.usage\n\t\t\ttotal['input'] += u.input_tokens\n\t\t\ttotal['output'] += u.output_tokens\n\t\t\ttotal['cache_read'] += u.cache_read_tokens\n\t\t\ttotal['cache_write'] += u.cache_write_tokens\n\t\t\ttotal['requests'] += 1\n\t\t\tif cost is None:\n\t\t\t\tcontinue\n\t\t\tif (charge := gateway_charge(m)) is not None:\n\t\t\t\tcost += charge\n\t\t\t\tcontinue\n\t\t\tif provider == 'browser-use':\n\t\t\t\tcost = None\n\t\t\t\tcontinue\n\t\t\t# Priced as the model that answered (m.model_name): an alias can be served by another model (requested\n\t\t\t# gemini-3.5-flash, served and billed as gemini-3.6-flash). The requested name only when the answer names no\n\t\t\t# model or a snapshot of the requested one (gpt-4.1 -> gpt-4.1-2025-04-14): another model's price is a guess.\n\t\t\tserved = m.model_name\n\t\t\tnames = [served] if served and not served.startswith(model_ref) else [served, model_ref]\n\t\t\tfor name in dict.fromkeys(filter(None, names)):\n\t\t\t\ttry:\n\t\t\t\t\tcost += float(calc_price(u, model_ref=name, provider_id=provider).total_price)  # cache writes too\n\t\t\t\t\tbreak\n\t\t\t\texcept Exception:  # - unknown price: try the next name\n\t\t\t\t\tcontinue\n\t\t\telse:  # no known price: report tokens, not a made-up cost\n\t\t\t\tcost = None\n\treturn total, cost\n",
+    "relatorio": "SyntaxError: expected an indented block after function definition on line 20 (linha 23)",
+    "por_sintaxe": true
+  }
+}

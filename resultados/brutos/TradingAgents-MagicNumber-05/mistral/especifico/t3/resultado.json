@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-05",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d7e3e3341814f697",
+  "tokens_entrada": 505,
+  "tokens_saida": 385,
+  "total_duration": 6650292702,
+  "load_duration": 800892,
+  "prompt_eval_duration": 474442000,
+  "eval_duration": 6106143000,
+  "tempo_parede_s": 6.654,
+  "estado_proxima": {
+    "codigo": "from typing import Annotated\nfrom datetime import timedelta\n\nclass LookbackDays:\n    def __init__(self, days: int):\n        self.days = days\n\n@tool\ndef get_verified_market_snapshot(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    curr_date: Annotated[str, \"the current trading date, YYYY-mm-dd\"],\n    look_back: Annotated[LookbackDays, \"number of recent trading rows to include for sanity-checking\"] = LookbackDays(30),\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    def _get_verified_market_snapshot(symbol, as_of_date, lookback):\n        try:\n            return build_verified_market_snapshot(symbol, as_of_date, lookback.days)\n        except VendorUnavailableError as exc:\n            return vendor_unavailable(\"get_verified_market_snapshot\", exc)\n        except NoMarketDataError as exc:\n            return no_data_available(exc)\n\n    return _get_verified_market_snapshot(symbol, as_of(curr_date, trade_date), look_back)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

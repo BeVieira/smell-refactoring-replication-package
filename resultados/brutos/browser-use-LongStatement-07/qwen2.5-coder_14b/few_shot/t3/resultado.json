@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-07",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "81c482f199f5a292",
+  "tokens_entrada": 425,
+  "tokens_saida": 185,
+  "total_duration": 11530004557,
+  "load_duration": 820142,
+  "prompt_eval_duration": 288836000,
+  "eval_duration": 11236728000,
+  "tempo_parede_s": 11.533,
+  "estado_proxima": {
+    "codigo": "def _close_over_cdp(ws: str) -> bool:\n    \"\"\"CDP Browser.close: Chrome shuts down as when its last window closes, writing cookies and storage to the profile\n    first. False when it could not be sent.\"\"\"\n    try:\n        from websockets.sync.client import connect\n\n        def send_close_command(c):\n            c.send(json.dumps({'id': 1, 'method': 'Browser.close'}))\n            with contextlib.suppress(Exception):  # Chrome may close the socket before it answers\n                c.recv(timeout=3)\n\n        with connect(ws, open_timeout=3, close_timeout=1, max_size=None) as c:\n            send_close_command(c)\n        return True\n    except Exception as e:  # - fall back to a signal\n        logger.debug('Browser.close over CDP failed: %s', e)\n        return False\n",
+    "relatorio": "Smell: Long statement (line 577)\n- Finding: A line with 158 chars in _close_over_cdp exceeds the maximum length of 120 characters.\n- LOC: 15\n- CC: 1\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

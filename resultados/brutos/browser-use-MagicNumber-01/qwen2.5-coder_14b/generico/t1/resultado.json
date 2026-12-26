@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-01",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "456880df42263fd3",
+  "tokens_entrada": 646,
+  "tokens_saida": 493,
+  "total_duration": 35868853440,
+  "load_duration": 956070,
+  "prompt_eval_duration": 1323850000,
+  "eval_duration": 34386399000,
+  "tempo_parede_s": 35.872,
+  "estado_proxima": {
+    "codigo": "import re\nfrom typing import Any, Tuple, Optional\n\ndef check_delivery(ctx: RunContext[Session], value: Any) -> None:\n    \"\"\"One-shot repair: a placeholder or links to unwritten files. Not on the run's last request (the repair after the\n    delivery-only turn): nothing can follow it, and the refused result was lost (status max_steps, ''). There the\n    result is delivered and the problem logged.\"\"\"\n    s = ctx.deps\n    text = as_text(value)\n    if s.checked_delivery:\n        return\n\n    problem = detect_problem(ctx, value, text)\n    if problem is None:\n        return\n\n    what, cause = problem\n    if ctx.run_step > s.max_steps:\n        logger.warning(printable(f'Delivered as it is on the last request: {redact(what, s.repl.secrets)}'))\n        return\n\n    s.checked_delivery = True\n    s.rec.retry(cause)\n    raise ModelRetry(\n        f'{what} Deliver the actual result: finish_from_repl with the existing records, or '\n        'finish with the full answer inline. Do not repeat browser actions.'\n    )\n\ndef detect_problem(ctx: RunContext[Session], value: Any, text: str) -> Optional[Tuple[str, str]]:\n    if not re.search(r'[^\\W_]', text) or (not isinstance(value, str) and _holds_nothing(json.loads(text))):\n        return ('The result {text[:20]!r} is a placeholder, not the answer.', 'delivery_placeholder')\n\n    missing_files = find_missing_files(ctx, text)\n    if missing_files:\n        return (f'These linked files do not exist in the workspace: {\", \".join(missing_files[:10])}.', 'delivery_missing_files')\n\n    return None\n\ndef find_missing_files(ctx: RunContext[Session], text: str) -> list:\n    links = LINK.findall(text) + FILE.findall(text)\n    return sorted(\n        {\n            t\n            for t in links\n            if not re.match(r'^([a-z][\\w+.-]*:|#|//)', t, re.I)\n            and not any((d / t.split('#')[0]).exists() for d in (ctx.deps.repl.workspace, ctx.deps.repl.workspace / 'downloads'))\n        }\n    )\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,43 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 184)
+- Finding: Magic number 1000 used in format_tokens.
+- LOC: 12
+- CC: -1
+- PC: 1
+
+Smell: Magic number (line 185)
+- Finding: Magic number 1000 used in format_tokens.
+- LOC: 12
+- CC: -1
+- PC: 1
+
+Code:
+```python
+from functools import wraps
+
+def format_tokens(n):
+    def formatter(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            formatted = func(*args, **kwargs)
+            if isinstance(formatted, str):
+                if n >= 1000:
+                    return f"{float(formatted[:-1])/1000:.1f}k{formatted[-1]}"
+                return formatted
+            return formatted
+        return wrapper
+    return formatter
+
+@format_tokens(1000)
+def format_number(n):
+    return str(n)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

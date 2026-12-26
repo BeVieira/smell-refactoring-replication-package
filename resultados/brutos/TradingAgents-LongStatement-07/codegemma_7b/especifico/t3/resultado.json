@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-LongStatement-07",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "cce0c544cd056833",
+  "tokens_entrada": 783,
+  "tokens_saida": 480,
+  "total_duration": 13045659216,
+  "load_duration": 631491,
+  "prompt_eval_duration": 651158000,
+  "eval_duration": 11871293000,
+  "tempo_parede_s": 13.049,
+  "estado_proxima": {
+    "codigo": "    def bull_node(state) -> dict:\n        investment_debate_state = state[\"investment_debate_state\"]\n        history = investment_debate_state.get(\"history\", \"\")\n        bull_history = investment_debate_state.get(\"bull_history\", \"\")\n\n        current_response = opponent_argument_or_opening(\n            investment_debate_state.get(\"current_response\", \"\"), \"bear analyst\"\n        )\n        market_research_report = report_or_absent(state[\"market_report\"], \"market\")\n        sentiment_report = report_or_absent(state[\"sentiment_report\"], \"sentiment\")\n        news_report = report_or_absent(state[\"news_report\"], \"news\")\n        fundamentals_report = report_or_absent(state[\"fundamentals_report\"], \"fundamentals\")\n        instrument_context = get_instrument_context_from_state(state)\n        asset_type = state.get(\"asset_type\", \"stock\")\n        target_label = \"stock\" if asset_type == \"stock\" else \"asset\"\n        fundamentals_label = (\n            \"Company fundamentals report\"\n            if asset_type == \"stock\"\n            else \"Asset fundamentals report (may be unavailable for crypto)\"\n        )\n\n        prompt = generate_prompt(instrument_context, market_research_report, sentiment_report, news_report, fundamentals_report, history, current_response)\n\n        response = llm.invoke(prompt)\n\n        arguments = [\n            f\"Bull Analyst: {response.content}\",\n            f\"Bear Analyst: {current_response}\"\n        ]\n\n        new_investment_debate_state = {\n            \"history\": history + \"\\n\".join(arguments),\n            \"bull_history\": bull_history + \"\\n\".join(arguments),\n            \"bear_history\": investment_debate_state.get(\"bear_history\", \"\"),\n            \"current_response\": arguments[-1],\n            \"count\": investment_debate_state[\"count\"] + 1,\n        }\n\n        return {\"investment_debate_state\": new_investment_debate_state}\n",
+    "relatorio": "Smell: Long statement (line 25)\n- Finding: A line with 144 chars in create_bull_researcher exceeds the maximum length of 120 characters.\n- LOC: 41\n- CC: 0\n- PC: 1\n\nSmell: Long statement (line 31)\n- Finding: A line with 147 chars in create_bull_researcher exceeds the maximum length of 120 characters.\n- LOC: 41\n- CC: 0\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

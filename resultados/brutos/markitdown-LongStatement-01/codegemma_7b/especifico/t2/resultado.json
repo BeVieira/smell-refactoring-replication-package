@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-01",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "da50d94c8624f0e4",
+  "tokens_entrada": 880,
+  "tokens_saida": 677,
+  "total_duration": 16610362772,
+  "load_duration": 988442,
+  "prompt_eval_duration": 700409000,
+  "eval_duration": 15264273000,
+  "tempo_parede_s": 16.618,
+  "estado_proxima": {
+    "codigo": "    def extract_text(\n        self,\n        image_stream: BinaryIO,\n        prompt: str | None = None,\n        stream_info: StreamInfo | None = None,\n        **kwargs: Any,\n    ) -> OCRResult:\n        \"\"\"Extract text using LLM vision.\"\"\"\n        if self.client is None:\n            return OCRResult(\n                text=\"\",\n                backend_used=\"llm_vision\",\n                error=\"LLM client not configured\",\n            )\n\n        try:\n            image_stream.seek(0)\n\n            content_type = self._determine_content_type(image_stream, stream_info)\n\n            base64_image = self._encode_image(image_stream, content_type)\n            data_uri = self._create_data_uri(base64_image, content_type)\n\n            actual_prompt = prompt or self.default_prompt\n            response = self.client.chat.completions.create(\n                model=self.model,\n                messages=[\n                    {\n                        \"role\": \"user\",\n                        \"content\": [\n                            {\"type\": \"text\", \"text\": actual_prompt},\n                            self._create_image_message(data_uri),\n                        ],\n                    }\n                ],\n            )\n\n            text = response.choices[0].message.content\n            return OCRResult(\n                text=text.strip() if text else \"\",\n                backend_used=\"llm_vision\",\n            )\n        except Exception as e:\n            return OCRResult(text=\"\", backend_used=\"llm_vision\", error=str(e))\n        finally:\n            image_stream.seek(0)\n\n    def _determine_content_type(self, image_stream: BinaryIO, stream_info: StreamInfo | None) -> str:\n        if stream_info:\n            return stream_info.mimetype\n\n        try:\n            from PIL import Image\n\n            image_stream.seek(0)\n            img = Image.open(image_stream)\n            fmt = img.format.lower() if img.format else \"png\"\n            return f\"image/{fmt}\"\n        except Exception:\n            return \"image/png\"\n\n    def _encode_image(self, image_stream: BinaryIO, content_type: str) -> str:\n        image_stream.seek(0)\n        base64_image = base64.b64encode(image_stream.read()).decode(\"utf-8\")\n        return base64_image\n\n    def _create_data_uri(self, base64_image: str, content_type: str) -> str:\n        return f\"data:{content_type};base64,{base64_image}\"\n\n    def _create_image_message(self, data_uri: str) -> dict:\n        return {\n            \"type\": \"image_url\",\n            \"image_url\": {\"url\": data_uri},\n        }\n",
+    "relatorio": "Smell: Long statement (line 73)\n- Finding: A line with 185 chars in extract_text exceeds the maximum length of 120 characters.\n- LOC: 38\n- CC: 2\n- PC: 3"
+  },
+  "dpy_modo": "arquivo_unico"
+}

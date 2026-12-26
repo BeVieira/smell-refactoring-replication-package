@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-01",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "9deb6ce891e87541",
+  "tokens_entrada": 1172,
+  "tokens_saida": 550,
+  "total_duration": 13116040613,
+  "load_duration": 1074517,
+  "prompt_eval_duration": 388559000,
+  "eval_duration": 12175232000,
+  "tempo_parede_s": 13.12,
+  "estado_proxima": {
+    "codigo": "class SelectorsGeneration:\n    \"\"\"\n    Functions for generating selectors\n    Trying to generate selectors like Firefox or maybe cleaner ones!? Ehm\n    Inspiration: https://searchfox.org/mozilla-central/source/devtools/shared/inspector/css-logic.js#591\n    \"\"\"\n\n    def _general_selection(self: Any, selection: str = \"css\", full_path: bool = False) -> str:\n        \"\"\"Generate a selector for the current element.\n        :return: A string of the generated selector.\n        \"\"\"\n        if self._is_text_node(self._root):\n            return \"\"\n\n        selectorPath = []\n        target = self\n        css = selection.lower() == \"css\"\n        while target is not None:\n            if target.parent:\n                if target.attrib.get(\"id\"):\n                    part = f\"#{target.attrib['id']}\"\n                    selectorPath.append(part)\n                    if not full_path:\n                        return \" > \".join(reversed(selectorPath)) if css else \"//*\" + \"/\".join(reversed(selectorPath))\n                else:\n                    part = f\"{target.tag}\"\n                    counter: Dict[str, int] = {}\n                    position = 1\n                    for child in target.parent.children:\n                        counter.setdefault(child.tag, 0)\n                        counter[child.tag] += 1\n                        if child._root == target._root:\n                            position = counter[child.tag]\n\n                    if counter[target.tag] > 1:\n                        part += f\":nth-of-type({position})\" if css else f\"[{position}]\"\n\n                    selectorPath.append(part)\n                target = target.parent\n                if target is None or target.tag == \"html\":\n                    return \" > \".join(reversed(selectorPath)) if css else \"//\" + \"/\".join(reversed(selectorPath))\n            else:\n                break\n\n        return \" > \".join(reversed(selectorPath)) if css else \"//\" + \"/\".join(reversed(selectorPath))\n\n    def generate_selector(self: Any, selection: str = \"css\", full_path: bool = False) -> str:\n        \"\"\"Generate a CSS or XPath selector for the current element\n        :return: A string of the generated selector.\n        \"\"\"\n        return self._general_selection(selection=selection, full_path=full_path)\n",
+    "relatorio": "Smell: Deficient encapsulation (line 35)\n- Finding: Class 'SelectorsGeneration' accesses non-public code elements _root from _general_selection\n- LOC: 39\n- WMC: 9\n- NOM: 2\n- NOPM: 1\n- NOF: 0\n- NOPF: 0\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 0\n\nSmell: Deficient encapsulation (line 35)\n- Finding: Class 'SelectorsGeneration' accesses non-public code elements _root from _general_selection\n- LOC: 39\n- WMC: 9\n- NOM: 2\n- NOPM: 1\n- NOF: 0\n- NOPF: 0\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 0"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

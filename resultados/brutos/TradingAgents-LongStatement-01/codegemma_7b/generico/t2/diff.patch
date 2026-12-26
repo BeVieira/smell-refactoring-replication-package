@@ -1,0 +1,35 @@
+--- a/cli/display.py
++++ b/cli/display.py
+@@ -537,6 +537,8 @@
+     return str(content).strip() if not is_empty(content) else None
+ 
+ 
++from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
++
+ def classify_message_type(message) -> tuple[str, str | None]:
+     """Classify LangChain message into display type and extract content.
+ 
+@@ -544,13 +546,10 @@
+         (type, content) - type is one of: User, Agent, Data, Control
+                         - content is extracted string or None
+     """
+-    from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+ 
+     content = extract_content_string(getattr(message, 'content', None))
+ 
+     if isinstance(message, HumanMessage):
+-        if content and content.strip() == "Continue":
+-            return ("Control", content)
+         return ("User", content)
+ 
+     if isinstance(message, ToolMessage):
+@@ -559,8 +558,7 @@
+     if isinstance(message, AIMessage):
+         return ("Agent", content)
+ 
+-    # Fallback for unknown types
+-    return ("System", content)
++    return ("Control", content)
+ 
+ 
+ def format_tool_args(args, max_length=80) -> str:

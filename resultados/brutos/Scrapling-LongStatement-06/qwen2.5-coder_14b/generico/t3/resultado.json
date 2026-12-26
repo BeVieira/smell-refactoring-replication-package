@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-06",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "cd53ecc13766df75",
+  "tokens_entrada": 485,
+  "tokens_saida": 248,
+  "total_duration": 15815164985,
+  "load_duration": 782558,
+  "prompt_eval_duration": 724843000,
+  "eval_duration": 14990965000,
+  "tempo_parede_s": 15.818,
+  "estado_proxima": {
+    "codigo": "from typing import Generator, Tuple\n\ndef _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:\n    \"\"\"Split a cookie string like `a=1; b=2` into (name, value) pairs, keeping each value as it was sent.\n\n    `http.cookies.SimpleCookie` isn't used here because it stops at the first value it considers invalid (a space,\n    a double quote, etc.) and silently drops that cookie and every one after it, while browsers send such values.\n    \"\"\"\n    _COOKIE_ATTRIBUTES = {\"path\", \"domain\", \"expires\", \"secure\", \"httponly\", \"samesite\"}\n\n    def is_valid_cookie_name(name: str) -> bool:\n        return name and name.lower() not in _COOKIE_ATTRIBUTES\n\n    for pair in cookie_string.split(\";\"):\n        name, separator, value = _split_cookie_pair(pair)\n        if not separator or not is_valid_cookie_name(name):\n            continue\n        yield name, value.strip()\n\ndef _split_cookie_pair(pair: str) -> Tuple[str, str, str]:\n    name, _, value = pair.partition(\"=\")\n    return name.strip(), _, value\n",
+    "relatorio": "Smell: Long statement (line 19)\n- Finding: A line with 339 chars in _CookieParser exceeds the maximum length of 120 characters.\n- LOC: 10\n- CC: 5\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

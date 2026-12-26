@@ -1,0 +1,30 @@
+{
+  "case_id": "browser-use-ComplexMethod-01",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "4cefa1b40b91a1e9",
+  "tokens_entrada": 594,
+  "tokens_saida": 337,
+  "total_duration": 23401535556,
+  "load_duration": 911716,
+  "prompt_eval_duration": 1371748000,
+  "eval_duration": 20867049000,
+  "tempo_parede_s": 23.406,
+  "estado_proxima": {
+    "codigo": "\tasync def before_model_request(self, ctx: RunContext[Session], request_context: ModelRequestContext):\n\t\ts = ctx.deps\n\t\ts.messages = ctx.messages\n\t\tpruned = _prune_images(ctx.messages)\n\t\tif pruned is not None:\n\t\t\tctx.messages[:] = pruned\n\t\t\trequest_context.messages = pruned.copy()\n\t\tif not s.finalizing:\n\t\t\tself._handle_budget_hit(ctx, s)\n\t\tif s.finalizing:\n\t\t\tself._update_model_settings(request_context)\n\t\treturn request_context\n\n\tdef _handle_budget_hit(self, ctx: RunContext[Session], s: Session):\n\t\tif ctx.run_step >= s.max_steps:\n\t\t\ts.budget_hit = 'max_steps'\n\t\telif time.monotonic() - s.started >= s.delivery_at():\n\t\t\ts.budget_hit = 'timeout'\n\t\tif s.budget_hit:\n\t\t\ts.finalizing = True\n\t\t\ts.rec.delivery()\n\t\t\tctx.enqueue(DELIVER_NOW)\n\n\tdef _update_model_settings(self, request_context: ModelRequestContext):\n\t\tsettings: dict[str, Any] = dict(request_context.model_settings or {})\n\t\tsettings['tool_choice'] = delivery_tool_choice(request_context.model, settings)\n\t\trequest_context.model_settings = cast(Any, settings)\n",
+    "relatorio": ""
+  }
+}

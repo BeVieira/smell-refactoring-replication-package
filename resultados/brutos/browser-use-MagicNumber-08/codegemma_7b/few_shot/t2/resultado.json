@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-08",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "619b7f31a65a65c4",
+  "tokens_entrada": 614,
+  "tokens_saida": 390,
+  "total_duration": 9188739349,
+  "load_duration": 653767,
+  "prompt_eval_duration": 515094000,
+  "eval_duration": 8310650000,
+  "tempo_parede_s": 9.192,
+  "estado_proxima": {
+    "codigo": "\tMAX_BYTES = 32\n\n\tdef _event(self, job: Job) -> dict[str, Any]:\n\t\t\"\"\"job.event, built once: properties at the first level that fits MAX_BYTES.\"\"\"\n\t\tif job.event is not None:\n\t\t\treturn job.event\n\n\t\tfrom browser_use.utils import get_browser_use_version\n\n\t\tstarted = time.perf_counter_ns()\n\t\tprops: dict[str, Any] = {}\n\t\tsize = 0\n\t\tfor steps, keys in LEVELS:\n\t\t\tprops = job.build(steps, keys)\n\t\t\tsize = len(json.dumps(props, separators=(',', ':'), default=str))\n\t\t\tif size <= MAX_BYTES:\n\t\t\t\tbreak\n\n\t\tif 'tel_build_us' in props:\n\t\t\tprops.update(\n\t\t\t\ttel_build_us=(time.perf_counter_ns() - started) // 1000, tel_bytes=size, tel_prev_send_fail=self.send_failures\n\t\t\t)\n\n\t\tprops.update({'$lib': 'browser-use', '$lib_version': get_browser_use_version()})\n\n\t\tevent = {\n\t\t\t'event': job.name,\n\t\t\t'distinct_id': get_or_create_device_id() if self.enabled else os.environ.get('BROWSER_USE_DEVICE_ID') or _PROCESS_ID,\n\t\t\t'uuid': str(uuid.UUID(job.run_id)) if len(job.run_id) == 32 else job.run_id,\n\t\t\t'timestamp': job.timestamp,\n\t\t\t'properties': props,\n\t\t}\n\n\t\tjob.event = event\n\t\treturn event\n",
+    "relatorio": "Smell: Magic number (line 379)\n- Finding: Magic number 32 used in _event.\n- LOC: 26\n- CC: 5\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

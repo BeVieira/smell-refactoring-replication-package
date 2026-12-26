@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-08",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "cef3fd381e187be3",
+  "tokens_entrada": 995,
+  "tokens_saida": 296,
+  "total_duration": 20872286245,
+  "load_duration": 764134,
+  "prompt_eval_duration": 1575945000,
+  "eval_duration": 19137819000,
+  "tempo_parede_s": 20.875,
+  "estado_proxima": {
+    "codigo": "\tMAX_BYTES = 32\n\n\n\tdef _event(self, job: Job) -> dict[str, Any]:\n\t    \"\"\"job.event, built once: properties at the first level that fits MAX_BYTES.\"\"\"\n\t    if job.event is not None:\n\t        return job.event\n\t    from browser_use.utils import get_browser_use_version\n\n\t    started = time.perf_counter_ns()\n\t    props: dict[str, Any] = {}\n\t    size = 0\n\t    for steps, keys in LEVELS:\n\t        props = job.build(steps, keys)\n\t        size = len(json.dumps(props, separators=(',', ':'), default=str))\n\t        if size <= MAX_BYTES:\n\t            break\n\t    if 'tel_build_us' in props:\n\t        props.update(\n\t            tel_build_us=(time.perf_counter_ns() - started) // 1000, tel_bytes=size, tel_prev_send_fail=self.send_failures\n\t        )\n\t    props.update({'$lib': 'browser-use', '$lib_version': get_browser_use_version()})\n\t    job.event = {\n\t        'event': job.name,\n\t        'distinct_id': get_or_create_device_id() if self.enabled else os.environ.get('BROWSER_USE_DEVICE_ID') or _PROCESS_ID,\n\t        'uuid': str(uuid.UUID(job.run_id)) if len(job.run_id) == 32 else job.run_id,\n\t        'timestamp': job.timestamp,\n\t        'properties': props,\n\t    }\n\t    return job.event\n",
+    "relatorio": "Smell: Magic number (line 376)\n- Finding: Magic number 32 used in _event.\n- LOC: 25\n- CC: 5\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

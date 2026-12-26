@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-08",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "64367d7b50569b8d",
+  "tokens_entrada": 1729,
+  "tokens_saida": 308,
+  "total_duration": 9288792600,
+  "load_duration": 748091,
+  "prompt_eval_duration": 1275781000,
+  "eval_duration": 7148756000,
+  "tempo_parede_s": 9.294,
+  "estado_proxima": {
+    "codigo": "\tasync def _start(self) -> None:\n\t\tcheck_loop()\n\t\tawait self.close()  # a dead previous worker's cell processes may still run: kill its group/job before replacing it\n\t\tself.state.mkdir(parents=True, exist_ok=True)\n\t\tself.loop = asyncio.get_running_loop()\n\t\ttoken = secrets.token_hex(32)\n\n\t\tasync def on_connect(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:\n\t\t\ttry:\n\t\t\t\tline = await asyncio.wait_for(reader.readline(), 10)\n\t\t\texcept Exception:  # - a stray client\n\t\t\t\tline = b''\n\t\t\tif hmac.compare_digest(line.strip(), token.encode()):\n\t\t\t\tself.reader, self.writer = reader, writer\n\n\t\tserver = await asyncio.start_server(on_connect, '127.0.0.1', 0, limit=STREAM_LIMIT)\n\t\tport = server.sockets[0].getsockname()[1]\n\t\tenv = worker_env(self.env)\n\t\tenv.update(BH_TAB_MARKER='0', BU_STATE_DIR=str(self.state), BU_REPL_PORT=str(port), BU_REPL_TOKEN=token)\n\t\t# ... (remaining code)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

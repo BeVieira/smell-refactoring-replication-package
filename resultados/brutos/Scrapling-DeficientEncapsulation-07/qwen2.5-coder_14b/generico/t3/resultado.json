@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-07",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 7,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "723cb8758950f128",
+  "tokens_entrada": 1318,
+  "tokens_saida": 1025,
+  "total_duration": 76212364000,
+  "load_duration": 797959,
+  "prompt_eval_duration": 2162296000,
+  "eval_duration": 73674404000,
+  "tempo_parede_s": 76.218,
+  "estado_proxima": {
+    "codigo": "from typing import Set, cast, Optional\nfrom threading import Lock\n\nclass SessionManager:\n    \"\"\"Manages pre-configured session instances.\"\"\"\n\n    def __init__(self) -> None:\n        self._sessions: dict[str, Session] = {}\n        self._default_session_id: Optional[str] = None\n        self._started: bool = False\n        self._lazy_sessions: Set[str] = set()\n        self._lazy_lock = Lock()\n\n    def add(self, session_id: str, session: Session, *, default: bool = False, lazy: bool = False) -> \"SessionManager\":\n        \"\"\"Register a session instance.\n\n        :param session_id: Name to reference this session in requests\n        :param session: Your pre-configured session instance\n        :param default: If True, this becomes the default session\n        :param lazy: If True, the session will be started only when a request uses its ID.\n        \"\"\"\n        if session_id in self._sessions:\n            raise ValueError(f\"Session '{session_id}' already registered\")\n\n        self._sessions[session_id] = session\n\n        if default or self._default_session_id is None:\n            self._default_session_id = session_id\n\n        if lazy:\n            self._lazy_sessions.add(session_id)\n\n        return self\n\n    def remove(self, session_id: str) -> None:\n        \"\"\"Removes a session.\n\n        :param session_id: ID of session to remove\n        \"\"\"\n        _ = self.pop(session_id)\n\n    def pop(self, session_id: str) -> Session:\n        \"\"\"Remove and returns a session.\n\n        :param session_id: ID of session to remove\n        \"\"\"\n        if session_id not in self._sessions:\n            raise KeyError(f\"Session '{session_id}' not found\")\n\n        session = self._sessions.pop(session_id)\n        if session_id in self._lazy_sessions:\n            self._lazy_sessions.remove(session_id)\n\n        if session and self._default_session_id == session_id:\n            self._default_session_id = next(iter(self._sessions), None)\n\n        return session\n\n    @property\n    def default_session_id(self) -> str:\n        if self._default_session_id is None:\n            raise RuntimeError(\"No sessions registered\")\n        return self._default_session_id\n\n    @property\n    def session_ids(self) -> list[str]:\n        return list(self._sessions.keys())\n\n    def get(self, session_id: str) -> Session:\n        if session_id not in self._sessions:\n            available = \", \".join(self._sessions.keys())\n            raise KeyError(f\"Session '{session_id}' not found. Available: {available}\")\n        return self._sessions[session_id]\n\n    async def start(self) -> None:\n        \"\"\"Start all sessions that aren't already alive.\"\"\"\n        if self._started:\n            return\n\n        for sid, session in self._sessions.items():\n            if sid not in self._lazy_sessions and not session.is_alive:\n                await session.start()\n\n        self._started = True\n\n    async def close(self) -> None:\n        \"\"\"Close all registered sessions.\"\"\"\n        for sid, session in self._sessions.items():\n            if sid in self._lazy_sessions and not session.is_alive:\n                continue\n            await session.close()\n\n        self._started = False\n\n    async def fetch(self, request: Request) -> Response:\n        sid = request.sid if request.sid else self.default_session_id\n        session = self.get(sid)\n\n        if session:\n            if sid in self._lazy_sessions and not session.is_alive:\n                async with self._lazy_lock:\n                    if not session.is_alive:\n                        await session.start()\n\n            if isinstance(session, FetcherSession):\n                client = session.client\n\n                if hasattr(client, \"make_request\"):\n                    kwargs = request.session_kwargs.copy()\n                    method = cast(SUPPORTED_HTTP_METHODS, kwargs.pop(\"method\", \"GET\"))\n                    if \"stealthy_headers\" in kwargs:\n                        kwargs[\"stealth\"] = kwargs.pop(\"stealthy_headers\")\n                    response = await client.make_request(\n                        method=method,\n                        url=request.url,\n                        **kwargs,\n                    )\n                else:\n                    raise TypeError(f\"Session type {type(client)} not supported for async fetch\")\n            else:\n                response = await session.fetch(url=request.url, **request.session_kwargs)\n\n            response.request = request\n            response.meta = {**request.meta, **response.meta}\n            return response\n        raise RuntimeError(\"No session found with the request session id\")\n\n    async def __aenter__(self) -> \"SessionManager\":\n        await self.start()\n        return self\n\n    async def __aexit__(self, *exc) -> None:\n        await self.close()\n\n    def __contains__(self, session_id: str) -> bool:\n        \"\"\"Check if a session ID is registered.\"\"\"\n        return session_id in self._sessions\n\n    def __len__(self) -> int:\n        \"\"\"Number of registered sessions.\"\"\"\n        return len(self._sessions)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

@@ -1,0 +1,81 @@
+--- a/packages/markitdown-mcp/src/markitdown_mcp/__main__.py
++++ b/packages/markitdown-mcp/src/markitdown_mcp/__main__.py
+@@ -82,36 +82,39 @@
+ # Main entry point
+ def main():
+     import argparse
++    import sys
+ 
+-    parser = argparse.ArgumentParser(description="Run a MarkItDown MCP server")
++    def parse_arguments():
++        parser = argparse.ArgumentParser(description="Run a MarkItDown MCP server")
+ 
+-    parser.add_argument(
+-        "--http",
+-        action="store_true",
+-        help="Run the server with Streamable HTTP and SSE transport rather than STDIO (default: False)",
+-    )
+-    parser.add_argument(
+-        "--sse",
+-        action="store_true",
+-        help="(Deprecated) An alias for --http (default: False)",
+-    )
+-    parser.add_argument(
+-        "--host", default=None, help="Host to bind to (default: 127.0.0.1)"
+-    )
+-    parser.add_argument(
+-        "--port", type=int, default=None, help="Port to listen on (default: 3001)"
+-    )
+-    args = parser.parse_args()
++        parser.add_argument(
++            "--http",
++            action="store_true",
++            help="Run the server with Streamable HTTP and SSE transport rather than STDIO (default: False)",
++        )
++        parser.add_argument(
++            "--sse",
++            action="store_true",
++            help="(Deprecated) An alias for --http (default: False)",
++        )
++        parser.add_argument(
++            "--host", default=None, help="Host to bind to (default: 127.0.0.1)"
++        )
++        parser.add_argument(
++            "--port", type=int, default=None, help="Port to listen on (default: 3001)"
++        )
++        return parser.parse_args()
+ 
+-    use_http = args.http or args.sse
++    def validate_arguments(args):
++        use_http = args.http or args.sse
++        if not use_http and (args.host or args.port):
++            parser.error(
++                "Host and port arguments are only valid when using streamable HTTP or SSE transport (see: --http)."
++            )
++            sys.exit(1)
++        return use_http
+ 
+-    if not use_http and (args.host or args.port):
+-        parser.error(
+-            "Host and port arguments are only valid when using streamable HTTP or SSE transport (see: --http)."
+-        )
+-        sys.exit(1)
+-
+-    if use_http:
++    def handle_http(args):
+         host = args.host if args.host else "127.0.0.1"
+         if args.host and args.host not in ("127.0.0.1", "localhost"):
+             print(
+@@ -131,6 +134,12 @@
+             host=host,
+             port=args.port if args.port else 3001,
+         )
++
++    args = parse_arguments()
++    use_http = validate_arguments(args)
++
++    if use_http:
++        handle_http(args)
+     else:
+         mcp.run()
+ 

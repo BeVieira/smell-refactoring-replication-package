@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-02",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e103cb82d98d6487",
+  "tokens_entrada": 484,
+  "tokens_saida": 367,
+  "total_duration": 38190355321,
+  "load_duration": 14560362437,
+  "prompt_eval_duration": 983917000,
+  "eval_duration": 22641912000,
+  "tempo_parede_s": 38.193,
+  "estado_proxima": {
+    "codigo": "import sys\nimport subprocess\nfrom typing import List\n\ndef ensure_signed_in(provider: str) -> None:\n    \"\"\"Make sure a plan provider's sign-in works before the run, offering to sign in now.\n\n    Signing in runs as its own process (``tradingagents login chatgpt``), so its\n    read of a pasted address ends with it and never takes a later answer.\"\"\"\n    if provider.lower() not in SIGNED_IN_PROVIDERS:\n        return\n\n    from tradingagents.llm_clients import chatgpt_auth  # the one signed-in provider\n\n    try:\n        access_token = chatgpt_auth.access_token()\n    except chatgpt_auth.ChatGPTUnreachable as exc:\n        console.print(f\"[red]{escape(str(exc))}[/red]\")\n        raise typer.Exit(code=1) from None\n    except chatgpt_auth.ChatGPTAuthError as exc:\n        if not sys.stdin.isatty():\n            console.print(f\"[red]{escape(str(exc))}[/red]\")\n            raise typer.Exit(code=1) from None\n        console.print(f\"\\n[yellow]{escape(str(exc))}[/yellow]\")\n        login_command = build_login_command()\n        if run_login_command(login_command) != 0:\n            raise typer.Exit(code=1) from None\n\n    console.print(f\"[green]✓ Using your ChatGPT plan:[/green] {escape(chatgpt_auth.signed_in_as() or '')}\")\n\ndef build_login_command() -> List[str]:\n    return [sys.executable, \"-P\", \"-m\", \"cli.main\", \"login\", \"chatgpt\"]\n\ndef run_login_command(command: List[str]) -> int:\n    result = subprocess.run(command)\n    return result.returncode\n",
+    "relatorio": "Smell: Complex method (line 670)\n- Finding: Method 'ensure_signed_in' has a cyclomatic complexity of 7, exceeding the max of 6.\n- LOC: 18\n- CC: 7\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

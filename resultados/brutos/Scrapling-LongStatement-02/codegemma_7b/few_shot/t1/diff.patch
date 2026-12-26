@@ -1,0 +1,16 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -606,9 +606,12 @@
+         """Run JavaScript on the current page, await promises, and return JSON text without a snapshot.
+         Return JSON-compatible values; null/undefined become null. Script effects are not undone on failure.
+         Cancellation stops waiting, but may not stop the script."""
++        def evaluate_expression(expression, arg, isolated_context):
++            return page.evaluate(expression, arg=arg, isolated_context=isolated_context)
++
+         with self._browser_page(session_id) as (_, page):
+             return dumps(
+-                await page.evaluate(expression, arg=arg, isolated_context=isolated_context),
++                await evaluate_expression(expression, arg, isolated_context),
+                 ensure_ascii=False,
+                 allow_nan=False,
+                 separators=(",", ":"),

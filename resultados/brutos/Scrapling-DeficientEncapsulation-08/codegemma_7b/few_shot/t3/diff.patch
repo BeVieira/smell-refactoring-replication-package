@@ -1,0 +1,35 @@
+--- a/scrapling/spiders/templates/feed.py
++++ b/scrapling/spiders/templates/feed.py
+@@ -61,13 +61,17 @@
+             return
+ 
+         for node in self._iter_nodes(root):
+-            async for result in self.parse_node(response, node):
++            async for result in self._parse_node(response, node):
+                 yield result
+ 
+-    async def parse_node(
++    async def _parse_node(
+         self, response: "Response", node: _Element
+     ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+         """Override to process one feed node; `node` is a namespace-stripped `lxml` element."""
++        return self._process_node(response, node)
++
++    def _process_node(self, response: "Response", node: _Element) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
++        """Process one feed node."""
+         raise NotImplementedError(f"{self.__class__.__name__} must implement parse_node() method")
+         yield  # Make this a generator for type checkers
+ 
+@@ -95,10 +99,10 @@
+         node = deepcopy(node)
+         for el in node.iter():
+             if isinstance(el.tag, str):
+-                el.tag = etree.QName(el.tag).localname
++                el.tag = el.tag.split("}", 1)[-1]  # Remove namespace prefix
+             for key in list(el.attrib):
+                 if isinstance(key, str) and key.startswith("{"):
+-                    el.attrib[etree.QName(key).localname] = el.attrib.pop(key)
++                    el.attrib[key.split("}", 1)[-1]] = el.attrib.pop(key)  # Remove namespace prefix
+         etree.cleanup_namespaces(node)
+         return node
+ 

@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-05",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: expected '(' (linha 6)",
+  "arquivo_valido": false,
+  "hash_prompt": "f9d4ba9ccb1e5d14",
+  "tokens_entrada": 1213,
+  "tokens_saida": 791,
+  "total_duration": 16165435898,
+  "load_duration": 835359,
+  "prompt_eval_duration": 971101000,
+  "eval_duration": 14998952000,
+  "tempo_parede_s": 16.173,
+  "estado_proxima": {
+    "codigo": "from zipfile import ZipFile, BadZipFile\nfrom io import BytesIO\nimport struct\nimport functools\n\ndef fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:\n    def _get_cd_entries(raw: bytes) -> dict[int, tuple[str, int]]:\n        with ZipFile(BytesIO(raw), \"r\") as zf:\n            return {\n                zi.header_offset: (zi.orig_filename, zi.flag_bits)\n                for zi in zf.infolist()\n            }\n\n    def _is_zip_header(raw: bytes, offset: int) -> bool:\n        return offset + 30 <= len(raw) and raw[offset : offset + 4] == b\"PK\\x03\\x04\"\n\n    def _get_local_filename_len(raw: bytes, offset: int) -> int:\n        return struct.unpack_from(\"<H\", raw, offset + 26)[0]\n\n    def _get_local_filename(raw: bytes, offset: int) -> bytes:\n        return raw[offset + 30 : offset + 30 + _get_local_filename_len(raw, offset)]\n\n    def _get_local_filename_encoding(flag_bits: int) -> str:\n        return \"utf-8\" if flag_bits & 0x800 else \"cp437\"\n\n    def _patch_filename(raw: bytes, offset: int, central_name: bytes) -> bytes:\n        local_name = _get_local_filename(raw, offset)\n        if (\n            local_name != central_name\n            and len(local_name) == len(central_name)\n            and local_name.lower() == central_name.lower()\n        ):\n            return raw[:offset] + central_name + raw[offset + len(local_name):]\n        return raw\n\n    input_docx.seek(0)\n    raw = bytearray(input_docx.read())\n\n    cd_entries = _get_cd_entries(raw)\n    patched = False\n    for offset in sorted(cd_entries.keys()):\n        if not _is_zip_header(raw, offset):\n            continue\n\n        local_fname_len = _get_local_filename_len(raw, offset)\n        if offset + 30 + local_fname_len > len(raw):\n            continue\n\n        local_name = _get_local_filename(raw, offset)\n        central_name = cd_entries[offset][0].encode(_get_local_filename_encoding(cd_entries[offset][1]))\n\n        raw = _patch_filename(raw, offset, central_name)\n        patched = True\n\n    if patched:\n        return BytesIO(bytes(raw))\n    input_docx.seek(0)\n    return input_docx\n",
+    "relatorio": "SyntaxError: expected '(' (linha 6)",
+    "por_sintaxe": true
+  }
+}

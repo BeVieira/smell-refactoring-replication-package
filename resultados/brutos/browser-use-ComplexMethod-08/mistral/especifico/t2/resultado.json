@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-08",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "9b08d21f0286f4fa",
+  "tokens_entrada": 1943,
+  "tokens_saida": 1465,
+  "total_duration": 28613985107,
+  "load_duration": 725083,
+  "prompt_eval_duration": 1330295000,
+  "eval_duration": 26879205000,
+  "tempo_parede_s": 28.622,
+  "estado_proxima": {
+    "codigo": "\tasync def _start(self) -> None:\n\t    check_loop()\n\t    await self.close()\n\t    self.state.mkdir(parents=True, exist_ok=True)\n\t    self.loop = asyncio.get_running_loop()\n\t    token = secrets.token_hex(32)\n\t    connected = asyncio.get_running_loop().create_future()\n\n\t    async def on_connect(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:\n\t        try:\n\t            line = await reader.readline()\n\t        except Exception:  # - a stray client\n\t            line = b''\n\t        if not connected.done() and hmac.compare_digest(line.strip(), token.encode()):\n\t            connected.set_result((reader, writer))\n\t        else:\n\t            writer.close()\n\n\t    server = await asyncio.start_server(on_connect, '127.0.0.1', 0, limit=STREAM_LIMIT)\n\t    port = server.sockets[0].getsockname()[1]\n\t    env = worker_env(self.env)\n\t    env.update(BH_TAB_MARKER='0', BU_STATE_DIR=str(self.state), BU_REPL_PORT=str(port), BU_REPL_TOKEN=token)\n\t    # A naive call never reaches another browser (the user's own Chrome): a `browser-harness` CLI call reuses this run's\n\t    # daemon or fails, and any daemon a cell starts dials a dead port instead of discovering a local Chrome.\n\t    env.update(BH_REQUIRE_EXISTING_DAEMON='1', BU_CDP_WS='ws://127.0.0.1:9/browser-use-owns-the-browser')\n\t    # browser-harness runs <agent workspace>/agent_helpers.py on import and reads its domain-skills: never the user's\n\t    # global one (~/.config/browser-harness/agent-workspace), which a prompt-injected run could plant for later runs\n\t    env['BH_AGENT_WORKSPACE'] = str(self.state / 'agent-workspace')\n\t    env['BU_REPL_PARENT_PID'] = str(os.getpid())  # the worker exits when we die (worker._watch_parent)\n\t    # A browser-harness CLI call from a cell would send its piped code and output (page text) as cli_event, and the\n\t    # allowlisted env drops ANONYMIZED_TELEMETRY. The run is already counted (agent_event).\n\t    env['BH_TELEMETRY'] = '0'\n\t    env['BU_MODEL_CODE'] = '1'  # the model's code: its browser_use.feedback() is not the user's consent (feedback.py)\n\t    env.update(PYTHONUTF8='1', PYTHONIOENCODING='utf-8')  # page text is Unicode; Windows defaults to cp1252\n\t    if self.mode == 'ultrafast':\n\t        env['BU_MODE'] = 'ultrafast'\n\t    if self.highlight_actions:\n\t        env['BU_HIGHLIGHT_ACTIONS'] = '1'\n\t    log = open(self.state / 'worker.log', 'ab')  # noqa: ASYNC230 - handed to the child process\n\t    try:\n\t        self.proc = subprocess.Popen(\n\t            [sys.executable, '-P', '-m', 'browser_use.repl.worker'],\n\t            cwd=self.workspace,\n\t            stdin=subprocess.DEVNULL,\n\t            stdout=log,\n\t            stderr=log,\n\t            env=env,\n\t            **{\n\t                'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP\n\t                if sys.platform == 'win32'\n\t                else {'start_new_session': True}\n\t            },\n\t        )\n\t        self.job = _job_for(self.proc.pid)  # before the first cell: every process a cell starts joins it\n\t        _WORKERS[self.proc.pid] = self.job\n\t        # An Agent on a keep_alive Browser keeps its REPL until close(): one dropped without it (a service running\n\t        # many Agents on one Browser) left a ~35 MB worker each until exit\n\t        self._reaper = weakref.finalize(self, _end_worker, self.proc.pid, self.job)\n\t        self._reaper.atexit = False  # exit: kill_workers, before browsers stop\n\t        from browser_use.browser.browser import _install_cleanup\n\n\t        _install_cleanup()  # atexit and SIGTERM kill the worker (kill_workers) before they stop browsers\n\t        exited = asyncio.ensure_future(_exited(self.proc))\n\t        try:\n\t            done, _ = await asyncio.wait({connected, exited}, timeout=60, return_when=asyncio.FIRST_COMPLETED)\n\t        finally:\n\t            exited.cancel()\n\t        if connected not in done:\n\t            raise RuntimeError(f'REPL worker failed to start; see {self.state / \"worker.log\"}')\n\t        self.reader, self.writer = connected.result()\n\t        init = {'secrets': self.secrets, 'search': self.search is not None, 'downloads': self.downloads is not None}\n\t        self.writer.write(json.dumps(init).encode() + b'\\n')\n\t        await self.writer.drain()\n\t        if not await asyncio.wait_for(self.reader.readline(), 60):\n\t            raise ConnectionError('worker exited')\n\t    except BaseException as e:  # cancelled or failed half way: never leave a half-started worker behind\n\t        await self.close()\n\t        if isinstance(e, (TimeoutError, ConnectionError)):\n\t            raise RuntimeError(f'REPL worker failed to start; see {self.state / \"worker.log\"}') from e\n\t        raise\n\t    finally:\n\t        log.close()\n\t        server.close()\n",
+    "relatorio": "Smell: Complex method (line 357)\n- Finding: Method '_start' has a cyclomatic complexity of 10, exceeding the max of 6.\n- LOC: 75\n- CC: 10\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

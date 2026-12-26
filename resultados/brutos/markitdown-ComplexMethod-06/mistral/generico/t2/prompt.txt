@@ -1,0 +1,92 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Complex method (line 68)
+- Finding: Method 'convert' has a cyclomatic complexity of 7, exceeding the max of 6.
+- LOC: 33
+- CC: 7
+- PC: 2
+
+Code:
+```python
+    from typing import Dict, Any, Optional
+    import exifread
+
+    class StreamInfo:
+        # Assuming StreamInfo is a class with extension and mimetype attributes
+        pass
+
+    class DocumentConverterResult:
+        def __init__(self, markdown: str):
+            self.markdown = markdown.strip()
+
+    def exiftool_metadata(file_stream: BinaryIO, exiftool_path: Optional[str] = None) -> Dict[str, str]:
+        if exiftool_path is None:
+            exiftool_path = "exiftool"
+        metadata = {}
+        with open(exiftool_path, "r", encoding="utf-8") as exif_cmd:
+            exif_cmd.write(f"{file_stream.name} -m -s -P -G0 -j -k -T{'\n'.join(('%s:', '%s') for _ in metadata.keys())}\n")
+            for line in exif_cmd.readlines():
+                key, value = line.strip().split(":")
+                metadata[key] = value
+        return metadata
+
+    def convert(
+        self,
+        file_stream: BinaryIO,
+        stream_info: StreamInfo,
+        **kwargs: Dict[str, Any],
+    ) -> DocumentConverterResult:
+        md_content = ""
+
+        metadata = exiftool_metadata(file_stream, exiftool_path=kwargs.get("exiftool_path"))
+        if metadata:
+            for f in [
+                "Title",
+                "Artist",
+                "Author",
+                "Band",
+                "Album",
+                "Genre",
+                "Track",
+                "DateTimeOriginal",
+                "CreateDate",
+                "NumChannels",
+                "SampleRate",
+                "AvgBytesPerSec",
+                "BitsPerSample",
+            ]:
+                if f in metadata:
+                    md_content += f"{f}: {metadata[f]}\n"
+
+        audio_format = determine_audio_format(stream_info)
+        language = kwargs.get("language", "en-US")
+
+        if audio_format:
+            try:
+                transcript = transcribe_audio(
+                    file_stream, audio_format=audio_format, language=language
+                )
+                if transcript:
+                    md_content += "\n\n### Audio Transcript:\n" + transcript
+            except MissingDependencyException:
+                pass
+
+        return DocumentConverterResult(markdown=md_content)
+
+    def determine_audio_format(stream_info: StreamInfo) -> Optional[str]:
+        audio_formats = {
+            ".wav": "wav",
+            ".mp3": "mp3",
+            ".mp4": "mp4",
+            ".m4a": "mp4",
+        }
+        return audio_formats.get(stream_info.extension, None)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

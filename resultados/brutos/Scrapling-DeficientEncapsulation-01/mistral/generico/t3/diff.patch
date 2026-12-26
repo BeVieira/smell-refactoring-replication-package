@@ -1,0 +1,152 @@
+--- a/scrapling/core/mixins.py
++++ b/scrapling/core/mixins.py
+@@ -2,90 +2,78 @@
+ 
+ 
+ class SelectorsGeneration:
+-    """
+-    Functions for generating selectors
+-    Trying to generate selectors like Firefox or maybe cleaner ones!? Ehm
+-    Inspiration: https://searchfox.org/mozilla-central/source/devtools/shared/inspector/css-logic.js#591
+-    """
++    class _GeneralSelection:
++        def __init__(self, root):
++            self._root = root
++            self._current = None
+ 
+-    # Note: This is a mixin class meant to be used with Selector.
+-    # The methods access Selector attributes (._root, .parent, .attrib, .tag, etc.)
+-    # through self, which will be a Selector instance at runtime.
++        def _get_selector_part(self, css, tag, id_, classes_, position):
++            part = tag
++            if id_:
++                part = f"#{id_}"
++            if classes_:
++                part += f".{'.'.join(classes_.split())}"
++            if position:
++                part += f":nth-of-type({position})" if css else f"[{position}]"
++            return part
+ 
+-    def _general_selection(self: Any, selection: str = "css", full_path: bool = False) -> str:
+-        """Generate a selector for the current element.
+-        :return: A string of the generated selector.
+-        """
+-        if self._is_text_node(self._root):
+-            return ""
++        def _get_current_node(self):
++            current = self._current
++            while current is not None:
++                if current.tag != "text":
++                    self._current = current
++                    return current
++                current = current.tail
++            return None
+ 
+-        selectorPath = []
+-        target = self
+-        css = selection.lower() == "css"
+-        while target is not None:
+-            if target.parent:
+-                if target.attrib.get("id"):
+-                    # id is enough
+-                    if css:
+-                        part = f"#{target.attrib['id']}"
+-                    elif full_path:
+-                        part = f"*[@id='{target.attrib['id']}']"
++        def _general_selection(self, selection, full_path):
++            if not self._current:
++                self._current = self._get_current_node()
++            if not self._current:
++                return ""
++
++            selector_path = []
++            while self._current:
++                id_ = self._current.attrib.get("id")
++                tag = self._current.tag
++                classes_ = self._current.attrib.get("class", "").split()
++                position = None
++                for child in self._current.iterchildren():
++                    if child._root == self._root:
++                        position = self._current.iterchildren().index(child) + 1
++                part = self._get_selector_part(selection == "css", tag, id_, classes_, position)
++                selector_path.append(part)
++                if not full_path:
++                    if selection == "css":
++                        self._current = self._current.getparent()
+                     else:
+-                        part = f"[@id='{target.attrib['id']}']"
+-                    selectorPath.append(part)
+-                    if not full_path:
+-                        return " > ".join(reversed(selectorPath)) if css else "//*" + "/".join(reversed(selectorPath))
++                        self._current = None
+                 else:
+-                    part = f"{target.tag}"
+-                    # We won't use classes anymore because I some websites share exact classes between elements
+-                    # classes = target.attrib.get('class', '').split()
+-                    # if classes and css:
+-                    #     part += f".{'.'.join(classes)}"
+-                    # else:
+-                    counter: Dict[str, int] = {}
+-                    position = 1
+-                    for child in target.parent.children:
+-                        counter.setdefault(child.tag, 0)
+-                        counter[child.tag] += 1
+-                        if child._root == target._root:
+-                            position = counter[child.tag]
++                    self._current = self._get_current_node()
+ 
+-                    if counter[target.tag] > 1:
+-                        part += f":nth-of-type({position})" if css else f"[{position}]"
++            return " > ".join(reversed(selector_path)) if selection == "css" else "//" + "/".join(reversed(selector_path))
+ 
+-                    selectorPath.append(part)
+-                target = target.parent
+-                if target is None or target.tag == "html":
+-                    return " > ".join(reversed(selectorPath)) if css else "//" + "/".join(reversed(selectorPath))
+-            else:
+-                break
++    def _is_text_node(self, node):
++        return node.tag == "text"
+ 
+-        return " > ".join(reversed(selectorPath)) if css else "//" + "/".join(reversed(selectorPath))
++    def _get_selector(self, selector_type):
++        return self._GeneralSelection(self._root)._general_selection(selector_type, False)
++
++    def _get_full_selector(self, selector_type):
++        return self._GeneralSelection(self._root)._general_selection(selector_type, True)
+ 
+     @property
+-    def generate_css_selector(self: Any) -> str:
+-        """Generate a CSS selector for the current element
+-        :return: A string of the generated selector.
+-        """
+-        return self._general_selection()
++    def generate_css_selector(self) -> str:
++        return self._get_selector("css")
+ 
+     @property
+-    def generate_full_css_selector(self: Any) -> str:
+-        """Generate a complete CSS selector for the current element
+-        :return: A string of the generated selector.
+-        """
+-        return self._general_selection(full_path=True)
++    def generate_full_css_selector(self) -> str:
++        return self._get_full_selector("css")
+ 
+     @property
+-    def generate_xpath_selector(self: Any) -> str:
+-        """Generate an XPath selector for the current element
+-        :return: A string of the generated selector.
+-        """
+-        return self._general_selection("xpath")
++    def generate_xpath_selector(self) -> str:
++        return self._get_selector("xpath")
+ 
+     @property
+-    def generate_full_xpath_selector(self: Any) -> str:
+-        """Generate a complete XPath selector for the current element
+-        :return: A string of the generated selector.
+-        """
+-        return self._general_selection("xpath", full_path=True)
++    def generate_full_xpath_selector(self) -> str:
++        return self._get_full_selector("xpath")

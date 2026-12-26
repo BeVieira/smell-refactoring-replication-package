@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-08",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "parcial",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "815f197e31147c7a",
+  "tokens_entrada": 1127,
+  "tokens_saida": 884,
+  "total_duration": 16117377030,
+  "load_duration": 667890,
+  "prompt_eval_duration": 796972000,
+  "eval_duration": 15042626000,
+  "tempo_parede_s": 16.122,
+  "estado_proxima": {
+    "codigo": "from typing import Optional, Tuple, Union\nfrom collections.abc import Iterator\nimport etree\nimport sys\nimport copy\nimport zlib\nimport gzip\n\nclass XMLFeedSpider:\n    itertag: str = \"item\"\n    namespaces: Tuple[Tuple[str, str], ...] = ()\n\n    async def parse(self, response: \"Response\") -> Iterator[Union[Dict[str, Any], Request, None]]:\n        content_type = response.headers.get(\"content-type\") if response.headers else None\n        try:\n            body = self._decompress(response.body, content_type)\n        except OSError as e:\n            self.logger.warning(f\"Failed to decompress feed: {e}\")\n            return\n\n        try:\n            root = etree.fromstring(body)\n        except etree.XMLSyntaxError as e:\n            self.logger.warning(f\"Failed to parse XML feed from {response.url}: {e}\")\n            return\n\n        for node in self._iter_nodes(root):\n            async for result in self.parse_node(response, node):\n                yield result\n\n    async def parse_node(\n        self, response: \"Response\", node: etree._Element\n    ) -> Iterator[Union[Dict[str, Any], Request, None]]:\n        ...\n\n    def _wanted_tag(self) -> Optional[Tuple[str, str]]:\n        prefix, _, name = self.itertag.partition(\":\")\n        if not prefix:\n            return None, name\n        uri = next((ns[1] for ns in self.namespaces if ns[0] == prefix), None)\n        return uri, name\n\n    def _iter_nodes(self, root: etree._Element) -> Iterator[etree._Element]:\n        uri, name = self._wanted_tag()\n        for el in root.iter():\n            if isinstance(el.tag, str):\n                qname = etree.QName(el.tag)\n                if qname.localname == name and (uri is None or qname.namespace == uri):\n                    yield self._strip_namespaces(el)\n\n    @staticmethod\n    def _strip_namespaces(node: etree._Element) -> etree._Element:\n        node = copy.deepcopy(node)\n        for el in node.iter():\n            if isinstance(el.tag, str):\n                el.tag = etree.QName(el.tag).localname\n            for key in list(el.attrib):\n                if isinstance(key, str) and key.startswith(\"{\"):\n                    el.attrib[etree.QName(key).localname] = el.attrib.pop(key)\n        etree.cleanup_namespaces(node)\n        return node\n\n    @staticmethod\n    def _decompress(data: bytes, content_type: Optional[str]) -> bytes:\n        if content_type and content_type.startswith(\"gzip\"):\n            return gzip.decompress(data)\n        if content_type and content_type.startswith(\"x-gzip\"):\n            return gzip.decompress(data)\n        if content_type and zlib.decompressobj().decompress(data) != data:\n            return zlib.decompress(data)\n        return data\n",
+    "relatorio": "Smell: Deficient encapsulation (line 63)\n- Finding: Class 'XMLFeedSpider' accesses non-public code elements _Element from parse_node\n- LOC: 49\n- WMC: 21\n- NOM: 6\n- NOPM: 2\n- NOF: 0\n- NOPF: 0\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 0"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

@@ -1,0 +1,29 @@
+--- a/scrapling/parser.py
++++ b/scrapling/parser.py
+@@ -1336,15 +1336,17 @@
+                 return result
+         return default
+ 
+-    def search(self, func: Callable[["Selector"], bool]) -> Optional["Selector"]:
+-        """Loop over all current elements and return the first element that matches the passed function
+-        :param func: A function that takes each element as an argument and returns True/False
+-        :return: The first element that match the function or ``None`` otherwise.
+-        """
+-        for element in self:
+-            if func(element):
+-                return element
+-        return None
++    from itertools import ifilter
++
++    class Selector:
++        def __iter__(self):
++            return self
++
++        def find(self, predicate):
++            return next(ifilter(predicate, self), None)
++
++    def search(selector: Selector, func: Callable[[Selector], bool]) -> Optional[Selector]:
++        return selector.find(lambda s: func(s))
+ 
+     def filter(self, func: Callable[["Selector"], bool]) -> "Selectors":
+         """Filter current elements based on the passed function

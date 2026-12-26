@@ -1,0 +1,36 @@
+--- a/tradingagents/agents/post_screen.py
++++ b/tradingagents/agents/post_screen.py
+@@ -79,12 +79,22 @@
+     }
+     headers = {"Authorization": f"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}"}
+     backoff, retry_after = 1.0, None
+-    for attempt in range(_ATTEMPTS):
++
++    def make_request():
++        return requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
++
++    def should_retry(response):
++        return response.status_code in _RETRY_STATUSES
++
++    def handle_retry(attempt):
+         if attempt:
+             time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+             backoff *= 2
++
++    for attempt in range(_ATTEMPTS):
++        handle_retry(attempt)
+         try:
+-            response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
++            response = make_request()
+         except requests.RequestException as exc:
+             failure, retry_after = type(exc).__name__, None
+             if isinstance(exc, _TRANSIENT):
+@@ -93,7 +103,7 @@
+         if response.status_code == 200:
+             return _answers(response, questions)
+         failure, retry_after = f"HTTP {response.status_code}", _retry_after(response)
+-        if response.status_code not in _RETRY_STATUSES:
++        if not should_retry(response):
+             break
+     raise TypeSafeError(failure)
+ 

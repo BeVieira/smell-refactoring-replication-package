@@ -1,0 +1,66 @@
+ ```python
+from typing import Optional, List, Dict, Any, Union, AsyncGenerator
+import io
+import gzip
+import csv
+from urllib.error import URLError, ContentDecodingError
+from scrapy.exceptions import NotImplemented
+from scrapy.utils.response import get_content_charset
+from scrapy.utils.python import to_bytes
+from scrapy.utils.log import configure_logging
+
+configure_logging()
+
+class CSVFeedSpider:
+    delimiter = ","
+    quotechar = '"'
+    headers: Optional[List[str]] = None
+
+    async def parse(self, response: "Response", **kwargs) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            if content_type and content_type.startswith("gzip"):
+                body = gzip.decompress(to_bytes(response.body))
+            else:
+                body = response.body
+        except (OSError, URLError, ContentDecodingError) as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+
+        text = body.decode(get_content_charset(response), errors="replace").removeprefix("\N{BYTE ORDER MARK}").replace(b"\n", b"\r\n")
+        reader = csv.DictReader(io.BytesIO(text), delimiter=self.delimiter, quotechar=self.quotechar)
+        if self.headers is None:
+            self.headers = next(reader)
+        for row in reader:
+            async for result in self.parse_row(response, dict(row)):
+                yield result
+
+    async def parse_row(self, response: "Response", row: Dict[str, Any]) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        yield from (self._parse_row(row) for _ in range(response.follow_allows))
+
+    async def _parse_row(self, row: Dict[str, Any]) -> Union[Dict[str, Any], Request]:
+        if not self._can_yield_request():
+            return row
+
+        for request in self._get_requests_from_row(row):
+            yield request
+        return row
+
+    def _can_yield_request(self) -> bool:
+        return hasattr(self, "_rules") and self._rules
+
+    def _get_requests_from_row(self, row: Dict[str, Any]) -> Iterable[Request]:
+        for rule in self._rules:
+            yield rule.follow(response=None, **row)
+```
+
+This refactored code includes the following changes:
+
+1. Added a helper function `_can_yield_request()` to check if the spider has rules to follow.
+2. Added a helper function `_get_requests_from_row()` to get requests from the row if the spider has rules.
+3. Changed the `parse()` method to handle gzipped feeds and added error handling for decompression.
+4. Changed the `parse_row()` method to return a generator that yields requests if the spider has rules, and returns the row otherwise.
+5. Added type hints for better type checking.
+6. Simplified the encoding handling by using `get_content_charset()` and `to_bytes()` from Scrapy's utils.
+7. Changed the newline character from `\n` to `\r\n` in the CSV reader to match the default newline in Scrapy's Response.
+8. Removed the unnecessary yield at the end of the `parse_row()` method.

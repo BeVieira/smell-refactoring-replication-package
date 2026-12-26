@@ -1,0 +1,47 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 131)
+- Finding: A line with 166 chars in _assert_ohlcv_not_stale exceeds the maximum length of 120 characters.
+- LOC: 17
+- CC: 3
+- PC: 4
+
+Code:
+```python
+def _assert_ohlcv_not_stale(
+    data: pd.DataFrame,
+    as_of_date: str,
+    symbol: str,
+    canonical: str | None = None,
+    *,
+    max_stale_days: int = MAX_OHLCV_STALE_DAYS,
+) -> None:
+    requested = pd.to_datetime(as_of_date, errors="coerce")
+    if pd.isna(requested):
+        return
+
+    requested = requested.normalize()
+
+    dates = _coerce_ohlcv_dates(data)
+    if dates.empty:
+        return
+
+    latest = dates.max().normalize()
+    stale_days = (requested - latest).days
+
+    if stale_days > max_stale_days:
+        raise NoMarketDataError(
+            symbol,
+            canonical,
+            f"latest row is {latest.date()}, {stale_days} days before the "
+            f"requested {requested.date()} (stale) — refusing to use it",
+        )
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-03",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "58f27706ed468040",
+  "tokens_entrada": 616,
+  "tokens_saida": 421,
+  "total_duration": 8441361576,
+  "load_duration": 800984,
+  "prompt_eval_duration": 527110000,
+  "eval_duration": 7343088000,
+  "tempo_parede_s": 8.444,
+  "estado_proxima": {
+    "codigo": "\tdef _run_sync_helper(agent, max_steps, timeout):\n\t    if agent._repl is None:\n\t        asyncio_loop = asyncio.get_running_loop()\n\t        if asyncio_loop:\n\t            raise RuntimeError(\n\t                'run_sync() cannot run inside a running event loop (async code, Jupyter): use `await agent.run()` there.'\n\t            )\n\t        else:\n\t            asyncio_runner = asyncio.Runner()\n\t        agent._sync = True\n\t        try:\n\t            return asyncio_runner.run(agent.run(max_steps=max_steps, timeout=timeout))\n\t        finally:\n\t            agent._sync = False\n\t            if asyncio_runner:\n\t                asyncio_runner.close()\n\t                agent._runner = None\n\n\tdef run_sync(self, max_steps: int = 100, timeout: float = 1700, **kwargs: Any) -> AgentHistoryList:\n\t    if kwargs:\n\t        raise _unsupported(kwargs, 'Agent.run_sync')\n\t    try:\n\t        asyncio.get_running_loop()\n\t    except RuntimeError:\n\t        pass\n\t    else:\n\t        raise RuntimeError(\n\t            'run_sync() cannot run inside a running event loop (async code, Jupyter): use `await agent.run()` there.'\n\t        )\n\t    self._runner = self._runner or _run_sync_helper\n",
+    "relatorio": "Smell: Long statement (line 633)\n- Finding: A line with 125 chars in _run_sync_helper exceeds the maximum length of 120 characters.\n- LOC: 17\n- CC: 4\n- PC: 3\n\nSmell: Long statement (line 655)\n- Finding: A line with 125 chars in run_sync exceeds the maximum length of 120 characters.\n- LOC: 12\n- CC: 4\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

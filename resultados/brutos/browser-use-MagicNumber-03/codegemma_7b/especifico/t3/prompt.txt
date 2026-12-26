@@ -1,0 +1,34 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 121)
+- Finding: Magic number 500 used in __repr__.
+- LOC: 8
+- CC: 1
+- PC: 0
+
+Smell: Magic number (line 121)
+- Finding: Magic number 500 used in __repr__.
+- LOC: 8
+- CC: 1
+- PC: 0
+
+Code:
+```python
+	def __repr__(self) -> str:
+		"""Without .messages: the transcript (screenshots included) made print(result) about 565 KB."""
+		text = self.text if len(self.text) <= 500 else f'{self.text[:500]}... ({len(self.text)} chars)'
+		messages_count = len(self.messages)
+		return (
+			f'AgentHistoryList(status={self.status!r}, success={self.success!r}, text={text!r}, steps={self.steps}, '
+			f'duration_s={self.duration_s:.1f}, cost_usd={self.cost_usd!r}, usage={dict(self.usage)!r}, '
+			f'error={self.error!r}, messages={messages_count})'
+		)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

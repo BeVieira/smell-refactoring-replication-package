@@ -1,0 +1,146 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Magic number
+Smell description: An unexplained numeric literal is used directly in the code. The value should be replaced by a named constant that explains its meaning.
+
+Metrics reported by the tool:
+- Finding: Magic number 30 used in _fix_zip_filename_casing.
+- LOC: 42
+- CC: 7
+- PC: 1
+
+Here are examples of refactorings that eliminate this same kind of smell:
+
+### Example 1
+
+Input code:
+```python
+def shipping_cost(weight_kg, distance_km):
+    if weight_kg > 20:
+        return 15.0 + distance_km * 0.12
+    cost = 5.0 + distance_km * 0.08
+    if distance_km > 500:
+        cost *= 1.25
+    return cost
+```
+
+Refactored code:
+```python
+HEAVY_PARCEL_KG = 20
+HEAVY_BASE_FEE = 15.0
+HEAVY_RATE_PER_KM = 0.12
+STANDARD_BASE_FEE = 5.0
+STANDARD_RATE_PER_KM = 0.08
+LONG_DISTANCE_KM = 500
+LONG_DISTANCE_SURCHARGE = 1.25
+
+
+def shipping_cost(weight_kg, distance_km):
+    if weight_kg > HEAVY_PARCEL_KG:
+        return HEAVY_BASE_FEE + distance_km * HEAVY_RATE_PER_KM
+    cost = STANDARD_BASE_FEE + distance_km * STANDARD_RATE_PER_KM
+    if distance_km > LONG_DISTANCE_KM:
+        cost *= LONG_DISTANCE_SURCHARGE
+    return cost
+```
+
+### Example 2
+
+Input code:
+```python
+class Connection:
+    def read_chunk(self, sock):
+        data = sock.recv(4096)
+        if not data:
+            self.retries += 1
+            if self.retries > 3:
+                raise ConnectionError("peer closed the connection")
+        return data
+```
+
+Refactored code:
+```python
+RECV_BUFFER_SIZE = 4096
+MAX_EMPTY_READS = 3
+
+
+class Connection:
+    def read_chunk(self, sock):
+        data = sock.recv(RECV_BUFFER_SIZE)
+        if not data:
+            self.retries += 1
+            if self.retries > MAX_EMPTY_READS:
+                raise ConnectionError("peer closed the connection")
+        return data
+```
+
+Now refactor the following code.
+
+Code:
+```python
+def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:
+    """
+    Fix ZIP files where local file header filenames differ in casing
+    from the central directory filenames.
+
+    Some document generators (e.g. certain Microsoft Word versions,
+    legal document systems) produce .docx/.pptx files where the central
+    directory records one casing (e.g. 'customXml/item2.xml') but
+    the local file headers record another (e.g. 'customXML/item2.xml').
+    Python's zipfile module raises BadZipFile when reading such files.
+
+    This function patches local file header filenames to match the
+    central directory, which is the authoritative source used by
+    zipfile.ZipFile.
+    """
+    input_docx.seek(0)
+    raw = bytearray(input_docx.read())
+
+    # Read the central directory to get authoritative filenames
+    try:
+        with zipfile.ZipFile(BytesIO(raw), "r") as zf:
+            cd_entries = {
+                zi.header_offset: (zi.orig_filename, zi.flag_bits)
+                for zi in zf.infolist()
+            }
+    except zipfile.BadZipFile:
+        # Can't even read central directory — return as-is, let it fail later
+        input_docx.seek(0)
+        return input_docx
+
+    patched = False
+    for offset, (cd_name, flag_bits) in cd_entries.items():
+        # Verify local file header signature
+        if offset + 30 > len(raw) or raw[offset : offset + 4] != b"PK\x03\x04":
+            continue
+
+        local_fname_len = struct.unpack_from("<H", raw, offset + 26)[0]
+        if offset + 30 + local_fname_len > len(raw):
+            continue
+
+        local_name = bytes(raw[offset + 30 : offset + 30 + local_fname_len])
+        # ZIP filenames are cp437 unless flag bit 11 marks them as UTF-8, which is
+        # how zipfile decoded orig_filename in the first place.
+        central_name = cd_name.encode("utf-8" if flag_bits & 0x800 else "cp437")
+
+        # Only patch if lengths match but content differs (casing mismatch)
+        if (
+            local_name != central_name
+            and len(local_name) == len(central_name)
+            and local_name.lower() == central_name.lower()
+        ):
+            raw[offset + 30 : offset + 30 + local_fname_len] = central_name
+            patched = True
+
+    if patched:
+        return BytesIO(bytes(raw))
+    input_docx.seek(0)
+    return input_docx
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

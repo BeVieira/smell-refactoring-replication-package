@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-08",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "edf2dc348140b3d0",
+  "tokens_entrada": 1523,
+  "tokens_saida": 315,
+  "total_duration": 8152527823,
+  "load_duration": 792000,
+  "prompt_eval_duration": 1083123000,
+  "eval_duration": 6627947000,
+  "tempo_parede_s": 8.158,
+  "estado_proxima": {
+    "codigo": "def normalize_symbol(raw: str) -> str:\n    \"\"\"Map a user/broker symbol to its canonical Yahoo Finance symbol.\"\"\"\n\n    def _normalize_crypto(s):\n        if \"-\" in s or s.endswith((\"USD\", \"USDT\", \"USDC\")):\n            return f\"{s.split('-')[0]}-USD\"\n\n    if not isinstance(raw, str) or not raw.strip():\n        return raw\n\n    s = raw.strip().upper()\n    s = s.rstrip(\"+\")\n\n    crypto = _normalize_crypto(s)\n    if s in _ALIASES:\n        canonical = _ALIASES[s]\n    elif crypto is not None:\n        canonical = crypto\n    elif len(s) == 6 and s[:3] in _FOREX_CURRENCIES and s[3:] in _FOREX_CURRENCIES:\n        canonical = f\"{s}=X\"\n    elif hk := _HK_CODE.match(s):\n        canonical = f\"{int(hk.group(1)):04d}.HK\"\n    elif sh := _SHANGHAI_SH.match(s):\n        canonical = f\"{sh.group(1)}.SS\"\n    else:\n        canonical = s\n\n    if canonical != raw.strip().upper():\n        logger.info(\"Resolved symbol %r to Yahoo symbol %r\", raw, canonical)\n    return canonical\n",
+    "relatorio": "Smell: Complex method (line 103)\n- Finding: Method 'normalize_symbol' has a cyclomatic complexity of 10, exceeding the max of 6.\n- LOC: 24\n- CC: 10\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

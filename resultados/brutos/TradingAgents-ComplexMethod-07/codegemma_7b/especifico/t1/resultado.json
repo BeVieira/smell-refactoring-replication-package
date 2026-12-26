@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-07",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d0d73c2497ea2dda",
+  "tokens_entrada": 804,
+  "tokens_saida": 507,
+  "total_duration": 13161383524,
+  "load_duration": 805659,
+  "prompt_eval_duration": 636011000,
+  "eval_duration": 11738672000,
+  "tempo_parede_s": 13.166,
+  "estado_proxima": {
+    "codigo": "def summarize(source: BacktestResult | str | Path) -> BacktestSummary:\n    \"\"\"Score the settled decisions of a backtest, or of a memory log at a path, by rating.\"\"\"\n\n    def load_entries(path: Path) -> list[dict]:\n        return TradingMemoryLog({\"memory_log_path\": str(path)}).load_entries()\n\n    def get_rating_score(entries: list[dict]) -> dict[str, RatingScore]:\n        resolved = [(e, _alpha(e)) for e in entries\n                    if not e[\"pending\"] and e[\"rating\"] != RATING_REVIEW]\n        resolved = [(e, a) for e, a in resolved if a is not None]\n        by_rating = {}\n        for rating in dict.fromkeys(e[\"rating\"] for e, _ in resolved):\n            alphas = [a for e, a in resolved if e[\"rating\"] == rating]\n            direction = _DIRECTION.get(rating, 0)\n            by_rating[rating] = RatingScore(\n                count=len(alphas),\n                hit_rate=(sum(a * direction > 0 for a in alphas) / len(alphas)) if direction else None,\n                mean_alpha=sum(alphas) / len(alphas),\n            )\n        return by_rating\n\n    if isinstance(source, BacktestResult):\n        path = source.log_path\n    elif Path(source).is_file():\n        path = Path(source)\n    else:\n        raise FileNotFoundError(f\"no memory log at {source}\")\n\n    entries = load_entries(path)\n    by_rating = get_rating_score(entries)\n    unscored = sum(1 for e in entries if e[\"rating\"] == RATING_REVIEW)\n    windows = {f\"{e['holding'][:-1]} trading days\" for e, _ in entries\n               if (e.get(\"holding\") or \"\").endswith(\"d\")}\n\n    return BacktestSummary(resolved=len(entries) - unscored,\n                           pending=unscored,\n                           by_rating=by_rating,\n                           unscored=unscored,\n                           holding=\", \".join(sorted(windows)) or \"the configured window\")\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

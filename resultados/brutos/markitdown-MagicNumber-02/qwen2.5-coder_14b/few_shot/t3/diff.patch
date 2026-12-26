@@ -1,0 +1,24 @@
+--- a/packages/markitdown/src/markitdown/_uri_utils.py
++++ b/packages/markitdown/src/markitdown/_uri_utils.py
+@@ -10,6 +10,9 @@
+     """Recognize Windows UNC and device namespace prefixes on any platform."""
+     drive, _ = ntpath.splitdrive(path)
+     return drive.replace("\\", "/").startswith("//")
++
++
++UNC_OR_DEVICE_PATH_PREFIX = 2
+ 
+ 
+ def file_uri_to_path(file_uri: str) -> Tuple[str | None, str]:
+@@ -37,6 +40,11 @@
+             "UNC and Windows device paths are not supported."
+         )
+     return netloc, path
++
++
++def _is_unc_or_device_path(path: str) -> bool:
++    """Check if the path is a UNC or Windows device path."""
++    return len(path) > UNC_OR_DEVICE_PATH_PREFIX and path[1] == ":" and path[0] in "/\\"
+ 
+ 
+ def parse_data_uri(uri: str) -> Tuple[str | None, Dict[str, str], bytes]:

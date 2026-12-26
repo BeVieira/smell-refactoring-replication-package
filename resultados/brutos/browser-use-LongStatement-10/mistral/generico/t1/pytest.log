@@ -1,0 +1,77 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+....................ss.................................................. [ 38%]
+........................................................................ [ 45%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 84%]
+........................................................................ [ 91%]
+................s..................F.................................... [ 99%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+____________ test_without_truststore_the_certifi_roots_are_trusted _____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+/usr/lib/python3.12/urllib/request.py:1357: in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+/usr/lib/python3.12/http/client.py:1377: in request
+    self._send_request(method, url, body, headers, encode_chunked)
+/usr/lib/python3.12/http/client.py:1423: in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+/usr/lib/python3.12/http/client.py:1372: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+/usr/lib/python3.12/http/client.py:1132: in _send_output
+    self.send(msg)
+/usr/lib/python3.12/http/client.py:1076: in send
+    self.connect()
+/usr/lib/python3.12/http/client.py:1518: in connect
+    self.sock = self._context.wrap_socket(self.sock,
+../../venvs/browser-use/lib/python3.12/site-packages/truststore/_api.py:134: in wrap_socket
+    ssl_sock = self._ctx.wrap_socket(
+/usr/lib/python3.12/ssl.py:455: in wrap_socket
+    return self.sslsocket_class._create(
+/usr/lib/python3.12/ssl.py:1055: in _create
+    self.do_handshake()
+../../venvs/browser-use/lib/python3.12/site-packages/truststore/_api.py:109: in do_handshake
+    ret = super().do_handshake(block)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/ssl.py:1333: in do_handshake
+    self._sslobj.do_handshake()
+E   ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1001)
+
+During handling of the above exception, another exception occurred:
+tests/ci/test_tls.py:131: in test_without_truststore_the_certifi_roots_are_trusted
+    with urlopen_keyed(urllib.request.Request(f'{url}/api/v4/browsers'), 10) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/utils.py:108: in urlopen_keyed
+    return _keyed_opener.open(request, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/urllib/request.py:515: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/urllib/request.py:532: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+/usr/lib/python3.12/urllib/request.py:492: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+browser_use/utils.py:80: in https_open
+    return self.do_open(http.client.HTTPSConnection, req, context=tls_context())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/urllib/request.py:1360: in do_open
+    raise URLError(err)
+E   urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1001)>
+=============================== warnings summary ===============================
+tests/ci/test_llm.py::test_a_streamed_compaction_item_goes_back_as_response_completed_carries_it
+  /home/bernardo/tcc_work/venvs/browser-use/lib/python3.12/site-packages/pydantic_ai/models/openai.py:7135: UserWarning: Handling of this event type is not yet implemented. Please report on our GitHub: ResponseCompactionCompactingEvent(item_id='cmp_2', output_index=0, sequence_number=2, type='response.compaction.compacting')
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/ci/test_tls.py::test_without_truststore_the_certifi_roots_are_trusted
+1 failed, 936 passed, 3 skipped, 1 warning in 60.63s (0:01:00)

@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-01",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "dbc012bfcf162a05",
+  "tokens_entrada": 1006,
+  "tokens_saida": 318,
+  "total_duration": 32342407957,
+  "load_duration": 836550,
+  "prompt_eval_duration": 1828795000,
+  "eval_duration": 30310343000,
+  "tempo_parede_s": 32.346,
+  "estado_proxima": {
+    "codigo": "    MAX_REQUESTS_LIMIT = 50\n\n\n    async def browser_network_requests(\n        self,\n        session_id: Annotated[str, Field(description=\"Browser session ID.\")],\n        url_pattern: Annotated[Optional[str], Field(description=\"Filter URLs by regular expression.\")] = None,\n        include_static: Annotated[bool, Field(description=\"Include successful non-API requests too.\")] = False,\n        after_id: Annotated[\n            int, Field(ge=0, description=\"Return requests with a higher ID; use next_cursor for more.\")\n        ] = 0,\n        limit: Annotated[int, Field(ge=1, le=200, description=\"Maximum requests to return.\")] = MAX_REQUESTS_LIMIT,\n    ) -> NetworkRequestsModel:\n        \"\"\"List completed requests across page changes, with IDs and pagination. Recording starts when the browser session opens and closing does not wait for running captures.\"\"\"\n        network = self._get_session(session_id, [\"stealthy\"]).session.network\n        records = network.search(\n            url_pattern=url_pattern, include_static=include_static, after_id=after_id, limit=limit + 1\n        )\n        shown = records[:limit]\n        return NetworkRequestsModel(\n            requests=[NetworkRequestInfo.model_validate(record, from_attributes=True) for record in shown],\n            next_cursor=shown[-1].meta[\"network_id\"] if shown else max(after_id, network.last_id),\n            has_more=len(records) > limit,\n            dropped_count=network.dropped_count,\n        )\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

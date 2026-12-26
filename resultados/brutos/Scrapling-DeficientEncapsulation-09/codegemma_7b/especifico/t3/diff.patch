@@ -1,0 +1,37 @@
+--- a/scrapling/spiders/templates/feed.py
++++ b/scrapling/spiders/templates/feed.py
+@@ -119,25 +119,28 @@
+ 
+     async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+         """Read the feed's rows and dispatch each one to `parse_row`."""
+-        content_type = response.headers.get("content-type") if response.headers else None
+         try:
+-            body = _decompress(response.body, content_type)
++            body = _decompress(response.body, response.headers.get("content-type"))
+         except OSError as e:
+             self.logger.warning(f"Failed to decompress feed: {e}")
+             return
+ 
+-        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+         text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+         reader = DictReader(
+             StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+         )
+         for row in reader:
+-            async for result in self.parse_row(response, dict(row)):
++            async for result in self.parse_row(response, row):
+                 yield result
+ 
+     async def parse_row(
+         self, response: "Response", row: Dict[str, Any]
+     ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+         """Override to process one feed row as a `{column: value}` dictionary."""
+-        raise NotImplementedError(f"{self.__class__.__name__} must implement parse_row() method")
+-        yield  # Make this a generator for type checkers
++        return await self._process_row(response, row)
++
++    async def _process_row(
++        self, response: "Response", row: Dict[str, Any]
++    ) -> Union[Dict[str, Any], Request, None]:
++        """Internal method to process one feed row."""
++        raise NotImplementedError(f"{self.__class__.__name__} must implement _process_row() method")

@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-09",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "4328cec05a20b866",
+  "tokens_entrada": 831,
+  "tokens_saida": 397,
+  "total_duration": 7311364557,
+  "load_duration": 2861467,
+  "prompt_eval_duration": 623578000,
+  "eval_duration": 6559025000,
+  "tempo_parede_s": 7.316,
+  "estado_proxima": {
+    "codigo": "def _get_llm_kwargs_part(provider: str, config: dict) -> dict[str, Any]:\n    kwargs = {}\n\n    if provider == \"google\":\n        kwargs[\"thinking_level\"] = config.get(\"google_thinking_level\")\n    elif provider in REASONING_EFFORT_PROVIDERS:\n        kwargs[\"reasoning_effort\"] = config.get(\"openai_reasoning_effort\")\n    elif provider == \"anthropic\":\n        kwargs[\"effort\"] = config.get(\"anthropic_effort\")\n\n    temperature = config.get(\"temperature\")\n    if temperature is not None and temperature != \"\":\n        kwargs[\"temperature\"] = float(temperature)\n\n    max_retries = config.get(\"llm_max_retries\")\n    if max_retries is not None and max_retries != \"\":\n        kwargs[\"max_retries\"] = _coerce_max_retries(max_retries)\n\n    max_tokens = config.get(\"max_tokens\")\n    if max_tokens is not None and max_tokens != \"\":\n        key = \"max_output_tokens\" if provider == \"google\" else \"max_tokens\"\n        kwargs[key] = _coerce_max_tokens(max_tokens)\n\n    return kwargs\n\ndef build_llm_kwargs(config: dict) -> dict[str, Any]:\n    provider = config.get(\"llm_provider\", \"\").lower()\n    return _get_llm_kwargs_part(provider, config)\n",
+    "relatorio": "Smell: Complex method (line 94)\n- Finding: Method '_get_llm_kwargs_part' has a cyclomatic complexity of 10, exceeding the max of 6.\n- LOC: 19\n- CC: 10\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

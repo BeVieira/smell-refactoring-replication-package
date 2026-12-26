@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-09",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "parcial",
+  "n_ocorrencias_alvo_antes": 8,
+  "n_ocorrencias_alvo_depois": 5,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "49d55ccd4b8bc649",
+  "tokens_entrada": 944,
+  "tokens_saida": 510,
+  "total_duration": 11508395317,
+  "load_duration": 800983,
+  "prompt_eval_duration": 177109000,
+  "eval_duration": 11325118000,
+  "tempo_parede_s": 11.512,
+  "estado_proxima": {
+    "codigo": "def _extract_tables_from_words(page: Any) -> list[list[list[str]]]:\n    \"\"\"\n    Extract tables from a PDF page by analyzing word positions.\n    This handles borderless tables where words are aligned in columns.\n    \"\"\"\n\n    words = page.extract_words(keep_blank_chars=True, x_tolerance=3, y_tolerance=3)\n    if not words:\n        return []\n\n    # Group words by their Y position (rows)\n    rows_by_y = {round(word[\"top\"] / 5) * 5: [] for word in words}\n    for word in words:\n        rows_by_y[round(word[\"top\"] / 5) * 5].append(word)\n\n    # Find potential column boundaries by analyzing x positions across all rows\n    all_x_positions = [word[\"x0\"] for row in rows_by_y.values() for word in row]\n    if not all_x_positions:\n        return []\n\n    column_starts = sorted(set(all_x_positions))[::2]\n\n    # Find rows that span multiple columns (potential table rows)\n    table_rows = []\n    for y_key in sorted(rows_by_y.keys()):\n        words_in_row = sorted(rows_by_y[y_key], key=lambda w: w[\"x0\"])\n\n        row_data = [\"\"] * len(column_starts)\n        for word in words_in_row:\n            best_col = min(range(len(column_starts)), key=lambda i: abs(word[\"x0\"] - column_starts[i]))\n            row_data[best_col] += \" \" + word[\"text\"]\n\n        if sum(1 for cell in row_data if cell.strip()) >= 2:\n            table_rows.append(row_data)\n\n    # Validate table quality\n    if len(table_rows) < 3 or sum(len(cell.strip()) > 30 for row in table_rows for cell in row) / sum(1 for row in table_rows for cell in row) > 0.3:\n        return []\n\n    return [table_rows]\n",
+    "relatorio": "Smell: Magic number (line 409)\n- Finding: Magic number 5 used in _extract_tables_from_words.\n- LOC: 27\n- CC: 6\n- PC: 1\n\nSmell: Magic number (line 418)\n- Finding: Magic number 2 used in _extract_tables_from_words.\n- LOC: 27\n- CC: 6\n- PC: 1\n\nSmell: Magic number (line 430)\n- Finding: Magic number 2 used in _extract_tables_from_words.\n- LOC: 27\n- CC: 6\n- PC: 1\n\nSmell: Magic number (line 434)\n- Finding: Magic number 3 used in _extract_tables_from_words.\n- LOC: 27\n- CC: 6\n- PC: 1\n\nSmell: Magic number (line 434)\n- Finding: Magic number 0.3 used in _extract_tables_from_words.\n- LOC: 27\n- CC: 6\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

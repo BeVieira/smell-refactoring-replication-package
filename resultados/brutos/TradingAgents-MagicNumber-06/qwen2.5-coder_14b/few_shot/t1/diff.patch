@@ -1,0 +1,21 @@
+--- a/tradingagents/dataflows/vendors/alpha_vantage/stock.py
++++ b/tradingagents/dataflows/vendors/alpha_vantage/stock.py
+@@ -4,6 +4,9 @@
+     _filter_csv_by_date_range,
+     _make_api_request,
+ )
++
++
++LATEST_DAYS_THRESHOLD = 100
+ 
+ 
+ def get_stock(
+@@ -29,7 +32,7 @@
+     # Choose outputsize based on whether the requested range is within the latest 100 days
+     # Compact returns latest 100 data points, so check if start_date is recent enough
+     days_from_today_to_start = (today - start_dt).days
+-    outputsize = "compact" if days_from_today_to_start < 100 else "full"
++    outputsize = "compact" if days_from_today_to_start < LATEST_DAYS_THRESHOLD else "full"
+ 
+     params = {
+         "symbol": symbol,

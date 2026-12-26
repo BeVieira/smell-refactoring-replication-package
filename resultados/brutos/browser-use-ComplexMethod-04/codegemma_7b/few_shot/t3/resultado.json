@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "c8465040f89ee00e",
+  "tokens_entrada": 954,
+  "tokens_saida": 493,
+  "total_duration": 11858772857,
+  "load_duration": 801075,
+  "prompt_eval_duration": 749610000,
+  "eval_duration": 10681335000,
+  "tempo_parede_s": 11.863,
+  "estado_proxima": {
+    "codigo": "\tdef _build(self) -> None:\n\t    model, settings = resolve_model(self.llm)  # raises here, before any browser: missing key or extra\n\t    self._model = model\n\t    self._model_name = getattr(model, 'model_name', str(model))\n\t    self._model_ref = self._determine_model_ref(model)\n\t    self._gateway = gateway_llm(model)  # any form: ChatBrowserUse, ChatOpenAI(base_url=gateway), pydantic_model()\n\t    self._provider = getattr(self.llm, 'provider', None) or getattr(model, 'system', '')\n\t    self._search = self._web_search()\n\t    self._agent = build_agent(\n\t        model,\n\t        output_type=self.output_model_schema,\n\t        reasoning_effort=self.reasoning,\n\t        instructions=self._build_instructions(),\n\t        max_context_chars=self.max_context_chars,\n\t        mode=self.mode,\n\t        tools=self.tools.functions if self.tools else (),\n\t        model_settings=settings,\n\t    )\n\n\tdef _determine_model_ref(self, model):\n\t    system = getattr(model, 'system', None)  # 'anthropic', 'google-gla', ...: prices are looked up per provider\n\t    base_url = str(getattr(model, 'base_url', '') or '')\n\t    if system == 'openai' and base_url and urlparse(base_url).hostname != 'api.openai.com':\n\t        # ChatOpenAI(base_url=...) to DeepSeek, OpenRouter, xAI: the price is the provider's at that URL, not OpenAI's\n\t        with contextlib.suppress(Exception):  # a backend genai-prices does not know: no price, cost_usd None\n\t            system = calc_price(RequestUsage(), model_ref=self._model_name, provider_api_url=base_url).provider.id\n\t    return f'{system}:{self._model_name}' if system and ':' not in self._model_name else self._model_name\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

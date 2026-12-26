@@ -1,0 +1,442 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+................s....................................................... [ 10%]
+........................................................................ [ 15%]
+...........................................uuu.......................... [ 20%]
+........................................................................ [ 25%]
+.....................................uuuuuuuu........................... [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+..........................................................u.uuu.uuuu.uuu [ 44%]
+uuuuuuuuuuuuuuuuuuu.uuuuuuuuuuu.uuu.uuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuuu [ 44%]
+uuuuuuuu...uu........................................................... [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........FFF.FFFFF....................................................... [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient0] ___
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+transient = <tests.test_post_screen._Response object at 0x71eed423b680>
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:100: in system_one
+    return retry_request(0)
+           ^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:90: in retry_request
+    return retry_request(attempt + 1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 1
+
+    def retry_request(attempt):
+        if attempt:
+>           time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                      ^^^^^^^^^^^
+E           UnboundLocalError: cannot access local variable 'retry_after' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:78: UnboundLocalError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient1] ___
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+transient = <tests.test_post_screen._Response object at 0x71eed423bbf0>
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:100: in system_one
+    return retry_request(0)
+           ^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:90: in retry_request
+    return retry_request(attempt + 1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 1
+
+    def retry_request(attempt):
+        if attempt:
+>           time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                      ^^^^^^^^^^^
+E           UnboundLocalError: cannot access local variable 'retry_after' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:78: UnboundLocalError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient2] ___
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+url = 'https://api.typesafe.ai/v1/systemone'
+kwargs = {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0}
+
+    def fake_post(url, **kwargs):
+        calls.append((url, kwargs))
+        item = queue.pop(0)
+        if isinstance(item, Exception):
+>           raise item
+E           requests.exceptions.ConnectionError
+
+tests/test_post_screen.py:41: ConnectionError
+
+During handling of the above exception, another exception occurred:
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+transient = ConnectionError()
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:100: in system_one
+    return retry_request(0)
+           ^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:84: in retry_request
+    return retry_request(attempt + 1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 1
+
+    def retry_request(attempt):
+        if attempt:
+>           time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                      ^^^^^^^^^^^
+E           UnboundLocalError: cannot access local variable 'retry_after' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:78: UnboundLocalError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient3] ___
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+url = 'https://api.typesafe.ai/v1/systemone'
+kwargs = {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0}
+
+    def fake_post(url, **kwargs):
+        calls.append((url, kwargs))
+        item = queue.pop(0)
+        if isinstance(item, Exception):
+>           raise item
+E           requests.exceptions.Timeout
+
+tests/test_post_screen.py:41: Timeout
+
+During handling of the above exception, another exception occurred:
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+transient = Timeout()
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:100: in system_one
+    return retry_request(0)
+           ^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:84: in retry_request
+    return retry_request(attempt + 1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 1
+
+    def retry_request(attempt):
+        if attempt:
+>           time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                      ^^^^^^^^^^^
+E           UnboundLocalError: cannot access local variable 'retry_after' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:78: UnboundLocalError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient4] ___
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+url = 'https://api.typesafe.ai/v1/systemone'
+kwargs = {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0}
+
+    def fake_post(url, **kwargs):
+        calls.append((url, kwargs))
+        item = queue.pop(0)
+        if isinstance(item, Exception):
+>           raise item
+E           requests.exceptions.ChunkedEncodingError
+
+tests/test_post_screen.py:41: ChunkedEncodingError
+
+During handling of the above exception, another exception occurred:
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+transient = ChunkedEncodingError()
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:100: in system_one
+    return retry_request(0)
+           ^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:84: in retry_request
+    return retry_request(attempt + 1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 1
+
+    def retry_request(attempt):
+        if attempt:
+>           time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                      ^^^^^^^^^^^
+E           UnboundLocalError: cannot access local variable 'retry_after' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:78: UnboundLocalError
+___________________ test_a_retry_after_header_sets_the_wait ____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+
+    @pytest.mark.unit
+    def test_a_retry_after_header_sets_the_wait(post):
+        post.queue.extend([_Response(429, headers={"retry-after": "7"}), _ok()])
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:100: in system_one
+    return retry_request(0)
+           ^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:90: in retry_request
+    return retry_request(attempt + 1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 1
+
+    def retry_request(attempt):
+        if attempt:
+>           time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                      ^^^^^^^^^^^
+E           UnboundLocalError: cannot access local variable 'retry_after' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:78: UnboundLocalError
+______________________ test_a_long_retry_after_is_capped _______________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+
+    @pytest.mark.unit
+    def test_a_long_retry_after_is_capped(post):
+        post.queue.extend([_Response(529, headers={"retry-after": "600"}), _ok()])
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:100: in system_one
+    return retry_request(0)
+           ^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:90: in retry_request
+    return retry_request(attempt + 1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 1
+
+    def retry_request(attempt):
+        if attempt:
+>           time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                      ^^^^^^^^^^^
+E           UnboundLocalError: cannot access local variable 'retry_after' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:78: UnboundLocalError
+___________________________ test_retries_are_bounded ___________________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-latest', 'questions': {'is_urgent': {'...ul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 15.0})]
+
+    @pytest.mark.unit
+    def test_retries_are_bounded(post):
+        post.queue.extend([_Response(529)] * 3)
+    
+        with pytest.raises(typesafe.TypeSafeError, match="HTTP 529"):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:100: in system_one
+    return retry_request(0)
+           ^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:90: in retry_request
+    return retry_request(attempt + 1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 1
+
+    def retry_request(attempt):
+        if attempt:
+>           time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                      ^^^^^^^^^^^
+E           UnboundLocalError: cannot access local variable 'retry_after' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:78: UnboundLocalError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient0]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient1]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient2]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient3]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient4]
+FAILED tests/test_post_screen.py::test_a_retry_after_header_sets_the_wait - U...
+FAILED tests/test_post_screen.py::test_a_long_retry_after_is_capped - Unbound...
+FAILED tests/test_post_screen.py::test_retries_are_bounded - UnboundLocalErro...
+8 failed, 1404 passed, 1 skipped, 24 warnings, 100 subtests passed in 19.68s

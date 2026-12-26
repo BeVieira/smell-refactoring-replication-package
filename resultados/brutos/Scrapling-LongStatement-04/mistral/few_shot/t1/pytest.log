@@ -1,0 +1,119 @@
+[2026-12-18 20:46:43,579] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:46:44,335] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:46:44,374] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:46:44,426] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:46:44,487] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:46:44,524] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:46:44,563] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:46:44,638] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:46:44,698] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+.........................................................F.............. [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+____________ TestAdvancedSelectors.test_find_operations_edge_cases _____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.parser.test_parser_advanced.TestAdvancedSelectors object at 0x7a40c9dff560>
+complex_html = '\n        <html>\n            <body>\n                <div class="container" data-test=\'{"key": "value"}\'>\n       ...Cell 4</td></tr>\n                    </table>\n                </div>\n            </body>\n        </html>\n        '
+
+    def test_find_operations_edge_cases(self, complex_html):
+        """Test edge cases in find operations"""
+        page = Selector(complex_html)
+    
+        # Multiple argument types
+        _ = page.find_all(
+            "span",
+            ["div"],
+            {"class": "nested"},
+            lambda e: e.text != ""
+        )
+    
+        # Regex pattern matching
+        pattern = re.compile(r"Cell \d+")
+>       cells = page.find_all(pattern)
+                ^^^^^^^^^^^^^^^^^^^^^^
+
+parser/test_parser_advanced.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/parser.py:800: in find_all
+    results = results.filter(lambda e: e.text.re(pattern, check_match=True))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/parser.py:1354: in filter
+    return self.__class__([element for element in self if func(element)])
+                                                          ^^^^^^^^^^^^^
+../scrapling/parser.py:800: in <lambda>
+    results = results.filter(lambda e: e.text.re(pattern, check_match=True))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/core/custom_types.py:157: in re
+    re_compile(regex, UNICODE) if case_sensitive else re_compile(regex, flags=UNICODE | IGNORECASE)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/re/__init__.py:228: in compile
+    return _compile(pattern, flags)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pattern = re.compile('Cell \\d+'), flags = 32
+
+    def _compile(pattern, flags):
+        # internal: compile pattern
+        if isinstance(flags, RegexFlag):
+            flags = flags.value
+        try:
+            return _cache2[type(pattern), pattern, flags]
+        except KeyError:
+            pass
+    
+        key = (type(pattern), pattern, flags)
+        # Item in _cache should be moved to the end if found.
+        p = _cache.pop(key, None)
+        if p is None:
+            if isinstance(pattern, Pattern):
+                if flags:
+>                   raise ValueError(
+                        "cannot process flags argument with a compiled pattern")
+E                   ValueError: cannot process flags argument with a compiled pattern
+
+/usr/lib/python3.12/re/__init__.py:295: ValueError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-LongStatement-04/mistral/few_shot/t1/junit.xml -
+=========================== short test summary info ============================
+FAILED parser/test_parser_advanced.py::TestAdvancedSelectors::test_find_operations_edge_cases
+======================= 1 failed, 2246 passed in 16.39s ========================

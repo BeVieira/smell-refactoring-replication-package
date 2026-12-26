@@ -1,0 +1,49 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 541)
+- Finding: A line with 229 chars in classify_message_type exceeds the maximum length of 120 characters.
+- LOC: 13
+- CC: 1
+- PC: 1
+
+Code:
+```python
+def classify_message_type(message) -> tuple[str, str | None]:
+    """Classify LangChain message into display type and extract content.
+
+    Returns:
+        (type, str | None) - type is one of: User, Agent, Data, Control
+                            - content is extracted string or None
+    """
+    from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+
+    content = extract_content_string(getattr(message, 'content', None))
+
+    if isinstance(message, HumanMessage):
+        if is_continue_command(content):
+            return ("Control", content)
+        return ("User", content)
+
+    if isinstance(message, ToolMessage):
+        return ("Data", content)
+
+    if isinstance(message, AIMessage):
+        return ("Agent", content)
+
+    # Fallback for unknown types
+    return ("System", content)
+
+def extract_content_string(content):
+    return content if content is not None else None
+
+def is_continue_command(content):
+    return content and content.strip() == "Continue"
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

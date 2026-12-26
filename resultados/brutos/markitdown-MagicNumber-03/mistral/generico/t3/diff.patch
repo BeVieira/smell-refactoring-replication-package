@@ -1,0 +1,61 @@
+--- a/packages/markitdown/src/markitdown/_uri_utils.py
++++ b/packages/markitdown/src/markitdown/_uri_utils.py
+@@ -39,37 +39,35 @@
+     return netloc, path
+ 
+ 
+-def parse_data_uri(uri: str) -> Tuple[str | None, Dict[str, str], bytes]:
+-    if uri[:5].lower() != "data:":
++def parse_data_uri(uri: str) -> tuple[str | None, dict[str, str], bytes]:
++    DATA_URI_SEPARATOR = ','
++    BASE64_SUFFIX = 'base64'
++    UNQUOTE_FUNCTION = urllib.parse.unquote if not uri.startswith('data:text/plain;base64,') else unquote_to_bytes
++
++    def unquote_to_bytes(data: str) -> bytes:
++        return data.encode('ascii', 'ignore')
++
++    def b64decode(data: str) -> bytes:
++        return base64.b64decode(data)
++
++    if not uri.startswith('data:'):
+         raise ValueError("Not a data URI")
+ 
+-    header, _, data = uri.partition(",")
++    header, _, data = uri.partition(DATA_URI_SEPARATOR)
+     if not _:
+         raise ValueError("Malformed data URI, missing ',' separator")
+ 
+-    meta = header[5:]  # Strip 'data:'
+-    parts = meta.split(";")
++    meta = header[5:]
++    parts = meta.split(';')
+ 
+-    is_base64 = False
+-    # Ends with base64?
+-    if parts[-1].lower() == "base64":
+-        parts.pop()
+-        is_base64 = True
++    is_base64 = BASE64_SUFFIX in parts
++    if is_base64:
++        parts.remove(BASE64_SUFFIX)
+ 
+-    mime_type = None  # Normally this would default to text/plain but we won't assume
+-    if len(parts) and len(parts[0]) > 0:
+-        # First part is the mime type
+-        mime_type = parts.pop(0)
++    mime_type = next((part for part in parts if part), None)
+ 
+-    attributes: Dict[str, str] = {}
+-    for part in parts:
+-        # Handle key=value pairs in the middle
+-        if "=" in part:
+-            key, value = part.split("=", 1)
+-            attributes[key.lower()] = value
+-        elif len(part) > 0:
+-            attributes[part.lower()] = ""
++    attributes = {k.lower(): v for k, v in (pair.split('=') for pair in parts if pair) if pair}
+ 
+-    content = base64.b64decode(data) if is_base64 else unquote_to_bytes(data)
++    content = UNQUOTE_FUNCTION(data) if not is_base64 else b64decode(data)
+ 
+     return mime_type, attributes, content

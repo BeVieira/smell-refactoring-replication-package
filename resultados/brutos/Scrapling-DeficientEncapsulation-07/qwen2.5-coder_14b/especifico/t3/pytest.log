@@ -1,0 +1,2287 @@
+[2026-12-18 23:34:56,118] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:34:57,006] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:34:57,152] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:34:57,253] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:34:57,262] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:34:57,339] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:34:57,396] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:34:57,544] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:34:57,548] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+...................................................127.0.0.1 - - [18/Dec/2026 23:35:14] "GET /get HTTP/1.1" 200 1005
+......127.0.0.1 - - [18/Dec/2026 23:35:14] "GET /get HTTP/1.1" 200 1015
+............... [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+.....................................................127.0.0.1 - - [18/Dec/2026 23:35:14] "PUT /put HTTP/1.1" 200 1174
+................... [ 51%]
+.............127.0.0.1 - - [18/Dec/2026 23:35:14] "PUT /put HTTP/1.1" 200 1189
+........................................................... [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+......................................................127.0.0.1 - - [18/Dec/2026 23:35:15] "GET /html HTTP/1.1" 200 3741
+....127.0.0.1 - - [18/Dec/2026 23:35:15] "POST /post HTTP/1.1" 200 1276
+.............. [ 67%]
+.....................127.0.0.1 - - [18/Dec/2026 23:35:15] "PUT /put HTTP/1.1" 200 1212
+........................127.0.0.1 - - [18/Dec/2026 23:35:15] "PUT /put HTTP/1.1" 200 1172
+.....F...127.0.0.1 - - [18/Dec/2026 23:35:15] "PUT /put HTTP/1.1" 200 1172
+F...............127.0.0.1 - - [18/Dec/2026 23:35:15] "PUT /put HTTP/1.1" 200 1170
+.. [ 70%]
+........F............F..........F......FF....FFFF................F...... [ 73%]
+.....F.FFFF.......F..F.FF.F127.0.0.1 - - [18/Dec/2026 23:35:16] "GET /status/200 HTTP/1.1" 200 0
+..........F........F..........F.............F [ 76%]
+.............F............F............................................. [ 80%]
+............................F..F.F..........F........................... [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........F.F....................................................F........ [ 92%]
+....F......F........F....F..F.F.............F........................... [ 96%]
+...F..FF...FFF.F..F.....F.....F.F....F......F........................... [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_ TestDevelopmentModeIntegration.test_blocked_response_is_not_replayed_for_retry[asyncio-403] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_cache.TestDevelopmentModeIntegration object at 0x7e0cfa3a5460>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-474/popen-gw2/test_blocked_response_is_not_r0')
+blocked_status = 403
+
+    @pytest.mark.anyio
+    @pytest.mark.parametrize("blocked_status", [403, 200])
+    async def test_blocked_response_is_not_replayed_for_retry(self, tmp_path: Path, blocked_status: int) -> None:
+        """Retries fetch again, and only the accepted response is replayed later."""
+    
+        class RecoveringSession(MockSession):
+            async def fetch(self, url: str, **kwargs: Any) -> Response:
+                """Return a blocked response followed by an accepted response."""
+                self.fetch_count += 1
+                response = _make_response(
+                    url=url,
+                    body=b"blocked" if self.fetch_count == 1 else b"success",
+                    status=blocked_status if self.fetch_count == 1 else 200,
+                )
+                response.meta["live_only"] = True
+                return response
+    
+        class RetryingSpider(MockSpider):
+            async def is_blocked(self, response: Response) -> bool:
+                """Recognize blocked content independently of the HTTP status."""
+                # Custom hooks may rely on live metadata that the disk cache omits.
+                assert response.meta["live_only"] is True
+                return response.body == b"blocked"
+    
+            async def parse(self, response: Response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                """Expose the body actually delivered to the callback."""
+                yield {"body": response.body}
+    
+        session = RecoveringSession()
+        spider = RetryingSpider(cache_dir=str(tmp_path))
+        sm = SessionManager()
+        sm.add("default", session)
+        engine = CrawlerEngine(spider, sm)
+    
+>       await engine.crawl()
+
+spiders/test_cache.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7e0cf9c58800>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'RecoveringSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:35:15] WARNING: Development mode enabled -- responses will be cached to disk and replayed on subsequent runs
+------------------------------ Captured log call -------------------------------
+WARNING  scrapling:engine.py:61 Development mode enabled -- responses will be cached to disk and replayed on subsequent runs
+_ TestDevelopmentModeIntegration.test_blocked_response_is_not_replayed_for_retry[asyncio-200] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_cache.TestDevelopmentModeIntegration object at 0x7e0cfa3a5280>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-474/popen-gw2/test_blocked_response_is_not_r1')
+blocked_status = 200
+
+    @pytest.mark.anyio
+    @pytest.mark.parametrize("blocked_status", [403, 200])
+    async def test_blocked_response_is_not_replayed_for_retry(self, tmp_path: Path, blocked_status: int) -> None:
+        """Retries fetch again, and only the accepted response is replayed later."""
+    
+        class RecoveringSession(MockSession):
+            async def fetch(self, url: str, **kwargs: Any) -> Response:
+                """Return a blocked response followed by an accepted response."""
+                self.fetch_count += 1
+                response = _make_response(
+                    url=url,
+                    body=b"blocked" if self.fetch_count == 1 else b"success",
+                    status=blocked_status if self.fetch_count == 1 else 200,
+                )
+                response.meta["live_only"] = True
+                return response
+    
+        class RetryingSpider(MockSpider):
+            async def is_blocked(self, response: Response) -> bool:
+                """Recognize blocked content independently of the HTTP status."""
+                # Custom hooks may rely on live metadata that the disk cache omits.
+                assert response.meta["live_only"] is True
+                return response.body == b"blocked"
+    
+            async def parse(self, response: Response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                """Expose the body actually delivered to the callback."""
+                yield {"body": response.body}
+    
+        session = RecoveringSession()
+        spider = RetryingSpider(cache_dir=str(tmp_path))
+        sm = SessionManager()
+        sm.add("default", session)
+        engine = CrawlerEngine(spider, sm)
+    
+>       await engine.crawl()
+
+spiders/test_cache.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7e0cf9c59c70>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'RecoveringSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:35:15] WARNING: Development mode enabled -- responses will be cached to disk and replayed on subsequent runs
+------------------------------ Captured log call -------------------------------
+WARNING  scrapling:engine.py:61 Development mode enabled -- responses will be cached to disk and replayed on subsequent runs
+___________________ TestCrawl.test_basic_crawl_returns_stats ___________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestCrawl object at 0x7ed58bae6c30>
+
+    @pytest.mark.asyncio
+    async def test_basic_crawl_returns_stats(self):
+        spider = MockSpider()
+        engine = _make_engine(spider=spider)
+    
+>       stats = await engine.crawl()
+                ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_engine.py:660: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58b436420>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_______________ TestCrawl.test_crawl_calls_on_start_and_on_close _______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestCrawl object at 0x7ed58bae6690>
+
+    @pytest.mark.asyncio
+    async def test_crawl_calls_on_start_and_on_close(self):
+        spider = MockSpider()
+        engine = _make_engine(spider=spider)
+    
+>       await engine.crawl()
+
+spiders/test_engine.py:671: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58b18be90>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+____________________ TestCrawl.test_crawl_sets_stats_timing ____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestCrawl object at 0x7ed58bae6540>
+
+    @pytest.mark.asyncio
+    async def test_crawl_sets_stats_timing(self):
+        spider = MockSpider()
+        engine = _make_engine(spider=spider)
+    
+>       stats = await engine.crawl()
+                ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_engine.py:682: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58b1884d0>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_________________ TestCrawl.test_crawl_sets_concurrency_stats __________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestCrawl object at 0x7ed58bae64b0>
+
+    @pytest.mark.asyncio
+    async def test_crawl_sets_concurrency_stats(self):
+        spider = MockSpider(concurrent_requests=16, concurrent_requests_per_domain=4)
+        engine = _make_engine(spider=spider)
+    
+>       stats = await engine.crawl()
+                ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_engine.py:693: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58b18be90>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+____________ TestPauseDuringCrawl.test_pause_stops_crawl_gracefully ____________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestPauseDuringCrawl object at 0x70dd5bc3aab0>
+
+    @pytest.mark.asyncio
+    async def test_pause_stops_crawl_gracefully(self):
+        processed = 0
+    
+        async def slow_parse(response) -> AsyncGenerator:
+            nonlocal processed
+            processed += 1
+            # Yield more requests to keep the crawl going
+            if processed <= 2:
+                yield Request(f"https://example.com/p{processed + 1}", sid="default")
+            yield {"n": processed}
+    
+        spider = MockSpider()
+        spider.parse = slow_parse  # type: ignore[assignment]
+        engine = _make_engine(spider=spider)
+    
+        # Request pause immediately - the engine will stop as soon as active tasks complete
+        engine._pause_requested = True
+    
+>       stats = await engine.crawl()
+                ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_engine.py:909: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x70dd5b4d8500>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+______________ TestCrawl.test_crawl_processes_multiple_start_urls ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestCrawl object at 0x7ed58bac4f20>
+
+    @pytest.mark.asyncio
+    async def test_crawl_processes_multiple_start_urls(self):
+        spider = MockSpider()
+    
+        urls = ["https://example.com/1", "https://example.com/2", "https://example.com/3"]
+    
+        async def multi_start_requests() -> AsyncGenerator[Request, None]:
+            for url in urls:
+                yield Request(url, sid="default")
+    
+        spider.start_requests = multi_start_requests  # type: ignore[assignment]
+        engine = _make_engine(spider=spider)
+    
+>       stats = await engine.crawl()
+                ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_engine.py:711: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58b437f50>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_________ TestPauseDuringCrawl.test_pause_with_checkpoint_sets_paused __________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestPauseDuringCrawl object at 0x70dd5bc7d5e0>
+
+    @pytest.mark.asyncio
+    async def test_pause_with_checkpoint_sets_paused(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            parse_count = 0
+    
+            async def parse_and_pause(response) -> AsyncGenerator:
+                nonlocal parse_count
+                parse_count += 1
+                # Request pause after first request, but yield follow-ups
+                if parse_count == 1:
+                    engine.request_pause()
+                    yield Request("https://example.com/p2", sid="default")
+                yield {"n": parse_count}
+    
+            spider = MockSpider()
+            spider.parse = parse_and_pause  # type: ignore[assignment]
+            engine = _make_engine(spider=spider, crawldir=tmpdir)
+    
+>           await engine.crawl()
+
+spiders/test_engine.py:931: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x70dd5b31e9f0>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+________________ TestCrawl.test_crawl_follows_yielded_requests _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestCrawl object at 0x7ed58bac4500>
+
+    @pytest.mark.asyncio
+    async def test_crawl_follows_yielded_requests(self):
+        """Test that requests yielded from callbacks are processed."""
+        call_count = 0
+    
+        async def parse_with_follow(response) -> AsyncGenerator:
+            nonlocal call_count
+            call_count += 1
+            if call_count == 1:
+                yield Request("https://example.com/page2", sid="default")
+            yield {"page": str(response)}
+    
+        spider = MockSpider()
+        spider.parse = parse_with_follow  # type: ignore[assignment]
+        engine = _make_engine(spider=spider)
+    
+>       stats = await engine.crawl()
+                ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_engine.py:732: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58af0b890>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+____ TestPauseDuringCrawl.test_pause_without_checkpoint_does_not_set_paused ____
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestPauseDuringCrawl object at 0x70dd5bc7f6b0>
+
+    @pytest.mark.asyncio
+    async def test_pause_without_checkpoint_does_not_set_paused(self):
+        spider = MockSpider()
+        engine = _make_engine(spider=spider)
+    
+        engine._pause_requested = True
+    
+>       await engine.crawl()
+
+spiders/test_engine.py:942: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x70dd5b6e1c10>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+___________________ TestCrawl.test_crawl_with_download_delay ___________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestCrawl object at 0x7ed58bdef590>
+
+    @pytest.mark.asyncio
+    async def test_crawl_with_download_delay(self):
+        spider = MockSpider(download_delay=0.01)
+        engine = _make_engine(spider=spider)
+    
+>       stats = await engine.crawl()
+                ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_engine.py:742: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58b18baa0>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_ TestForceStopCheckpointPreservation.test_force_stop_saves_checkpoint_before_cancel[asyncio] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_force_stop_checkpoint.py", line 153, in test_force_stop_saves_checkpoint_before_cancel
+  |     async with anyio.create_task_group() as tg:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_force_stop_checkpoint.py", line 155, in test_force_stop_saves_checkpoint_before_cancel
+    |     await engine.crawl()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 374, in crawl
+    |     async with self.session_manager:
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 143, in __aenter__
+    |     await self.start()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 89, in start
+    |     if sid not in self._lazy_sessions and not session.is_alive:
+    |                                               ^^^^^^^^^^^^^^^^
+    | AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+    +------------------------------------
+_ TestForceStopCheckpointPreservation.test_graceful_pause_still_saves_checkpoint[asyncio] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_force_stop_checkpoint.py", line 179, in test_graceful_pause_still_saves_checkpoint
+  |     async with anyio.create_task_group() as tg:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_force_stop_checkpoint.py", line 181, in test_graceful_pause_still_saves_checkpoint
+    |     await engine.crawl()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 374, in crawl
+    |     async with self.session_manager:
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 143, in __aenter__
+    |     await self.start()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 89, in start
+    |     if sid not in self._lazy_sessions and not session.is_alive:
+    |                                               ^^^^^^^^^^^^^^^^
+    | AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+    +------------------------------------
+________________ TestCrawl.test_crawl_filters_offsite_requests _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestCrawl object at 0x7ed58bae6750>
+
+    @pytest.mark.asyncio
+    async def test_crawl_filters_offsite_requests(self):
+        async def parse_offsite(response) -> AsyncGenerator:
+            yield Request("https://other-domain.com/page", sid="default")
+            yield {"url": str(response)}
+    
+        spider = MockSpider(allowed_domains={"example.com"})
+        spider.parse = parse_offsite  # type: ignore[assignment]
+        engine = _make_engine(spider=spider)
+    
+>       stats = await engine.crawl()
+                ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_engine.py:757: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58b189070>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_ TestForceStopCheckpointPreservation.test_force_stop_checkpoint_is_loadable[asyncio] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_force_stop_checkpoint.py", line 200, in test_force_stop_checkpoint_is_loadable
+  |     async with anyio.create_task_group() as tg:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_force_stop_checkpoint.py", line 202, in test_force_stop_checkpoint_is_loadable
+    |     await engine.crawl()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 374, in crawl
+    |     async with self.session_manager:
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 143, in __aenter__
+    |     await self.start()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 89, in start
+    |     if sid not in self._lazy_sessions and not session.is_alive:
+    |                                               ^^^^^^^^^^^^^^^^
+    | AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+    +------------------------------------
+_ TestDevelopmentModeIntegration.test_exhausted_blocked_response_is_not_cached[asyncio] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_cache.TestDevelopmentModeIntegration object at 0x7e0cfa3a5100>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-474/popen-gw2/test_exhausted_blocked_respons0')
+
+    @pytest.mark.anyio
+    async def test_exhausted_blocked_response_is_not_cached(self, tmp_path: Path) -> None:
+        """Exhausting retries must not leave a blocked response on disk."""
+    
+        class BlockedSpider(MockSpider):
+            async def is_blocked(self, response: Response) -> bool:
+                """Reject every response for this crawl."""
+                return True
+    
+        session = MockSession()
+        spider = BlockedSpider(cache_dir=str(tmp_path))
+        spider.max_blocked_retries = 0
+        sm = SessionManager()
+        sm.add("default", session)
+        engine = CrawlerEngine(spider, sm)
+>       await engine.crawl()
+
+spiders/test_cache.py:339: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7e0cf9c5a7b0>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:35:15] WARNING: Development mode enabled -- responses will be cached to disk and replayed on subsequent runs
+------------------------------ Captured log call -------------------------------
+WARNING  scrapling:engine.py:61 Development mode enabled -- responses will be cached to disk and replayed on subsequent runs
+_ TestForceStopCheckpointPreservation.test_normal_completion_cleans_up_checkpoint[asyncio] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_force_stop_checkpoint.TestForceStopCheckpointPreservation object at 0x70dd5bc13350>
+
+    @pytest.mark.anyio
+    async def test_normal_completion_cleans_up_checkpoint(self):
+        """Normal completion (no pause) should still clean up checkpoint files."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            spider = SlowSpider(num_urls=2)
+            session = MockSession(delay=0.0)
+            engine = _make_engine(spider, session, crawldir=tmpdir, interval=0)
+    
+>           await engine.crawl()
+
+spiders/test_force_stop_checkpoint.py:220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x70dd5b7ce2a0>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+___________ TestCrawl.test_crawl_cleans_up_checkpoint_on_completion ____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestCrawl object at 0x7ed58bae64e0>
+
+    @pytest.mark.asyncio
+    async def test_crawl_cleans_up_checkpoint_on_completion(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            spider = MockSpider()
+            engine = _make_engine(spider=spider, crawldir=tmpdir)
+    
+>           await engine.crawl()
+
+spiders/test_engine.py:768: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58af0af60>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+___ TestForceStopCheckpointPreservation.test_crash_keeps_checkpoint[asyncio] ___
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_force_stop_checkpoint.TestForceStopCheckpointPreservation object at 0x70dd5bc13aa0>
+
+    @pytest.mark.anyio
+    async def test_crash_keeps_checkpoint(self):
+        """A crawl that ends with an exception must leave the checkpoint on disk."""
+    
+        class CrashingSpider(SlowSpider):
+            async def is_blocked(self, response):
+                if response.url.endswith("/page/5"):
+                    raise RuntimeError("boom")
+                return False
+    
+        with tempfile.TemporaryDirectory() as tmpdir:
+            spider = CrashingSpider(num_urls=20)
+            engine = _make_engine(spider, MockSession(delay=0.05), crawldir=tmpdir, interval=0.001)
+    
+            with pytest.raises(Exception):
+                await engine.crawl()
+    
+>           assert (Path(tmpdir) / "checkpoint.pkl").exists(), "Checkpoint was deleted after the crawl crashed"
+E           AssertionError: Checkpoint was deleted after the crawl crashed
+E           assert False
+E            +  where False = exists()
+E            +    where exists = (PosixPath('/tmp/tmp9i_j1eby') / 'checkpoint.pkl').exists
+E            +      where PosixPath('/tmp/tmp9i_j1eby') = Path('/tmp/tmp9i_j1eby')
+
+spiders/test_force_stop_checkpoint.py:244: AssertionError
+_ TestForceStopCheckpointPreservation.test_force_stop_without_checkpoint_system[asyncio] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_force_stop_checkpoint.py", line 261, in test_force_stop_without_checkpoint_system
+  |     async with anyio.create_task_group() as tg:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_force_stop_checkpoint.py", line 263, in test_force_stop_without_checkpoint_system
+    |     await engine.crawl()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 374, in crawl
+    |     async with self.session_manager:
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 143, in __aenter__
+    |     await self.start()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 89, in start
+    |     if sid not in self._lazy_sessions and not session.is_alive:
+    |                                               ^^^^^^^^^^^^^^^^
+    | AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+    +------------------------------------
+_ TestForceStopCheckpointPreservation.test_force_stop_preserves_existing_checkpoint[asyncio] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_force_stop_checkpoint.py", line 282, in test_force_stop_preserves_existing_checkpoint
+  |     async with anyio.create_task_group() as tg:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_force_stop_checkpoint.py", line 284, in test_force_stop_preserves_existing_checkpoint
+    |     await engine1.crawl()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 374, in crawl
+    |     async with self.session_manager:
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 143, in __aenter__
+    |     await self.start()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 89, in start
+    |     if sid not in self._lazy_sessions and not session.is_alive:
+    |                                               ^^^^^^^^^^^^^^^^
+    | AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+    +------------------------------------
+__ TestDevelopmentModeIntegration.test_first_run_fetches_and_caches[asyncio] ___
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_cache.TestDevelopmentModeIntegration object at 0x7e0cfa3a4890>
+
+    @pytest.mark.anyio
+    async def test_first_run_fetches_and_caches(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            session = MockSession()
+            spider = MockSpider(cache_dir=tmpdir)
+            sm = SessionManager()
+            sm.add("default", session)
+            engine = CrawlerEngine(spider, sm)
+    
+>           await engine.crawl()
+
+spiders/test_cache.py:356: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7e0cf9a39d30>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:35:16] WARNING: Development mode enabled -- responses will be cached to disk and replayed on subsequent runs
+------------------------------ Captured log call -------------------------------
+WARNING  scrapling:engine.py:61 Development mode enabled -- responses will be cached to disk and replayed on subsequent runs
+_____________ TestCrawl.test_crawl_handles_fetch_error_gracefully ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestCrawl object at 0x7ed58bae7290>
+
+    @pytest.mark.asyncio
+    async def test_crawl_handles_fetch_error_gracefully(self):
+        spider = MockSpider()
+        sm = SessionManager()
+        sm.add("default", ErrorSession())
+        engine = CrawlerEngine(spider, sm)
+    
+>       stats = await engine.crawl()
+                ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_engine.py:780: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58b18b620>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'ErrorSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+______ TestDevelopmentModeIntegration.test_second_run_uses_cache[asyncio] ______
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_cache.TestDevelopmentModeIntegration object at 0x7e0cfa3a49e0>
+
+    @pytest.mark.anyio
+    async def test_second_run_uses_cache(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            session = MockSession()
+            spider = MockSpider(cache_dir=tmpdir)
+            sm = SessionManager()
+            sm.add("default", session)
+            engine = CrawlerEngine(spider, sm)
+    
+>           await engine.crawl()
+
+spiders/test_cache.py:372: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7e0cf98ea6f0>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:35:16] WARNING: Development mode enabled -- responses will be cached to disk and replayed on subsequent runs
+------------------------------ Captured log call -------------------------------
+WARNING  scrapling:engine.py:61 Development mode enabled -- responses will be cached to disk and replayed on subsequent runs
+__________________ TestCrawl.test_crawl_log_levels_populated ___________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestCrawl object at 0x7ed58bae7830>
+
+    @pytest.mark.asyncio
+    async def test_crawl_log_levels_populated(self):
+        spider = MockSpider()
+        engine = _make_engine(spider=spider)
+    
+>       stats = await engine.crawl()
+                ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_engine.py:790: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58af0be30>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_ TestDevelopmentModeIntegration.test_cached_run_keeps_the_request_meta[asyncio] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_cache.TestDevelopmentModeIntegration object at 0x7e0cfa399a60>
+
+    @pytest.mark.anyio
+    async def test_cached_run_keeps_the_request_meta(self):
+        """A cache hit must hand the callback the same meta the live fetch did, not an empty one"""
+    
+        class MetaSpider(MockSpider):
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield {"meta": dict(response.meta)}
+    
+            async def start_requests(self) -> AsyncGenerator[Request, None]:
+                yield Request("https://example.com/page1", sid="default", meta={"page": 7})
+    
+        with tempfile.TemporaryDirectory() as tmpdir:
+            spider = MetaSpider(cache_dir=tmpdir)
+            sm = SessionManager()
+            sm.add("default", MockSession())
+>           await CrawlerEngine(spider, sm).crawl()
+
+spiders/test_cache.py:411: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7e0cf9a8c6b0>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:35:16] WARNING: Development mode enabled -- responses will be cached to disk and replayed on subsequent runs
+------------------------------ Captured log call -------------------------------
+WARNING  scrapling:engine.py:61 Development mode enabled -- responses will be cached to disk and replayed on subsequent runs
+________________ TestCrawl.test_crawl_resets_state_on_each_run _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestCrawl object at 0x7ed58bae7d70>
+
+    @pytest.mark.asyncio
+    async def test_crawl_resets_state_on_each_run(self):
+        spider = MockSpider()
+        engine = _make_engine(spider=spider)
+    
+        # Run first crawl
+>       await engine.crawl()
+
+spiders/test_engine.py:800: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58af0b620>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+______________ TestItemsProperty.test_items_populated_after_crawl ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_engine.TestItemsProperty object at 0x7ed58bae5040>
+
+    @pytest.mark.asyncio
+    async def test_items_populated_after_crawl(self):
+        engine = _make_engine()
+>       await engine.crawl()
+
+spiders/test_engine.py:826: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58b18a570>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+____________________ TestStreaming.test_stream_yields_items ____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_engine.py", line 842, in test_stream_yields_items
+  |     async for item in engine:
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 474, in _stream
+  |     async with create_task_group() as tg:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    |     retval = await self._coro
+    |              ^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 470, in run
+    |     await self.crawl()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 374, in crawl
+    |     async with self.session_manager:
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 143, in __aenter__
+    |     await self.start()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 89, in start
+    |     if sid not in self._lazy_sessions and not session.is_alive:
+    |                                               ^^^^^^^^^^^^^^^^
+    | AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+    +------------------------------------
+____________ TestStreaming.test_stream_processes_follow_up_requests ____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_engine.py", line 864, in test_stream_processes_follow_up_requests
+  |     async for item in engine:
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 474, in _stream
+  |     async with create_task_group() as tg:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    |     retval = await self._coro
+    |              ^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 470, in run
+    |     await self.crawl()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 374, in crawl
+    |     async with self.session_manager:
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 143, in __aenter__
+    |     await self.start()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 89, in start
+    |     if sid not in self._lazy_sessions and not session.is_alive:
+    |                                               ^^^^^^^^^^^^^^^^
+    | AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+    +------------------------------------
+___________ TestStreaming.test_stream_items_not_stored_in_items_list ___________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_engine.py", line 876, in test_stream_items_not_stored_in_items_list
+  |     async for item in engine:
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 474, in _stream
+  |     async with create_task_group() as tg:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    |     retval = await self._coro
+    |              ^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 470, in run
+    |     await self.crawl()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 374, in crawl
+    |     async with self.session_manager:
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 143, in __aenter__
+    |     await self.start()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 89, in start
+    |     if sid not in self._lazy_sessions and not session.is_alive:
+    |                                               ^^^^^^^^^^^^^^^^
+    | AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+    +------------------------------------
+_________ TestSessionManagerAsyncContext.test_start_activates_sessions _________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerAsyncContext object at 0x7ed58bad10a0>
+
+    @pytest.mark.asyncio
+    async def test_start_activates_sessions(self):
+        """Test that start activates non-lazy sessions."""
+        manager = SessionManager()
+        session = MockSession()
+        manager.add("test", session)
+    
+>       await manager.start()
+
+spiders/test_session.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58b563d10>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+___________ TestSessionManagerIntegration.test_lifecycle_management ____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerIntegration object at 0x7e0cf9df5730>
+
+    @pytest.mark.asyncio
+    async def test_lifecycle_management(self):
+        """Test complete lifecycle of session manager."""
+        manager = SessionManager()
+        sessions = [MockSession(f"s{i}") for i in range(3)]
+    
+        for i, session in enumerate(sessions):
+            manager.add(f"session{i}", session)
+    
+        # Before start - no sessions active
+        assert all(not s._is_alive for s in sessions)
+    
+        # After start - all active
+>       await manager.start()
+
+spiders/test_session.py:350: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7e0cf9a700e0>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_________ TestSessionManagerFetch.test_fetch_preserves_request_method __________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerFetch object at 0x7e0cf9df5a30>
+
+    @pytest.mark.asyncio
+    async def test_fetch_preserves_request_method(self):
+        """Test that fetch does not mutate request._session_kwargs.
+    
+        Previously, fetch() used pop("method") which removed the method
+        key from the original request dict. This caused retried requests
+        (via request.copy()) to lose their HTTP method and fall back to GET.
+        """
+        from scrapling.engines.static import _ASyncSessionLogic
+        from scrapling.fetchers import FetcherSession
+        from scrapling.engines.toolbelt.custom import Response
+    
+        mock_response = Response(
+            url="https://example.com",
+            content=b"ok",
+            status=200,
+            reason="OK",
+            cookies={},
+            headers={"content-type": "text/html"},
+            request_headers={},
+        )
+        mock_response.meta = {}
+    
+        mock_client = AsyncMock(spec=_ASyncSessionLogic)
+        mock_client._make_request = AsyncMock(return_value=mock_response)
+    
+        mock_session = AsyncMock(spec=FetcherSession)
+        mock_session._client = mock_client
+        mock_session._is_alive = True
+    
+        manager = SessionManager()
+        manager._sessions["default"] = mock_session
+        manager._default_session_id = "default"
+        manager._started = True
+    
+        request = Request("https://example.com", method="POST", data={"key": "value"})
+    
+        assert request._session_kwargs["method"] == "POST"
+    
+>       await manager.fetch(request)
+
+spiders/test_session.py:400: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/session.py:113: in fetch
+    response = await self._fetch_with_session(session, request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/session.py:122: in _fetch_with_session
+    client = session.client
+             ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <AsyncMock spec='FetcherSession' id='138594195106336'>, name = 'client'
+
+    def __getattr__(self, name):
+        if name in {'_mock_methods', '_mock_unsafe'}:
+            raise AttributeError(name)
+        elif self._mock_methods is not None:
+            if name not in self._mock_methods or name in _all_magics:
+>               raise AttributeError("Mock object has no attribute %r" % name)
+E               AttributeError: Mock object has no attribute 'client'. Did you mean: '_client'?
+
+/usr/lib/python3.12/unittest/mock.py:658: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:35:16] INFO: Fetched (200) <GET https://example.com> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com> (referer: None)
+________ TestSessionManagerAsyncContext.test_start_skips_lazy_sessions _________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerAsyncContext object at 0x702296c2f9e0>
+
+    @pytest.mark.asyncio
+    async def test_start_skips_lazy_sessions(self):
+        """Test that start skips lazy sessions."""
+        manager = SessionManager()
+        eager_session = MockSession("eager")
+        lazy_session = MockSession("lazy")
+    
+        manager.add("eager", eager_session)
+        manager.add("lazy", lazy_session, lazy=True)
+    
+>       await manager.start()
+
+spiders/test_session.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7022967f44d0>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+________ TestSessionManagerAsyncContext.test_close_deactivates_sessions ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerAsyncContext object at 0x7022969e4860>
+
+    @pytest.mark.asyncio
+    async def test_close_deactivates_sessions(self):
+        """Test that close deactivates all sessions."""
+        manager = SessionManager()
+        session = MockSession()
+        manager.add("test", session)
+    
+>       await manager.start()
+
+spiders/test_session.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x70229645de80>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+__________ TestSessionManagerAsyncContext.test_async_context_manager ___________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerAsyncContext object at 0x7022969e6120>
+
+    @pytest.mark.asyncio
+    async def test_async_context_manager(self):
+        """Test using SessionManager as async context manager."""
+        manager = SessionManager()
+        session = MockSession()
+        manager.add("test", session)
+    
+>       async with manager:
+
+spiders/test_session.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x702296afd160>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+__________ TestCrawlSpider.test_malformed_link_does_not_drop_articles __________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_templates.py", line 110, in test_malformed_link_does_not_drop_articles
+  |     items = [item async for item in PagesSpider().stream()]
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/spider.py", line 316, in stream
+  |     async for item in self._engine:
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 474, in _stream
+  |     async with create_task_group() as tg:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    |     retval = await self._coro
+    |              ^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 470, in run
+    |     await self.crawl()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/engine.py", line 374, in crawl
+    |     async with self.session_manager:
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 143, in __aenter__
+    |     await self.start()
+    |   File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/session.py", line 89, in start
+    |     if sid not in self._lazy_sessions and not session.is_alive:
+    |                                               ^^^^^^^^^^^^^^^^
+    | AttributeError: 'FetcherSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+    +------------------------------------
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:35:16]:(malformed-links) INFO: Spider initialized
+_____________ TestSessionManagerAsyncContext.test_start_idempotent _____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerAsyncContext object at 0x7022969e76e0>
+
+    @pytest.mark.asyncio
+    async def test_start_idempotent(self):
+        """Test that calling start multiple times is safe."""
+        manager = SessionManager()
+        session = MockSession()
+        manager.add("test", session)
+    
+>       await manager.start()
+
+spiders/test_session.py:287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x70229630cc20>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+____ TestSessionManagerFetch.test_fetch_passes_stealthy_headers_as_stealth _____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerFetch object at 0x7e0cf9df5d00>
+
+    @pytest.mark.asyncio
+    async def test_fetch_passes_stealthy_headers_as_stealth(self):
+        """`stealthy_headers` is mapped to `stealth` like the public session methods do, not sent to curl_cffi."""
+        manager, mock_client = self._manager_with_mock_client()
+        request = Request("https://example.com", stealthy_headers=False)
+    
+>       await manager.fetch(request)
+
+spiders/test_session.py:448: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/session.py:113: in fetch
+    response = await self._fetch_with_session(session, request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/session.py:122: in _fetch_with_session
+    client = session.client
+             ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <AsyncMock spec='FetcherSession' id='138594192638608'>, name = 'client'
+
+    def __getattr__(self, name):
+        if name in {'_mock_methods', '_mock_unsafe'}:
+            raise AttributeError(name)
+        elif self._mock_methods is not None:
+            if name not in self._mock_methods or name in _all_magics:
+>               raise AttributeError("Mock object has no attribute %r" % name)
+E               AttributeError: Mock object has no attribute 'client'. Did you mean: '_client'?
+
+/usr/lib/python3.12/unittest/mock.py:658: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:35:16] INFO: Fetched (200) <GET https://example.com> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com> (referer: None)
+___________ TestSessionManagerFetch.test_fetch_still_accepts_stealth ___________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerFetch object at 0x7e0cf9df6000>
+
+    @pytest.mark.asyncio
+    async def test_fetch_still_accepts_stealth(self):
+        """Passing the internal `stealth` name directly keeps working."""
+        manager, mock_client = self._manager_with_mock_client()
+    
+>       await manager.fetch(Request("https://example.com", stealth=False))
+
+spiders/test_session.py:461: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/session.py:113: in fetch
+    response = await self._fetch_with_session(session, request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/session.py:122: in _fetch_with_session
+    client = session.client
+             ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <AsyncMock spec='FetcherSession' id='138594192459968'>, name = 'client'
+
+    def __getattr__(self, name):
+        if name in {'_mock_methods', '_mock_unsafe'}:
+            raise AttributeError(name)
+        elif self._mock_methods is not None:
+            if name not in self._mock_methods or name in _all_magics:
+>               raise AttributeError("Mock object has no attribute %r" % name)
+E               AttributeError: Mock object has no attribute 'client'. Did you mean: '_client'?
+
+/usr/lib/python3.12/unittest/mock.py:658: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:35:16] INFO: Fetched (200) <GET https://example.com> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com> (referer: None)
+_ TestSessionManagerFetch.test_fetch_without_stealthy_headers_uses_session_default _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerFetch object at 0x7e0cf9df62a0>
+
+    @pytest.mark.asyncio
+    async def test_fetch_without_stealthy_headers_uses_session_default(self):
+        """Without either name, nothing is passed and the session falls back to its own setting."""
+        manager, mock_client = self._manager_with_mock_client()
+    
+>       await manager.fetch(Request("https://example.com"))
+
+spiders/test_session.py:470: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/session.py:113: in fetch
+    response = await self._fetch_with_session(session, request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/session.py:122: in _fetch_with_session
+    client = session.client
+             ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <AsyncMock spec='FetcherSession' id='138594192460832'>, name = 'client'
+
+    def __getattr__(self, name):
+        if name in {'_mock_methods', '_mock_unsafe'}:
+            raise AttributeError(name)
+        elif self._mock_methods is not None:
+            if name not in self._mock_methods or name in _all_magics:
+>               raise AttributeError("Mock object has no attribute %r" % name)
+E               AttributeError: Mock object has no attribute 'client'. Did you mean: '_client'?
+
+/usr/lib/python3.12/unittest/mock.py:658: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:35:16] INFO: Fetched (200) <GET https://example.com> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com> (referer: None)
+_ TestAutoThrottleIntegration.test_target_concurrency_falls_back_to_one[asyncio] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_throttle.TestAutoThrottleIntegration object at 0x7e0cf9dc3dd0>
+
+    @pytest.mark.anyio
+    async def test_target_concurrency_falls_back_to_one(self):
+        spider = MockSpider()
+        spider.autothrottle_target_concurrency = None
+        spider.concurrent_requests_per_domain = 0
+>       engine, _ = await _crawl(spider, MockSession(latency=0.01))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_throttle.py:325: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_throttle.py:295: in _crawl
+    return engine, await engine.crawl()
+                   ^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7e0cf98ea660>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+__ TestAutoThrottleIntegration.test_explicit_target_concurrency_wins[asyncio] __
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_throttle.TestAutoThrottleIntegration object at 0x702296840b60>
+
+    @pytest.mark.anyio
+    async def test_explicit_target_concurrency_wins(self):
+        """The order is autothrottle_target_concurrency, then concurrent_requests_per_domain, then 1"""
+        spider = MockSpider()
+        spider.autothrottle_target_concurrency = 2.5
+        spider.concurrent_requests_per_domain = 4
+>       engine, _ = await _crawl(spider, MockSession(latency=0.01))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_throttle.py:307: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_throttle.py:295: in _crawl
+    return engine, await engine.crawl()
+                   ^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x70229630c8c0>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_ TestAutoThrottleIntegration.test_target_concurrency_falls_back_to_the_per_domain_limit[asyncio] _
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_throttle.TestAutoThrottleIntegration object at 0x7022968409e0>
+
+    @pytest.mark.anyio
+    async def test_target_concurrency_falls_back_to_the_per_domain_limit(self):
+        spider = MockSpider()
+        spider.autothrottle_target_concurrency = None
+        spider.concurrent_requests_per_domain = 4
+>       engine, _ = await _crawl(spider, MockSession(latency=0.01))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_throttle.py:316: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_throttle.py:295: in _crawl
+    return engine, await engine.crawl()
+                   ^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x702296463d10>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_ TestAutoThrottleIntegration.test_error_responses_slow_the_crawl_down[asyncio] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_throttle.TestAutoThrottleIntegration object at 0x7ed58b995c40>
+
+    @pytest.mark.anyio
+    async def test_error_responses_slow_the_crawl_down(self):
+        spider = MockSpider(start_delay=0.05, urls=4)
+        spider.autothrottle_max_delay = 0.4
+>       engine, stats = await _crawl(spider, MockSession(latency=0.01, status=503))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_throttle.py:363: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_throttle.py:295: in _crawl
+    return engine, await engine.crawl()
+                   ^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58af0a120>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_ TestAutoThrottleIntegration.test_disabled_by_default_leaves_no_state[asyncio] _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_throttle.TestAutoThrottleIntegration object at 0x7e0cfa195730>
+
+    @pytest.mark.anyio
+    async def test_disabled_by_default_leaves_no_state(self):
+>       engine, stats = await _crawl(MockSpider(enabled=False), MockSession())
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_throttle.py:331: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_throttle.py:295: in _crawl
+    return engine, await engine.crawl()
+                   ^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7e0cf99c3050>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_ TestAutoThrottleIntegration.test_blocked_responses_slow_the_crawl_down[asyncio] _
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_throttle.TestAutoThrottleIntegration object at 0x70229683d5b0>
+
+    @pytest.mark.anyio
+    async def test_blocked_responses_slow_the_crawl_down(self):
+        """Content-based blocks come back as fast 200s, so only the backoff can react to them"""
+        spider = MockSpider(start_delay=0.05, blocked=True, urls=4)
+        spider.autothrottle_max_delay = 0.4
+>       engine, stats = await _crawl(spider, MockSession(latency=0.01))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_throttle.py:354: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_throttle.py:295: in _crawl
+    return engine, await engine.crawl()
+                   ^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x70229630cbf0>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_____ TestAutoThrottleIntegration.test_backoff_can_be_turned_off[asyncio] ______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_throttle.TestAutoThrottleIntegration object at 0x7ed58b995eb0>
+
+    @pytest.mark.anyio
+    async def test_backoff_can_be_turned_off(self):
+        spider = MockSpider(start_delay=0.05, blocked=True, urls=4)
+        spider.autothrottle_block_backoff = False
+>       engine, stats = await _crawl(spider, MockSession(latency=0.01))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_throttle.py:371: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_throttle.py:295: in _crawl
+    return engine, await engine.crawl()
+                   ^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58b4366c0>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+___ TestAutoThrottleIntegration.test_retry_after_header_is_honored[asyncio] ____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_throttle.TestAutoThrottleIntegration object at 0x70229683dd30>
+
+    @pytest.mark.anyio
+    async def test_retry_after_header_is_honored(self):
+        """A rate-limited response carrying `Retry-After` sets the delay directly"""
+        spider = MockSpider(start_delay=0.05, urls=2)
+        spider.autothrottle_max_delay = 5.0
+>       engine, stats = await _crawl(spider, MockSession(latency=0.01, status=429, retry_after="3"))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_throttle.py:380: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_throttle.py:295: in _crawl
+    return engine, await engine.crawl()
+                   ^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x702296afcfe0>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_ TestAutoThrottleIntegration.test_delays_are_included_in_the_stats_dump[asyncio] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_throttle.TestAutoThrottleIntegration object at 0x7ed58b9963c0>
+
+    @pytest.mark.anyio
+    async def test_delays_are_included_in_the_stats_dump(self):
+>       _, stats = await _crawl(MockSpider(start_delay=0.2), MockSession(latency=0.05))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_throttle.py:386: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_throttle.py:295: in _crawl
+    return engine, await engine.crawl()
+                   ^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7ed58bbc8110>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+_ TestAutoThrottleIntegration.test_fast_responses_speed_the_crawl_up[asyncio] __
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_throttle.TestAutoThrottleIntegration object at 0x7e0cf9de56d0>
+
+    @pytest.mark.anyio
+    async def test_fast_responses_speed_the_crawl_up(self):
+        """A server answering in ~0.05s must pull the delay down from the 0.2s start"""
+        spider = MockSpider(start_delay=0.2)
+>       engine, stats = await _crawl(spider, MockSession(latency=0.05))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_throttle.py:341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_throttle.py:295: in _crawl
+    return engine, await engine.crawl()
+                   ^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/engine.py:374: in crawl
+    async with self.session_manager:
+../scrapling/spiders/session.py:143: in __aenter__
+    await self.start()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.spiders.session.SessionManager object at 0x7e0cf9a8cf20>
+
+    async def start(self) -> None:
+        """Start all sessions that aren't already alive."""
+        if self._started:
+            return
+    
+        for sid, session in self._sessions.items():
+>           if sid not in self._lazy_sessions and not session.is_alive:
+                                                      ^^^^^^^^^^^^^^^^
+E           AttributeError: 'MockSession' object has no attribute 'is_alive'. Did you mean: '_is_alive'?
+
+../scrapling/spiders/session.py:89: AttributeError
+________ TestCrawlSpider.test_crawl_strategy_with_callbacks[dfs-order1] ________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x772cc35e69f0>
+strategy = 'dfs', order = ['/', '/b', '/b/1', '/a', '/a/1']
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "strategy, order", [("bfs", ["/", "/a", "/b", "/a/1", "/b/1"]), ("dfs", ["/", "/b", "/b/1", "/a", "/a/1"])]
+    )
+    async def test_crawl_strategy_with_callbacks(self, strategy, order):
+        pages = {
+            "/": '<a href="/a">A</a><a href="/b">B</a>',
+            "/a": '<a href="/a/1">A1</a>',
+            "/b": '<a href="/b/1">B1</a>',
+            "/a/1": '<a href="/">Home</a>',
+            "/b/1": '<a href="/">Home</a>',
+        }
+    
+        async def fetch(url, **kwargs):
+            return _make_response(url, pages[url.removeprefix("https://example.com")])
+    
+        session = AsyncMock()
+        session._is_alive = False
+        session.fetch.side_effect = fetch
+    
+        class OrderedSpider(CrawlSpider):
+            name = "ordered"
+            start_urls = ["https://example.com/"]
+            concurrent_requests = 1
+            crawl_strategy = strategy
+    
+            def configure_sessions(self, manager):
+                manager.add("graph", session)
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(), callback=self.parse_page)]
+    
+            async def parse_page(self, response):
+                yield {"url": response.url}
+                async for request in self.parse(response):
+                    yield request
+    
+        items = [item async for item in OrderedSpider().stream()]
+        urls = [f"https://example.com{path}" for path in order]
+        assert [call.kwargs["url"] for call in session.fetch.await_args_list] == urls
+        assert [item["url"] for item in items] == urls[1:]
+>       session.__aexit__.assert_awaited_once()
+
+spiders/test_templates.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <AsyncMock name='mock.__aexit__' id='131034122904416'>
+
+    def assert_awaited_once(self):
+        """
+        Assert that the mock was awaited exactly once.
+        """
+        if not self.await_count == 1:
+            msg = (f"Expected {self._mock_name or 'mock'} to have been awaited once."
+                   f" Awaited {self.await_count} times.")
+>           raise AssertionError(msg)
+E           AssertionError: Expected __aexit__ to have been awaited once. Awaited 0 times.
+
+/usr/lib/python3.12/unittest/mock.py:2305: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:35:16]:(ordered) INFO: Spider initialized
+[2026-12-18 23:35:16]:(ordered) DEBUG: Starting spider
+[2026-12-18 23:35:16]:(ordered) INFO: Fetched (200) <GET https://example.com/> (referer: None)
+[2026-12-18 23:35:16]:(ordered) INFO: Fetched (200) <GET https://example.com/b> (referer: None)
+[2026-12-18 23:35:16]:(ordered) DEBUG: Scraped from <200 https://example.com/b>
+{'url': 'https://example.com/b'}
+[2026-12-18 23:35:16]:(ordered) INFO: Fetched (200) <GET https://example.com/b/1> (referer: None)
+[2026-12-18 23:35:16]:(ordered) DEBUG: Scraped from <200 https://example.com/b/1>
+{'url': 'https://example.com/b/1'}
+[2026-12-18 23:35:16]:(ordered) DEBUG: Dropped duplicate request: https://example.com/
+[2026-12-18 23:35:16]:(ordered) INFO: Fetched (200) <GET https://example.com/a> (referer: None)
+[2026-12-18 23:35:16]:(ordered) DEBUG: Scraped from <200 https://example.com/a>
+{'url': 'https://example.com/a'}
+[2026-12-18 23:35:16]:(ordered) INFO: Fetched (200) <GET https://example.com/a/1> (referer: None)
+[2026-12-18 23:35:16]:(ordered) DEBUG: Scraped from <200 https://example.com/a/1>
+{'url': 'https://example.com/a/1'}
+[2026-12-18 23:35:16]:(ordered) DEBUG: Dropped duplicate request: https://example.com/
+[2026-12-18 23:35:16]:(ordered) DEBUG: Spider idle
+[2026-12-18 23:35:16]:(ordered) DEBUG: Spider closed
+[2026-12-18 23:35:16]:(ordered) INFO: {
+    "items_scraped": 4,
+    "items_dropped": 0,
+    "elapsed_seconds": 0.19,
+    "download_delay": 0.0,
+    "autothrottle_enabled": false,
+    "autothrottle_delays": {},
+    "concurrent_requests": 1,
+    "concurrent_requests_per_domain": 0,
+    "requests_count": 5,
+    "requests_per_second": 27.01,
+    "sessions_requests_count": {
+        "graph": 5
+    },
+    "failed_requests_count": 0,
+    "offsite_requests_count": 0,
+    "robots_disallowed_count": 0,
+    "cache_hits": 0,
+    "cache_misses": 0,
+    "blocked_requests_count": 0,
+    "response_status_count": {
+        "status_200": 5
+    },
+    "response_bytes": 118,
+    "domains_response_bytes": {
+        "example.com": 118
+    },
+    "proxies": [],
+    "custom_stats": {},
+    "log_count": {
+        "debug": 9,
+        "info": 6,
+        "warning": 0,
+        "error": 0,
+        "critical": 0
+    }
+}
+________ TestCrawlSpider.test_crawl_strategy_with_callbacks[bfs-order0] ________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x70dd5ba1eae0>
+strategy = 'bfs', order = ['/', '/a', '/b', '/a/1', '/b/1']
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "strategy, order", [("bfs", ["/", "/a", "/b", "/a/1", "/b/1"]), ("dfs", ["/", "/b", "/b/1", "/a", "/a/1"])]
+    )
+    async def test_crawl_strategy_with_callbacks(self, strategy, order):
+        pages = {
+            "/": '<a href="/a">A</a><a href="/b">B</a>',
+            "/a": '<a href="/a/1">A1</a>',
+            "/b": '<a href="/b/1">B1</a>',
+            "/a/1": '<a href="/">Home</a>',
+            "/b/1": '<a href="/">Home</a>',
+        }
+    
+        async def fetch(url, **kwargs):
+            return _make_response(url, pages[url.removeprefix("https://example.com")])
+    
+        session = AsyncMock()
+        session._is_alive = False
+        session.fetch.side_effect = fetch
+    
+        class OrderedSpider(CrawlSpider):
+            name = "ordered"
+            start_urls = ["https://example.com/"]
+            concurrent_requests = 1
+            crawl_strategy = strategy
+    
+            def configure_sessions(self, manager):
+                manager.add("graph", session)
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(), callback=self.parse_page)]
+    
+            async def parse_page(self, response):
+                yield {"url": response.url}
+                async for request in self.parse(response):
+                    yield request
+    
+        items = [item async for item in OrderedSpider().stream()]
+        urls = [f"https://example.com{path}" for path in order]
+        assert [call.kwargs["url"] for call in session.fetch.await_args_list] == urls
+        assert [item["url"] for item in items] == urls[1:]
+>       session.__aexit__.assert_awaited_once()
+
+spiders/test_templates.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <AsyncMock name='mock.__aexit__' id='124096020900480'>
+
+    def assert_awaited_once(self):
+        """
+        Assert that the mock was awaited exactly once.
+        """
+        if not self.await_count == 1:
+            msg = (f"Expected {self._mock_name or 'mock'} to have been awaited once."
+                   f" Awaited {self.await_count} times.")
+>           raise AssertionError(msg)
+E           AssertionError: Expected __aexit__ to have been awaited once. Awaited 0 times.
+
+/usr/lib/python3.12/unittest/mock.py:2305: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:35:16]:(ordered) INFO: Spider initialized
+[2026-12-18 23:35:16]:(ordered) DEBUG: Starting spider
+[2026-12-18 23:35:16]:(ordered) INFO: Fetched (200) <GET https://example.com/> (referer: None)
+[2026-12-18 23:35:17]:(ordered) INFO: Fetched (200) <GET https://example.com/a> (referer: None)
+[2026-12-18 23:35:17]:(ordered) DEBUG: Scraped from <200 https://example.com/a>
+{'url': 'https://example.com/a'}
+[2026-12-18 23:35:17]:(ordered) INFO: Fetched (200) <GET https://example.com/b> (referer: None)
+[2026-12-18 23:35:17]:(ordered) DEBUG: Scraped from <200 https://example.com/b>
+{'url': 'https://example.com/b'}
+[2026-12-18 23:35:17]:(ordered) INFO: Fetched (200) <GET https://example.com/a/1> (referer: None)
+[2026-12-18 23:35:17]:(ordered) DEBUG: Scraped from <200 https://example.com/a/1>
+{'url': 'https://example.com/a/1'}
+[2026-12-18 23:35:17]:(ordered) DEBUG: Dropped duplicate request: https://example.com/
+[2026-12-18 23:35:17]:(ordered) INFO: Fetched (200) <GET https://example.com/b/1> (referer: None)
+[2026-12-18 23:35:17]:(ordered) DEBUG: Scraped from <200 https://example.com/b/1>
+{'url': 'https://example.com/b/1'}
+[2026-12-18 23:35:17]:(ordered) DEBUG: Dropped duplicate request: https://example.com/
+[2026-12-18 23:35:17]:(ordered) DEBUG: Spider idle
+[2026-12-18 23:35:17]:(ordered) DEBUG: Spider closed
+[2026-12-18 23:35:17]:(ordered) INFO: {
+    "items_scraped": 4,
+    "items_dropped": 0,
+    "elapsed_seconds": 0.14,
+    "download_delay": 0.0,
+    "autothrottle_enabled": false,
+    "autothrottle_delays": {},
+    "concurrent_requests": 1,
+    "concurrent_requests_per_domain": 0,
+    "requests_count": 5,
+    "requests_per_second": 37.01,
+    "sessions_requests_count": {
+        "graph": 5
+    },
+    "failed_requests_count": 0,
+    "offsite_requests_count": 0,
+    "robots_disallowed_count": 0,
+    "cache_hits": 0,
+    "cache_misses": 0,
+    "blocked_requests_count": 0,
+    "response_status_count": {
+        "status_200": 5
+    },
+    "response_bytes": 118,
+    "domains_response_bytes": {
+        "example.com": 118
+    },
+    "proxies": [],
+    "custom_stats": {},
+    "log_count": {
+        "debug": 9,
+        "info": 6,
+        "warning": 0,
+        "error": 0,
+        "critical": 0
+    }
+}
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-DeficientEncapsulation-07/qwen2.5-coder_14b/especifico/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_cache.py::TestDevelopmentModeIntegration::test_blocked_response_is_not_replayed_for_retry[asyncio-403]
+FAILED spiders/test_cache.py::TestDevelopmentModeIntegration::test_blocked_response_is_not_replayed_for_retry[asyncio-200]
+FAILED spiders/test_engine.py::TestCrawl::test_basic_crawl_returns_stats - At...
+FAILED spiders/test_engine.py::TestCrawl::test_crawl_calls_on_start_and_on_close
+FAILED spiders/test_engine.py::TestCrawl::test_crawl_sets_stats_timing - Attr...
+FAILED spiders/test_engine.py::TestCrawl::test_crawl_sets_concurrency_stats
+FAILED spiders/test_engine.py::TestPauseDuringCrawl::test_pause_stops_crawl_gracefully
+FAILED spiders/test_engine.py::TestCrawl::test_crawl_processes_multiple_start_urls
+FAILED spiders/test_engine.py::TestPauseDuringCrawl::test_pause_with_checkpoint_sets_paused
+FAILED spiders/test_engine.py::TestCrawl::test_crawl_follows_yielded_requests
+FAILED spiders/test_engine.py::TestPauseDuringCrawl::test_pause_without_checkpoint_does_not_set_paused
+FAILED spiders/test_engine.py::TestCrawl::test_crawl_with_download_delay - At...
+FAILED spiders/test_force_stop_checkpoint.py::TestForceStopCheckpointPreservation::test_force_stop_saves_checkpoint_before_cancel[asyncio]
+FAILED spiders/test_force_stop_checkpoint.py::TestForceStopCheckpointPreservation::test_graceful_pause_still_saves_checkpoint[asyncio]
+FAILED spiders/test_engine.py::TestCrawl::test_crawl_filters_offsite_requests
+FAILED spiders/test_force_stop_checkpoint.py::TestForceStopCheckpointPreservation::test_force_stop_checkpoint_is_loadable[asyncio]
+FAILED spiders/test_cache.py::TestDevelopmentModeIntegration::test_exhausted_blocked_response_is_not_cached[asyncio]
+FAILED spiders/test_force_stop_checkpoint.py::TestForceStopCheckpointPreservation::test_normal_completion_cleans_up_checkpoint[asyncio]
+FAILED spiders/test_engine.py::TestCrawl::test_crawl_cleans_up_checkpoint_on_completion
+FAILED spiders/test_force_stop_checkpoint.py::TestForceStopCheckpointPreservation::test_crash_keeps_checkpoint[asyncio]
+FAILED spiders/test_force_stop_checkpoint.py::TestForceStopCheckpointPreservation::test_force_stop_without_checkpoint_system[asyncio]
+FAILED spiders/test_force_stop_checkpoint.py::TestForceStopCheckpointPreservation::test_force_stop_preserves_existing_checkpoint[asyncio]
+FAILED spiders/test_cache.py::TestDevelopmentModeIntegration::test_first_run_fetches_and_caches[asyncio]
+FAILED spiders/test_engine.py::TestCrawl::test_crawl_handles_fetch_error_gracefully
+FAILED spiders/test_cache.py::TestDevelopmentModeIntegration::test_second_run_uses_cache[asyncio]
+FAILED spiders/test_engine.py::TestCrawl::test_crawl_log_levels_populated - A...
+FAILED spiders/test_cache.py::TestDevelopmentModeIntegration::test_cached_run_keeps_the_request_meta[asyncio]
+FAILED spiders/test_engine.py::TestCrawl::test_crawl_resets_state_on_each_run
+FAILED spiders/test_engine.py::TestItemsProperty::test_items_populated_after_crawl
+FAILED spiders/test_engine.py::TestStreaming::test_stream_yields_items - Attr...
+FAILED spiders/test_engine.py::TestStreaming::test_stream_processes_follow_up_requests
+FAILED spiders/test_engine.py::TestStreaming::test_stream_items_not_stored_in_items_list
+FAILED spiders/test_session.py::TestSessionManagerAsyncContext::test_start_activates_sessions
+FAILED spiders/test_session.py::TestSessionManagerIntegration::test_lifecycle_management
+FAILED spiders/test_session.py::TestSessionManagerFetch::test_fetch_preserves_request_method
+FAILED spiders/test_session.py::TestSessionManagerAsyncContext::test_start_skips_lazy_sessions
+FAILED spiders/test_session.py::TestSessionManagerAsyncContext::test_close_deactivates_sessions
+FAILED spiders/test_session.py::TestSessionManagerAsyncContext::test_async_context_manager
+FAILED spiders/test_templates.py::TestCrawlSpider::test_malformed_link_does_not_drop_articles
+FAILED spiders/test_session.py::TestSessionManagerAsyncContext::test_start_idempotent
+FAILED spiders/test_session.py::TestSessionManagerFetch::test_fetch_passes_stealthy_headers_as_stealth
+FAILED spiders/test_session.py::TestSessionManagerFetch::test_fetch_still_accepts_stealth
+FAILED spiders/test_session.py::TestSessionManagerFetch::test_fetch_without_stealthy_headers_uses_session_default
+FAILED spiders/test_throttle.py::TestAutoThrottleIntegration::test_target_concurrency_falls_back_to_one[asyncio]
+FAILED spiders/test_throttle.py::TestAutoThrottleIntegration::test_explicit_target_concurrency_wins[asyncio]
+FAILED spiders/test_throttle.py::TestAutoThrottleIntegration::test_target_concurrency_falls_back_to_the_per_domain_limit[asyncio]
+FAILED spiders/test_throttle.py::TestAutoThrottleIntegration::test_error_responses_slow_the_crawl_down[asyncio]
+FAILED spiders/test_throttle.py::TestAutoThrottleIntegration::test_disabled_by_default_leaves_no_state[asyncio]
+FAILED spiders/test_throttle.py::TestAutoThrottleIntegration::test_blocked_responses_slow_the_crawl_down[asyncio]
+FAILED spiders/test_throttle.py::TestAutoThrottleIntegration::test_backoff_can_be_turned_off[asyncio]
+FAILED spiders/test_throttle.py::TestAutoThrottleIntegration::test_retry_after_header_is_honored[asyncio]
+FAILED spiders/test_throttle.py::TestAutoThrottleIntegration::test_delays_are_included_in_the_stats_dump[asyncio]
+FAILED spiders/test_throttle.py::TestAutoThrottleIntegration::test_fast_responses_speed_the_crawl_up[asyncio]
+FAILED spiders/test_templates.py::TestCrawlSpider::test_crawl_strategy_with_callbacks[dfs-order1]
+FAILED spiders/test_templates.py::TestCrawlSpider::test_crawl_strategy_with_callbacks[bfs-order0]
+======================= 55 failed, 2192 passed in 20.72s =======================

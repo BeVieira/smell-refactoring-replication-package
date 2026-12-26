@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-10",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "876dc26e0a2b303b",
+  "tokens_entrada": 665,
+  "tokens_saida": 515,
+  "total_duration": 9970448552,
+  "load_duration": 847184,
+  "prompt_eval_duration": 601796000,
+  "eval_duration": 9217181000,
+  "tempo_parede_s": 9.974,
+  "estado_proxima": {
+    "codigo": "def main(argv: list[str] | None = None) -> int:\n    args = _build_parser().parse_args(argv)\n\n    expected = _to_browser_use_skill(_read_source(args.source))\n\n    output_paths = [DEFAULT_REPO_OUTPUT_PATH]\n    package_copy = Path(str(importlib.resources.files('browser_use').joinpath('skills/browser-use/SKILL.md')))\n    output_paths.append(package_copy) if not (ROOT / 'browser_use').is_dir() else None\n    output_paths = args.output if args.output else output_paths\n\n    if args.check:\n        stale = False\n        for output_path in output_paths:\n            actual = output_path.read_text(encoding='utf-8') if output_path else ''\n            if actual == expected:\n                continue\n            stale = True\n            diff = ''.join(\n                difflib.unified_diff(\n                    actual.splitlines(keepends=True) if actual else [],\n                    expected.splitlines(keepends=True),\n                    fromfile=str(output_path) if output_path else '(not found)',\n                    tofile=f'{output_path} (expected)' if output_path else '(expected)',\n                )\n            )\n            print(diff, file=sys.stderr)\n        return 1 if stale else 0\n\n    for output_path in output_paths:\n        output_path.parent.mkdir(parents=True, exist_ok=True)\n        output_path.write_text(expected, encoding='utf-8')\n        print(f'Synced {output_path} from {args.source or \"the pinned browser-harness\"}')\n\n    return 0\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

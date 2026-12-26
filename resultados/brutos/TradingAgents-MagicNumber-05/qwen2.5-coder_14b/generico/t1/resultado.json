@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-05",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f9159a1958e343ac",
+  "tokens_entrada": 409,
+  "tokens_saida": 295,
+  "total_duration": 28814304293,
+  "load_duration": 1021258,
+  "prompt_eval_duration": 742748000,
+  "eval_duration": 27959211000,
+  "tempo_parede_s": 28.817,
+  "estado_proxima": {
+    "codigo": "@tool\ndef get_verified_market_snapshot(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    curr_date: Annotated[str, \"the current trading date, YYYY-mm-dd\"],\n    look_back_days: Annotated[\n        int, \"number of recent trading rows to include for sanity-checking\"\n    ] = 30,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"Deterministic verification snapshot for exact market-data claims.\n\n    Returns the latest OHLCV row on or before curr_date, common technical\n    indicators, and recent closes. Call this before making exact claims about\n    price levels, Bollinger bands, RSI, MACD, moving averages, support /\n    resistance, or historical comparisons, and treat it as the source of truth.\n    \"\"\"\n    try:\n        return build_verified_market_snapshot(symbol, as_of(curr_date, trade_date), look_back_days)\n    except VendorUnavailableError as exc:\n        return handle_vendor_unavailable(\"get_verified_market_snapshot\", exc)\n    except NoMarketDataError as exc:\n        return handle_no_data_available(exc)\n\ndef handle_vendor_unavailable(tool_name: str, exc: VendorUnavailableError) -> str:\n    return vendor_unavailable(tool_name, exc)\n\ndef handle_no_data_available(exc: NoMarketDataError) -> str:\n    return no_data_available(exc)\n",
+    "relatorio": "Smell: Magic number (line 78)\n- Finding: Magic number 30 used in get_verified_market_snapshot.\n- LOC: 8\n- CC: 1\n- PC: 4"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-10",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "af90d0efdf4e161f",
+  "tokens_entrada": 834,
+  "tokens_saida": 541,
+  "total_duration": 13084723391,
+  "load_duration": 746350,
+  "prompt_eval_duration": 691108000,
+  "eval_duration": 12220972000,
+  "tempo_parede_s": 13.091,
+  "estado_proxima": {
+    "codigo": "    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):\n        \"\"\"Initialize the spider.\"\"\"\n\n        self._validate_name()\n\n        self._setup_logging()\n\n        self.crawldir: Optional[Path] = Path(crawldir) if crawldir else None\n        self._interval = interval\n        self._engine: Optional[CrawlerEngine] = None\n        self._original_sigint_handler: Any = None\n\n        self._session_manager = SessionManager()\n\n        self._configure_sessions()\n\n        self.logger.info(\"Spider initialized\")\n\n    def _validate_name(self):\n        if self.name is None:\n            raise ValueError(f\"{self.__class__.__name__} must have a name.\")\n\n    def _setup_logging(self):\n        self.logger = logging.getLogger(f\"scrapling.spiders.{self.name}\")\n        self.logger.setLevel(self.logging_level)\n        self.logger.handlers.clear()\n        self.logger.propagate = False\n\n        formatter = logging.Formatter(\n            fmt=self.logging_format.format(spider_name=self.name), datefmt=self.logging_date_format\n        )\n\n        self._log_counter = LogCounterHandler()\n        self.logger.addHandler(self._log_counter)\n\n        console_handler = logging.StreamHandler()\n        console_handler.setFormatter(formatter)\n        self.logger.addHandler(console_handler)\n\n        if self.log_file:\n            Path(self.log_file).parent.mkdir(parents=True, exist_ok=True)\n            file_handler = logging.FileHandler(self.log_file, encoding=self.log_file_encoding)\n            file_handler.setFormatter(formatter)\n            self.logger.addHandler(file_handler)\n\n    def _configure_sessions(self):\n        try:\n            self.configure_sessions(self._session_manager)\n        except Exception as e:\n            raise SessionConfigurationError(f\"Error in {self.__class__.__name__}.configure_sessions(): {e}\") from e\n\n        if len(self._session_manager) == 0:\n            raise SessionConfigurationError(f\"{self.__class__.__name__}.configure_sessions() did not add any sessions\")\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

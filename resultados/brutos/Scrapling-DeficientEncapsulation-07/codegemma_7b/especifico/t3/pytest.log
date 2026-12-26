@@ -1,0 +1,362 @@
+[2026-12-18 21:43:40,736] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:43:41,451] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:43:41,505] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:43:41,562] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:43:41,611] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:43:41,662] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:43:41,705] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:43:41,754] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:43:41,809] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+.......................................F....F...F...F................... [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+...............F......................................F................. [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_________________ TestSessionManagerAdd.test_add_lazy_session __________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerAdd object at 0x720d13194290>
+
+    def test_add_lazy_session(self):
+        """Test adding lazy session."""
+        manager = SessionManager()
+    
+>       manager.add("lazy", MockSession(), lazy=True)
+E       TypeError: SessionManager.add() got an unexpected keyword argument 'lazy'
+
+spiders/test_session.py:124: TypeError
+_________ TestSessionManagerRemove.test_remove_lazy_session_cleans_up __________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerRemove object at 0x7777286c5f70>
+
+    def test_remove_lazy_session_cleans_up(self):
+        """Test that removing lazy session cleans up lazy set."""
+        manager = SessionManager()
+>       manager.add("lazy", MockSession(), lazy=True)
+E       TypeError: SessionManager.add() got an unexpected keyword argument 'lazy'
+
+spiders/test_session.py:176: TypeError
+______________ TestSessionManagerIntegration.test_realistic_setup ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerIntegration object at 0x720d12e39730>
+
+    def test_realistic_setup(self):
+        """Test realistic session manager setup."""
+        manager = SessionManager()
+    
+        # Add different types of sessions
+        manager.add("default", MockSession("default"))
+        manager.add("backup", MockSession("backup"))
+>       manager.add("lazy_special", MockSession("special"), lazy=True)
+E       TypeError: SessionManager.add() got an unexpected keyword argument 'lazy'
+
+spiders/test_session.py:331: TypeError
+________ TestSessionManagerAsyncContext.test_start_skips_lazy_sessions _________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_session.TestSessionManagerAsyncContext object at 0x7d1a524b3650>
+
+    @pytest.mark.asyncio
+    async def test_start_skips_lazy_sessions(self):
+        """Test that start skips lazy sessions."""
+        manager = SessionManager()
+        eager_session = MockSession("eager")
+        lazy_session = MockSession("lazy")
+    
+        manager.add("eager", eager_session)
+>       manager.add("lazy", lazy_session, lazy=True)
+E       TypeError: SessionManager.add() got an unexpected keyword argument 'lazy'
+
+spiders/test_session.py:247: TypeError
+________ TestCrawlSpider.test_crawl_strategy_with_callbacks[dfs-order1] ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x7d1a523464b0>
+strategy = 'dfs', order = ['/', '/b', '/b/1', '/a', '/a/1']
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "strategy, order", [("bfs", ["/", "/a", "/b", "/a/1", "/b/1"]), ("dfs", ["/", "/b", "/b/1", "/a", "/a/1"])]
+    )
+    async def test_crawl_strategy_with_callbacks(self, strategy, order):
+        pages = {
+            "/": '<a href="/a">A</a><a href="/b">B</a>',
+            "/a": '<a href="/a/1">A1</a>',
+            "/b": '<a href="/b/1">B1</a>',
+            "/a/1": '<a href="/">Home</a>',
+            "/b/1": '<a href="/">Home</a>',
+        }
+    
+        async def fetch(url, **kwargs):
+            return _make_response(url, pages[url.removeprefix("https://example.com")])
+    
+        session = AsyncMock()
+        session._is_alive = False
+        session.fetch.side_effect = fetch
+    
+        class OrderedSpider(CrawlSpider):
+            name = "ordered"
+            start_urls = ["https://example.com/"]
+            concurrent_requests = 1
+            crawl_strategy = strategy
+    
+            def configure_sessions(self, manager):
+                manager.add("graph", session)
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(), callback=self.parse_page)]
+    
+            async def parse_page(self, response):
+                yield {"url": response.url}
+                async for request in self.parse(response):
+                    yield request
+    
+        items = [item async for item in OrderedSpider().stream()]
+        urls = [f"https://example.com{path}" for path in order]
+        assert [call.kwargs["url"] for call in session.fetch.await_args_list] == urls
+        assert [item["url"] for item in items] == urls[1:]
+>       session.__aexit__.assert_awaited_once()
+
+spiders/test_templates.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <AsyncMock name='mock.__aexit__' id='137551994373904'>
+
+    def assert_awaited_once(self):
+        """
+        Assert that the mock was awaited exactly once.
+        """
+        if not self.await_count == 1:
+            msg = (f"Expected {self._mock_name or 'mock'} to have been awaited once."
+                   f" Awaited {self.await_count} times.")
+>           raise AssertionError(msg)
+E           AssertionError: Expected __aexit__ to have been awaited once. Awaited 0 times.
+
+/usr/lib/python3.12/unittest/mock.py:2305: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:43:52]:(ordered) INFO: Spider initialized
+[2026-12-18 21:43:52]:(ordered) DEBUG: Starting spider
+[2026-12-18 21:43:52]:(ordered) INFO: Fetched (200) <GET https://example.com/> (referer: None)
+[2026-12-18 21:43:52]:(ordered) INFO: Fetched (200) <GET https://example.com/b> (referer: None)
+[2026-12-18 21:43:52]:(ordered) DEBUG: Scraped from <200 https://example.com/b>
+{'url': 'https://example.com/b'}
+[2026-12-18 21:43:53]:(ordered) INFO: Fetched (200) <GET https://example.com/b/1> (referer: None)
+[2026-12-18 21:43:53]:(ordered) DEBUG: Scraped from <200 https://example.com/b/1>
+{'url': 'https://example.com/b/1'}
+[2026-12-18 21:43:53]:(ordered) DEBUG: Dropped duplicate request: https://example.com/
+[2026-12-18 21:43:53]:(ordered) INFO: Fetched (200) <GET https://example.com/a> (referer: None)
+[2026-12-18 21:43:53]:(ordered) DEBUG: Scraped from <200 https://example.com/a>
+{'url': 'https://example.com/a'}
+[2026-12-18 21:43:53]:(ordered) INFO: Fetched (200) <GET https://example.com/a/1> (referer: None)
+[2026-12-18 21:43:53]:(ordered) DEBUG: Scraped from <200 https://example.com/a/1>
+{'url': 'https://example.com/a/1'}
+[2026-12-18 21:43:53]:(ordered) DEBUG: Dropped duplicate request: https://example.com/
+[2026-12-18 21:43:53]:(ordered) DEBUG: Spider idle
+[2026-12-18 21:43:53]:(ordered) DEBUG: Spider closed
+[2026-12-18 21:43:53]:(ordered) INFO: {
+    "items_scraped": 4,
+    "items_dropped": 0,
+    "elapsed_seconds": 0.17,
+    "download_delay": 0.0,
+    "autothrottle_enabled": false,
+    "autothrottle_delays": {},
+    "concurrent_requests": 1,
+    "concurrent_requests_per_domain": 0,
+    "requests_count": 5,
+    "requests_per_second": 28.57,
+    "sessions_requests_count": {
+        "graph": 5
+    },
+    "failed_requests_count": 0,
+    "offsite_requests_count": 0,
+    "robots_disallowed_count": 0,
+    "cache_hits": 0,
+    "cache_misses": 0,
+    "blocked_requests_count": 0,
+    "response_status_count": {
+        "status_200": 5
+    },
+    "response_bytes": 118,
+    "domains_response_bytes": {
+        "example.com": 118
+    },
+    "proxies": [],
+    "custom_stats": {},
+    "log_count": {
+        "debug": 9,
+        "info": 6,
+        "warning": 0,
+        "error": 0,
+        "critical": 0
+    }
+}
+________ TestCrawlSpider.test_crawl_strategy_with_callbacks[bfs-order0] ________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x720d12e92960>
+strategy = 'bfs', order = ['/', '/a', '/b', '/a/1', '/b/1']
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "strategy, order", [("bfs", ["/", "/a", "/b", "/a/1", "/b/1"]), ("dfs", ["/", "/b", "/b/1", "/a", "/a/1"])]
+    )
+    async def test_crawl_strategy_with_callbacks(self, strategy, order):
+        pages = {
+            "/": '<a href="/a">A</a><a href="/b">B</a>',
+            "/a": '<a href="/a/1">A1</a>',
+            "/b": '<a href="/b/1">B1</a>',
+            "/a/1": '<a href="/">Home</a>',
+            "/b/1": '<a href="/">Home</a>',
+        }
+    
+        async def fetch(url, **kwargs):
+            return _make_response(url, pages[url.removeprefix("https://example.com")])
+    
+        session = AsyncMock()
+        session._is_alive = False
+        session.fetch.side_effect = fetch
+    
+        class OrderedSpider(CrawlSpider):
+            name = "ordered"
+            start_urls = ["https://example.com/"]
+            concurrent_requests = 1
+            crawl_strategy = strategy
+    
+            def configure_sessions(self, manager):
+                manager.add("graph", session)
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(), callback=self.parse_page)]
+    
+            async def parse_page(self, response):
+                yield {"url": response.url}
+                async for request in self.parse(response):
+                    yield request
+    
+        items = [item async for item in OrderedSpider().stream()]
+        urls = [f"https://example.com{path}" for path in order]
+        assert [call.kwargs["url"] for call in session.fetch.await_args_list] == urls
+        assert [item["url"] for item in items] == urls[1:]
+>       session.__aexit__.assert_awaited_once()
+
+spiders/test_templates.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <AsyncMock name='mock.__aexit__' id='125400481861888'>
+
+    def assert_awaited_once(self):
+        """
+        Assert that the mock was awaited exactly once.
+        """
+        if not self.await_count == 1:
+            msg = (f"Expected {self._mock_name or 'mock'} to have been awaited once."
+                   f" Awaited {self.await_count} times.")
+>           raise AssertionError(msg)
+E           AssertionError: Expected __aexit__ to have been awaited once. Awaited 0 times.
+
+/usr/lib/python3.12/unittest/mock.py:2305: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 21:43:53]:(ordered) INFO: Spider initialized
+[2026-12-18 21:43:53]:(ordered) DEBUG: Starting spider
+[2026-12-18 21:43:53]:(ordered) INFO: Fetched (200) <GET https://example.com/> (referer: None)
+[2026-12-18 21:43:53]:(ordered) INFO: Fetched (200) <GET https://example.com/a> (referer: None)
+[2026-12-18 21:43:53]:(ordered) DEBUG: Scraped from <200 https://example.com/a>
+{'url': 'https://example.com/a'}
+[2026-12-18 21:43:53]:(ordered) INFO: Fetched (200) <GET https://example.com/b> (referer: None)
+[2026-12-18 21:43:53]:(ordered) DEBUG: Scraped from <200 https://example.com/b>
+{'url': 'https://example.com/b'}
+[2026-12-18 21:43:53]:(ordered) INFO: Fetched (200) <GET https://example.com/a/1> (referer: None)
+[2026-12-18 21:43:53]:(ordered) DEBUG: Scraped from <200 https://example.com/a/1>
+{'url': 'https://example.com/a/1'}
+[2026-12-18 21:43:53]:(ordered) DEBUG: Dropped duplicate request: https://example.com/
+[2026-12-18 21:43:53]:(ordered) INFO: Fetched (200) <GET https://example.com/b/1> (referer: None)
+[2026-12-18 21:43:53]:(ordered) DEBUG: Scraped from <200 https://example.com/b/1>
+{'url': 'https://example.com/b/1'}
+[2026-12-18 21:43:53]:(ordered) DEBUG: Dropped duplicate request: https://example.com/
+[2026-12-18 21:43:53]:(ordered) DEBUG: Spider idle
+[2026-12-18 21:43:53]:(ordered) DEBUG: Spider closed
+[2026-12-18 21:43:53]:(ordered) INFO: {
+    "items_scraped": 4,
+    "items_dropped": 0,
+    "elapsed_seconds": 0.13,
+    "download_delay": 0.0,
+    "autothrottle_enabled": false,
+    "autothrottle_delays": {},
+    "concurrent_requests": 1,
+    "concurrent_requests_per_domain": 0,
+    "requests_count": 5,
+    "requests_per_second": 37.31,
+    "sessions_requests_count": {
+        "graph": 5
+    },
+    "failed_requests_count": 0,
+    "offsite_requests_count": 0,
+    "robots_disallowed_count": 0,
+    "cache_hits": 0,
+    "cache_misses": 0,
+    "blocked_requests_count": 0,
+    "response_status_count": {
+        "status_200": 5
+    },
+    "response_bytes": 118,
+    "domains_response_bytes": {
+        "example.com": 118
+    },
+    "proxies": [],
+    "custom_stats": {},
+    "log_count": {
+        "debug": 9,
+        "info": 6,
+        "warning": 0,
+        "error": 0,
+        "critical": 0
+    }
+}
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-DeficientEncapsulation-07/codegemma_7b/especifico/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_session.py::TestSessionManagerAdd::test_add_lazy_session
+FAILED spiders/test_session.py::TestSessionManagerRemove::test_remove_lazy_session_cleans_up
+FAILED spiders/test_session.py::TestSessionManagerIntegration::test_realistic_setup
+FAILED spiders/test_session.py::TestSessionManagerAsyncContext::test_start_skips_lazy_sessions
+FAILED spiders/test_templates.py::TestCrawlSpider::test_crawl_strategy_with_callbacks[dfs-order1]
+FAILED spiders/test_templates.py::TestCrawlSpider::test_crawl_strategy_with_callbacks[bfs-order0]
+======================= 6 failed, 2241 passed in 17.84s ========================

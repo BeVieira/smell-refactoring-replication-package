@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-04",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "8af1e9fb7132fb08",
+  "tokens_entrada": 1264,
+  "tokens_saida": 341,
+  "total_duration": 6553460538,
+  "load_duration": 1194050,
+  "prompt_eval_duration": 896846000,
+  "eval_duration": 5397397000,
+  "tempo_parede_s": 6.558,
+  "estado_proxima": {
+    "codigo": "LOOK_BACK_DAYS_DEFAULT = 30\n\n@tool\ndef get_indicators(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    indicator: Annotated[str, \"technical indicator to get the analysis and report of\"],\n    curr_date: Annotated[str, \"The current trading date you are trading on, YYYY-mm-dd\"],\n    look_back_days: Annotated[int, \"how many days to look back\"] = LOOK_BACK_DAYS_DEFAULT,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    curr_date = as_of(curr_date, trade_date)\n    indicators = [i.strip().lower() for i in indicator.split(\",\") if i.strip()]\n    results = []\n    for ind in indicators:\n        try:\n            results.append(route_to_vendor(\"get_indicators\", symbol, ind, curr_date, look_back_days))\n        except ValueError as e:\n            results.append(str(e))\n    return \"\\n\\n\".join(results)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

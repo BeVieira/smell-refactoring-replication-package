@@ -1,0 +1,71 @@
+ ```python
+from typing import Optional, Any, Dict
+import os
+import io
+from urllib.parse import urlparse
+from copy import deepcopy
+
+class StreamInfo:
+    def __init__(
+        self,
+        mimetype: Optional[str] = None,
+        charset: Optional[str] = None,
+        filename: Optional[str] = None,
+        extension: Optional[str] = None,
+        url: Optional[str] = None,
+    ):
+        self.mimetype = mimetype
+        self.charset = charset
+        self.filename = filename
+        self.extension = extension
+        self.url = url
+
+    def copy_and_update(self, **updates):
+        new_stream_info = deepcopy(self)
+        new_stream_info.update(updates)
+        return new_stream_info
+
+    def __repr__(self):
+        return f"StreamInfo(mimetype={self.mimetype!r}, charset={self.charset!r}, filename={self.filename!r}, extension={self.extension!r}, url={self.url!r})"
+
+def _get_content_disposition_filename(content_disposition: str) -> Optional[str]:
+    # ... (same as before)
+
+def _get_stream_info_guesses(
+    file_stream: io.BytesIO, base_guess: StreamInfo
+) -> List[StreamInfo]:
+    # ... (same as before)
+
+def convert_response(
+    self,
+    response: requests.Response,
+    *,
+    stream_info: Optional[StreamInfo] = None,
+    file_extension: Optional[str] = None,
+    url: Optional[str] = None,
+    **kwargs: Any,
+) -> DocumentConverterResult:
+    stream_info = StreamInfo(
+        mimetype=response.headers.get("content-type"),
+        charset=response.headers.get("content-type", "").split(";")[1].split("=")[1] if "charset" in response.headers else None,
+        filename=_get_content_disposition_filename(response.headers.get("content-disposition", "")) or os.path.basename(urlparse(response.url).path) if response.url else None,
+        extension=os.path.splitext(stream_info.filename or os.path.basename(urlparse(response.url).path))[1] if stream_info.filename or response.url else None,
+        url=response.url,
+    )
+
+    if stream_info.extension is None and file_extension:
+        stream_info = stream_info.copy_and_update(extension=file_extension)
+
+    if url:
+        stream_info = stream_info.copy_and_update(url=url)
+
+    buffer = io.BytesIO()
+    for chunk in response.iter_content(chunk_size=65536):
+        buffer.write(chunk)
+    buffer.seek(0)
+
+    guesses = self._get_stream_info_guesses(file_stream=buffer, base_guess=stream_info)
+    return self._convert(file_stream=buffer, stream_info_guesses=guesses, **kwargs)
+```
+
+This refactored code consolidates the logic for determining the filename, extension, mimetype, and charset into the `StreamInfo` class, and removes the deprecated arguments by updating the `StreamInfo` instance directly. It also simplifies some of the logic for determining the filename and extension.

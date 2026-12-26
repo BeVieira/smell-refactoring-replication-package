@@ -1,0 +1,43 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 131)
+- Finding: A line with 426 chars in _pre_process_math exceeds the maximum length of 120 characters.
+- LOC: 12
+- CC: 2
+- PC: 1
+
+Code:
+```python
+from bs4 import BeautifulSoup
+
+def _pre_process_math(content: bytes) -> bytes:
+    """
+    Pre-processes the math content in a DOCX -> XML file by converting OMML (Office Math Markup Language) elements to LaTeX.
+    This preprocessed content can be directly replaced in the DOCX file -> XMLs.
+
+    Args:
+        content (bytes): The XML content of the DOCX file as bytes.
+
+    Returns:
+        bytes: The processed content with OMML elements replaced by their LaTeX equivalents, encoded as bytes.
+    """
+
+    def _replace_equations(tag):
+        # Extract equation content and convert to LaTeX
+        equation_content = tag.text
+        latex_equation = convert_to_latex(equation_content)
+        tag.string = latex_equation
+
+    soup = BeautifulSoup(content.decode(), features="xml")
+    for tag in soup.find_all(["oMathPara", "oMath"]):
+        _replace_equations(tag)
+    return str(soup).encode()
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

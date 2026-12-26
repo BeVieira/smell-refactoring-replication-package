@@ -1,0 +1,32 @@
+--- a/scrapling/engines/_browsers/_base.py
++++ b/scrapling/engines/_browsers/_base.py
+@@ -528,7 +528,7 @@
+             self._context_options["user_agent"] = config.useragent
+         elif not config.useragent and config.headless:
+             self._context_options["user_agent"] = (
+-                __default_chrome_useragent__ if config.real_chrome else __default_useragent__
++                self._get_default_chrome_useragent() if config.real_chrome else self._get_default_useragent()
+             )
+ 
+         if config.additional_args:
+@@ -569,6 +569,20 @@
+ 
+         return context_options
+ 
++    def _get_default_chrome_useragent(self) -> str:
++        return self.__get_default_useragent("chrome")
++
++    def _get_default_useragent(self) -> str:
++        return self.__get_default_useragent("default")
++
++    def __get_default_useragent(self, useragent_type: str) -> str:
++        if useragent_type == "chrome":
++            return __default_chrome_useragent__
++        elif useragent_type == "default":
++            return __default_useragent__
++        else:
++            raise ValueError("Invalid useragent type")
++
+ 
+ class StealthySessionMixin(BaseSessionMixin):
+     _config_class: type[StealthConfig] = StealthConfig

@@ -1,0 +1,62 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 227)
+- Finding: Magic number 4294901760 used in _get_long_properties.
+- LOC: 20
+- CC: 3
+- PC: 1
+
+Smell: Magic number (line 227)
+- Finding: Magic number 16 used in _get_long_properties.
+- LOC: 20
+- CC: 3
+- PC: 1
+
+Smell: Magic number (line 228)
+- Finding: Magic number 16 used in _get_long_properties.
+- LOC: 20
+- CC: 3
+- PC: 1
+
+Code:
+```python
+    LONG_PROPERTY_ID = olefile.constants.PT_LONG
+    PROPERTY_ENTRY_SIZE = 12
+    PROPERTIES_HEADER_SIZE = 32
+    PROPERTIES_STREAM = b'Properties'
+
+    PROPERTIES_ENTRY_TAG_OFFSET = 0
+    PROPERTIES_ENTRY_FLAGS_OFFSET = 1
+    PROPERTIES_ENTRY_VALUE_OFFSET = 8
+
+    def _get_long_properties(self, msg: Any) -> Dict[int, int]:
+        assert olefile is not None
+        assert isinstance(msg, olefile.OleFileIO)
+
+        properties: Dict[int, int] = {}
+        try:
+            if not msg.exists(PROPERTIES_STREAM):
+                return properties
+            data = msg.openstream(PROPERTIES_STREAM).read()
+        except Exception:
+            return properties
+
+        offset = PROPERTIES_HEADER_SIZE
+        while offset + PROPERTY_ENTRY_SIZE <= len(data):
+            entry = data[offset : offset + PROPERTY_ENTRY_SIZE]
+            offset += PROPERTY_ENTRY_SIZE
+            tag = struct.unpack("<I", entry[PROPERTIES_ENTRY_TAG_OFFSET : PROPERTIES_ENTRY_TAG_OFFSET + 4])[0]
+            flags = struct.unpack("<I", entry[PROPERTIES_ENTRY_FLAGS_OFFSET : PROPERTIES_ENTRY_FLAGS_OFFSET + 4])[0]
+            value = struct.unpack("<I", entry[PROPERTIES_ENTRY_VALUE_OFFSET : PROPERTIES_ENTRY_VALUE_OFFSET + 4])[0]
+            if (tag & 0xFFFF0000) == (LONG_PROPERTY_ID << 16):
+                properties[tag >> 16] = value
+        return properties
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

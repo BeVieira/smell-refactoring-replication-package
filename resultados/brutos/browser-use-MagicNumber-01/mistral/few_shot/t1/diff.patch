@@ -1,0 +1,39 @@
+--- a/browser_use/agent/loop.py
++++ b/browser_use/agent/loop.py
+@@ -242,19 +242,18 @@
+ 	)
+ 
+ 
++MAX_STEPS = 20
++PLACEHOLDER_THRESHOLD = 20
++MISSING_FILES_LIMIT = 10
++
+ def check_delivery(ctx: RunContext[Session], value: Any) -> None:
+-	"""One-shot repair: a placeholder or links to unwritten files. Not on the run's last request (the repair after the
+-	delivery-only turn): nothing can follow it, and the refused result was lost (status max_steps, ''). There the
+-	result is delivered and the problem logged."""
+ 	s = ctx.deps
+ 	text = as_text(value)
+ 	if s.checked_delivery:
+ 		return
+-	problem = None  # (what is wrong, the retry's stats cause)
+-	# '...', '' (a one-character answer like '7' is fine); a structured result with no value in it: Sonnet 5.5 sent
+-	# finish({"authors": []}, success=False) with 34 authors in the REPL
++	problem = None
+ 	if not re.search(r'[^\W_]', text) or (not isinstance(value, str) and _holds_nothing(json.loads(text))):
+-		problem = (f'The result {text[:20]!r} is a placeholder, not the answer.', 'delivery_placeholder')
++		problem = (f'The result {text[:PLACEHOLDER_THRESHOLD]!r} is a placeholder, not the answer.', 'delivery_placeholder')
+ 	else:
+ 		missing = sorted(
+ 			{
+@@ -265,8 +264,8 @@
+ 				and not any((d / t.split('#')[0]).exists() for d in (s.repl.workspace, s.repl.workspace / 'downloads'))
+ 			}
+ 		)
+-		if missing:
+-			problem = (f'These linked files do not exist in the workspace: {", ".join(missing[:10])}.', 'delivery_missing_files')
++		if len(missing) > MISSING_FILES_LIMIT:
++			problem = (f'These linked files do not exist in the workspace: {", ".join(missing[:MISSING_FILES_LIMIT])}.', 'delivery_missing_files')
+ 	if problem is None:
+ 		return
+ 	what, cause = problem

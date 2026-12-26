@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-01",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e24b5262cc1ba120",
+  "tokens_entrada": 707,
+  "tokens_saida": 644,
+  "total_duration": 12600843388,
+  "load_duration": 1014659,
+  "prompt_eval_duration": 681965000,
+  "eval_duration": 11663962000,
+  "tempo_parede_s": 12.606,
+  "estado_proxima": {
+    "codigo": "    from base64 import b64encode\n    from io import BytesIO\n    from PIL import Image\n    from typing import Any, Optional\n\n    class StreamInfo:\n        def __init__(self, mimetype: str):\n            self.mimetype = mimetype\n\n    def extract_text(\n        self,\n        image_stream: BinaryIO,\n        prompt: str = None,\n        stream_info: Optional[StreamInfo] = None,\n        **kwargs: Any,\n    ) -> OCRResult:\n        if not self.client:\n            return OCRResult(\n                text=\"\",\n                backend_used=\"llm_vision\",\n                error=\"LLM client not configured\",\n            )\n\n        image_stream = BytesIO(image_stream.read())\n\n        content_type = stream_info and stream_info.mimetype or None\n        if not content_type:\n            try:\n                img = Image.open(image_stream)\n                fmt = img.format.lower() if img.format else \"png\"\n                content_type = f\"image/{fmt}\"\n            except Exception:\n                content_type = \"image/png\"\n\n        image_stream.seek(0)\n        base64_image = b64encode(image_stream.getvalue()).decode(\"utf-8\")\n        data_uri = f\"data:{content_type};base64,{base64_image}\"\n\n        actual_prompt = prompt or self.default_prompt\n        response = self.client.chat.completions.create(\n            model=self.model,\n            messages=[\n                {\n                    \"role\": \"user\",\n                    \"content\": [\n                        {\"type\": \"text\", \"text\": actual_prompt},\n                        {\n                            \"type\": \"image_url\",\n                            \"image_url\": {\"url\": data_uri},\n                        },\n                    ],\n                }\n            ],\n        )\n\n        text = response.choices[0].message.content\n        return OCRResult(\n            text=text.strip() if text else \"\",\n            backend_used=\"llm_vision\",\n        )\n",
+    "relatorio": "Smell: Long statement (line 88)\n- Finding: A line with 202 chars in extract_text exceeds the maximum length of 120 characters.\n- LOC: 40\n- CC: 6\n- PC: 3"
+  },
+  "dpy_modo": "projeto_fatiado"
+}

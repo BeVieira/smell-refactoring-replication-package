@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-10",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "a506d7ee79b6a172",
+  "tokens_entrada": 950,
+  "tokens_saida": 620,
+  "total_duration": 11752367236,
+  "load_duration": 622233,
+  "prompt_eval_duration": 652502000,
+  "eval_duration": 10955574000,
+  "tempo_parede_s": 11.757,
+  "estado_proxima": {
+    "codigo": "    def convert(\n        self,\n        file_stream: BinaryIO,\n        stream_info: StreamInfo,\n        **kwargs: Any,\n    ) -> DocumentConverterResult:\n        def handle_exception():\n            pdf_bytes.seek(0)\n            markdown = pdfminer.high_level.extract_text(pdf_bytes)\n            return markdown\n\n        if _dependency_exc_info is not None:\n            raise MissingDependencyException(\n                MISSING_DEPENDENCY_MESSAGE.format(\n                    converter=type(self).__name__,\n                    extension=\".pdf\",\n                    feature=\"pdf\",\n                )\n            ) from _dependency_exc_info[1].with_traceback(\n                _dependency_exc_info[2]\n            )  # type: ignore[union-attr]\n\n        assert isinstance(file_stream, io.IOBase)\n\n        pdf_bytes = io.BytesIO(file_stream.read())\n\n        try:\n            with pdfplumber.open(pdf_bytes) as pdf:\n                markdown_chunks, form_page_count, plain_page_indices = [], 0, []\n                for page_idx, page in enumerate(pdf.pages):\n                    page_content = _extract_form_content_from_words(page)\n\n                    if page_content is not None:\n                        form_page_count += 1\n                        if page_content.strip():\n                            markdown_chunks.append(page_content)\n                    else:\n                        plain_page_indices.append(page_idx)\n                        text = page.extract_text()\n                        if text and text.strip():\n                            markdown_chunks.append(text.strip())\n\n                    page.close()\n\n                if form_page_count == 0:\n                    markdown = pdfminer.high_level.extract_text(pdf_bytes)\n                else:\n                    markdown = \"\\n\\n\".join(markdown_chunks).strip()\n\n        except Exception:\n            pdf_bytes.seek(0)\n            markdown = handle_exception()\n\n        markdown = _merge_partial_numbering_lines(markdown)\n\n        return DocumentConverterResult(markdown=markdown)\n",
+    "relatorio": "Smell: Complex method (line 520)\n- Finding: Method 'convert' has a cyclomatic complexity of 8, exceeding the max of 6.\n- LOC: 45\n- CC: 8\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

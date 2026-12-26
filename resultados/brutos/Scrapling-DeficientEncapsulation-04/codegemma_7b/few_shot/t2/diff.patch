@@ -1,0 +1,26 @@
+--- a/scrapling/engines/_browsers/_base.py
++++ b/scrapling/engines/_browsers/_base.py
+@@ -527,9 +527,7 @@
+         if config.useragent:
+             self._context_options["user_agent"] = config.useragent
+         elif not config.useragent and config.headless:
+-            self._context_options["user_agent"] = (
+-                __default_chrome_useragent__ if config.real_chrome else __default_useragent__
+-            )
++            self._context_options["user_agent"] = self.__get_default_useragent__(config)
+ 
+         if config.additional_args:
+             self._context_options.update(config.additional_args)
+@@ -569,6 +567,12 @@
+ 
+         return context_options
+ 
++    def __get_default_useragent__(self, config: PlaywrightConfig | StealthConfig) -> str:
++        if config.real_chrome:
++            return getattr(self, "__default_chrome_useragent__", __default_chrome_useragent__)
++        else:
++            return getattr(self, "__default_useragent__", __default_useragent__)
++
+ 
+ class StealthySessionMixin(BaseSessionMixin):
+     _config_class: type[StealthConfig] = StealthConfig

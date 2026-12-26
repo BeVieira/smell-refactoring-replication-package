@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-03",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Long identifier:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "5fe25af8672b7ea1",
+  "tokens_entrada": 1383,
+  "tokens_saida": 460,
+  "total_duration": 43252486623,
+  "load_duration": 732783,
+  "prompt_eval_duration": 2111473000,
+  "eval_duration": 40980886000,
+  "tempo_parede_s": 43.256,
+  "estado_proxima": {
+    "codigo": "def _build_run_config(selections: dict, checkpoint: bool | None) -> dict:\n    \"\"\"Assemble the run config from interactive selections, honoring env precedence.\n\n    Round counts and checkpoint follow \"explicit env/flag wins\": an env-applied\n    value on DEFAULT_CONFIG is preserved unless the user overrode it on the CLI.\n    \"\"\"\n    config = DEFAULT_CONFIG.copy()\n    _handle_rounds_config(config, selections)\n    _handle_llm_config(config, selections)\n    _handle_provider_specific_config(config, selections)\n    _handle_output_language(config, selections)\n    _handle_checkpoint_config(config, checkpoint)\n    return config\n\ndef _handle_rounds_config(config, selections):\n    rounds = ((\"TRADINGAGENTS_MAX_DEBATE_ROUNDS\", \"max_debate_rounds\"),\n              (\"TRADINGAGENTS_MAX_RISK_ROUNDS\", \"max_risk_discuss_rounds\"))\n    depth_was_asked = not depth_from_env()\n    for env_var, key in rounds:\n        if not os.environ.get(env_var):\n            config[key] = selections[\"research_depth\"]\n        elif depth_was_asked:\n            console.print(\n                f\"[green]✓ {key} from environment:[/green] {config[key]} \"\n                f\"(set by {env_var}, so the research depth you chose does not apply to it)\"\n            )\n\ndef _handle_llm_config(config, selections):\n    config[\"quick_think_llm\"] = selections[\"quick_think_llm\"]\n    config[\"deep_think_llm\"] = selections[\"deep_think_llm\"]\n    config[\"backend_url\"] = selections[\"backend_url\"]\n    config[\"llm_provider\"] = selections[\"llm_provider\"].lower()\n\ndef _handle_provider_specific_config(config, selections):\n    for key in (\"google_thinking_level\", \"openai_reasoning_effort\", \"anthropic_effort\"):\n        if selections.get(key) is not None:\n            config[key] = selections[key]\n\ndef _handle_output_language(config, selections):\n    config[\"output_language\"] = selections.get(\"output_language\", \"English\")\n\ndef _handle_checkpoint_config(config, checkpoint):\n    if checkpoint is not None:\n        config[\"checkpoint_enabled\"] = checkpoint\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-05",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d1707f8cae1536ec",
+  "tokens_entrada": 573,
+  "tokens_saida": 386,
+  "total_duration": 8512054990,
+  "load_duration": 820692,
+  "prompt_eval_duration": 488973000,
+  "eval_duration": 7789876000,
+  "tempo_parede_s": 8.515,
+  "estado_proxima": {
+    "codigo": "def _check_tier_providers(main_provider: str, backend_url: str | None = None) -> None:\n    \"\"\"\n    Checks each provider used by the model tiers before the run.\n\n    Raises an exception if any provider is missing a model or API key.\n    \"\"\"\n\n    used_providers = set()\n\n    for tier in (\"quick\", \"deep\"):\n        provider = (\n            DEFAULT_CONFIG.get(f\"{tier}_think_provider\") or main_provider\n        ).lower()\n\n        if provider != main_provider.lower():\n            _check_provider(provider)\n\n        url = (\n            DEFAULT_CONFIG.get(f\"{tier}_think_backend_url\")\n            or (backend_url if provider == main_provider.lower() else None)\n        )\n\n        try:\n            check_endpoint(provider, url)\n        except ValueError as exc:\n            raise ValueError(f\"{exc}\") from None\n\n        used_providers.add(provider)\n\n    for provider in used_providers:\n        ensure_signed_in(provider)\n        ensure_api_key(provider)\n\ndef _check_provider(provider: str) -> None:\n    variable = f\"TRADINGAGENTS_{provider.upper()}_THINK_LLM\"\n    if not os.environ.get(variable):\n        raise ValueError(\n            f\"The {tier} tier runs on {provider}; set {variable} to one of its models.\"\n        )\n\n    check_model_and_api_key(provider)\n\ndef check_model_and_api_key(provider: str) -> None:\n    ensure_signed_in(provider)\n    ensure_api_key(provider)\n",
+    "relatorio": "Smell: Complex method (line 74)\n- Finding: Method '_check_tier_providers' has a cyclomatic complexity of 7, exceeding the max of 6.\n- LOC: 26\n- CC: 7\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

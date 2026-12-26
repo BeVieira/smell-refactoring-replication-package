@@ -1,0 +1,60 @@
+    from base64 import b64encode
+    from io import BytesIO
+    from PIL import Image
+    from typing import Any, Optional
+
+    class StreamInfo:
+        def __init__(self, mimetype: str):
+            self.mimetype = mimetype
+
+    def extract_text(
+        self,
+        image_stream: BinaryIO,
+        prompt: str = None,
+        stream_info: Optional[StreamInfo] = None,
+        **kwargs: Any,
+    ) -> OCRResult:
+        if not self.client:
+            return OCRResult(
+                text="",
+                backend_used="llm_vision",
+                error="LLM client not configured",
+            )
+
+        image_stream = BytesIO(image_stream.read())
+
+        content_type = stream_info and stream_info.mimetype or None
+        if not content_type:
+            try:
+                img = Image.open(image_stream)
+                fmt = img.format.lower() if img.format else "png"
+                content_type = f"image/{fmt}"
+            except Exception:
+                content_type = "image/png"
+
+        image_stream.seek(0)
+        base64_image = b64encode(image_stream.getvalue()).decode("utf-8")
+        data_uri = f"data:{content_type};base64,{base64_image}"
+
+        actual_prompt = prompt or self.default_prompt
+        response = self.client.chat.completions.create(
+            model=self.model,
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": actual_prompt},
+                        {
+                            "type": "image_url",
+                            "image_url": {"url": data_uri},
+                        },
+                    ],
+                }
+            ],
+        )
+
+        text = response.choices[0].message.content
+        return OCRResult(
+            text=text.strip() if text else "",
+            backend_used="llm_vision",
+        )

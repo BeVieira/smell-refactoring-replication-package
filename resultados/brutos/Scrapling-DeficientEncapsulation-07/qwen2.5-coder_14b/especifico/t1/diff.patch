@@ -1,0 +1,42 @@
+--- a/scrapling/spiders/session.py
++++ b/scrapling/spiders/session.py
+@@ -86,17 +86,17 @@
+             return
+ 
+         for sid, session in self._sessions.items():
+-            if sid not in self._lazy_sessions and not session._is_alive:
+-                await session.__aenter__()
++            if sid not in self._lazy_sessions and not session.is_alive:
++                await session.start()
+ 
+         self._started = True
+ 
+     async def close(self) -> None:
+         """Close all registered sessions."""
+         for sid, session in self._sessions.items():
+-            if sid in self._lazy_sessions and not session._is_alive:
++            if sid in self._lazy_sessions and not session.is_alive:
+                 continue
+-            _ = await session.__aexit__(None, None, None)
++            await session.close()
+ 
+         self._started = False
+ 
+@@ -105,13 +105,13 @@
+         session = self.get(sid)
+ 
+         if session:
+-            if sid in self._lazy_sessions and not session._is_alive:
++            if sid in self._lazy_sessions and not session.is_alive:
+                 async with self._lazy_lock:
+-                    if not session._is_alive:
+-                        await session.__aenter__()
++                    if not session.is_alive:
++                        await session.start()
+ 
+             if isinstance(session, FetcherSession):
+-                client = session._client
++                client = session.client
+ 
+                 if isinstance(client, _ASyncSessionLogic):
+                     kwargs = request._session_kwargs.copy()

@@ -1,0 +1,36 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 392)
+- Finding: A line with 144 chars in _evaluate exceeds the maximum length of 120 characters.
+- LOC: 12
+- CC: 2
+- PC: 1
+
+Code:
+```python
+	def _evaluate(self, fn: str) -> Any:
+	    response = self.cdp(
+	        'Runtime.evaluate',
+	        expression=f'({fn})()',
+	        timeout=CDP_TIMEOUT_MS,
+	        awaitPromise=True,
+	        returnByValue=True,
+	        userGesture=True,
+	    )
+	    if exception_details := response.get('exceptionDetails'):
+	        self._handle_exception(exception_details)
+	    return response.get('result', {}).get('value')
+
+	def _handle_exception(self, exception_details: dict):
+	    exception = exception_details.get('exception', {})
+	    description = exception.get('description', exception_details.get('text'))
+	    raise RuntimeError(description)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

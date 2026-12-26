@@ -1,0 +1,68 @@
+ ```python
+class SitemapSpider(Spider):
+
+    sitemap_urls = []
+    sitemap_follow: Optional[LinkExtractor] = None
+    sitemap_alternate_links: bool = False
+
+    def rules(self) -> List[CrawlRule]:
+        return []
+
+    async def start_requests(self) -> AsyncGenerator[Request, None]:
+        if self.sitemap_urls:
+            for url in self.sitemap_urls:
+                yield Request(url, callback=self._parse_sitemap)
+            return
+
+        raise RuntimeError("`SitemapSpider` needs `sitemap_urls` to be set.")
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        yield from self._dispatch(response, response.url, self.rules())
+
+    def _robots_body(self, response: "Response") -> List[str]:
+        # ... (same as before)
+
+    def _extract_urls(self, root: Any) -> List[str]:
+        # ... (same as before)
+
+    @staticmethod
+    def _get_type(el: Any) -> str:
+        # ... (same as before)
+
+    def _sm_body(self, body: bytes, content_type: Optional[str] = None) -> SitemapResult:
+        # ... (same as before)
+
+    async def _parse_sitemap(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        if urlsplit(response.url).path.endswith("/robots.txt"):
+            sitemaps = self._robots_body(response)
+            if not sitemaps:
+                self.logger.warning(f"No Sitemaps found in {response.url}")
+
+            for sitemap_url in sitemaps:
+                yield response.follow(sitemap_url, callback=self._parse_sitemap)
+            return
+
+        content_type = response.headers.get("content-type") if response.headers else None
+        result = self._sm_body(response.body, content_type=content_type)
+
+        def _process_sitemap_url(url):
+            if self.sitemap_follow is not None and not self.sitemap_follow.matches(url):
+                return
+            return response.follow(url, callback=self._parse_sitemap)
+
+        for child_url in result.sitemaps:
+            yield from _process_sitemap_url(child_url)
+
+        def _process_url(url):
+            req = self._dispatch(response, url, self.rules())
+            if req is not None:
+                return req
+
+        for url in result.urls:
+            yield from _process_url(url)
+
+    def _dispatch(self, response: "Response", url: str, rules: List[CrawlRule]) -> Optional[Request]:
+        # ... (same as before)
+```
+
+The main changes are in the `_parse_sitemap` method, where I've replaced the yield statements with `yield from` to make it a generator and simplified the logic for processing sitemap URLs and dispatching rules. I've also created a helper function `_process_sitemap_url` and `_process_url` to handle the recursive calls to `_parse_sitemap` and `_dispatch` respectively.

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-08",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "fe119e88ec7e2ad7",
+  "tokens_entrada": 758,
+  "tokens_saida": 459,
+  "total_duration": 32196907170,
+  "load_duration": 827100,
+  "prompt_eval_duration": 1345251000,
+  "eval_duration": 30675310000,
+  "tempo_parede_s": 32.201,
+  "estado_proxima": {
+    "codigo": "import shutil\nimport sys\n\ndef _start_own_chromium(why: str, setup: RuntimeError | None) -> str:\n    \"\"\"Launch the CLI's own Chromium (headless with no display) on a fresh profile, detached: it outlives this call.\n    As --cli-mcp: Playwright's Chromium is installed first only on a machine with no browser and no display.\"\"\"\n    from browser_use.auth import browser_use_api_key\n    from browser_use.browser import local\n    from browser_use.mcp.cli_mcp import _install_chromium, no_browser_text\n\n    udd, installed, chromium = _own_chromium_dir(), '', local.LocalBrowser()\n    shutil.rmtree(udd, ignore_errors=True)\n    \n    def start_chromium():\n        try:\n            return chromium.start(user_data_dir=udd)\n        except RuntimeError as e:\n            if not str(e).startswith('No Chrome, Chromium or Edge found') or local.has_display():\n                raise\n            installed = f\" Installed Playwright's Chromium first ({_install_chromium():.0f} s).\"\n            return chromium.start(user_data_dir=udd)\n\n    try:\n        ws = start_chromium()\n    except Exception as e:\n        chromium.stop()  # one that did not open its DevTools port in time is still running\n        if setup is not None:  # a browser find_binary cannot launch (Brave, Arc): the setup steps are the way\n            raise setup from None\n        try:\n            browser_use_api_key()\n            cloud = ', or start a cloud browser: start_remote_daemon()'\n        except RuntimeError:  # MissingAPIKeyError, or a corrupt key store\n            cloud = ', or for a Browser Use Cloud browser: browser-use login, then start_remote_daemon()'\n        raise RuntimeError(no_browser_text(f\"no Chrome to attach ({why}), and browser-use's own Chromium\", e, cloud)) from None\n\n    print(\n        f\"browser-use: Browser: browser-use's own Chromium on a temp profile, not your Chrome ({why}). Later calls \"\n        f'use it too; `browser-use --reload` closes it.{installed}',\n        file=sys.stderr,\n    )\n    return ws\n",
+    "relatorio": "Smell: Long statement (line 646)\n- Finding: A line with 221 chars in _start_own_chromium exceeds the maximum length of 120 characters.\n- LOC: 32\n- CC: 5\n- PC: 2\n\nSmell: Long statement (line 677)\n- Finding: A line with 188 chars in _start_own_chromium exceeds the maximum length of 120 characters.\n- LOC: 32\n- CC: 5\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,37 @@
+--- a/packages/markitdown-ocr/src/markitdown_ocr/_ocr_service.py
++++ b/packages/markitdown-ocr/src/markitdown_ocr/_ocr_service.py
+@@ -84,7 +84,10 @@
+             data_uri = f"data:{content_type};base64,{base64_image}"
+ 
+             actual_prompt = prompt or self.default_prompt
+-            response = self.client.chat.completions.create(
++
++            # Split the large response creation into smaller chunks
++            response_chunks = []
++            for chunk in self.client.chat.completions.create(
+                 model=self.model,
+                 messages=[
+                     {
+@@ -98,17 +101,18 @@
+                         ],
+                     }
+                 ],
+-            )
++                stream=True,
++            ):
++                response_chunks.append(chunk)
+ 
+-            text = response.choices[0].message.content
++            text = "".join([chunk.choices[0].delta.content or "" for chunk in response_chunks])
++
+             return OCRResult(
+                 text=text.strip() if text else "",
+                 backend_used="llm_vision",
+             )
+         except Exception as e:
+             return OCRResult(text="", backend_used="llm_vision", error=str(e))
+-        finally:
+-            image_stream.seek(0)
+ 
+ 
+ def _extract_text_with_metadata(

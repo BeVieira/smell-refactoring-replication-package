@@ -1,0 +1,564 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+...............................s......................F..........s...... [ 30%]
+F...........................................................s........... [ 36%]
+...........................F.F..F.F....F.F.......F....F...F.F...F...Fsss [ 42%]
+ssssssssss....F......................................................... [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+________________________________ test_file_uris ________________________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_file_uris() -> None:
+        expected_path = os.path.abspath("/path/to/file.txt")
+    
+        # Test file URI with an empty host
+        file_uri = "file:///path/to/file.txt"
+        netloc, path = file_uri_to_path(file_uri)
+        assert netloc is None
+        assert path == expected_path
+    
+        # Test file URI with no host
+        file_uri = "file:/path/to/file.txt"
+        netloc, path = file_uri_to_path(file_uri)
+        assert netloc is None
+        assert path == expected_path
+    
+        # Test file URI with localhost
+        file_uri = "file://localhost/path/to/file.txt"
+        netloc, path = file_uri_to_path(file_uri)
+>       assert netloc == "localhost"
+E       AssertionError: assert None == 'localhost'
+
+tests/test_module_misc.py:212: AssertionError
+_______________ test_file_uri_with_percent_encoded_windows_drive _______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e2fc5c5bc20>
+
+    def test_file_uri_with_percent_encoded_windows_drive(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        from nturl2path import url2pathname as windows_url2pathname
+    
+        monkeypatch.setattr(uri_utils, "os", SimpleNamespace(name="nt", path=ntpath))
+        monkeypatch.setattr(uri_utils, "url2pathname", windows_url2pathname)
+    
+        netloc, path = uri_utils.file_uri_to_path("file:///C%3A/Temp/example.md")
+    
+        assert netloc is None
+>       assert path == r"C:\Temp\example.md"
+E       AssertionError: assert '/C%3A/Temp/example.md' == 'C:\\Temp\\example.md'
+E         
+E         - C:\Temp\example.md
+E         ?  ^^    ^
+E         + /C%3A/Temp/example.md
+E         ? + ^^^^    ^
+
+tests/test_module_misc.py:259: AssertionError
+_ test_convert_rejects_remote_file_uri_before_file_access[file://server.example/share/x.txt-convert] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+no_file_access_markitdown = <tests.test_module_misc._NoFileAccessMarkItDown object at 0x79f37c4c23c0>
+method = 'convert', uri = 'file://server.example/share/x.txt'
+
+    @pytest.mark.parametrize("method", ["convert", "convert_uri"])
+    @pytest.mark.parametrize("uri", BLOCKED_URIS + ["file://server.example/share/x.txt"])
+    def test_convert_rejects_remote_file_uri_before_file_access(
+        no_file_access_markitdown: MarkItDown, method: str, uri: str
+    ) -> None:
+        with pytest.raises(ValueError, match="Unsupported file URI"):
+>           getattr(no_file_access_markitdown, method)(uri)
+
+tests/test_module_misc.py:639: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:361: in convert
+    return self.convert_uri(source, stream_info=stream_info, **_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:502: in convert_uri
+    return self.convert_local(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_module_misc._NoFileAccessMarkItDown object at 0x79f37c4c23c0>
+args = ('/share/x.txt',)
+kwargs = {'stream_info': None, 'file_extension': None, 'url': None}
+
+    def convert_local(self, *args, **kwargs):
+>       pytest.fail("Rejected file URIs must not reach convert_local()")
+E       Failed: Rejected file URIs must not reach convert_local()
+
+tests/test_module_misc.py:625: Failed
+_ test_convert_rejects_remote_file_uri_before_file_access[file://server.example/share/x.txt-convert_uri] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+no_file_access_markitdown = <tests.test_module_misc._NoFileAccessMarkItDown object at 0x79f37c4c23c0>
+method = 'convert_uri', uri = 'file://server.example/share/x.txt'
+
+    @pytest.mark.parametrize("method", ["convert", "convert_uri"])
+    @pytest.mark.parametrize("uri", BLOCKED_URIS + ["file://server.example/share/x.txt"])
+    def test_convert_rejects_remote_file_uri_before_file_access(
+        no_file_access_markitdown: MarkItDown, method: str, uri: str
+    ) -> None:
+        with pytest.raises(ValueError, match="Unsupported file URI"):
+>           getattr(no_file_access_markitdown, method)(uri)
+
+tests/test_module_misc.py:639: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:502: in convert_uri
+    return self.convert_local(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_module_misc._NoFileAccessMarkItDown object at 0x79f37c4c23c0>
+args = ('/share/x.txt',)
+kwargs = {'stream_info': None, 'file_extension': None, 'url': None}
+
+    def convert_local(self, *args, **kwargs):
+>       pytest.fail("Rejected file URIs must not reach convert_local()")
+E       Failed: Rejected file URIs must not reach convert_local()
+
+tests/test_module_misc.py:625: Failed
+__________ test_resolved_path_validation[/\\server/share/x.txt-True] ___________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+path = '/\\server/share/x.txt', blocked = True
+
+    @pytest.mark.parametrize(
+        "path, blocked",
+        [
+            (r"\\server\share\x.txt", True),
+            ("//server/share/x.txt", True),
+            (r"/\server/share/x.txt", True),
+            (r"\/server/share/x.txt", True),
+            (r"\\?\UNC\server\share\x.txt", True),
+            (r"\\?\C:\Temp\x.txt", True),
+            (r"\\.\PhysicalDrive0", True),
+            (r"C:\Temp\x.txt", False),
+            ("C:/Temp/x.txt", False),
+            ("/home/user/x.txt", False),
+            ("relative.txt", False),
+        ],
+    )
+    def test_resolved_path_validation(path: str, blocked: bool) -> None:
+>       assert _is_unc_or_device_path(path) is blocked
+E       AssertionError: assert False is True
+E        +  where False = _is_unc_or_device_path('/\\server/share/x.txt')
+
+tests/test_module_misc.py:659: AssertionError
+__________ test_resolved_path_validation[\\/server/share/x.txt-True] ___________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+path = '\\/server/share/x.txt', blocked = True
+
+    @pytest.mark.parametrize(
+        "path, blocked",
+        [
+            (r"\\server\share\x.txt", True),
+            ("//server/share/x.txt", True),
+            (r"/\server/share/x.txt", True),
+            (r"\/server/share/x.txt", True),
+            (r"\\?\UNC\server\share\x.txt", True),
+            (r"\\?\C:\Temp\x.txt", True),
+            (r"\\.\PhysicalDrive0", True),
+            (r"C:\Temp\x.txt", False),
+            ("C:/Temp/x.txt", False),
+            ("/home/user/x.txt", False),
+            ("relative.txt", False),
+        ],
+    )
+    def test_resolved_path_validation(path: str, blocked: bool) -> None:
+>       assert _is_unc_or_device_path(path) is blocked
+E       AssertionError: assert False is True
+E        +  where False = _is_unc_or_device_path('\\/server/share/x.txt')
+
+tests/test_module_misc.py:659: AssertionError
+_____________ test_resolved_path_validation[C:\\Temp\\x.txt-False] _____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+path = 'C:\\Temp\\x.txt', blocked = False
+
+    @pytest.mark.parametrize(
+        "path, blocked",
+        [
+            (r"\\server\share\x.txt", True),
+            ("//server/share/x.txt", True),
+            (r"/\server/share/x.txt", True),
+            (r"\/server/share/x.txt", True),
+            (r"\\?\UNC\server\share\x.txt", True),
+            (r"\\?\C:\Temp\x.txt", True),
+            (r"\\.\PhysicalDrive0", True),
+            (r"C:\Temp\x.txt", False),
+            ("C:/Temp/x.txt", False),
+            ("/home/user/x.txt", False),
+            ("relative.txt", False),
+        ],
+    )
+    def test_resolved_path_validation(path: str, blocked: bool) -> None:
+>       assert _is_unc_or_device_path(path) is blocked
+E       AssertionError: assert True is False
+E        +  where True = _is_unc_or_device_path('C:\\Temp\\x.txt')
+
+tests/test_module_misc.py:659: AssertionError
+______________ test_resolved_path_validation[C:/Temp/x.txt-False] ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+path = 'C:/Temp/x.txt', blocked = False
+
+    @pytest.mark.parametrize(
+        "path, blocked",
+        [
+            (r"\\server\share\x.txt", True),
+            ("//server/share/x.txt", True),
+            (r"/\server/share/x.txt", True),
+            (r"\/server/share/x.txt", True),
+            (r"\\?\UNC\server\share\x.txt", True),
+            (r"\\?\C:\Temp\x.txt", True),
+            (r"\\.\PhysicalDrive0", True),
+            (r"C:\Temp\x.txt", False),
+            ("C:/Temp/x.txt", False),
+            ("/home/user/x.txt", False),
+            ("relative.txt", False),
+        ],
+    )
+    def test_resolved_path_validation(path: str, blocked: bool) -> None:
+>       assert _is_unc_or_device_path(path) is blocked
+E       AssertionError: assert True is False
+E        +  where True = _is_unc_or_device_path('C:/Temp/x.txt')
+
+tests/test_module_misc.py:659: AssertionError
+__________________ test_file_uri_rejects_unc_after_conversion __________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79f37c4d23f0>
+
+    def test_file_uri_rejects_unc_after_conversion(monkeypatch: pytest.MonkeyPatch) -> None:
+        # Check the final guard independently of the URI prefix check. Replace only
+        # the helper's converter binding, leaving the stdlib functions unchanged.
+        monkeypatch.setattr(
+            uri_utils, "url2pathname", lambda _: "//server.example/share/x.txt"
+        )
+    
+>       with pytest.raises(ValueError, match="UNC"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_module_misc.py:669: Failed
+______________ test_local_file_uri_conversion[-notes caf\xe9.txt] ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-51/popen-gw4/test_local_file_uri_conversion1')
+filename = 'notes café.txt', authority = ''
+
+    @pytest.mark.parametrize("filename", ["notes.txt", "notes café.txt", "%5C%5Cx.txt"])
+    @pytest.mark.parametrize("authority", ["", "localhost"])
+    def test_local_file_uri_conversion(
+        tmp_path: Path, filename: str, authority: str
+    ) -> None:
+        local_file = tmp_path / filename
+        local_file.write_text("Local file contents", encoding="utf-8")
+        uri = local_file.as_uri().replace("file://", f"file://{authority}", 1)
+    
+>       netloc, path = file_uri_to_path(uri)
+                       ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:682: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_uri_utils.py:40: in file_uri_to_path
+    split_path = urlsplit(decoded_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/urllib/parse.py:491: in urlsplit
+    url, scheme, _coerce_result = _coerce_args(url, scheme)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/urllib/parse.py:133: in _coerce_args
+    return _decode_args(args) + (_encode_result,)
+           ^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/urllib/parse.py:117: in _decode_args
+    return tuple(x.decode(encoding, errors) if x else '' for x in args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x79f37c43d090>
+
+>   return tuple(x.decode(encoding, errors) if x else '' for x in args)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   UnicodeDecodeError: 'ascii' codec can't decode byte 0xc3 in position 85: ordinal not in range(128)
+
+/usr/lib/python3.12/urllib/parse.py:117: UnicodeDecodeError
+_________________ test_local_file_uri_conversion[-%5C%5Cx.txt] _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-51/popen-gw4/test_local_file_uri_conversion2')
+filename = '%5C%5Cx.txt', authority = ''
+
+    @pytest.mark.parametrize("filename", ["notes.txt", "notes café.txt", "%5C%5Cx.txt"])
+    @pytest.mark.parametrize("authority", ["", "localhost"])
+    def test_local_file_uri_conversion(
+        tmp_path: Path, filename: str, authority: str
+    ) -> None:
+        local_file = tmp_path / filename
+        local_file.write_text("Local file contents", encoding="utf-8")
+        uri = local_file.as_uri().replace("file://", f"file://{authority}", 1)
+    
+        netloc, path = file_uri_to_path(uri)
+    
+        assert netloc == (authority or None)
+>       assert path == str(local_file)
+E       AssertionError: assert '/tmp/pytest-...55C%255Cx.txt' == '/tmp/pytest-...2/%5C%5Cx.txt'
+E         
+E         Skipping 67 identical leading characters in diff, use -v to show
+E         - version2/%5C%5Cx.txt
+E         + version2/%255C%255Cx.txt
+E         ?           ++   ++
+
+tests/test_module_misc.py:685: AssertionError
+_____________ test_local_file_uri_conversion[localhost-notes.txt] ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-51/popen-gw4/test_local_file_uri_conversion3')
+filename = 'notes.txt', authority = 'localhost'
+
+    @pytest.mark.parametrize("filename", ["notes.txt", "notes café.txt", "%5C%5Cx.txt"])
+    @pytest.mark.parametrize("authority", ["", "localhost"])
+    def test_local_file_uri_conversion(
+        tmp_path: Path, filename: str, authority: str
+    ) -> None:
+        local_file = tmp_path / filename
+        local_file.write_text("Local file contents", encoding="utf-8")
+        uri = local_file.as_uri().replace("file://", f"file://{authority}", 1)
+    
+        netloc, path = file_uri_to_path(uri)
+    
+>       assert netloc == (authority or None)
+E       AssertionError: assert None == (('localhost'))
+
+tests/test_module_misc.py:684: AssertionError
+_________ test_local_file_uri_conversion[localhost-notes caf\xe9.txt] __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-51/popen-gw4/test_local_file_uri_conversion4')
+filename = 'notes café.txt', authority = 'localhost'
+
+    @pytest.mark.parametrize("filename", ["notes.txt", "notes café.txt", "%5C%5Cx.txt"])
+    @pytest.mark.parametrize("authority", ["", "localhost"])
+    def test_local_file_uri_conversion(
+        tmp_path: Path, filename: str, authority: str
+    ) -> None:
+        local_file = tmp_path / filename
+        local_file.write_text("Local file contents", encoding="utf-8")
+        uri = local_file.as_uri().replace("file://", f"file://{authority}", 1)
+    
+>       netloc, path = file_uri_to_path(uri)
+                       ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:682: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_uri_utils.py:40: in file_uri_to_path
+    split_path = urlsplit(decoded_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/urllib/parse.py:491: in urlsplit
+    url, scheme, _coerce_result = _coerce_args(url, scheme)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/urllib/parse.py:133: in _coerce_args
+    return _decode_args(args) + (_encode_result,)
+           ^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/urllib/parse.py:117: in _decode_args
+    return tuple(x.decode(encoding, errors) if x else '' for x in args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x79f37c418af0>
+
+>   return tuple(x.decode(encoding, errors) if x else '' for x in args)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   UnicodeDecodeError: 'ascii' codec can't decode byte 0xc3 in position 85: ordinal not in range(128)
+
+/usr/lib/python3.12/urllib/parse.py:117: UnicodeDecodeError
+____________ test_local_file_uri_conversion[localhost-%5C%5Cx.txt] _____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-51/popen-gw4/test_local_file_uri_conversion5')
+filename = '%5C%5Cx.txt', authority = 'localhost'
+
+    @pytest.mark.parametrize("filename", ["notes.txt", "notes café.txt", "%5C%5Cx.txt"])
+    @pytest.mark.parametrize("authority", ["", "localhost"])
+    def test_local_file_uri_conversion(
+        tmp_path: Path, filename: str, authority: str
+    ) -> None:
+        local_file = tmp_path / filename
+        local_file.write_text("Local file contents", encoding="utf-8")
+        uri = local_file.as_uri().replace("file://", f"file://{authority}", 1)
+    
+        netloc, path = file_uri_to_path(uri)
+    
+>       assert netloc == (authority or None)
+E       AssertionError: assert None == (('localhost'))
+
+tests/test_module_misc.py:684: AssertionError
+__________________________ test_speech_transcription ___________________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+>           result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7e2fc5c89fd0>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3'>
+stream_info_guesses = [StreamInfo(mimetype='audio/mpeg', extension='.mp3', charset=None, filename='test.mp3', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - AudioConverter threw FileNotFoundError with message: [Errno 2] No such file or directory: 'ffprobe'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+=============================== warnings summary ===============================
+tests/test_module_misc.py::test_speech_transcription
+  /home/bernardo/tcc_work/venvs/markitdown/lib/python3.12/site-packages/pydub/utils.py:198: RuntimeWarning: Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work
+    warn("Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work", RuntimeWarning)
+
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_http_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_data_uri[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_module_vectors.py::test_convert_file_uri[test_vector2]
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_module_misc.py::test_file_uris - AssertionError: assert Non...
+FAILED tests/test_module_misc.py::test_file_uri_with_percent_encoded_windows_drive
+FAILED tests/test_module_misc.py::test_convert_rejects_remote_file_uri_before_file_access[file://server.example/share/x.txt-convert]
+FAILED tests/test_module_misc.py::test_convert_rejects_remote_file_uri_before_file_access[file://server.example/share/x.txt-convert_uri]
+FAILED tests/test_module_misc.py::test_resolved_path_validation[/\\server/share/x.txt-True]
+FAILED tests/test_module_misc.py::test_resolved_path_validation[\\/server/share/x.txt-True]
+FAILED tests/test_module_misc.py::test_resolved_path_validation[C:\\Temp\\x.txt-False]
+FAILED tests/test_module_misc.py::test_resolved_path_validation[C:/Temp/x.txt-False]
+FAILED tests/test_module_misc.py::test_file_uri_rejects_unc_after_conversion
+FAILED tests/test_module_misc.py::test_local_file_uri_conversion[-notes caf\xe9.txt]
+FAILED tests/test_module_misc.py::test_local_file_uri_conversion[-%5C%5Cx.txt]
+FAILED tests/test_module_misc.py::test_local_file_uri_conversion[localhost-notes.txt]
+FAILED tests/test_module_misc.py::test_local_file_uri_conversion[localhost-notes caf\xe9.txt]
+FAILED tests/test_module_misc.py::test_local_file_uri_conversion[localhost-%5C%5Cx.txt]
+FAILED tests/test_module_misc.py::test_speech_transcription - markitdown._exc...
+15 failed, 1154 passed, 16 skipped, 9 warnings in 105.30s (0:01:45)

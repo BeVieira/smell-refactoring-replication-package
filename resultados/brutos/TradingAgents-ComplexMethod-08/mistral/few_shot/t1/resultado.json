@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-08",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "edf2dc348140b3d0",
+  "tokens_entrada": 1664,
+  "tokens_saida": 385,
+  "total_duration": 7383452794,
+  "load_duration": 725359,
+  "prompt_eval_duration": 1026520000,
+  "eval_duration": 6175063000,
+  "tempo_parede_s": 7.39,
+  "estado_proxima": {
+    "codigo": "def _normalize_crypto(symbol: str) -> str or None:\n    base, quote = symbol.split('/')\n    if base in _CRYPTO_BASES:\n        return f\"{base}-{quote}\"\n    return None\n\ndef _normalize_symbol(raw: str) -> str:\n    if not isinstance(raw, str) or not raw.strip():\n        return raw\n\n    s = raw.strip().upper().rstrip(\"+\")\n\n    if symbol := _normalize_crypto(s):\n        return symbol\n    elif s in _ALIASES:\n        canonical = _ALIASES[s]\n    elif len(s) == 6 and s[:3] in _FOREX_CURRENCIES and s[3:] in _FOREX_CURRENCIES:\n        canonical = f\"{s}=X\"\n    elif hk := _HK_CODE.match(s):\n        canonical = f\"{int(hk.group(1)):04d}.HK\"\n    elif sh := _SHANGHAI_SH.match(s):\n        canonical = f\"{sh.group(1)}.SS\"\n    else:\n        canonical = s\n\n    if canonical != raw.strip().upper():\n        logger.info(\"Resolved symbol %r to Yahoo symbol %r\", raw, canonical)\n    return canonical\n\ndef normalize_symbol(raw: str) -> str:\n    return _normalize_symbol(raw)\n",
+    "relatorio": "Smell: Complex method (line 109)\n- Finding: Method '_normalize_symbol' has a cyclomatic complexity of 8, exceeding the max of 6.\n- LOC: 19\n- CC: 8\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

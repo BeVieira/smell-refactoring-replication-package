@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-02",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "48767498ec08679e",
+  "tokens_entrada": 396,
+  "tokens_saida": 386,
+  "total_duration": 39908173420,
+  "load_duration": 796217,
+  "prompt_eval_duration": 939479000,
+  "eval_duration": 38528836000,
+  "tempo_parede_s": 39.911,
+  "estado_proxima": {
+    "codigo": "    from typing import Any, Dict, Optional\n    from pydantic import Annotated, Field\n    from json import dumps\n\n    class BrowserSession:\n        def __init__(self, session_id: str):\n            self.session_id = session_id\n\n        def __enter__(self):\n            # Simulate entering a browser session\n            return self\n\n        def __exit__(self, exc_type, exc_value, traceback):\n            # Simulate exiting a browser session\n            pass\n\n        async def evaluate(self, expression: str, arg: Optional[Dict[str, Any]], isolated_context: bool) -> Any:\n            # Simulate evaluating JavaScript expression\n            return {\"result\": \"evaluated_result\"}\n\n    class Browser:\n        def __init__(self):\n            pass\n\n        def _browser_page(self, session_id: str) -> BrowserSession:\n            return BrowserSession(session_id)\n\n    class MyClass:\n        def __init__(self):\n            self.browser = Browser()\n\n        async def browser_evaluate(\n            self,\n            session_id: Annotated[str, Field(description=\"Browser session ID\")],\n            expression: Annotated[NonEmptyString, Field(description=\"JavaScript expression or function to invoke.\")],\n            arg: Annotated[\n                Optional[Dict[str, Any]],\n                Field(description=\"JSON object passed to the function; use properties for scalar or array values.\"),\n            ] = None,\n            isolated_context: Annotated[\n                bool,\n                Field(\n                    description=\"False accesses the page's own JS variables; True uses a separate context with the same DOM.\"\n                ),\n            ] = True,\n        ) -> str:\n            with self.browser._browser_page(session_id) as page:\n                result = await page.evaluate(expression, arg=arg, isolated_context=isolated_context)\n                return dumps(\n                    result,\n                    ensure_ascii=False,\n                    allow_nan=False,\n                    separators=(\",\", \":\"),\n                )\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

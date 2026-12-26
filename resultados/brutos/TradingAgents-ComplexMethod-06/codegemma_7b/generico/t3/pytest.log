@@ -1,0 +1,2539 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+..................................F..................................... [ 10%]
+............F........................................................... [ 15%]
+.uuuuuuuu............................................................... [ 20%]
+.........F.............................F..................F............. [ 26%]
+..............F....s.............F..........................F........... [ 31%]
+...............uu.....................F................................. [ 36%]
+..uuu................................................................... [ 41%]
+.......................................................F................ [ 46%]
+........................................................................ [ 52%]
+..............................................F......F.................. [ 57%]
+..........F.........F................................................... [ 62%]
+..........uuuuuuuuuuuuuuuuuu...uuuuuuuuuuuuuuuuuuu.....uuuuuuuuu...uuuuu [ 64%]
+uuu..uuuuuuuuuu.uuuuu....uuuuuuuuuuuuuu..uuuu........................... [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 83%]
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 99%]
+.............                                                            [100%]
+==================================== ERRORS ====================================
+___________________ ERROR collecting tests/test_backtest.py ____________________
+ImportError while importing test module '/home/bernardo/tcc_work/proj/TradingAgents/tests/test_backtest.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_backtest.py:13: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+tradingagents/backtest.py:146: in <module>
+    from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+_________________ ERROR collecting tests/test_cli_commands.py __________________
+ImportError while importing test module '/home/bernardo/tcc_work/proj/TradingAgents/tests/test_cli_commands.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_cli_commands.py:12: in <module>
+    import cli.main as m
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+tradingagents/backtest.py:146: in <module>
+    from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+_____________ ERROR collecting tests/test_cli_config_precedence.py _____________
+ImportError while importing test module '/home/bernardo/tcc_work/proj/TradingAgents/tests/test_cli_config_precedence.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_cli_config_precedence.py:12: in <module>
+    import cli.main as m
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+tradingagents/backtest.py:146: in <module>
+    from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+________________ ERROR collecting tests/test_cli_no_console.py _________________
+ImportError while importing test module '/home/bernardo/tcc_work/proj/TradingAgents/tests/test_cli_no_console.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_cli_no_console.py:13: in <module>
+    import cli.main as m
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+tradingagents/backtest.py:146: in <module>
+    from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+=================================== FAILURES ===================================
+__________________ test_selections_are_remembered_after_a_run __________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7690b7d514f0>
+
+    @pytest.mark.unit
+    def test_selections_are_remembered_after_a_run(monkeypatch):
+        """Drives the real flow: a stubbed selections dict would hide a key mismatch."""
+>       _answer_every_prompt(monkeypatch)
+
+tests/test_cli_prefs.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_cli_prefs.py:96: in _answer_every_prompt
+    import cli.main as m
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+_________________ test_the_command_passes_its_flags_to_the_run _________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7897d020a960>
+
+    @pytest.mark.unit
+    def test_the_command_passes_its_flags_to_the_run(monkeypatch):
+        from typer.testing import CliRunner
+    
+>       from cli import main as cli_main
+
+tests/test_cli_headless.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+________________ test_the_html_flag_reaches_the_run[args0-None] ________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7897cfd9d2e0>
+args = [], expected = None
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("args, expected", [([], None), (["--no-html"], False), (["--html"], True)])
+    def test_the_html_flag_reaches_the_run(monkeypatch, args, expected):
+        from typer.testing import CliRunner
+    
+>       from cli import main as cli_main
+
+tests/test_cli_headless.py:329: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+_______________ test_the_html_flag_reaches_the_run[args1-False] ________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7897cfda0620>
+args = ['--no-html'], expected = False
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("args, expected", [([], None), (["--no-html"], False), (["--html"], True)])
+    def test_the_html_flag_reaches_the_run(monkeypatch, args, expected):
+        from typer.testing import CliRunner
+    
+>       from cli import main as cli_main
+
+tests/test_cli_headless.py:329: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+________________ test_the_html_flag_reaches_the_run[args2-True] ________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7897d020b950>
+args = ['--html'], expected = True
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("args, expected", [([], None), (["--no-html"], False), (["--html"], True)])
+    def test_the_html_flag_reaches_the_run(monkeypatch, args, expected):
+        from typer.testing import CliRunner
+    
+>       from cli import main as cli_main
+
+tests/test_cli_headless.py:329: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+_______________ test_cli_run_uses_the_memory_log_like_propagate ________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-112/popen-gw5/test_cli_run_uses_the_memory_l0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7897cfc93d40>
+
+    @pytest.mark.unit
+    def test_cli_run_uses_the_memory_log_like_propagate(tmp_path, monkeypatch):
+        fake = _FakeGraph()
+>       _run_cli(monkeypatch, tmp_path, fake)
+
+tests/test_cli_memory_log.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_cli_memory_log.py:121: in _run_cli
+    import cli.main as m
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+___________ test_the_cli_run_says_whether_it_resumed[True-resuming] ____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-112/popen-gw5/test_the_cli_run_says_whether_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7897cfda1970>
+resuming = True, said = 'resuming'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("resuming, said", [(True, "resuming"), (False, "starting fresh")])
+    def test_the_cli_run_says_whether_it_resumed(tmp_path, monkeypatch, resuming, said):
+        """The README promises the run view tells a resumed run from a fresh one."""
+>       buffer = _run_cli(monkeypatch, tmp_path, _FakeGraph(resuming=resuming))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli_memory_log.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_cli_memory_log.py:121: in _run_cli
+    import cli.main as m
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+________ test_the_cli_run_says_whether_it_resumed[False-starting fresh] ________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-112/popen-gw5/test_the_cli_run_says_whether_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7897cfd9c2f0>
+resuming = False, said = 'starting fresh'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("resuming, said", [(True, "resuming"), (False, "starting fresh")])
+    def test_the_cli_run_says_whether_it_resumed(tmp_path, monkeypatch, resuming, said):
+        """The README promises the run view tells a resumed run from a fresh one."""
+>       buffer = _run_cli(monkeypatch, tmp_path, _FakeGraph(resuming=resuming))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli_memory_log.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_cli_memory_log.py:121: in _run_cli
+    import cli.main as m
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+_________ test_a_run_without_checkpointing_says_nothing_about_resuming _________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-112/popen-gw5/test_a_run_without_checkpointi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7897cfcb65d0>
+
+    @pytest.mark.unit
+    def test_a_run_without_checkpointing_says_nothing_about_resuming(tmp_path, monkeypatch):
+>       buffer = _run_cli(monkeypatch, tmp_path, _FakeGraph())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli_memory_log.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_cli_memory_log.py:121: in _run_cli
+    import cli.main as m
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+______________ test_the_live_display_does_not_scroll_the_terminal ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_the_live_display_does_not_scroll_the_terminal():
+        """A layout taller than the window makes rich redraw by scrolling, which
+        reads as flicker; the alternate screen holds it in place (#784). The final
+        report prints after the live view ends, so nothing is lost when it closes."""
+        import inspect
+    
+>       import cli.main as m
+
+tests/test_cli_display.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+________ test_an_unscored_decision_is_left_out_of_the_backtest_figures _________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-112/popen-gw5/test_an_unscored_decision_is_l0')
+
+    @pytest.mark.unit
+    def test_an_unscored_decision_is_left_out_of_the_backtest_figures(tmp_path):
+        """REVIEW has no direction, so it cannot count for or against the system."""
+>       from tradingagents.backtest import summarize
+
+tests/test_rating_integrity.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+__________ test_cli_rejects_an_unusable_portfolio_file_before_running __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-112/popen-gw4/test_cli_rejects_an_unusable_p0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78db7186cf80>
+
+    @pytest.mark.unit
+    def test_cli_rejects_an_unusable_portfolio_file_before_running(tmp_path, monkeypatch):
+        from typer.testing import CliRunner
+    
+>       import cli.main as m
+
+tests/test_portfolio_context.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+____________ test_the_cli_says_when_a_run_produced_no_usable_rating ____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7897cfc901a0>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-112/popen-gw5/test_the_cli_says_when_a_run_p0')
+capsys = <_pytest.capture.CaptureFixture object at 0x7897cfd6bb30>
+
+    @pytest.mark.unit
+    def test_the_cli_says_when_a_run_produced_no_usable_rating(monkeypatch, tmp_path, capsys):
+        """The CLI is the primary entry point; an unreadable decision must be
+        visible there, not only in the log."""
+>       import cli.main as m
+
+tests/test_rating_integrity.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+________________ test_cli_passes_a_valid_portfolio_into_the_run ________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-112/popen-gw4/test_cli_passes_a_valid_portfo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78db71804dd0>
+
+    @pytest.mark.unit
+    def test_cli_passes_a_valid_portfolio_into_the_run(tmp_path, monkeypatch):
+        from typer.testing import CliRunner
+    
+>       import cli.main as m
+
+tests/test_portfolio_context.py:273: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/main.py:12: in <module>
+    from tradingagents.backtest import iter_grid, run_backtest, summarize
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run the graph over a grid of tickers and dates, and score what came back.
+    
+    One run yields one decision, so it cannot say whether the system decides well.
+    This runs the same machinery over many (ticker, date) cells and reads the
+    aggregate. The memory log is the results table: every run already records its
+    rating and later settles it with realized and alpha return against the
+    instrument's regional benchmark, so there is nothing to record separately.
+    
+    Scope: this evaluates decision quality. It is not a portfolio simulator, and
+    must not grow one. Turning a rating into a filled order needs a quantity, a fill
+    price and a cash ledger, none of which the system has; inventing them here would
+    put an execution model behind an evaluation tool. Cells are therefore
+    independent, and a portfolio, when given, is the same standing book for every
+    cell rather than a position carried forward.
+    """
+    
+    from __future__ import annotations
+    
+    import itertools
+    import logging
+    from collections.abc import Callable
+    from dataclasses import dataclass, field
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    
+    from tradingagents.agents.rating import RATING_REVIEW
+    from tradingagents.dataflows.date_window import get_current_date
+    from tradingagents.dataflows.symbols import safe_ticker_component
+    from tradingagents.graph.trading_graph import TradingAgentsGraph
+    from tradingagents.memory import TradingMemoryLog
+    
+    logger = logging.getLogger(__name__)
+    
+    
+    def iter_grid(start_date: str, end_date: str, every_n_days: int = 1) -> list[str]:
+        """Analysis dates from ``start_date``, never past today.
+    
+        A future date has no outcome to settle against, and the graph rejects one, so
+        the grid stops at the present rather than producing cells that cannot score.
+        """
+        start, end = _canonical(start_date), _canonical(end_date)
+        if every_n_days < 1:
+            raise ValueError("every_n_days must be at least 1")
+        if end < start:
+            raise ValueError(f"the grid ends before it starts: {end_date} is before {start_date}")
+    
+        last = min(end, datetime.strptime(get_current_date(), "%Y-%m-%d"))
+        dates, cursor = [], start
+        while cursor <= last:
+            dates.append(cursor.strftime("%Y-%m-%d"))
+            cursor += timedelta(days=every_n_days)
+        return dates
+    
+    
+    def _canonical(date: str) -> datetime:
+        """Parse a grid bound, rejecting anything the run date would also reject."""
+        try:
+            parsed = datetime.strptime(str(date), "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}") from exc
+        if parsed.strftime("%Y-%m-%d") != str(date):
+            raise ValueError(f"grid dates must be in YYYY-MM-DD format, got {date!r}")
+        return parsed
+    
+    
+    def _alpha(entry: dict) -> float | None:
+        """Alpha return of a settled entry, or None when it has not settled.
+    
+        The log stores it as a percentage rounded to one decimal, so aggregates here
+        are accurate to 0.1 of a percentage point, not to the raw quote.
+        """
+        text = (entry.get("alpha") or "").strip().rstrip("%")
+        try:
+            return float(text) / 100
+        except ValueError:
+            return None
+    
+    
+    @dataclass
+    class BacktestResult:
+        run_id: str
+        log_path: Path
+        cells_run: int = 0
+        skipped: int = 0
+        failures: list[tuple[str, str, str]] = field(default_factory=list)
+        settlement_failures: list[tuple[str, str]] = field(default_factory=list)
+    
+    
+    # What each rating claims will happen, so an outcome can be scored against it.
+    # Hold claims no direction, so nothing about alpha proves it right or wrong.
+    _DIRECTION = {"Buy": 1, "Overweight": 1, "Hold": 0, "Underweight": -1, "Sell": -1}
+    
+    
+    @dataclass
+    class RatingScore:
+        count: int
+        hit_rate: float | None
+        mean_alpha: float
+    
+    
+    @dataclass
+    class BacktestSummary:
+        resolved: int
+        pending: int
+        by_rating: dict[str, RatingScore]
+        unscored: int = 0
+        holding: str = ""
+    
+        def render(self) -> str:
+            lines = [f"Resolved cells: {self.resolved} · pending: {self.pending}"
+                     + (f" · unscored: {self.unscored}" if self.unscored else "")]
+            for rating, score in self.by_rating.items():
+                called = (f"called the direction {score.hit_rate:.0%}"
+                          if score.hit_rate is not None else "no direction claimed")
+                lines.append(
+                    f"- {rating}: n={score.count}, {called}, "
+                    f"mean alpha {score.mean_alpha:+.2%} vs the benchmark"
+                )
+            lines.append("")
+            if self.pending:
+                lines.append("Pending cells are not scored above; re-run to settle them.")
+            lines.append(
+                f"Alpha is measured over {self.holding} from the first close after each analysis date. "
+                "One model sampling per cell, and text feeds are not archived, so "
+                "these figures are indicative rather than repeatable."
+            )
+            return "\n".join(lines)
+    
+    
+    def _new_run(runs: Path) -> str:
+        """A new run's id, stamped now, and its directory, claimed so no other sweep shares it."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        runs.mkdir(parents=True, exist_ok=True)
+        for n in itertools.count(1):
+            run_id = stamp if n == 1 else f"{stamp}_{n}"
+            try:
+                (runs / run_id).mkdir()
+                return run_id
+            except FileExistsError:
+                continue
+    
+    
+    from pathlib import Path
+    from typing import Callable
+    
+>   from trading_agents_graph import TradingAgentsGraph
+E   ModuleNotFoundError: No module named 'trading_agents_graph'
+
+tradingagents/backtest.py:146: ModuleNotFoundError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+ERROR tests/test_backtest.py - ImportError while importing test module '/home...
+ERROR tests/test_cli_commands.py - ImportError while importing test module '/...
+ERROR tests/test_cli_config_precedence.py - ImportError while importing test ...
+ERROR tests/test_cli_no_console.py - ImportError while importing test module ...
+FAILED tests/test_cli_prefs.py::test_selections_are_remembered_after_a_run - ...
+FAILED tests/test_cli_headless.py::test_the_command_passes_its_flags_to_the_run
+FAILED tests/test_cli_headless.py::test_the_html_flag_reaches_the_run[args0-None]
+FAILED tests/test_cli_headless.py::test_the_html_flag_reaches_the_run[args1-False]
+FAILED tests/test_cli_headless.py::test_the_html_flag_reaches_the_run[args2-True]
+FAILED tests/test_cli_memory_log.py::test_cli_run_uses_the_memory_log_like_propagate
+FAILED tests/test_cli_memory_log.py::test_the_cli_run_says_whether_it_resumed[True-resuming]
+FAILED tests/test_cli_memory_log.py::test_the_cli_run_says_whether_it_resumed[False-starting fresh]
+FAILED tests/test_cli_memory_log.py::test_a_run_without_checkpointing_says_nothing_about_resuming
+FAILED tests/test_cli_display.py::test_the_live_display_does_not_scroll_the_terminal
+FAILED tests/test_rating_integrity.py::test_an_unscored_decision_is_left_out_of_the_backtest_figures
+FAILED tests/test_portfolio_context.py::test_cli_rejects_an_unusable_portfolio_file_before_running
+FAILED tests/test_rating_integrity.py::test_the_cli_says_when_a_run_produced_no_usable_rating
+FAILED tests/test_portfolio_context.py::test_cli_passes_a_valid_portfolio_into_the_run
+14 failed, 1338 passed, 1 skipped, 24 warnings, 4 errors, 100 subtests passed in 18.33s

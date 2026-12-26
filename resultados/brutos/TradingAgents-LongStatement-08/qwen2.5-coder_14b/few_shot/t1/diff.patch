@@ -1,0 +1,19 @@
+--- a/tradingagents/dataflows/vendors/yahoo/ohlcv.py
++++ b/tradingagents/dataflows/vendors/yahoo/ohlcv.py
+@@ -138,9 +138,14 @@
+         raise NoMarketDataError(
+             symbol,
+             canonical,
+-            f"latest row is {latest.date()}, {stale_days} days before the "
+-            f"requested {requested.date()} (stale) — refusing to use it",
++            _create_stale_error_message(latest, requested, stale_days),
+         )
++
++def _create_stale_error_message(latest: pd.Timestamp, requested: pd.Timestamp, stale_days: int) -> str:
++    return (
++        f"latest row is {latest.date()}, {stale_days} days before the "
++        f"requested {requested.date()} (stale) — refusing to use it"
++    )
+ 
+ 
+ def _cache_is_fresh(data_file, as_of_dt, now) -> bool:

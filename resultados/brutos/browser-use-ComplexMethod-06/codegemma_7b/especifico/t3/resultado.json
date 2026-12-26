@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e681a794be205adc",
+  "tokens_entrada": 781,
+  "tokens_saida": 379,
+  "total_duration": 9133845957,
+  "load_duration": 737275,
+  "prompt_eval_duration": 641061000,
+  "eval_duration": 8143795000,
+  "tempo_parede_s": 9.138,
+  "estado_proxima": {
+    "codigo": "\tasync def _start_locked(self, replace_gone_cloud: bool = False) -> dict[str, str]:\n\t\t\"\"\"start() under self._lock. replace_gone_cloud: a kept-alive cloud browser that ended between runs (cloud_timeout,\n\t\ta stop from the dashboard) is replaced by a new one, as a dead local Chrome is; mid-run (reattach) it raises.\"\"\"\n\t\tawait self._stopped()\n\t\tif self._env is None or not self.name:  # Browser('chrome'): ensuring the shared daemon is idempotent\n\t\t\tenv = await self._start()\n\t\t\tself._env = env\n\t\telif self._local is not None and self._local.proc is not None and self._local.proc.poll() is not None:\n\t\t\tawait self._stop()  # the Chrome this Browser launched died (crash, OOM, kill): launch a new one\n\t\t\treturn await self._start_locked()\n\t\telse:\n\t\t\ttry:\n\t\t\t\tawait asyncio.to_thread(self._reattach)\n\t\t\texcept RuntimeError:\n\t\t\t\tif not (replace_gone_cloud and self.use_cloud):\n\t\t\t\t\traise\n\t\t\t\tlogger.warning(f'The cloud browser {(self.id or \"\")[:8]} ended since the last run; starting a new one')\n\t\t\t\tawait self._stop()  # every later start() raised until the caller ran browser.stop()\n\t\t\t\treturn await self._start_locked()\n\t\tif self._local is not None and self._downloads_dir:  # Chrome forgets it when the connection that set it closes\n\t\t\tawait asyncio.to_thread(self._send_downloads, self._downloads_dir)\n\t\treturn self._env\n",
+    "relatorio": "Smell: Complex method (line 701)\n- Finding: Method '_start_locked' has a cyclomatic complexity of 9, exceeding the max of 6.\n- LOC: 20\n- CC: 9\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

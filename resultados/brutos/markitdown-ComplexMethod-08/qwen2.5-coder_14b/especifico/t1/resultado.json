@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-08",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "667472de8de58069",
+  "tokens_entrada": 639,
+  "tokens_saida": 413,
+  "total_duration": 53666574930,
+  "load_duration": 835200,
+  "prompt_eval_duration": 850908000,
+  "eval_duration": 52722070000,
+  "tempo_parede_s": 53.67,
+  "estado_proxima": {
+    "codigo": "def _fields_to_front_matter(documents: Any, model_id: Optional[str] = None) -> str:\n    \"\"\"\n    Build a YAML front matter block from ``AnalyzeResult.documents[*].fields``.\n\n    Returns an empty string when there are no documents or no non-empty fields.\n    A single document uses a ``fields`` mapping. Multiple documents use an\n    ordered ``documents`` list, each with its own ``fields`` mapping, so values\n    from different documents cannot overwrite or be combined with one another.\n\n    A single document has the following shape:\n\n        ---\n        modelId: prebuilt-invoice\n        fields:\n          VendorName: Contoso Ltd.\n          InvoiceTotal: 1250.0\n        ---\n    \"\"\"\n    if not documents:\n        return \"\"\n\n    document_fields = _extract_document_fields(documents)\n    if not any(document_fields):\n        return \"\"\n\n    payload = _build_payload(document_fields, model_id)\n    body = _yaml_dump(payload)\n    return f\"---\\n{body}\\n---\\n\\n\"\n\ndef _extract_document_fields(documents: List[Any]) -> List[dict]:\n    document_fields = []\n    for doc in documents:\n        extracted = {}\n        fields = getattr(doc, \"fields\", None) or {}\n        for name, field in fields.items():\n            value = _field_value(field)\n            if value is None or value == \"\" or value == [] or value == {}:\n                continue\n            extracted[name] = value\n        document_fields.append(extracted)\n    return document_fields\n\ndef _build_payload(document_fields: List[dict], model_id: Optional[str] = None) -> dict:\n    payload = {}\n    if model_id:\n        payload[\"modelId\"] = model_id\n    if len(document_fields) == 1:\n        payload[\"fields\"] = document_fields[0]\n    else:\n        payload[\"documents\"] = [{\"fields\": fields} for fields in document_fields]\n    return payload\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

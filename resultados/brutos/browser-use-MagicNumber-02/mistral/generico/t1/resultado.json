@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-02",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b069db745a73d82c",
+  "tokens_entrada": 1324,
+  "tokens_saida": 756,
+  "total_duration": 14131981607,
+  "load_duration": 690525,
+  "prompt_eval_duration": 151278000,
+  "eval_duration": 13803314000,
+  "tempo_parede_s": 14.136,
+  "estado_proxima": {
+    "codigo": "\tfrom typing import Dict, List, Any, Optional\n\tfrom pathlib import Path\n\tfrom browser_use.telemetry.stats import cdp_category, host, is_internal, provider_name\n\n\tclass ConfigHelper:\n\t    @staticmethod\n\t    def _config(\n\t        max_steps: int,\n\t        timeout: float,\n\t        output_model_schema: Any,\n\t        sensitive_data: Any,\n\t        browser: Any,\n\t        tools: Any,\n\t        _model: Any,\n\t        _model_name: Any,\n\t        _provider: Any,\n\t        _custom_workspace: Any,\n\t        _gateway: Any,\n\t        _sync: Any,\n\t    ) -> Dict[str, Any]:\n\n\t        fields = getattr(output_model_schema, 'model_fields', None)\n\t        secrets = ConfigHelper._scoped_secrets(sensitive_data)\n\t        mode = browser.kind\n\t        kind = ConfigHelper._model_kind(_model)\n\t        system = str(getattr(_model, 'system', '') or '')\n\t        window = getattr(_model, 'context_window', None)\n\t        exe = Path(str(browser.executable_path)).name.lower() if browser.executable_path else None\n\n\t        return {\n\t            # ... (the rest of the original code)\n\n\t            'browser_exe': None\n\t            if exe is None\n\t            else 'edge'\n\t            if 'edge' in exe\n\t            else 'chromium'\n\t            if 'chromium' in exe\n\t            else 'chrome'\n\t            if 'chrome' in exe\n\t            else 'other',\n\t            'allowed_domains_n': len(browser.domains.allowed),\n\t            'prohibited_domains_n': len(browser.domains.prohibited),\n\t            'block_ip_addresses': bool(browser.domains.block_ips),\n\t            'gateway': _gateway is not None,\n\t            'model_api': kind\n\t            if kind != 'other'\n\t            else 'anthropic'\n\t            if system == 'anthropic'\n\t            else 'google'\n\t            if system.startswith('google')\n\t            else 'other',\n\t            'compaction_mode': 'server' if kind == 'responses' else 'client',\n\t            'context_window': window if isinstance(window, int) and not isinstance(window, bool) else None,\n\t            'sync': _sync,\n\t        }\n\n\t    @staticmethod\n\t    def _scoped_secrets(sensitive_data: Any) -> List[tuple[str, str, Optional[str]]]:\n\t        # Implement the scoped_secrets function here\n\t        pass\n\n\t    @staticmethod\n\t    def _model_kind(model: Any) -> str:\n\t        # Implement the model_kind function here\n\t        pass\n\n\t    @staticmethod\n\t    def _model_id(model_name: Any) -> str:\n\t        # Implement the model_id function here\n\t        pass\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

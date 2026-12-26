@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-09",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "cef2bdbac042e6ad",
+  "tokens_entrada": 639,
+  "tokens_saida": 473,
+  "total_duration": 29930208436,
+  "load_duration": 782009,
+  "prompt_eval_duration": 1120040000,
+  "eval_duration": 28686665000,
+  "tempo_parede_s": 29.933,
+  "estado_proxima": {
+    "codigo": "def build_llm_kwargs(config: dict) -> dict[str, Any]:\n    \"\"\"Keyword arguments for ``create_llm_client`` from a TradingAgents config.\"\"\"\n    kwargs = {}\n    provider = config.get(\"llm_provider\", \"\").lower()\n\n    if provider == \"google\":\n        _add_google_kwargs(config, kwargs)\n    elif provider in REASONING_EFFORT_PROVIDERS:\n        _add_openai_kwargs(config, kwargs)\n    elif provider == \"anthropic\":\n        _add_anthropic_kwargs(config, kwargs)\n\n    _add_cross_provider_kwargs(config, kwargs, provider)\n\n    return kwargs\n\ndef _add_google_kwargs(config: dict, kwargs: dict):\n    thinking_level = config.get(\"google_thinking_level\")\n    if thinking_level:\n        kwargs[\"thinking_level\"] = thinking_level\n\ndef _add_openai_kwargs(config: dict, kwargs: dict):\n    reasoning_effort = config.get(\"openai_reasoning_effort\")\n    if reasoning_effort:\n        kwargs[\"reasoning_effort\"] = reasoning_effort\n\ndef _add_anthropic_kwargs(config: dict, kwargs: dict):\n    effort = config.get(\"anthropic_effort\")\n    if effort:\n        kwargs[\"effort\"] = effort\n\ndef _add_cross_provider_kwargs(config: dict, kwargs: dict, provider: str):\n    _add_temperature(config, kwargs)\n    _add_max_retries(config, kwargs)\n    _add_max_tokens(config, kwargs, provider)\n\ndef _add_temperature(config: dict, kwargs: dict):\n    temperature = config.get(\"temperature\")\n    if temperature is not None and temperature != \"\":\n        kwargs[\"temperature\"] = float(temperature)\n\ndef _add_max_retries(config: dict, kwargs: dict):\n    max_retries = config.get(\"llm_max_retries\")\n    if max_retries is not None and max_retries != \"\":\n        kwargs[\"max_retries\"] = _coerce_max_retries(max_retries)\n\ndef _add_max_tokens(config: dict, kwargs: dict, provider: str):\n    max_tokens = config.get(\"max_tokens\")\n    if max_tokens is not None and max_tokens != \"\":\n        key = \"max_output_tokens\" if provider == \"google\" else \"max_tokens\"\n        kwargs[key] = _coerce_max_tokens(max_tokens)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

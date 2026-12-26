@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-01",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e61b106d06e9762a",
+  "tokens_entrada": 510,
+  "tokens_saida": 739,
+  "total_duration": 13716781897,
+  "load_duration": 717750,
+  "prompt_eval_duration": 433010000,
+  "eval_duration": 12949436000,
+  "tempo_parede_s": 13.726,
+  "estado_proxima": {
+    "codigo": "\tfrom typing import Any, Dict, List, Optional\n\timport time\n\tfrom copy import deepcopy\n\tfrom collections.abc import Sequence\n\n\tclass Context:\n\t    def __init__(self, deps: Any, messages: List[str]):\n\t        self.deps = deps\n\t        self.messages = messages\n\n\t    def prune_images(self) -> Optional[List[str]]:\n\t        return _prune_images(self.messages)\n\n\t    def update_messages(self, pruned: Optional[List[str]]):\n\t        if pruned is not None:\n\t            self.messages[:] = pruned\n\n\t    def update_request_messages(self, pruned: Optional[List[str]]):\n\t        if pruned is not None:\n\t            self.deps.messages = pruned.copy()\n\n\t    def should_finalize(self) -> bool:\n\t        s = self.deps\n\t        max_steps = s.max_steps\n\t        started = s.started\n\t        delivery_at = s.delivery_at\n\t        budget_hit = s.budget_hit\n\n\t        if not s.finalizing:\n\t            if self.run_step >= max_steps or time.monotonic() - started >= delivery_at():\n\t                s.budget_hit = budget_hit = 'timeout' if budget_hit is None else budget_hit\n\t            s.finalizing = bool(budget_hit)\n\t            if s.finalizing:\n\t                s.rec.delivery()\n\t                self.enqueue(DELIVER_NOW)\n\t        return s.finalizing\n\n\t    def update_model_settings(self, model: Any) -> None:\n\t        settings: Dict[str, Any] = {**(self.model_settings or {})}\n\t        settings['tool_choice'] = delivery_tool_choice(model, settings)\n\t        self.model_settings = cast(Any, settings)\n\n\tasync def before_model_request(ctx: Context, request_context: ModelRequestContext):\n\t    ctx.update_messages(ctx.prune_images())\n\t    if not ctx.should_finalize():\n\t        if ctx.run_step >= ctx.deps.max_steps or time.monotonic() - ctx.deps.started >= ctx.deps.delivery_at():\n\t            ctx.deps.budget_hit = 'timeout'\n\t        ctx.deps.budget_hit = ctx.deps.budget_hit or 'max_steps'\n\t        ctx.deps.finalizing = True\n\t        ctx.deps.rec.delivery()\n\t        ctx.enqueue(DELIVER_NOW)\n\t    if ctx.deps.finalizing:\n\t        ctx.update_request_messages(ctx.messages)\n\t        ctx.update_model_settings(request_context.model)\n\t    return request_context\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-10",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: expected an indented block after function definition on line 11 (linha 14)",
+  "arquivo_valido": false,
+  "hash_prompt": "36148d91317a2e0b",
+  "tokens_entrada": 896,
+  "tokens_saida": 722,
+  "total_duration": 13332893711,
+  "load_duration": 721966,
+  "prompt_eval_duration": 585295000,
+  "eval_duration": 12665325000,
+  "tempo_parede_s": 13.337,
+  "estado_proxima": {
+    "codigo": "    def convert(\n        self,\n        file_stream: BinaryIO,\n        stream_info: StreamInfo,\n        **kwargs: Any,\n    ) -> DocumentConverterResult:\n        if _dependency_exc_info is not None:\n            raise MissingDependencyException(\n                MISSING_DEPENDENCY_MESSAGE.format(\n                    converter=type(self).__name__,\n                    extension=\".pdf\",\n                    feature=\"pdf\",\n                )\n            ) from _dependency_exc_info[1].with_traceback(\n                _dependency_exc_info[2]\n            )  # type: ignore[union-attr]\n\n        assert isinstance(file_stream, io.IOBase)\n\n        # Read file stream into BytesIO for compatibility with pdfplumber\n        pdf_bytes = io.BytesIO(file_stream.read())\n\n        try:\n            # Single pass: check every page for form-style content.\n            # Pages with tables/forms get rich extraction; plain-text\n            # pages are collected separately. page.close() is called\n            # after each page to free pdfplumber's cached objects and\n            # keep memory usage constant regardless of page count.\n            markdown_chunks: list[str] = []\n            form_page_count = 0\n            plain_page_indices: list[int] = []\n\n            with pdfplumber.open(pdf_bytes) as pdf:\n                for page_idx, page in enumerate(pdf.pages):\n                    page_content = _extract_form_content_from_words(page)\n\n                    if page_content is not None:\n                        form_page_count += 1\n                        if page_content.strip():\n                            markdown_chunks.append(page_content)\n                    else:\n                        plain_page_indices.append(page_idx)\n                        text = page.extract_text()\n                        if text and text.strip():\n                            markdown_chunks.append(text.strip())\n\n                    page.close()  # Free cached page data immediately\n\n            # If no pages had form-style content, use pdfminer for\n            # the whole document (better text spacing for prose).\n            if form_page_count == 0:\n                pdf_bytes.seek(0)\n                markdown = pdfminer.high_level.extract_text(pdf_bytes)\n            else:\n                markdown = \"\\n\\n\".join(markdown_chunks).strip()\n\n        except Exception:\n            # Fallback if pdfplumber fails\n            pdf_bytes.seek(0)\n            markdown = pdfminer.high_level.extract_text(pdf_bytes)\n\n        # Fallback if still empty\n        if not markdown:\n            pdf_bytes.seek(0)\n            markdown = pdfminer.high_level.extract_text(pdf_bytes)\n\n        # Post-process to merge MasterFormat-style partial numbering with following text\n        markdown = _merge_partial_numbering_lines(markdown)\n\n        return DocumentConverterResult(markdown=markdown)\n",
+    "relatorio": "SyntaxError: expected an indented block after function definition on line 11 (linha 14)",
+    "por_sintaxe": true
+  }
+}

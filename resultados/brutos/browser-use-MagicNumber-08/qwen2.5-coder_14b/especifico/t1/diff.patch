@@ -1,0 +1,17 @@
+--- a/browser_use/telemetry/service.py
++++ b/browser_use/telemetry/service.py
+@@ -370,11 +370,13 @@
+ 		job.event = {
+ 			'event': job.name,
+ 			'distinct_id': get_or_create_device_id() if self.enabled else os.environ.get('BROWSER_USE_DEVICE_ID') or _PROCESS_ID,
+-			'uuid': str(uuid.UUID(job.run_id)) if len(job.run_id) == 32 else job.run_id,
++			'uuid': str(uuid.UUID(job.run_id)) if len(job.run_id) == UUID_LENGTH else job.run_id,
+ 			'timestamp': job.timestamp,
+ 			'properties': props,
+ 		}
+ 		return job.event
++
++UUID_LENGTH = 32
+ 
+ 	@staticmethod
+ 	def _body(events: list[dict]) -> bytes:

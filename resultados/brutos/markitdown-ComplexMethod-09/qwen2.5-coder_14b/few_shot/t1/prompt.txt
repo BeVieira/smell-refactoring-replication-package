@@ -1,0 +1,157 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Complex method
+Smell description: The method has a cyclomatic complexity above the recommended limit (6), i.e., it has too many execution paths (conditionals, loops, exception handling). It is usually fixed by extracting pieces into helper methods, simplifying conditionals, or using guard clauses.
+
+Metrics reported by the tool:
+- Finding: Method '_convert' has a cyclomatic complexity of 9, exceeding the max of 6.
+- LOC: 39
+- CC: 9
+- PC: 1
+
+Here are examples of refactorings that eliminate this same kind of smell:
+
+### Example 1
+
+Input code:
+```python
+def classify_ticket(ticket):
+    if ticket is None:
+        return "invalid"
+    if ticket.get("status") == "closed":
+        return "archived"
+    if ticket.get("priority") == "high":
+        if ticket.get("age_days", 0) > 7:
+            return "escalate"
+        else:
+            return "urgent"
+    elif ticket.get("priority") == "medium":
+        if ticket.get("assignee"):
+            return "in_progress"
+        else:
+            return "triage"
+    else:
+        return "backlog"
+```
+
+Refactored code:
+```python
+def classify_ticket(ticket):
+    if ticket is None:
+        return "invalid"
+    if ticket.get("status") == "closed":
+        return "archived"
+    priority = ticket.get("priority")
+    if priority == "high":
+        return _classify_high_priority(ticket)
+    if priority == "medium":
+        return "in_progress" if ticket.get("assignee") else "triage"
+    return "backlog"
+
+
+def _classify_high_priority(ticket):
+    return "escalate" if ticket.get("age_days", 0) > 7 else "urgent"
+```
+
+### Example 2
+
+Input code:
+```python
+class OrderProcessor:
+    def process(self, orders):
+        results = []
+        for order in orders:
+            if order.items:
+                total = 0
+                for item in order.items:
+                    if item.available:
+                        total += item.price * item.qty
+                    else:
+                        self.log.append(f"unavailable: {item.sku}")
+                if total > 0:
+                    if order.coupon and order.coupon.valid:
+                        total -= total * order.coupon.rate
+                    results.append((order.id, total))
+        return results
+```
+
+Refactored code:
+```python
+class OrderProcessor:
+    def process(self, orders):
+        results = []
+        for order in orders:
+            if not order.items:
+                continue
+            total = self._available_items_total(order)
+            if total > 0:
+                results.append((order.id, self._apply_coupon(order, total)))
+        return results
+
+    def _available_items_total(self, order):
+        total = 0
+        for item in order.items:
+            if item.available:
+                total += item.price * item.qty
+            else:
+                self.log.append(f"unavailable: {item.sku}")
+        return total
+
+    def _apply_coupon(self, order, total):
+        if order.coupon and order.coupon.valid:
+            return total - total * order.coupon.rate
+        return total
+```
+
+Now refactor the following code.
+
+Code:
+```python
+    def _convert(self, notebook_content: dict) -> DocumentConverterResult:
+        """Helper function that converts notebook JSON content to Markdown."""
+        try:
+            md_output = []
+            title = None
+
+            for cell in notebook_content.get("cells", []):
+                cell_type = cell.get("cell_type", "")
+                source_lines = cell.get("source", [])
+
+                if cell_type == "markdown":
+                    md_output.append("".join(source_lines))
+
+                    # Extract the first # heading as title if not already found
+                    if title is None:
+                        for line in source_lines:
+                            if line.startswith("# "):
+                                title = line.removeprefix("# ").strip()
+                                break
+
+                elif cell_type == "code":
+                    # Code cells are wrapped in Markdown code blocks
+                    md_output.append(f"```python\n{''.join(source_lines)}\n```")
+                elif cell_type == "raw":
+                    md_output.append(f"```\n{''.join(source_lines)}\n```")
+
+            md_text = "\n\n".join(md_output)
+
+            # Check for title in notebook metadata
+            title = notebook_content.get("metadata", {}).get("title", title)
+
+            return DocumentConverterResult(
+                markdown=md_text,
+                title=title,
+            )
+
+        except Exception as e:
+            raise FileConversionException(
+                f"Error converting .ipynb file: {str(e)}"
+            ) from e
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-09",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "0016548175eec772",
+  "tokens_entrada": 605,
+  "tokens_saida": 388,
+  "total_duration": 25908986430,
+  "load_duration": 809190,
+  "prompt_eval_duration": 1127484000,
+  "eval_duration": 24522088000,
+  "tempo_parede_s": 25.912,
+  "estado_proxima": {
+    "codigo": "\tdef name_download(self, params: dict) -> None:\n\t    \"\"\"A Chrome Browser launched saves each download as downloads/<guid> (Browser._send_downloads): give it its own\n\t    name now, so the cell that downloaded it finds it by that name. A cloud browser's files are not on this machine.\n\t    Only the reader that drained the completed event renames it (Browser._finish_downloads after this worker).\"\"\"\n\t    guid = str(params.get('guid') or '')\n\t    if not guid or os.environ.get('BU_REMOTE_BROWSER') == '1':\n\t        return\n\t    path = self._get_path(params)\n\t    if path.name != guid:  # Chrome named it itself (behavior 'allow', a browser this worker did not launch)\n\t        return\n\t    name = self._get_name(guid)\n\t    self._rename_file(path, name)\n\n\tdef _get_path(self, params: dict) -> Path:\n\t    return Path(params['filePath']) if params.get('filePath') else STATE.absolute().parent / 'downloads' / params.get('guid')\n\n\tdef _get_name(self, guid: str) -> Optional[str]:\n\t    with self.lock:\n\t        name = self.names.get(guid)\n\t    if name is None:\n\t        name = self._find_name_in_log(guid)\n\t    return name\n\n\tdef _find_name_in_log(self, guid: str) -> Optional[str]:\n\t    with contextlib.suppress(OSError):\n\t        for line in (STATE / 'downloads.jsonl').read_text(encoding='utf-8').splitlines():\n\t            with contextlib.suppress(ValueError, AttributeError):\n\t                if (r := json.loads(line)).get('guid') == guid:\n\t                    return r.get('name')\n\t    return None\n\n\tdef _rename_file(self, path: Path, name: Optional[str]) -> None:\n\t    with contextlib.suppress(OSError):\n\t        name_download(path, name)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

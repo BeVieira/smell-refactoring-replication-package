@@ -1,0 +1,4160 @@
+[2026-12-18 21:07:17,282] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:07:17,961] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:07:18,005] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:07:18,089] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:07:18,112] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:07:18,155] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:07:18,200] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:07:18,280] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:07:18,319] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+.......................................................F..F.F..F.F.F.... [ 70%]
+.F.......F........F........F.....F..F.F.F..F.FFF.F..F..FFF.F.....F..FF.. [ 73%]
+F....................................................................... [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+......................................................................FF [ 89%]
+.FF.FFFFFFFFF.F......F.F........FF.FFFFF.F.FFFF...FF...FFF.FFFF........F [ 92%]
+....F.FFF...F..F..FFFFFFFFF..FFFF.FFFFFFFFFFF.F.FF.F.FFFFFFFFF.FFF.FF.FF [ 96%]
+...................................F..F...............F................. [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_________ TestXMLFeedSpider.test_invalid_gzip_yields_nothing[deflate] __________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7de5ef1106b0>
+damage = 'deflate'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(RSS_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_RSSSpider().parse(_make_response(body))) == []
+                              ^^^^^^^^^^^^
+
+spiders/test_feed.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_RSSSpider 'rss'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_RSSSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____ TestXMLFeedSpider.test_malformed_xml_logs_warning_and_yields_nothing _____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7de5ef111c70>
+
+    @pytest.mark.asyncio
+    async def test_malformed_xml_logs_warning_and_yields_nothing(self):
+>       spider = _RSSSpider()
+                 ^^^^^^^^^^^^
+
+spiders/test_feed.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_RSSSpider 'rss'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_RSSSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____ TestXMLFeedSpider.test_requests_yielded_from_parse_node_flow_through _____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7de5ef110ce0>
+
+    @pytest.mark.asyncio
+    async def test_requests_yielded_from_parse_node_flow_through(self):
+        class S(XMLFeedSpider):
+            name = "s"
+    
+            async def parse_node(self, response, node):
+                yield response.follow(node.findtext("link"), callback=self.parse_post)
+    
+            async def parse_post(self, response):
+                yield {"url": response.url}
+    
+>       results = await _collect(S().parse(_make_response(RSS_XML)))
+                                 ^^^
+
+spiders/test_feed.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+___________ TestXMLFeedSpider.test_parse_node_not_overridden_raises ____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7de5ef110f80>
+
+    @pytest.mark.asyncio
+    async def test_parse_node_not_overridden_raises(self):
+        class S(XMLFeedSpider):
+            name = "s"
+    
+        with pytest.raises(NotImplementedError, match="parse_node"):
+>           await _collect(S().parse(_make_response(RSS_XML)))
+                           ^^^
+
+spiders/test_feed.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+____________ TestXMLFeedSpider.test_start_requests_uses_start_urls _____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7de5ef1111c0>
+
+    @pytest.mark.asyncio
+    async def test_start_requests_uses_start_urls(self):
+>       requests = await _collect(_RSSSpider().start_requests())
+                                  ^^^^^^^^^^^^
+
+spiders/test_feed.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_RSSSpider 'rss'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_RSSSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[False-False-\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef323bf0>
+newline = '\n', explicit_headers = False, compressed = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+>       spider = _PriceSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[False-False-\r\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef323c80>
+newline = '\r\n', explicit_headers = False, compressed = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+>       spider = _PriceSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[False-False-\r] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef323fb0>
+newline = '\r', explicit_headers = False, compressed = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+>       spider = _PriceSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[False-True-\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef323bc0>
+newline = '\n', explicit_headers = True, compressed = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+>       spider = _PriceSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[False-True-\r\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef30c1a0>
+newline = '\r\n', explicit_headers = True, compressed = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+>       spider = _PriceSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[False-True-\r] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef30c4a0>
+newline = '\r', explicit_headers = True, compressed = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+>       spider = _PriceSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-False-\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef3c7bf0>
+newline = '\n', explicit_headers = False, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+>       spider = _PriceSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-False-\r\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef3c5f10>
+newline = '\r\n', explicit_headers = False, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+>       spider = _PriceSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-False-\r] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef3c5fd0>
+newline = '\r', explicit_headers = False, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+>       spider = _PriceSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-True-\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef111670>
+newline = '\n', explicit_headers = True, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+>       spider = _PriceSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-True-\r\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef1115e0>
+newline = '\r\n', explicit_headers = True, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+>       spider = _PriceSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-True-\r] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef111220>
+newline = '\r', explicit_headers = True, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+>       spider = _PriceSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+________________ TestCSVFeedSpider.test_first_row_is_the_header ________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef111d00>
+
+    @pytest.mark.asyncio
+    async def test_first_row_is_the_header(self):
+>       rows = await _collect(_PriceSpider().parse(_make_response(CSV_BODY)))
+                              ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+___________________ TestCSVFeedSpider.test_explicit_headers ____________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef111fd0>
+
+    @pytest.mark.asyncio
+    async def test_explicit_headers(self):
+        class S(_PriceSpider):
+            headers = ["name", "cost"]
+    
+>       rows = await _collect(S().parse(_make_response(CSV_NO_HEADER)))
+                              ^^^
+
+spiders/test_feed.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+____________ TestCSVFeedSpider.test_custom_delimiter_and_quotechar _____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef112270>
+
+    @pytest.mark.asyncio
+    async def test_custom_delimiter_and_quotechar(self):
+        class S(_PriceSpider):
+            delimiter = ";"
+            quotechar = "'"
+    
+>       rows = await _collect(S().parse(_make_response(CSV_SEMICOLON)))
+                              ^^^
+
+spiders/test_feed.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____________ TestCSVFeedSpider.test_gzipped_feed_is_decompressed ______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef1124b0>
+
+    @pytest.mark.asyncio
+    async def test_gzipped_feed_is_decompressed(self):
+>       rows = await _collect(_PriceSpider().parse(_make_response(gzip.compress(CSV_BODY))))
+                              ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+________ TestCSVFeedSpider.test_invalid_gzip_yields_nothing[truncated] _________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef1127e0>
+damage = 'truncated'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(CSV_BODY)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_PriceSpider().parse(_make_response(body))) == []
+                              ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_________ TestCSVFeedSpider.test_invalid_gzip_yields_nothing[deflate] __________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef112930>
+damage = 'deflate'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(CSV_BODY)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_PriceSpider().parse(_make_response(body))) == []
+                              ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestCSVFeedSpider.test_leading_byte_order_mark_stays_out_of_the_first_column _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef112c00>
+
+    @pytest.mark.asyncio
+    async def test_leading_byte_order_mark_stays_out_of_the_first_column(self):
+>       rows = await _collect(_PriceSpider().parse(_make_response(b"\xef\xbb\xbf" + CSV_BODY)))
+                              ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:276: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______________ TestCSVFeedSpider.test_empty_body_yields_nothing _______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef112e40>
+
+    @pytest.mark.asyncio
+    async def test_empty_body_yields_nothing(self):
+>       assert await _collect(_PriceSpider().parse(_make_response(b""))) == []
+                              ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+______________ TestCSVFeedSpider.test_non_utf8_bytes_do_not_crash ______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef113080>
+
+    @pytest.mark.asyncio
+    async def test_non_utf8_bytes_do_not_crash(self):
+        body = "title,price\nCafé,10\n".encode("latin-1")
+>       rows = await _collect(_PriceSpider().parse(_make_response(body)))
+                              ^^^^^^^^^^^^^^
+
+spiders/test_feed.py:286: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_PriceSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+____________ TestCSVFeedSpider.test_parse_row_not_overridden_raises ____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef1132f0>
+
+    @pytest.mark.asyncio
+    async def test_parse_row_not_overridden_raises(self):
+        class S(CSVFeedSpider):
+            name = "s"
+    
+        with pytest.raises(NotImplementedError, match="parse_row"):
+>           await _collect(S().parse(_make_response(CSV_BODY)))
+                           ^^^
+
+spiders/test_feed.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____ TestCSVFeedSpider.test_requests_yielded_from_parse_row_flow_through ______
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7de5ef113590>
+
+    @pytest.mark.asyncio
+    async def test_requests_yielded_from_parse_row_flow_through(self):
+        class S(CSVFeedSpider):
+            name = "s"
+    
+            async def parse_row(self, response, row):
+                yield response.follow(row["url"], callback=self.parse_product)
+    
+            async def parse_product(self, response):
+                yield {"url": response.url}
+    
+>       results = await _collect(S().parse(_make_response(CSV_BODY, url="https://example.com/feed.csv")))
+                                 ^^^
+
+spiders/test_feed.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+__________________ TestDomainResolution.test_no_source_raises __________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestDomainResolution object at 0x76181aaefbc0>
+
+    def test_no_source_raises(self):
+        with pytest.raises(ValueError, match="must set"):
+>           ShopifySpider()
+
+spiders/test_shopify.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ShopifySpider 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ShopifySpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+________________ TestDomainResolution.test_from_target_website _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestDomainResolution object at 0x702b73e27710>
+
+    def test_from_target_website(self):
+>       assert ExampleStoreSpider().target_website == "example.com"
+               ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_shopify.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ExampleStoreSpider 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ExampleStoreSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+____________ TestParsing.test_parse_collection_stops_on_empty_page _____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestParsing object at 0x7bf08f9aed20>
+
+    @pytest.mark.asyncio
+    async def test_parse_collection_stops_on_empty_page(self):
+>       spider = ExampleStoreSpider()
+                 ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_shopify.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ExampleStoreSpider 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ExampleStoreSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______________________ TestParsing.test_start_requests ________________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestParsing object at 0x76181aaeec60>
+
+    @pytest.mark.asyncio
+    async def test_start_requests(self):
+>       spider = ExampleStoreSpider()
+                 ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_shopify.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ExampleStoreSpider 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ExampleStoreSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_________ TestDomainResolution.test_target_website_normalized_from_url _________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestDomainResolution object at 0x702b73e27ec0>
+
+    def test_target_website_normalized_from_url(self):
+        class S(ShopifySpider):
+            target_website = "https://example.com/collections/all"
+    
+>       assert S().target_website == "example.com"
+               ^^^
+
+spiders/test_shopify.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____________ TestItemProcessing.test_variant_expansion_and_fields _____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestItemProcessing object at 0x7bf08f9ae4b0>
+
+    def test_variant_expansion_and_fields(self):
+>       spider = ExampleStoreSpider()
+                 ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_shopify.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ExampleStoreSpider 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ExampleStoreSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_________ TestParsing.test_parse_dispatches_collections_and_next_page __________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestParsing object at 0x76181aaef3e0>
+
+    @pytest.mark.asyncio
+    async def test_parse_dispatches_collections_and_next_page(self):
+>       spider = ExampleStoreSpider()
+                 ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_shopify.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ExampleStoreSpider 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ExampleStoreSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______ TestItemProcessing.test_default_title_variant_keeps_product_name _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestItemProcessing object at 0x7bf08f9ade80>
+
+    def test_default_title_variant_keeps_product_name(self):
+>       spider = ExampleStoreSpider()
+                 ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_shopify.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ExampleStoreSpider 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ExampleStoreSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+__________________ TestDomainResolution.test_from_start_urls ___________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestDomainResolution object at 0x702b73e27e60>
+
+    def test_from_start_urls(self):
+        class S(ShopifySpider):
+            start_urls = ["https://www.example.com/collections/mens"]
+    
+>       assert S().target_website == "www.example.com"
+               ^^^
+
+spiders/test_shopify.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+__________________ TestParsing.test_parse_stops_on_empty_page __________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestParsing object at 0x76181aaeef90>
+
+    @pytest.mark.asyncio
+    async def test_parse_stops_on_empty_page(self):
+>       spider = ExampleStoreSpider()
+                 ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_shopify.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ExampleStoreSpider 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ExampleStoreSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______ TestItemProcessing.test_variants_deduplicated_across_collections _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestItemProcessing object at 0x7bf08f9afe60>
+
+    def test_variants_deduplicated_across_collections(self):
+>       spider = ExampleStoreSpider()
+                 ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_shopify.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ExampleStoreSpider 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ExampleStoreSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+________________ TestDomainResolution.test_from_allowed_domains ________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestDomainResolution object at 0x702b73e27f80>
+
+    def test_from_allowed_domains(self):
+        class S(ShopifySpider):
+            allowed_domains = {"example.com"}
+    
+>       assert S().target_website == "example.com"
+               ^^^
+
+spiders/test_shopify.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_________ TestParsing.test_parse_collection_yields_items_and_next_page _________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestParsing object at 0x76181aaee8d0>
+
+    @pytest.mark.asyncio
+    async def test_parse_collection_yields_items_and_next_page(self):
+>       spider = ExampleStoreSpider()
+                 ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_shopify.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ExampleStoreSpider 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ExampleStoreSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____________ TestItemProcessing.test_dedup_state_is_per_instance ______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestItemProcessing object at 0x7bf08f9ae570>
+
+    def test_dedup_state_is_per_instance(self):
+        product = PRODUCTS_PAGE["products"][0]
+>       assert len(list(ExampleStoreSpider()._process_product(product, "lipsticks"))) == 2
+                        ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_shopify.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/shopify.py:40: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ExampleStoreSpider 'shopify'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ExampleStoreSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_________ TestContentSpider.test_inherited_crawl_strategy[bfs-paths0] __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestContentSpider object at 0x702b73e25ac0>
+strategy = 'bfs', paths = ['/docs/page-1', '/blog/post-1']
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "strategy, paths", [("bfs", ["/docs/page-1", "/blog/post-1"]), ("dfs", ["/blog/post-1", "/docs/page-1"])]
+    )
+    async def test_inherited_crawl_strategy(self, strategy, paths):
+>       spider = _spider(crawl_strategy=strategy)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_site_to_markdown.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_site_to_markdown.py:51: in _spider
+    return S()
+           ^^^
+../scrapling/spiders/templates/site_to_markdown.py:52: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+____ TestSiteToMarkdownOutputDir.test_filenames_are_slugified_from_the_url _____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestSiteToMarkdownOutputDir object at 0x7bf08f7d0740>
+
+    def test_filenames_are_slugified_from_the_url(self):
+>       spider = _spider()
+                 ^^^^^^^^^
+
+spiders/test_site_to_markdown.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_site_to_markdown.py:51: in _spider
+    return S()
+           ^^^
+../scrapling/spiders/templates/site_to_markdown.py:52: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+________ TestSiteToMarkdownOutputDir.test_no_output_dir_writes_nothing _________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestSiteToMarkdownOutputDir object at 0x7bf08f7d0a10>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-345/popen-gw6/test_no_output_dir_writes_noth0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bf08f614bc0>
+
+    @pytest.mark.asyncio
+    async def test_no_output_dir_writes_nothing(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+>       spider = _spider()
+                 ^^^^^^^^^
+
+/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_site_to_markdown.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/bernardo/tcc_work/proj/Scrapling/tests/spiders/test_site_to_markdown.py:51: in _spider
+    return S()
+           ^^^
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/site_to_markdown.py:52: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/spider.py:115: AttributeError
+_________ TestContentSpider.test_inherited_crawl_strategy[dfs-paths1] __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestContentSpider object at 0x702b73e25e20>
+strategy = 'dfs', paths = ['/blog/post-1', '/docs/page-1']
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "strategy, paths", [("bfs", ["/docs/page-1", "/blog/post-1"]), ("dfs", ["/blog/post-1", "/docs/page-1"])]
+    )
+    async def test_inherited_crawl_strategy(self, strategy, paths):
+>       spider = _spider(crawl_strategy=strategy)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_site_to_markdown.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_site_to_markdown.py:51: in _spider
+    return S()
+           ^^^
+../scrapling/spiders/templates/site_to_markdown.py:52: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+__________ TestSitemapSpiderFlow.test_urlset_dispatched_through_rules __________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7bf08f7d1220>
+
+    @pytest.mark.asyncio
+    async def test_urlset_dispatched_through_rules(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(allow=r"/posts/"), callback=self.parse_post)]
+    
+            async def parse_post(self, response):
+                yield {"post": response.url}
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______________ TestContentSpider.test_requires_allowed_domains ________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestContentSpider object at 0x702b73dd5f40>
+
+    def test_requires_allowed_domains(self):
+        class S(ContentSpider):
+            name = "s"
+            start_urls = ["https://example.com/"]
+    
+        with pytest.raises(ValueError, match="allowed_domains"):
+>           S()
+
+spiders/test_site_to_markdown.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/spiders/templates/site_to_markdown.py:52: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______ TestSitemapSpiderFlow.test_no_rules_means_all_urls_fall_through ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7bf08f7d1040>
+
+    @pytest.mark.asyncio
+    async def test_no_rules_means_all_urls_fall_through(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_________ TestContentSpider.test_parse_yields_item_and_follow_requests _________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestContentSpider object at 0x702b73e33410>
+
+    @pytest.mark.asyncio
+    async def test_parse_yields_item_and_follow_requests(self):
+>       out = await _collect(_spider().parse(_make_response()))
+                             ^^^^^^^^^
+
+spiders/test_site_to_markdown.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_site_to_markdown.py:51: in _spider
+    return S()
+           ^^^
+../scrapling/spiders/templates/site_to_markdown.py:52: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+___ TestSitemapSpiderFlow.test_no_rules_urls_go_to_parse_not_sitemap_parser ____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7bf08f7d0c50>
+
+    @pytest.mark.asyncio
+    async def test_no_rules_urls_go_to_parse_not_sitemap_parser(self):
+        """In a real crawl, the sitemap response's request carries `_parse_sitemap` as its callback,
+        which the page requests must not inherit."""
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+____________ TestContentSpider.test_max_pages_caps_converted_pages _____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestContentSpider object at 0x702b73e30f50>
+
+    @pytest.mark.asyncio
+    async def test_max_pages_caps_converted_pages(self):
+>       spider = _spider(max_pages=1)
+                 ^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_site_to_markdown.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_site_to_markdown.py:51: in _spider
+    return S()
+           ^^^
+../scrapling/spiders/templates/site_to_markdown.py:52: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestSitemapSpiderFlow.test_rule_without_callback_goes_to_parse_not_sitemap_parser _
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7bf08f7d0950>
+
+    @pytest.mark.asyncio
+    async def test_rule_without_callback_goes_to_parse_not_sitemap_parser(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+            def rules(self):
+                return [
+                    CrawlRule(LinkExtractor(allow=r"/posts/"), callback=self.parse_post),
+                    CrawlRule(LinkExtractor(allow=r"/about")),
+                ]
+    
+            async def parse_post(self, response):
+                yield {"post": response.url}
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+__________ TestSitemapSpiderFlow.test_comments_in_sitemap_are_skipped __________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7bf08f7d2c60>
+
+    @pytest.mark.asyncio
+    async def test_comments_in_sitemap_are_skipped(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+______ TestSitemapSpiderFlow.test_gzipped_sitemap_handled_via_magic_bytes ______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x702b73e329c0>
+
+    @pytest.mark.asyncio
+    async def test_gzipped_sitemap_handled_via_magic_bytes(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+________ TestSitemapSpiderFlow.test_sitemapindex_descends_into_children ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7bf08f7d06b0>
+
+    @pytest.mark.asyncio
+    async def test_sitemapindex_descends_into_children(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______ TestSitemapSpiderFlow.test_sitemap_follow_filters_child_sitemaps _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7bf08f7d1520>
+
+    @pytest.mark.asyncio
+    async def test_sitemap_follow_filters_child_sitemaps(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+            sitemap_follow = LinkExtractor(allow=r"posts-sitemap")
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+______ TestSitemapSpiderFlow.test_invalid_gzip_yields_nothing[truncated] _______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x702b73e32cf0>
+damage = 'truncated'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the sitemap's existing error handling."""
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+        body = gzip.compress(URLSET_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(S()._parse_sitemap(_make_response(body))) == []
+                              ^^^
+
+spiders/test_sitemap.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+______ TestSitemapSpiderFlow.test_alternate_links_dispatched_when_enabled ______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x7bf08f7d2120>
+
+    @pytest.mark.asyncio
+    async def test_alternate_links_dispatched_when_enabled(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+            sitemap_alternate_links = True
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______ TestSitemapSpiderFlow.test_invalid_gzip_yields_nothing[deflate] ________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x702b73e32e70>
+damage = 'deflate'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the sitemap's existing error handling."""
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+        body = gzip.compress(URLSET_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(S()._parse_sitemap(_make_response(body))) == []
+                              ^^^
+
+spiders/test_sitemap.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestSitemapSpiderStartRequests.test_start_requests_raises_when_nothing_configured _
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderStartRequests object at 0x7bf08f7d3380>
+
+    @pytest.mark.asyncio
+    async def test_start_requests_raises_when_nothing_configured(self):
+        class S(SitemapSpider):
+            name = "s"
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____ TestSitemapSpiderStartRequests.test_start_requests_uses_sitemap_urls _____
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderStartRequests object at 0x702b73e33380>
+
+    @pytest.mark.asyncio
+    async def test_start_requests_uses_sitemap_urls(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://a.com/s.xml", "https://b.com/s.xml"]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+___ TestRobotsTxt.test_parse_sitemap_yields_requests_from_robots_directives ____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestRobotsTxt object at 0x7bf08f7d3620>
+
+    @pytest.mark.asyncio
+    async def test_parse_sitemap_yields_requests_from_robots_directives(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/robots.txt"]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:266: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____ TestRobotsTxt.test_parse_sitemap_robots_with_leading_byte_order_mark _____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestRobotsTxt object at 0x7bf08f7d3860>
+
+    @pytest.mark.asyncio
+    async def test_parse_sitemap_robots_with_leading_byte_order_mark(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/robots.txt"]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:280: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestSitemapSpiderPickle.test_pickle_request_with_bound_method_callback_via_rules _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderPickle object at 0x702b73e33200>
+
+    @pytest.mark.asyncio
+    async def test_pickle_request_with_bound_method_callback_via_rules(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(allow=r"/posts/"), callback=self.parse_post)]
+    
+            async def parse_post(self, response):
+                yield {"post": response.url}
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:324: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______ TestRobotsTxt.test_parse_sitemap_robots_with_no_directives_warns _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestRobotsTxt object at 0x7bf08f7d3590>
+
+    @pytest.mark.asyncio
+    async def test_parse_sitemap_robots_with_no_directives_warns(self):
+        # Spider's logger has propagate=False, so we attach our own handler to it.
+        import logging
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/robots.txt"]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_sitemap.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+________________ TestSpiderInit.test_spider_initializes_logger _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x702b73ef91f0>
+
+    def test_spider_initializes_logger(self):
+        """Test that spider creates a logger."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_________________ TestSpiderInit.test_spider_default_interval __________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x7bf08f700740>
+
+    def test_spider_default_interval(self):
+        """Test spider has default checkpoint interval."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:233: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+______________ TestSpiderInit.test_spider_logger_has_log_counter _______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x702b73ef9490>
+
+    def test_spider_logger_has_log_counter(self):
+        """Test that spider logger has log counter handler."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:207: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______________________ TestSpiderInit.test_spider_repr ________________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x7bf08f7d2180>
+
+    def test_spider_repr(self):
+        """Test spider string representation."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______________ TestXMLFeedSpider.test_iterates_default_itertag ________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x71e9e6eeef90>
+
+    @pytest.mark.asyncio
+    async def test_iterates_default_itertag(self):
+>       items = await _collect(_RSSSpider().parse(_make_response(RSS_XML)))
+                               ^^^^^^^^^^^^
+
+spiders/test_feed.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_RSSSpider 'rss'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_RSSSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+___________ TestContentSpider.test_rules_override_narrows_the_crawl ____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestContentSpider object at 0x76181aafe540>
+
+    @pytest.mark.asyncio
+    async def test_rules_override_narrows_the_crawl(self):
+>       spider = _spider()
+                 ^^^^^^^^^
+
+spiders/test_site_to_markdown.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_site_to_markdown.py:51: in _spider
+    return S()
+           ^^^
+../scrapling/spiders/templates/site_to_markdown.py:52: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+___________________ TestSpiderInit.test_spider_with_crawldir ___________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x702b73ef9160>
+
+    def test_spider_with_crawldir(self):
+        """Test spider initialization with crawldir."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+>           spider = ConcreteSpider(crawldir=tmpdir)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = '/tmp/tmpgfntr_5t'
+interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____________ TestXMLFeedSpider.test_nodes_are_namespace_stripped ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x71e9e6eeffb0>
+
+    @pytest.mark.asyncio
+    async def test_nodes_are_namespace_stripped(self):
+        class S(XMLFeedSpider):
+            name = "s"
+    
+            async def parse_node(self, response, node):
+                thumbnail = node.find("thumbnail")
+                yield {"thumb": thumbnail.get("url") if thumbnail is not None else None}
+    
+>       items = await _collect(S().parse(_make_response(RSS_XML)))
+                               ^^^
+
+spiders/test_feed.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+________ TestSpiderSessionConfiguration.test_default_configure_sessions ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderSessionConfiguration object at 0x7bf08f700500>
+
+    def test_default_configure_sessions(self):
+        """Test that default configure_sessions adds a session."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:280: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+___________ TestContentSpider.test_rules_override_drops_url_patterns ___________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestContentSpider object at 0x76181aafd310>
+
+    @pytest.mark.asyncio
+    async def test_rules_override_drops_url_patterns(self):
+>       spider = _spider()
+                 ^^^^^^^^^
+
+spiders/test_site_to_markdown.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_site_to_markdown.py:51: in _spider
+    return S()
+           ^^^
+../scrapling/spiders/templates/site_to_markdown.py:52: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+________ TestXMLFeedSpider.test_plain_itertag_matches_namespaced_nodes _________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x71e9e6ef0080>
+
+    @pytest.mark.asyncio
+    async def test_plain_itertag_matches_namespaced_nodes(self):
+        class S(XMLFeedSpider):
+            name = "s"
+            itertag = "entry"
+    
+            async def parse_node(self, response, node):
+                link = node.find("link")
+                yield {"title": node.findtext("title"), "href": link.get("href") if link is not None else None}
+    
+>       items = await _collect(S().parse(_make_response(ATOM_XML)))
+                               ^^^
+
+spiders/test_feed.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_________________ TestSpiderInit.test_spider_without_crawldir __________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x702b73ef8fb0>
+
+    def test_spider_without_crawldir(self):
+        """Test spider initialization without crawldir."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:221: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_ TestSpiderSessionConfiguration.test_configure_sessions_error_raises_custom_exception _
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderSessionConfiguration object at 0x7bf08f700260>
+
+    def test_configure_sessions_error_raises_custom_exception(self):
+        """Test that errors in configure_sessions raise SessionConfigurationError."""
+    
+        class BadSessionSpider(Spider):
+            name = "bad_spider"
+    
+            def configure_sessions(self, manager: SessionManager) -> None:
+                raise RuntimeError("Configuration failed!")
+    
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield None
+    
+        with pytest.raises(SessionConfigurationError, match="Configuration failed"):
+>           BadSessionSpider()
+
+spiders/test_spider.py:297: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <BadSessionSpider 'bad_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'BadSessionSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+___________ TestContentSpider.test_css_selector_narrows_the_markdown ___________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestContentSpider object at 0x76181aaff440>
+
+    @pytest.mark.asyncio
+    async def test_css_selector_narrows_the_markdown(self):
+>       out = await _collect(_spider(css_selector=".content").parse(_make_response()))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_site_to_markdown.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_site_to_markdown.py:51: in _spider
+    return S()
+           ^^^
+../scrapling/spiders/templates/site_to_markdown.py:52: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_________ TestXMLFeedSpider.test_prefixed_itertag_matches_by_namespace _________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x71e9e6e03fe0>
+
+    @pytest.mark.asyncio
+    async def test_prefixed_itertag_matches_by_namespace(self):
+        class S(XMLFeedSpider):
+            name = "s"
+            itertag = "media:thumbnail"
+            namespaces = (("media", "http://search.yahoo.com/mrss/"),)
+    
+            async def parse_node(self, response, node):
+                yield {"url": node.get("url")}
+    
+>       items = await _collect(S().parse(_make_response(RSS_XML)))
+                               ^^^
+
+spiders/test_feed.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+__________________ TestSpiderInit.test_spider_custom_interval __________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x702b73ef8d40>
+
+    def test_spider_custom_interval(self):
+        """Test spider with custom checkpoint interval."""
+>       spider = ConcreteSpider(interval=60.0)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 60.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+__ TestSpiderSessionConfiguration.test_configure_sessions_no_sessions_raises ___
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderSessionConfiguration object at 0x7bf08f700110>
+
+    def test_configure_sessions_no_sessions_raises(self):
+        """Test that not adding any sessions raises SessionConfigurationError."""
+    
+        class NoSessionSpider(Spider):
+            name = "no_session_spider"
+    
+            def configure_sessions(self, manager: SessionManager) -> None:
+                pass  # Don't add any sessions
+    
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield None
+    
+        with pytest.raises(SessionConfigurationError, match="did not add any sessions"):
+>           NoSessionSpider()
+
+spiders/test_spider.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <NoSessionSpider 'no_session_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoSessionSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____________ TestXMLFeedSpider.test_unknown_itertag_prefix_raises _____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x71e9e6e03ce0>
+
+    @pytest.mark.asyncio
+    async def test_unknown_itertag_prefix_raises(self):
+        class S(XMLFeedSpider):
+            name = "s"
+            itertag = "media:thumbnail"
+    
+        with pytest.raises(ValueError, match="namespaces"):
+>           await _collect(S().parse(_make_response(RSS_XML)))
+                           ^^^
+
+spiders/test_feed.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+__________ TestSiteToMarkdownOutputDir.test_writes_one_file_per_page ___________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestSiteToMarkdownOutputDir object at 0x76181aaff560>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-345/popen-gw7/test_writes_one_file_per_page0')
+
+    @pytest.mark.asyncio
+    async def test_writes_one_file_per_page(self, tmp_path):
+>       spider = _spider(output_dir=str(tmp_path))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_site_to_markdown.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_site_to_markdown.py:51: in _spider
+    return S()
+           ^^^
+../scrapling/spiders/templates/site_to_markdown.py:52: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______ TestSpiderStartRequests.test_start_requests_uses_default_session _______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderStartRequests object at 0x702b739f9400>
+
+    @pytest.mark.asyncio
+    async def test_start_requests_uses_default_session(self):
+        """Test that start_requests uses default session ID."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____________ TestXMLFeedSpider.test_gzipped_feed_is_decompressed ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x71e9e6e01280>
+
+    @pytest.mark.asyncio
+    async def test_gzipped_feed_is_decompressed(self):
+>       items = await _collect(_RSSSpider().parse(_make_response(gzip.compress(RSS_XML))))
+                               ^^^^^^^^^^^^
+
+spiders/test_feed.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_RSSSpider 'rss'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_RSSSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+______ TestSpiderStartRequests.test_start_requests_yields_from_start_urls ______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderStartRequests object at 0x7bf08f701eb0>
+
+    @pytest.mark.asyncio
+    async def test_start_requests_yields_from_start_urls(self):
+        """Test that start_requests yields requests for start_urls."""
+    
+        class MultiUrlSpider(Spider):
+            name = "multi_url"
+            start_urls = [
+                "https://example.com/1",
+                "https://example.com/2",
+                "https://example.com/3",
+            ]
+    
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield None
+    
+>       spider = MultiUrlSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <MultiUrlSpider 'multi_url'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'MultiUrlSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+________ TestSiteToMarkdownOutputDir.test_collisions_get_a_hash_suffix _________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestSiteToMarkdownOutputDir object at 0x76181aafc7d0>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-345/popen-gw7/test_collisions_get_a_hash_suf0')
+
+    @pytest.mark.asyncio
+    async def test_collisions_get_a_hash_suffix(self, tmp_path):
+>       spider = _spider(output_dir=str(tmp_path))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_site_to_markdown.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_site_to_markdown.py:51: in _spider
+    return S()
+           ^^^
+../scrapling/spiders/templates/site_to_markdown.py:52: in __init__
+    super().__init__(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+________ TestXMLFeedSpider.test_invalid_gzip_yields_nothing[truncated] _________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x71e9e6e03f80>
+damage = 'truncated'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(RSS_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_RSSSpider().parse(_make_response(body))) == []
+                              ^^^^^^^^^^^^
+
+spiders/test_feed.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_RSSSpider 'rss'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_RSSSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+__________ TestSpiderStartRequests.test_start_requests_no_urls_raises __________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderStartRequests object at 0x7bf08f770d70>
+
+    @pytest.mark.asyncio
+    async def test_start_requests_no_urls_raises(self):
+        """Test that start_requests raises when no start_urls."""
+    
+        class NoUrlSpider(Spider):
+            name = "no_url"
+            start_urls = []
+    
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield None
+    
+>       spider = NoUrlSpider()
+                 ^^^^^^^^^^^^^
+
+spiders/test_spider.py:352: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <NoUrlSpider 'no_url'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoUrlSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+____________________ TestSpiderHooks.test_on_start_default _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderHooks object at 0x702b739f9670>
+
+    @pytest.mark.asyncio
+    async def test_on_start_default(self):
+        """Test default on_start doesn't raise."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:375: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+____________________ TestSpiderHooks.test_on_error_default _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderHooks object at 0x76181aa816d0>
+
+    @pytest.mark.asyncio
+    async def test_on_error_default(self):
+        """Test default on_error logs the error."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+___________ TestSpiderCustomization.test_custom_concurrent_requests ____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderCustomization object at 0x7bf08f701130>
+
+    def test_custom_concurrent_requests(self):
+        """Test spider with custom concurrent_requests."""
+    
+        class CustomSpider(Spider):
+            name = "custom"
+            concurrent_requests = 32
+            start_urls = ["https://example.com"]
+    
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield None
+    
+>       spider = CustomSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_spider.py:479: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CustomSpider 'custom'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'CustomSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+__________ TestSpiderHooks.test_on_scraped_item_default_returns_item ___________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderHooks object at 0x76181aa81910>
+
+    @pytest.mark.asyncio
+    async def test_on_scraped_item_default_returns_item(self):
+        """Test default on_scraped_item returns the item unchanged."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:402: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+______ TestSpiderHooks.test_retry_blocked_request_default_returns_request ______
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderHooks object at 0x71e9e6b3e360>
+
+    @pytest.mark.asyncio
+    async def test_retry_blocked_request_default_returns_request(self):
+        """Test default retry_blocked_request returns the request unchanged."""
+    
+        class MockResponse:
+            status = 429
+    
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:435: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+____________________ TestSpiderHooks.test_on_close_default _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderHooks object at 0x702b739f98b0>
+
+    @pytest.mark.asyncio
+    async def test_on_close_default(self):
+        """Test default on_close doesn't raise."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:384: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____________ TestSpiderCustomization.test_custom_allowed_domains ______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderCustomization object at 0x7bf08f7d1340>
+
+    def test_custom_allowed_domains(self):
+        """Test spider with allowed_domains."""
+    
+        class DomainSpider(Spider):
+            name = "domain_spider"
+            start_urls = ["https://example.com"]
+            allowed_domains = {"example.com", "api.example.com"}
+    
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield None
+    
+>       spider = DomainSpider()
+                 ^^^^^^^^^^^^^^
+
+spiders/test_spider.py:493: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <DomainSpider 'domain_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'DomainSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+______________ TestSpiderCustomization.test_custom_download_delay ______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderCustomization object at 0x702b739fa3c0>
+
+    def test_custom_download_delay(self):
+        """Test spider with download delay."""
+    
+        class SlowSpider(Spider):
+            name = "slow"
+            download_delay = 1.5
+            start_urls = ["https://example.com"]
+    
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield None
+    
+>       spider = SlowSpider()
+                 ^^^^^^^^^^^^
+
+spiders/test_spider.py:508: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <SlowSpider 'slow'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'SlowSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______________ TestSpiderPause.test_pause_without_engine_raises _______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderPause object at 0x71e9e6b3e630>
+
+    def test_pause_without_engine_raises(self):
+        """Test that pause without active engine raises RuntimeError."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:448: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_________ TestSpiderHooks.test_is_blocked_default_checks_status_codes __________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderHooks object at 0x76181aa81b50>
+
+    @pytest.mark.asyncio
+    async def test_is_blocked_default_checks_status_codes(self):
+        """Test default is_blocked checks blocked status codes."""
+    
+        class MockResponse:
+            def __init__(self, status: int):
+                self.status = status
+    
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:417: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______________ TestSpiderStats.test_stats_without_engine_raises _______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderStats object at 0x71e9e6c60230>
+
+    def test_stats_without_engine_raises(self):
+        """Test that accessing stats without active crawl raises."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:459: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_________________ TestSpiderLogging.test_custom_logging_level __________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderLogging object at 0x702b739fa030>
+
+    def test_custom_logging_level(self):
+        """Test spider with custom logging level."""
+    
+        class QuietSpider(Spider):
+            name = "quiet"
+            logging_level = logging.WARNING
+            start_urls = ["https://example.com"]
+    
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield None
+    
+>       spider = QuietSpider()
+                 ^^^^^^^^^^^^^
+
+spiders/test_spider.py:526: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <QuietSpider 'quiet'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'QuietSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+________ TestCrawlSpider.test_crawl_strategy_with_callbacks[dfs-order1] ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x7bf08f7726c0>
+strategy = 'dfs', order = ['/', '/b', '/b/1', '/a', '/a/1']
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "strategy, order", [("bfs", ["/", "/a", "/b", "/a/1", "/b/1"]), ("dfs", ["/", "/b", "/b/1", "/a", "/a/1"])]
+    )
+    async def test_crawl_strategy_with_callbacks(self, strategy, order):
+        pages = {
+            "/": '<a href="/a">A</a><a href="/b">B</a>',
+            "/a": '<a href="/a/1">A1</a>',
+            "/b": '<a href="/b/1">B1</a>',
+            "/a/1": '<a href="/">Home</a>',
+            "/b/1": '<a href="/">Home</a>',
+        }
+    
+        async def fetch(url, **kwargs):
+            return _make_response(url, pages[url.removeprefix("https://example.com")])
+    
+        session = AsyncMock()
+        session._is_alive = False
+        session.fetch.side_effect = fetch
+    
+        class OrderedSpider(CrawlSpider):
+            name = "ordered"
+            start_urls = ["https://example.com/"]
+            concurrent_requests = 1
+            crawl_strategy = strategy
+    
+            def configure_sessions(self, manager):
+                manager.add("graph", session)
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(), callback=self.parse_page)]
+    
+            async def parse_page(self, response):
+                yield {"url": response.url}
+                async for request in self.parse(response):
+                    yield request
+    
+>       items = [item async for item in OrderedSpider().stream()]
+                                        ^^^^^^^^^^^^^^^
+
+spiders/test_templates.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <OrderedSpider 'ordered'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'OrderedSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______________ TestSpiderLogging.test_log_file_creates_handler ________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderLogging object at 0x76181aa81820>
+
+    def test_log_file_creates_handler(self):
+        """Test spider with log file creates file handler."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            log_path = Path(tmpdir) / "spider.log"
+    
+            class FileLogSpider(Spider):
+                name = "file_log"
+                log_file = str(log_path)
+                start_urls = ["https://example.com"]
+    
+                async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                    yield None
+    
+>           spider = FileLogSpider()
+                     ^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:542: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <FileLogSpider 'file_log'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'FileLogSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+__________ TestCrawlSpider.test_malformed_link_does_not_drop_articles __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x702b739fab10>
+linked_pages = ('http://127.0.0.1:41049/', [])
+
+    @pytest.mark.asyncio
+    async def test_malformed_link_does_not_drop_articles(self, linked_pages: tuple[str, list[str]]) -> None:
+        """A real HTTP crawl must fetch both valid articles despite a bad href."""
+        index_url, visited = linked_pages
+    
+        class PagesSpider(CrawlSpider):
+            name = "malformed-links"
+            start_urls = [index_url]
+    
+            def rules(self) -> list[CrawlRule]:
+                """Follow the index links to article callbacks."""
+                return [CrawlRule(LinkExtractor(), callback=self.parse_article)]
+    
+            async def parse_article(self, response: Response) -> AsyncGenerator[Dict[str, Any], None]:
+                """Extract an item from each article reached over HTTP."""
+                yield {"title": response.css("h1::text").get()}
+    
+>       items = [item async for item in PagesSpider().stream()]
+                                        ^^^^^^^^^^^^^
+
+spiders/test_templates.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <PagesSpider 'malformed-links'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'PagesSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+____________ TestCrawlSpider.test_single_rule_yields_matching_links ____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x71e9e6b3d2b0>
+
+    @pytest.mark.asyncio
+    async def test_single_rule_yields_matching_links(self):
+        class S(CrawlSpider):
+            name = "s"
+            start_urls = ["https://example.com/"]
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(allow=r"/posts/"))]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_templates.py:176: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______________ TestCrawlSpider.test_empty_rules_yields_nothing ________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x7bf08f771580>
+
+    @pytest.mark.asyncio
+    async def test_empty_rules_yields_nothing(self):
+        class S(CrawlSpider):
+            name = "s"
+            start_urls = ["https://example.com/"]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_templates.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______________ TestSpiderLogging.test_logger_does_not_propagate _______________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderLogging object at 0x76181aa81520>
+
+    def test_logger_does_not_propagate(self):
+        """Test that spider logger does not propagate to parent."""
+>       spider = ConcreteSpider()
+                 ^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:556: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_______________ TestCrawlSpider.test_multiple_rules_all_applied ________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x71e9e6b3f440>
+
+    @pytest.mark.asyncio
+    async def test_multiple_rules_all_applied(self):
+        class S(CrawlSpider):
+            name = "s"
+            start_urls = ["https://example.com/"]
+    
+            def rules(self):
+                return [
+                    CrawlRule(LinkExtractor(allow=r"/posts/")),
+                    CrawlRule(LinkExtractor(allow=r"/page/")),
+                ]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_templates.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____________ TestCrawlSpider.test_rule_with_callback_bound_method _____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x7bf08f772c00>
+
+    @pytest.mark.asyncio
+    async def test_rule_with_callback_bound_method(self):
+>       spider = _TestSpider()
+                 ^^^^^^^^^^^^^
+
+spiders/test_templates.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_TestSpider 'test'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_TestSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+___ TestCrawlSpider.test_rule_with_no_callback_leaves_request_callback_none ____
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x76181a92d9a0>
+
+    @pytest.mark.asyncio
+    async def test_rule_with_no_callback_leaves_request_callback_none(self):
+        # When CrawlRule.callback is None, response.follow() inherits the original
+        # request's callback. The original request was created with callback=None,
+        # so the resulting request's callback should also be None (engine then
+        # falls back to spider.parse).
+        class S(CrawlSpider):
+            name = "s"
+            start_urls = ["https://example.com/"]
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(allow=r"/posts/"))]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_templates.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+______________ TestCrawlSpider.test_user_can_compose_super_parse _______________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x76181a92c380>
+
+    @pytest.mark.asyncio
+    async def test_user_can_compose_super_parse(self):
+        """Override parse() to add custom yields plus call super().parse() for rules."""
+    
+        class S(CrawlSpider):
+            name = "s"
+            start_urls = ["https://example.com/"]
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(allow=r"/posts/"))]
+    
+            async def parse(self, response):
+                yield {"custom": "item"}
+                async for req in super().parse(response):
+                    yield req
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_templates.py:271: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_________________ TestCrawlSpider.test_process_request_invoked _________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x7bf08f773ce0>
+
+    @pytest.mark.asyncio
+    async def test_process_request_invoked(self):
+>       spider = _TestSpider()
+                 ^^^^^^^^^^^^^
+
+spiders/test_templates.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_TestSpider 'test'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_TestSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_________________ TestCrawlRule.test_callback_accepts_callable _________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlRule object at 0x76181a92cd10>
+
+    def test_callback_accepts_callable(self):
+>       spider = _TestSpider()
+                 ^^^^^^^^^^^^^
+
+spiders/test_templates.py:330: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_TestSpider 'test'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_TestSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+_____ TestCrawlSpiderPickle.test_pickle_request_with_bound_method_callback _____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpiderPickle object at 0x7bf08f62c3b0>
+
+    @pytest.mark.asyncio
+    async def test_pickle_request_with_bound_method_callback(self):
+>       spider = _TestSpider()
+                 ^^^^^^^^^^^^^
+
+spiders/test_templates.py:298: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_TestSpider 'test'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_TestSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+___________ TestCrawlSpider.test_process_request_can_replace_request ___________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x71e9e6bbc440>
+
+    @pytest.mark.asyncio
+    async def test_process_request_can_replace_request(self):
+>       spider = _TestSpider()
+                 ^^^^^^^^^^^^^
+
+spiders/test_templates.py:243: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_TestSpider 'test'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_TestSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+____________ TestCrawlSpider.test_referer_set_on_followed_requests _____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x71e9e6bbc8c0>
+
+    @pytest.mark.asyncio
+    async def test_referer_set_on_followed_requests(self):
+        # `response.follow()` sets the referer header; verify it survives the rule path.
+        class S(CrawlSpider):
+            name = "s"
+            start_urls = ["https://example.com/"]
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(allow=r"/posts/"))]
+    
+>       spider = S()
+                 ^^^
+
+spiders/test_templates.py:287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+________ TestCrawlSpider.test_crawl_strategy_with_callbacks[bfs-order0] ________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x702b739fad50>
+strategy = 'bfs', order = ['/', '/a', '/b', '/a/1', '/b/1']
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "strategy, order", [("bfs", ["/", "/a", "/b", "/a/1", "/b/1"]), ("dfs", ["/", "/b", "/b/1", "/a", "/a/1"])]
+    )
+    async def test_crawl_strategy_with_callbacks(self, strategy, order):
+        pages = {
+            "/": '<a href="/a">A</a><a href="/b">B</a>',
+            "/a": '<a href="/a/1">A1</a>',
+            "/b": '<a href="/b/1">B1</a>',
+            "/a/1": '<a href="/">Home</a>',
+            "/b/1": '<a href="/">Home</a>',
+        }
+    
+        async def fetch(url, **kwargs):
+            return _make_response(url, pages[url.removeprefix("https://example.com")])
+    
+        session = AsyncMock()
+        session._is_alive = False
+        session.fetch.side_effect = fetch
+    
+        class OrderedSpider(CrawlSpider):
+            name = "ordered"
+            start_urls = ["https://example.com/"]
+            concurrent_requests = 1
+            crawl_strategy = strategy
+    
+            def configure_sessions(self, manager):
+                manager.add("graph", session)
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(), callback=self.parse_page)]
+    
+            async def parse_page(self, response):
+                yield {"url": response.url}
+                async for request in self.parse(response):
+                    yield request
+    
+>       items = [item async for item in OrderedSpider().stream()]
+                                        ^^^^^^^^^^^^^^^
+
+spiders/test_templates.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <OrderedSpider 'ordered'>, crawldir = None, interval = 300.0
+
+    def __init__(self, crawldir: Optional[Union[str, Path, AsyncPath]] = None, interval: float = 300.0):
+        if self.name is None:
+            raise ValueError(f"{self.__class__.__name__} must have a name.")
+    
+        self.logger = logging.getLogger(f"scrapling.spiders.{self.name}")
+        self.logger.setLevel(self.logging_level)
+        self.logger.propagate = False  # Don't propagate to parent 'scrapling' logger
+    
+>       self._formatter = self._get_formatter()
+                          ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'OrderedSpider' object has no attribute '_get_formatter'
+
+../scrapling/spiders/spider.py:115: AttributeError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-LongStatement-10/mistral/few_shot/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_invalid_gzip_yields_nothing[deflate]
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_malformed_xml_logs_warning_and_yields_nothing
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_requests_yielded_from_parse_node_flow_through
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_parse_node_not_overridden_raises
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_start_requests_uses_start_urls
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[False-False-\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[False-False-\r\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[False-False-\r]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[False-True-\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[False-True-\r\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[False-True-\r]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-False-\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-False-\r\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-False-\r]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-True-\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-True-\r\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-True-\r]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_first_row_is_the_header
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_explicit_headers - Attri...
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_custom_delimiter_and_quotechar
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_gzipped_feed_is_decompressed
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_invalid_gzip_yields_nothing[truncated]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_invalid_gzip_yields_nothing[deflate]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_leading_byte_order_mark_stays_out_of_the_first_column
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_empty_body_yields_nothing
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_non_utf8_bytes_do_not_crash
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_parse_row_not_overridden_raises
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_requests_yielded_from_parse_row_flow_through
+FAILED spiders/test_shopify.py::TestDomainResolution::test_no_source_raises
+FAILED spiders/test_shopify.py::TestDomainResolution::test_from_target_website
+FAILED spiders/test_shopify.py::TestParsing::test_parse_collection_stops_on_empty_page
+FAILED spiders/test_shopify.py::TestParsing::test_start_requests - AttributeE...
+FAILED spiders/test_shopify.py::TestDomainResolution::test_target_website_normalized_from_url
+FAILED spiders/test_shopify.py::TestItemProcessing::test_variant_expansion_and_fields
+FAILED spiders/test_shopify.py::TestParsing::test_parse_dispatches_collections_and_next_page
+FAILED spiders/test_shopify.py::TestItemProcessing::test_default_title_variant_keeps_product_name
+FAILED spiders/test_shopify.py::TestDomainResolution::test_from_start_urls - ...
+FAILED spiders/test_shopify.py::TestParsing::test_parse_stops_on_empty_page
+FAILED spiders/test_shopify.py::TestItemProcessing::test_variants_deduplicated_across_collections
+FAILED spiders/test_shopify.py::TestDomainResolution::test_from_allowed_domains
+FAILED spiders/test_shopify.py::TestParsing::test_parse_collection_yields_items_and_next_page
+FAILED spiders/test_shopify.py::TestItemProcessing::test_dedup_state_is_per_instance
+FAILED spiders/test_site_to_markdown.py::TestContentSpider::test_inherited_crawl_strategy[bfs-paths0]
+FAILED spiders/test_site_to_markdown.py::TestSiteToMarkdownOutputDir::test_filenames_are_slugified_from_the_url
+FAILED spiders/test_site_to_markdown.py::TestSiteToMarkdownOutputDir::test_no_output_dir_writes_nothing
+FAILED spiders/test_site_to_markdown.py::TestContentSpider::test_inherited_crawl_strategy[dfs-paths1]
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_urlset_dispatched_through_rules
+FAILED spiders/test_site_to_markdown.py::TestContentSpider::test_requires_allowed_domains
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_no_rules_means_all_urls_fall_through
+FAILED spiders/test_site_to_markdown.py::TestContentSpider::test_parse_yields_item_and_follow_requests
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_no_rules_urls_go_to_parse_not_sitemap_parser
+FAILED spiders/test_site_to_markdown.py::TestContentSpider::test_max_pages_caps_converted_pages
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_rule_without_callback_goes_to_parse_not_sitemap_parser
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_comments_in_sitemap_are_skipped
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_gzipped_sitemap_handled_via_magic_bytes
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_sitemapindex_descends_into_children
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_sitemap_follow_filters_child_sitemaps
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_invalid_gzip_yields_nothing[truncated]
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_alternate_links_dispatched_when_enabled
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_invalid_gzip_yields_nothing[deflate]
+FAILED spiders/test_sitemap.py::TestSitemapSpiderStartRequests::test_start_requests_raises_when_nothing_configured
+FAILED spiders/test_sitemap.py::TestSitemapSpiderStartRequests::test_start_requests_uses_sitemap_urls
+FAILED spiders/test_sitemap.py::TestRobotsTxt::test_parse_sitemap_yields_requests_from_robots_directives
+FAILED spiders/test_sitemap.py::TestRobotsTxt::test_parse_sitemap_robots_with_leading_byte_order_mark
+FAILED spiders/test_sitemap.py::TestSitemapSpiderPickle::test_pickle_request_with_bound_method_callback_via_rules
+FAILED spiders/test_sitemap.py::TestRobotsTxt::test_parse_sitemap_robots_with_no_directives_warns
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_initializes_logger
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_default_interval
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_logger_has_log_counter
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_repr - AttributeEr...
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_iterates_default_itertag
+FAILED spiders/test_site_to_markdown.py::TestContentSpider::test_rules_override_narrows_the_crawl
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_with_crawldir - At...
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_nodes_are_namespace_stripped
+FAILED spiders/test_spider.py::TestSpiderSessionConfiguration::test_default_configure_sessions
+FAILED spiders/test_site_to_markdown.py::TestContentSpider::test_rules_override_drops_url_patterns
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_plain_itertag_matches_namespaced_nodes
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_without_crawldir
+FAILED spiders/test_spider.py::TestSpiderSessionConfiguration::test_configure_sessions_error_raises_custom_exception
+FAILED spiders/test_site_to_markdown.py::TestContentSpider::test_css_selector_narrows_the_markdown
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_prefixed_itertag_matches_by_namespace
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_custom_interval - ...
+FAILED spiders/test_spider.py::TestSpiderSessionConfiguration::test_configure_sessions_no_sessions_raises
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_unknown_itertag_prefix_raises
+FAILED spiders/test_site_to_markdown.py::TestSiteToMarkdownOutputDir::test_writes_one_file_per_page
+FAILED spiders/test_spider.py::TestSpiderStartRequests::test_start_requests_uses_default_session
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_gzipped_feed_is_decompressed
+FAILED spiders/test_spider.py::TestSpiderStartRequests::test_start_requests_yields_from_start_urls
+FAILED spiders/test_site_to_markdown.py::TestSiteToMarkdownOutputDir::test_collisions_get_a_hash_suffix
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_invalid_gzip_yields_nothing[truncated]
+FAILED spiders/test_spider.py::TestSpiderStartRequests::test_start_requests_no_urls_raises
+FAILED spiders/test_spider.py::TestSpiderHooks::test_on_start_default - Attri...
+FAILED spiders/test_spider.py::TestSpiderHooks::test_on_error_default - Attri...
+FAILED spiders/test_spider.py::TestSpiderCustomization::test_custom_concurrent_requests
+FAILED spiders/test_spider.py::TestSpiderHooks::test_on_scraped_item_default_returns_item
+FAILED spiders/test_spider.py::TestSpiderHooks::test_retry_blocked_request_default_returns_request
+FAILED spiders/test_spider.py::TestSpiderHooks::test_on_close_default - Attri...
+FAILED spiders/test_spider.py::TestSpiderCustomization::test_custom_allowed_domains
+FAILED spiders/test_spider.py::TestSpiderCustomization::test_custom_download_delay
+FAILED spiders/test_spider.py::TestSpiderPause::test_pause_without_engine_raises
+FAILED spiders/test_spider.py::TestSpiderHooks::test_is_blocked_default_checks_status_codes
+FAILED spiders/test_spider.py::TestSpiderStats::test_stats_without_engine_raises
+FAILED spiders/test_spider.py::TestSpiderLogging::test_custom_logging_level
+FAILED spiders/test_templates.py::TestCrawlSpider::test_crawl_strategy_with_callbacks[dfs-order1]
+FAILED spiders/test_spider.py::TestSpiderLogging::test_log_file_creates_handler
+FAILED spiders/test_templates.py::TestCrawlSpider::test_malformed_link_does_not_drop_articles
+FAILED spiders/test_templates.py::TestCrawlSpider::test_single_rule_yields_matching_links
+FAILED spiders/test_templates.py::TestCrawlSpider::test_empty_rules_yields_nothing
+FAILED spiders/test_spider.py::TestSpiderLogging::test_logger_does_not_propagate
+FAILED spiders/test_templates.py::TestCrawlSpider::test_multiple_rules_all_applied
+FAILED spiders/test_templates.py::TestCrawlSpider::test_rule_with_callback_bound_method
+FAILED spiders/test_templates.py::TestCrawlSpider::test_rule_with_no_callback_leaves_request_callback_none
+FAILED spiders/test_templates.py::TestCrawlSpider::test_user_can_compose_super_parse
+FAILED spiders/test_templates.py::TestCrawlSpider::test_process_request_invoked
+FAILED spiders/test_templates.py::TestCrawlRule::test_callback_accepts_callable
+FAILED spiders/test_templates.py::TestCrawlSpiderPickle::test_pickle_request_with_bound_method_callback
+FAILED spiders/test_templates.py::TestCrawlSpider::test_process_request_can_replace_request
+FAILED spiders/test_templates.py::TestCrawlSpider::test_referer_set_on_followed_requests
+FAILED spiders/test_templates.py::TestCrawlSpider::test_crawl_strategy_with_callbacks[bfs-order0]
+====================== 119 failed, 2128 passed in 17.00s =======================

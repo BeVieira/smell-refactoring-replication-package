@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "1fd1de499592d19e",
+  "tokens_entrada": 1027,
+  "tokens_saida": 418,
+  "total_duration": 10444952560,
+  "load_duration": 805016,
+  "prompt_eval_duration": 898217000,
+  "eval_duration": 9392793000,
+  "tempo_parede_s": 10.449,
+  "estado_proxima": {
+    "codigo": "\tdef _build(self) -> None:\n\t    model, settings = resolve_model(self.llm)\n\n\t    self._model = model\n\t    self._model_name = getattr(model, 'model_name', str(model))\n\t    system = getattr(model, 'system', None)\n\t    base_url = str(getattr(model, 'base_url', '') or '')\n\n\t    if system == 'openai' and base_url and urlparse(base_url).hostname != 'api.openai.com':\n\t        system = calc_price(RequestUsage(), model_ref=self._model_name, provider_api_url=base_url).provider.id\n\n\t    self._model_ref = f'{system}:{self._model_name}' if system and ':' not in self._model_name else self._model_name\n\t    self._gateway = gateway_llm(model)\n\n\t    if self._gateway:\n\t        self._model_ref = f'browser-use:{self._model_name}'\n\n\t    self._provider = getattr(self.llm, 'provider', None) or getattr(model, 'system', '')\n\t    self._search = self._web_search()\n\n\t    if self.reasoning is not None and not reasoning_supported(model):\n\t        logger.warning(...)\n\n\t    alias = bool(self._gateway and self._gateway.model.startswith('bu-'))\n\t    self._agent = build_agent(\n\t        model,\n\t        output_type=self.output_model_schema,\n\t        reasoning_effort=self.reasoning or (None if alias else 'medium'),\n\t        instructions=...,\n\t        max_context_chars=self.max_context_chars,\n\t        mode=self.mode,\n\t        tools=self.tools.functions if self.tools else (),\n\t        model_settings=settings,\n\t    )\n",
+    "relatorio": "Smell: Complex method (line 378)\n- Finding: Method '_build' has a cyclomatic complexity of 11, exceeding the max of 6.\n- LOC: 27\n- CC: 11\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,19 @@
+--- a/packages/markitdown-ocr/src/markitdown_ocr/_ocr_service.py
++++ b/packages/markitdown-ocr/src/markitdown_ocr/_ocr_service.py
+@@ -100,15 +100,12 @@
+                 ],
+             )
+ 
+-            text = response.choices[0].message.content
+             return OCRResult(
+-                text=text.strip() if text else "",
++                text=response.choices[0].message.content.strip() if response.choices else "",
+                 backend_used="llm_vision",
+             )
+         except Exception as e:
+             return OCRResult(text="", backend_used="llm_vision", error=str(e))
+-        finally:
+-            image_stream.seek(0)
+ 
+ 
+ def _extract_text_with_metadata(

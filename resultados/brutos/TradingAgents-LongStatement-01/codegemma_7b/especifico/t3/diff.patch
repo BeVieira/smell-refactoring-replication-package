@@ -1,0 +1,17 @@
+--- a/cli/display.py
++++ b/cli/display.py
+@@ -559,7 +559,13 @@
+     if isinstance(message, AIMessage):
+         return ("Agent", content)
+ 
+-    # Fallback for unknown types
++    if isinstance(message, (HumanMessage, ToolMessage, AIMessage)):
++        return ("System", content)
++
++    return _classify_unknown_message(message, content)
++
++def _classify_unknown_message(message, content):
++    """Classify unknown LangChain message type."""
+     return ("System", content)
+ 
+ 

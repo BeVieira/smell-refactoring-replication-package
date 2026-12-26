@@ -1,0 +1,30 @@
+{
+  "case_id": "browser-use-ComplexMethod-01",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "5a1a391b74292c12",
+  "tokens_entrada": 1107,
+  "tokens_saida": 247,
+  "total_duration": 11154770287,
+  "load_duration": 803700,
+  "prompt_eval_duration": 1476580000,
+  "eval_duration": 8371629000,
+  "tempo_parede_s": 11.158,
+  "estado_proxima": {
+    "codigo": "\tasync def before_model_request(self, ctx: RunContext[Session], request_context: ModelRequestContext):\n\t    s = ctx.deps\n\t    s.messages = ctx.messages\n\t    pruned = _prune_images(ctx.messages)\n\t    if pruned is not None:\n\t        ctx.messages[:] = pruned\n\t        request_context.messages = pruned.copy()\n    \n\t    if not s.finalizing:\n\t        self._check_budget_limits(s, ctx)\n    \n\t    if s.finalizing:\n\t        self._restrict_request_settings(request_context)\n    \n\t    return request_context\n\n\tdef _check_budget_limits(self, s, ctx):\n\t    if ctx.run_step >= s.max_steps:\n\t        s.budget_hit = 'max_steps'\n\t    elif time.monotonic() - s.started >= s.delivery_at():\n\t        s.budget_hit = 'timeout'\n    \n\t    if s.budget_hit:\n\t        s.finalizing = True\n\t        s.rec.delivery()\n\t        ctx.enqueue(DELIVER_NOW)\n\n\tdef _restrict_request_settings(self, request_context):\n\t    settings = dict(request_context.model_settings or {})\n\t    settings['tool_choice'] = delivery_tool_choice(request_context.model, settings)\n\t    request_context.model_settings = cast(Any, settings)\n",
+    "relatorio": ""
+  }
+}

@@ -1,0 +1,87 @@
+--- a/tradingagents/dataflows/vendors/fred.py
++++ b/tradingagents/dataflows/vendors/fred.py
+@@ -164,48 +164,38 @@
+     return response.json()
+ 
+ 
++from datetime import datetime, timedelta
++
++DEFAULT_LOOKBACK_DAYS = 365
++MAX_ROWS = 10
++
+ def get_macro_data(
+     indicator: str,
+     as_of_date: str,
+     look_back_days: int | None = None,
+ ) -> str:
+-    """Fetch a FRED macroeconomic series as a formatted markdown report.
++    """
++    Fetch a FRED macroeconomic series as a formatted markdown report.
+ 
+     Args:
+-        indicator: A friendly alias (e.g. "cpi", "unemployment", "10y_treasury")
+-            or a raw FRED series ID (e.g. "CPIAUCSL", "DGS10").
+-        as_of_date: The as-of date (yyyy-mm-dd). It bounds the observation window
+-            AND pins the data vintage: FRED is queried with the realtime bounds
+-            set to ``as_of_date`` (clamped to FRED's own today) so a historical
+-            run sees the values that were actually published by that date, not
+-            later revisions. Without this, revision-prone series (CPI, GDP, ...)
+-            would leak future information into a backtest (#1275).
+-        look_back_days: Trailing window length; ``None`` uses DEFAULT_LOOKBACK_DAYS.
++        indicator: A friendly alias or a raw FRED series ID.
++        as_of_date: The as-of date (yyyy-mm-dd).
++        look_back_days: Trailing window length; None uses DEFAULT_LOOKBACK_DAYS.
+ 
+     Returns:
+         A markdown report with the series title, units, frequency, the latest
+         value, the change over the window, and a recent observation table.
+     """
++
+     if look_back_days is None:
+         look_back_days = DEFAULT_LOOKBACK_DAYS
+ 
+     end_dt = datetime.strptime(as_of_date, "%Y-%m-%d")
+     start_date = (end_dt - timedelta(days=look_back_days)).strftime("%Y-%m-%d")
+ 
+-    # Pin the data vintage. FRED defaults both realtime bounds to today, serving
+-    # the LATEST revision of every observation; a single-day realtime interval
+-    # asks for the values known as of the pin instead, on both the metadata and
+-    # observations requests (#1275). Clamp to FRED's today: on a live run
+-    # as_of_date is the caller's local date, which can be a day ahead of Chicago,
+-    # and a realtime date in FRED's future 400s -> the routing layer would then
+-    # drop macro data silently. A past as_of_date is unaffected, so historical
+-    # point-in-time behaviour is preserved.
+     pit = min(as_of_date, _fred_today())
+     realtime = {"realtime_start": pit, "realtime_end": pit}
+ 
+-    # Invalid LLM-supplied indicator: return guidance rather than raising, so a
+-    # bad argument doesn't abort the run (the routing layer also degrades macro
+-    # data, but a specific message is more useful to the analyst).
+     try:
+         series_id = _resolve_series_id(indicator)
+     except ValueError as e:
+@@ -217,11 +207,11 @@
+             f"FRED series '{series_id}' not found. Pass a known alias "
+             f"(e.g. 'cpi', 'unemployment') or a valid FRED series ID."
+         )
+-    info = meta[0]
+-    title = info.get("title", series_id)
+-    units = info.get("units_short") or info.get("units", "")
+-    frequency = info.get("frequency", "")
+-    seasonal = info.get("seasonal_adjustment_short", "")
++
++    title = meta[0].get("title", series_id)
++    units = meta[0].get("units_short") or meta[0].get("units", "")
++    frequency = meta[0].get("frequency", "")
++    seasonal = meta[0].get("seasonal_adjustment_short", "")
+ 
+     observations = _request(
+         "series/observations",
+@@ -234,7 +224,6 @@
+         },
+     ).get("observations", [])
+ 
+-    # FRED encodes a missing observation as ".".
+     points = [
+         (o["date"], o["value"])
+         for o in observations

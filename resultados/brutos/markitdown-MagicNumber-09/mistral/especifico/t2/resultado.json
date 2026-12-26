@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-09",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 8,
+  "n_ocorrencias_alvo_depois": 8,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "1357a315b5f9cbab",
+  "tokens_entrada": 1272,
+  "tokens_saida": 760,
+  "total_duration": 15282277299,
+  "load_duration": 2292950,
+  "prompt_eval_duration": 851354000,
+  "eval_duration": 14230933000,
+  "tempo_parede_s": 15.288,
+  "estado_proxima": {
+    "codigo": "def _extract_tables_from_words(page: Any) -> list[list[str]]:\n    words = page.extract_words(keep_blank_chars=True, x_tolerance=3, y_tolerance=3)\n\n    if not words:\n        return []\n\n    rows_by_y = {}\n    for word in words:\n        y_key = round(word[\"top\"] / 5) * 5\n        rows_by_y.setdefault(y_key, [])\n        rows_by_y[y_key].append(word)\n\n    sorted_y_keys = sorted(rows_by_y.keys())\n\n    all_x_positions = []\n    for words_in_row in rows_by_y.values():\n        for word in words_in_row:\n            all_x_positions.append(word[\"x0\"])\n\n    if not all_x_positions:\n        return []\n\n    column_starts = sorted(set(all_x_positions))\n\n    if len(column_starts) < 3 or len(column_starts) > 10:\n        return []\n\n    table_rows = []\n    for y_key in sorted_y_keys:\n        words_in_row = sorted(rows_by_y[y_key], key=lambda w: w[\"x0\"])\n\n        row_data = [\"\"] * len(column_starts)\n        for word in words_in_row:\n            best_col = next((i for i, col_x in enumerate(column_starts) if abs(word[\"x0\"] - col_x) < 20), None)\n            if best_col is not None:\n                row_data[best_col] = row_data[best_col].strip() + \" \" + word[\"text\"]\n                if len(row_data[best_col].strip()) > 30:\n                    return []\n            else:\n                for i, col in enumerate(row_data):\n                    if col.strip():\n                        row_data[i] = word[\"text\"]\n                        if len(row_data[i].strip()) > 30:\n                            return []\n\n        if any(cell.strip() for cell in row_data) >= 2:\n            table_rows.append(row_data)\n\n    if len(table_rows) < 3:\n        return []\n\n    long_cell_count = 0\n    total_cell_count = 0\n    for row in table_rows:\n        total_cell_count += sum(1 for cell in row if cell.strip())\n        long_cell_count += sum(1 for cell in row if len(cell.strip()) > 30)\n\n    if total_cell_count > 0 and long_cell_count / total_cell_count > 0.3:\n        return []\n\n    return [[''.join(row) for row in table_rows] for table_rows in table_rows]\n",
+    "relatorio": "Smell: Magic number (line 446)\n- Finding: Magic number 3 used in _extract_tables_from_words.\n- LOC: 49\n- CC: 13\n- PC: 1\n\nSmell: Magic number (line 406)\n- Finding: Magic number 5 used in _extract_tables_from_words.\n- LOC: 49\n- CC: 13\n- PC: 1\n\nSmell: Magic number (line 422)\n- Finding: Magic number 3 used in _extract_tables_from_words.\n- LOC: 49\n- CC: 13\n- PC: 1\n\nSmell: Magic number (line 422)\n- Finding: Magic number 10 used in _extract_tables_from_words.\n- LOC: 49\n- CC: 13\n- PC: 1\n\nSmell: Magic number (line 443)\n- Finding: Magic number 2 used in _extract_tables_from_words.\n- LOC: 49\n- CC: 13\n- PC: 1\n\nSmell: Magic number (line 455)\n- Finding: Magic number 0.3 used in _extract_tables_from_words.\n- LOC: 49\n- CC: 13\n- PC: 1\n\nSmell: Magic number (line 434)\n- Finding: Magic number 30 used in _extract_tables_from_words.\n- LOC: 49\n- CC: 13\n- PC: 1\n\nSmell: Magic number (line 440)\n- Finding: Magic number 30 used in _extract_tables_from_words.\n- LOC: 49\n- CC: 13\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

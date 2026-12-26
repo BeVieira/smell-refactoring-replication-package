@@ -1,0 +1,29 @@
+--- a/tradingagents/llm_clients/chatgpt_auth.py
++++ b/tradingagents/llm_clients/chatgpt_auth.py
+@@ -321,6 +321,17 @@
+     return response.status_code == 200
+ 
+ 
++DEFAULT_PORT = 8080
++CALLBACK_PATH = "/callback"
++AUTHORIZE_URL = "chatgpt.com/authorize"
++API_BASE = "chatgpt.com/api"
++SCOPE = "chatgpt.api"
++PLAN_SCOPE = "chatgpt.plan"
++APP_NAME = "TradingAgents"
++
++class ChatGPTAuthError(Exception):
++    pass
++
+ def sign_in(say: Callable[[str], None] = print, read_line: Callable[[], str] = input,
+             timeout: float = 600, port: int = DEFAULT_PORT) -> str:
+     """Sign in with ChatGPT and save the result; returns the account's email.
+@@ -359,7 +370,7 @@
+                     if not callback.accept(read_line()) and not callback.received.is_set():
+                         say("That is not the address this sign-in ends on; paste the whole address.")
+             except (EOFError, OSError):
+-                return
++                raise ChatGPTAuthError("Signing in with ChatGPT timed out; run `tradingagents login chatgpt` again.")
+ 
+         threading.Thread(target=read_pasted, daemon=True).start()
+         if not callback.received.wait(timeout):

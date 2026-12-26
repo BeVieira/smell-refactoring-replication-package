@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-10",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f44f79aad51a78c0",
+  "tokens_entrada": 489,
+  "tokens_saida": 319,
+  "total_duration": 7400479612,
+  "load_duration": 718300,
+  "prompt_eval_duration": 434684000,
+  "eval_duration": 6729037000,
+  "tempo_parede_s": 7.403,
+  "estado_proxima": {
+    "codigo": "_GZIP_MAGIC = b\"\\x1f\\x8b\"\n_GUNZIP_MAX_SIZE = 1024 * 1024\n_GUNZIP_CHUNK_SIZE = 4096\n\ndef _decompress(body: bytes, content_type: Optional[str]) -> bytes:\n    \"\"\"Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs.\"\"\"\n    if _is_gzip(body, content_type):\n        try:\n            with GzipFile(fileobj=BytesIO(body)) as f:\n                out = bytearray()\n                while chunk := f.read(_GUNZIP_CHUNK_SIZE):\n                    out.extend(chunk)\n                    if len(out) > _GUNZIP_MAX_SIZE:\n                        raise OSError(f\"gzip output exceeds {_GUNZIP_MAX_SIZE} bytes\")\n            return bytes(out)\n        except (EOFError, ZlibError) as e:\n            raise BadGzipFile(str(e)) from e\n    return body\n\ndef _is_gzip(body: bytes, content_type: Optional[str]) -> bool:\n    \"\"\"Checks if the given body is gzip encoded based on content-type or magic bytes.\"\"\"\n    return (content_type and (\"gzip\" in content_type.lower())) or (body[:2] == _GZIP_MAGIC)\n",
+    "relatorio": "Smell: Magic number (line 36)\n- Finding: Magic number 2 used in _is_gzip.\n- LOC: 2\n- CC: 3\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

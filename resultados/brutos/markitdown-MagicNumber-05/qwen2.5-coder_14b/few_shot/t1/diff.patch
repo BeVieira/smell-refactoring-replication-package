@@ -1,0 +1,42 @@
+--- a/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
++++ b/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
+@@ -144,6 +144,11 @@
+     return str(soup).encode()
+ 
+ 
++LOCAL_FILE_HEADER_SIGNATURE_SIZE = 4
++LOCAL_FILE_HEADER_FILENAME_OFFSET = 30
++LOCAL_FILE_HEADER_FILENAME_LENGTH_OFFSET = 26
++
++
+ def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:
+     """
+     Fix ZIP files where local file header filenames differ in casing
+@@ -177,14 +182,14 @@
+     patched = False
+     for offset, (cd_name, flag_bits) in cd_entries.items():
+         # Verify local file header signature
+-        if offset + 30 > len(raw) or raw[offset : offset + 4] != b"PK\x03\x04":
++        if offset + LOCAL_FILE_HEADER_SIGNATURE_SIZE > len(raw) or raw[offset : offset + LOCAL_FILE_HEADER_SIGNATURE_SIZE] != b"PK\x03\x04":
+             continue
+ 
+-        local_fname_len = struct.unpack_from("<H", raw, offset + 26)[0]
+-        if offset + 30 + local_fname_len > len(raw):
++        local_fname_len = struct.unpack_from("<H", raw, offset + LOCAL_FILE_HEADER_FILENAME_LENGTH_OFFSET)[0]
++        if offset + LOCAL_FILE_HEADER_FILENAME_OFFSET + local_fname_len > len(raw):
+             continue
+ 
+-        local_name = bytes(raw[offset + 30 : offset + 30 + local_fname_len])
++        local_name = bytes(raw[offset + LOCAL_FILE_HEADER_FILENAME_OFFSET : offset + LOCAL_FILE_HEADER_FILENAME_OFFSET + local_fname_len])
+         # ZIP filenames are cp437 unless flag bit 11 marks them as UTF-8, which is
+         # how zipfile decoded orig_filename in the first place.
+         central_name = cd_name.encode("utf-8" if flag_bits & 0x800 else "cp437")
+@@ -195,7 +200,7 @@
+             and len(local_name) == len(central_name)
+             and local_name.lower() == central_name.lower()
+         ):
+-            raw[offset + 30 : offset + 30 + local_fname_len] = central_name
++            raw[offset + LOCAL_FILE_HEADER_FILENAME_OFFSET : offset + LOCAL_FILE_HEADER_FILENAME_OFFSET + local_fname_len] = central_name
+             patched = True
+ 
+     if patched:

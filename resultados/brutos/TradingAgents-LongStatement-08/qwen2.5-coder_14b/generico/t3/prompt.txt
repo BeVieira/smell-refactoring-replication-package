@@ -1,0 +1,77 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 119)
+- Finding: A line with 519 chars in _assert_ohlcv_not_stale exceeds the maximum length of 120 characters.
+- LOC: 18
+- CC: 4
+- PC: 4
+
+Smell: Long statement (line 157)
+- Finding: A line with 139 chars in _create_stale_error_message exceeds the maximum length of 120 characters.
+- LOC: 5
+- CC: 1
+- PC: 3
+
+Code:
+```python
+import pandas as pd
+
+def _assert_ohlcv_not_stale(
+    data: pd.DataFrame,
+    as_of_date: str,
+    symbol: str,
+    canonical: str | None = None,
+    *,
+    max_stale_days: int = MAX_OHLCV_STALE_DAYS,
+) -> None:
+    """Reject OHLCV whose latest row is far older than as_of_date.
+
+    Raises NoMarketDataError (with a stale-specific detail) so the router treats
+    it like any other "no usable data from this vendor" — try the next vendor,
+    then emit one clear unavailable signal. Empty frames are left to the
+    caller's existing no-data handling; this guards only the dangerous case of
+    present-but-stale rows (a vendor returning a year-old frame that would
+    otherwise feed wrong prices to the agent, #1021).
+    """
+    if data is None or data.empty:
+        return
+
+    requested_date = _parse_and_normalize_date(as_of_date)
+    if pd.isna(requested_date):
+        return
+
+    dates = _coerce_ohlcv_dates(data)
+    if dates.empty:
+        return
+
+    latest_date = dates.max().normalize()
+    stale_days = (requested_date - latest_date).days
+
+    if stale_days > max_stale_days:
+        raise NoMarketDataError(
+            symbol,
+            canonical,
+            _create_stale_error_message(latest_date, requested_date, stale_days),
+        )
+
+def _parse_and_normalize_date(date_str: str) -> pd.Timestamp:
+    return pd.to_datetime(date_str, errors="coerce").normalize()
+
+def _coerce_ohlcv_dates(data: pd.DataFrame) -> pd.Series:
+    # Assuming the DataFrame has a 'date' column with OHLCV data
+    return pd.to_datetime(data['date'], errors="coerce")
+
+def _create_stale_error_message(latest_date: pd.Timestamp, requested_date: pd.Timestamp, stale_days: int) -> str:
+    return (
+        f"latest row is {latest_date.date()}, {stale_days} days before the "
+        f"requested {requested_date.date()} (stale) — refusing to use it"
+    )
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

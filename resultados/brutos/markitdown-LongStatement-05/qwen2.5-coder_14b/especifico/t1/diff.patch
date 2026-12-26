@@ -1,0 +1,31 @@
+--- a/packages/markitdown/src/markitdown/_markitdown.py
++++ b/packages/markitdown/src/markitdown/_markitdown.py
+@@ -509,14 +509,9 @@
+         # Data URIs
+         elif scheme == "data":
+             mimetype, attributes, data = parse_data_uri(uri)
+-
+-            base_guess = StreamInfo(
+-                mimetype=mimetype,
+-                charset=attributes.get("charset"),
+-            )
++            base_guess = self._create_base_guess(mimetype, attributes)
+             if stream_info is not None:
+                 base_guess = base_guess.copy_and_update(stream_info)
+-
+             return self.convert_stream(
+                 io.BytesIO(data),
+                 stream_info=base_guess,
+@@ -539,6 +534,12 @@
+             raise ValueError(
+                 f"Unsupported URI scheme: {uri.split(':')[0]}. Supported schemes are: file:, data:, http:, https:"
+             )
++
++    def _create_base_guess(self, mimetype: str, attributes: Dict[str, str]) -> StreamInfo:
++        return StreamInfo(
++            mimetype=mimetype,
++            charset=attributes.get("charset"),
++        )
+ 
+     def convert_response(
+         self,

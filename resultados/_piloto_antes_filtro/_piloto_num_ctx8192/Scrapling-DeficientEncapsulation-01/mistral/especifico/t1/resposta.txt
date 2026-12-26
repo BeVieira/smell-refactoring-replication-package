@@ -1,0 +1,236 @@
+ ```python
+from typing import Any, Dict, List, Optional, Sequence, Union
+from pydantic import Annotated, Field
+from dataclasses import asdict
+from urllib.parse import urlparse
+from aiohttp import ClientSession, ClientResponse, web
+from aiohttp.headers import Headers
+from aiohttp.web_request import Request
+from aiohttp.web_response import Response
+from aiohttp.web_exceptions import HTTPError
+from aiohttp.web_middlewares import BaseRequestMiddleware
+from aiohttp.web_request import Request as AiohttpRequest
+from aiohttp.web_response import Response as AiohttpResponse
+from aiohttp.web_exceptions import HTTPException
+from aiohttp.web_request import Request as AiohttpRequestWithFile
+from aiohttp.web_response import Response as AiohttpResponseWithFile
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohttpRequestWithData
+from aiohttp.web_response import Response as AiohttpResponseWithData
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohttpRequestWithJson
+from aiohttp.web_response import Response as AiohttpResponseWithJson
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohttpRequestWithHeaders
+from aiohttp.web_response import Response as AiohttpResponseWithHeaders
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequest
+from aiohttp.web_response import Response as AiohostResponse
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithFile
+from aiohttp.web_response import Response as AiohostResponseWithFile
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithData
+from aiohttp.web_response import Response as AiohostResponseWithData
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithJson
+from aiohttp.web_response import Response as AiohostResponseWithJson
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithHeaders
+from aiohttp.web_response import Response as AiohostResponseWithHeaders
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithCookies
+from aiohttp.web_response import Response as AiohostResponseWithCookies
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithAuth
+from aiohttp.web_response import Response as AiohostResponseWithAuth
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithRedirects
+from aiohttp.web_response import Response as AiohostResponseWithRedirects
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithRetries
+from aiohttp.web_response import Response as AiohostResponseWithRetries
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithTimeout
+from aiohttp.web_response import Response as AiohostResponseWithTimeout
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithStealthyHeaders
+from aiohttp.web_response import Response as AiohostResponseWithStealthyHeaders
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithExtraHeaders
+from aiohttp.web_response import Response as AiohostResponseWithExtraHeaders
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithBlockedDomains
+from aiohttp.web_response import Response as AiohostResponseWithBlockedDomains
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithSolveCloudflare
+from aiohttp.web_response import Response as AiohostResponseWithSolveCloudflare
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithPierceShadow
+from aiohttp.web_response import Response as AiohostResponseWithPierceShadow
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithWaitSelector
+from aiohttp.web_response import Response as AiohostResponseWithWaitSelector
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithWaitSelectorState
+from aiohttp.web_response import Response as AiohostResponseWithWaitSelectorState
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithLoadDom
+from aiohttp.web_response import Response as AiohostResponseWithLoadDom
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithDisableResources
+from aiohttp.web_response import Response as AiohostResponseWithDisableResources
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithGoogleSearch
+from aiohttp.web_response import Response as AiohostResponseWithGoogleSearch
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithNetworkIdle
+from aiohttp.web_response import Response as AiohostResponseWithNetworkIdle
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithTimeout
+from aiohttp.web_response import Response as AiohostResponseWithTimeout
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithMainContentOnly
+from aiohttp.web_response import Response as AiohostResponseWithMainContentOnly
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithCssSelector
+from aiohttp.web_response import Response as AiohostResponseWithCssSelector
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithExtractionType
+from aiohttp.web_response import Response as AiohostResponseWithExtractionType
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithSnapshot
+from aiohttp.web_response import Response as AiohostResponseWithSnapshot
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithStealthyFetchKeys
+from aiohttp.web_response import Response as AiohostResponseWithStealthyFetchKeys
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithStealthyHeaders
+from aiohttp.web_response import Response as AiohostResponseWithStealthyHeaders
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithExtraHeaders
+from aiohttp.web_response import Response as AiohostResponseWithExtraHeaders
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithBlockedDomains
+from aiohttp.web_response import Response as AiohostResponseWithBlockedDomains
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithSolveCloudflare
+from aiohttp.web_response import Response as AiohostResponseWithSolveCloudflare
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithPierceShadow
+from aiohttp.web_response import Response as AiohostResponseWithPierceShadow
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithWaitSelector
+from aiohttp.web_response import Response as AiohostResponseWithWaitSelector
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithWaitSelectorState
+from aiohttp.web_response import Response as AiohostResponseWithWaitSelectorState
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithLoadDom
+from aiohttp.web_response import Response as AiohostResponseWithLoadDom
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithDisableResources
+from aiohttp.web_response import Response as AiohostResponseWithDisableResources
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithGoogleSearch
+from aiohttp.web_response import Response as AiohostResponseWithGoogleSearch
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithNetworkIdle
+from aiohttp.web_response import Response as AiohostResponseWithNetworkIdle
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithTimeout
+from aiohttp.web_response import Response as AiohostResponseWithTimeout
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithMainContentOnly
+from aiohttp.web_response import Response as AiohostResponseWithMainContentOnly
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithCssSelector
+from aiohttp.web_response import Response as AiohostResponseWithCssSelector
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithExtractionType
+from aiohttp.web_response import Response as AiohostResponseWithExtractionType
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithSnapshot
+from aiohttp.web_response import Response as AiohostResponseWithSnapshot
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithStealthyFetchKeys
+from aiohttp.web_response import Response as AiohostResponseWithStealthyFetchKeys
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithStealthyHeaders
+from aiohttp.web_response import Response as AiohostResponseWithStealthyHeaders
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithExtraHeaders
+from aiohttp.web_response import Response as AiohostResponseWithExtraHeaders
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithBlockedDomains
+from aiohttp.web_response import Response as AiohostResponseWithBlockedDomains
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithSolveCloudflare
+from aiohttp.web_response import Response as AiohostResponseWithSolveCloudflare
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithPierceShadow
+from aiohttp.web_response import Response as AiohostResponseWithPierceShadow
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithWaitSelector
+from aiohttp.web_response import Response as AiohostResponseWithWaitSelector
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithWaitSelectorState
+from aiohttp.web_response import Response as AiohostResponseWithWaitSelectorState
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithLoadDom
+from aiohttp.web_response import Response as AiohostResponseWithLoadDom
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithDisableResources
+from aiohttp.web_response import Response as AiohostResponseWithDisableResources
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithGoogleSearch
+from aiohttp.web_response import Response as AiohostResponseWithGoogleSearch
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithNetworkIdle
+from aiohttp.web_response import Response as AiohostResponseWithNetworkIdle
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithTimeout
+from aiohttp.web_response import Response as AiohostResponseWithTimeout
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithMainContentOnly
+from aiohttp.web_response import Response as AiohostResponseWithMainContentOnly
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithCssSelector
+from aiohttp.web_response import Response as AiohostResponseWithCssSelector
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithExtractionType
+from aiohttp.web_response import Response as AiohostResponseWithExtractionType
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithSnapshot
+from aiohttp.web_response import Response as AiohostResponseWithSnapshot
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithStealthyFetchKeys
+from aiohttp.web_response import Response as AiohostResponseWithStealthyFetchKeys
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithStealthyHeaders
+from aiohttp.web_response import Response as AiohostResponseWithStealthyHeaders
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithExtraHeaders
+from aiohttp.web_response import Response as AiohostResponseWithExtraHeaders
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithBlockedDomains
+from aiohttp.web_response import Response as AiohostResponseWithBlockedDomains
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithSolveCloudflare
+from aiohttp.web_response import Response as AiohostResponseWithSolveCloudflare
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithPierceShadow
+from aiohttp.web_response import Response as AiohostResponseWithPierceShadow
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithWaitSelector
+from aiohttp.web_response import Response as AiohostResponseWithWaitSelector
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithWaitSelectorState
+from aiohttp.web_response import Response as AiohostResponseWithWaitSelectorState
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithLoadDom
+from aiohttp.web_response import Response as AiohostResponseWithLoadDom
+from aiohttp.web_exceptions import HTTPBadRequest
+from aiohttp.web_request import Request as AiohostRequestWithDisableResources
+from aiohttp.web_response import Response as AiohostResponseWithDisableResources
+from a

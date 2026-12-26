@@ -1,0 +1,32 @@
+--- a/tradingagents/agents/tools.py
++++ b/tradingagents/agents/tools.py
+@@ -78,20 +78,15 @@
+     ] = 30,
+     trade_date: Annotated[str, InjectedState("trade_date")] = "",
+ ) -> str:
+-    """Deterministic verification snapshot for exact market-data claims.
+-
+-    Returns the latest OHLCV row on or before curr_date, common technical
+-    indicators, and recent closes. Call this before making exact claims about
+-    price levels, Bollinger bands, RSI, MACD, moving averages, support /
+-    resistance, or historical comparisons, and treat it as the source of truth.
+-    """
+-    # An exception out of a tool would end the run.
+-    try:
+-        return build_verified_market_snapshot(symbol, as_of(curr_date, trade_date), look_back_days)
+-    except VendorUnavailableError as exc:
+-        return vendor_unavailable("get_verified_market_snapshot", exc)
+-    except NoMarketDataError as exc:
+-        return no_data_available(exc)
++    def _get_verified_market_snapshot(symbol, as_of_date, look_back_days):
++        try:
++            return build_verified_market_snapshot(symbol, as_of_date, look_back_days)
++        except VendorUnavailableError as exc:
++            return vendor_unavailable("get_verified_market_snapshot", exc)
++        except NoMarketDataError as exc:
++            return no_data_available(exc)
++
++    return _get_verified_market_snapshot(symbol, as_of(curr_date, trade_date), look_back_days)
+ 
+ 
+ @tool

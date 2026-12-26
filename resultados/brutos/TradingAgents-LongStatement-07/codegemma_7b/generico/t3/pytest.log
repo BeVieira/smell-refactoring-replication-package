@@ -1,0 +1,1192 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+.................s...................................................... [ 10%]
+........................................................................ [ 15%]
+.............................................uuu........................ [ 20%]
+........................................................................ [ 25%]
+.................................................uuuuuuuu............... [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+......................................uuuu..uuuuuuuuuuuuu.uuuuuuuuuuuuuu [ 42%]
+uuuuuuuuuuuuu.uuuuuuuuuuuuuu..uuuuuuuuuuuuuuuuuuuuuuuuuuu.uu.uu......... [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+.....................F.............................................F.... [ 69%]
+..........................................................F............. [ 74%]
+........................................................................ [ 79%]
+............................................................F........... [ 84%]
+.....................................................F.................. [ 89%]
+........................F..F........F..............F...........F.F...... [ 94%]
+.F........FF.FF......................................................... [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_a_full_run_reaches_a_logged_decision[free-text] _____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-123/popen-gw7/test_a_full_run_reaches_a_logg0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f24adad1b20>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_indicators', ...}
+structured = False
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("structured", [False, True], ids=["free-text", "structured"])
+    def test_a_full_run_reaches_a_logged_decision(tmp_path, monkeypatch, offline, structured):
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=structured))
+    
+>       state, signal = graph.propagate("NVDA", TRADE_DATE)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:398: in _run_graph
+    final_state = self.graph.invoke(graph_input, **args)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:4078: in invoke
+    for chunk in self.stream(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:3126: in stream
+    for _ in runner.tick(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:215: in tick
+    run_with_retry(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_retry.py:626: in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:788: in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:476: in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'bull_history': '', 'bear_history': '', 'history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+E       During task with name 'Bull Researcher' and id '496efc5b-9f9b-08be-01b0-729d08f3c70b'
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+_____________ test_the_run_settles_other_tickers_due_decisions_too _____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-123/popen-gw6/test_the_run_settles_other_tic0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e47a185e4e0>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_indicators', ...}
+
+    @pytest.mark.unit
+    def test_the_run_settles_other_tickers_due_decisions_too(tmp_path, monkeypatch, offline):
+        """A ticker a scheduler stopped analysing still gets its decisions settled (#1445)."""
+        from tradingagents.memory import settlement
+    
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=True))
+        graph.memory_log.store_decision("MSFT", "2026-01-02", "Rating: Buy\n\nBuy MSFT.")
+        closes = pd.Series([100.0 + i for i in range(10)], index=pd.bdate_range("2026-01-02", periods=10))
+        monkeypatch.setattr(settlement, "get_closes", lambda *a, **k: closes)
+    
+>       graph.propagate("NVDA", TRADE_DATE)
+
+tests/test_graph_end_to_end.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:398: in _run_graph
+    final_state = self.graph.invoke(graph_input, **args)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:4078: in invoke
+    for chunk in self.stream(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:3126: in stream
+    for _ in runner.tick(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:215: in tick
+    run_with_retry(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_retry.py:626: in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:788: in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:476: in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'bull_history': '', 'bear_history': '', 'history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+E       During task with name 'Bull Researcher' and id 'cacc3928-7b5b-b6d2-3318-803188d0865f'
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+_ test_report_agent_applies_language_instruction[researchers/bull_researcher.py] _
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+rel = 'researchers/bull_researcher.py'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("rel", REPORT_AGENTS)
+    def test_report_agent_applies_language_instruction(rel):
+        path = _AGENTS_DIR / rel
+        assert path.exists(), f"missing agent module: {rel}"
+        src = path.read_text(encoding="utf-8")
+>       assert "get_language_instruction()" in src, (
+            f"{rel} does not apply get_language_instruction(); its output would "
+            f"ignore the configured output_language (#740/#801)."
+        )
+E       AssertionError: researchers/bull_researcher.py does not apply get_language_instruction(); its output would ignore the configured output_language (#740/#801).
+E       assert 'get_language_instruction()' in 'from tradingagents.agents.context import (\n    get_instrument_context_from_state,\n    get_language_instruction,\n  ... current_response=argument,\n            count=investment_debate_state.count + 1,\n        )\n\n    return bull_node\n'
+
+tests/test_i18n_coverage.py:65: AssertionError
+_ test_a_report_that_was_never_produced_says_so[tradingagents.agents.researchers.bull_researcher-create_bull_researcher] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+module = 'tradingagents.agents.researchers.bull_researcher'
+factory = 'create_bull_researcher'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("module, factory", [
+        ("tradingagents.agents.researchers.bull_researcher", "create_bull_researcher"),
+        ("tradingagents.agents.researchers.bear_researcher", "create_bear_researcher"),
+        ("tradingagents.agents.risk_mgmt.aggressive_debator", "create_aggressive_debator"),
+        ("tradingagents.agents.risk_mgmt.conservative_debator", "create_conservative_debator"),
+        ("tradingagents.agents.risk_mgmt.neutral_debator", "create_neutral_debator"),
+    ])
+    def test_a_report_that_was_never_produced_says_so(module, factory):
+        """`--analysts market` leaves three reports empty; presenting them as blank
+        sections invites the model to invent the contents."""
+        from langchain_core.messages import AIMessage
+    
+        mod = importlib.import_module(module)
+        seen = []
+    
+        class _LLM:
+            def invoke(self, prompt, *a, **k):
+                seen.append(prompt if isinstance(prompt, str) else str(prompt))
+                return AIMessage("argument")
+    
+            def with_structured_output(self, *a, **k):
+                raise NotImplementedError
+    
+        state = {
+            "company_of_interest": "NVDA", "trade_date": "2026-08-14", "asset_type": "stock",
+            "instrument_context": "", "portfolio_context": "", "past_context": "",
+            "market_report": "RSI 61, price 178.", "sentiment_report": "", "news_report": "",
+            "fundamentals_report": "", "investment_plan": "P", "trader_investment_plan": "T",
+            "investment_debate_state": {"bull_history": "", "bear_history": "", "history": "",
+                                        "current_response": "", "count": 0},
+            "risk_debate_state": {"history": "", "latest_speaker": "", "count": 0,
+                                  "aggressive_history": "", "conservative_history": "", "neutral_history": "",
+                                  "current_aggressive_response": "", "current_conservative_response": "",
+                                  "current_neutral_response": ""},
+        }
+>       getattr(mod, factory)(_LLM())(state)
+
+tests/test_prompt_integrity.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'bull_history': '', 'bear_history': '', 'history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+____________ test_a_full_run_reaches_a_logged_decision[structured] _____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-123/popen-gw7/test_a_full_run_reaches_a_logg1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f24ad95cc50>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_indicators', ...}
+structured = True
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("structured", [False, True], ids=["free-text", "structured"])
+    def test_a_full_run_reaches_a_logged_decision(tmp_path, monkeypatch, offline, structured):
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=structured))
+    
+>       state, signal = graph.propagate("NVDA", TRADE_DATE)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:398: in _run_graph
+    final_state = self.graph.invoke(graph_input, **args)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:4078: in invoke
+    for chunk in self.stream(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:3126: in stream
+    for _ in runner.tick(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:215: in tick
+    run_with_retry(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_retry.py:626: in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:788: in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:476: in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'bull_history': '', 'bear_history': '', 'history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+E       During task with name 'Bull Researcher' and id '9e70d31b-9674-866c-6a2d-9d25c30605e9'
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+_____________ test_an_interrupted_run_resumes_from_its_checkpoint ______________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-123/popen-gw7/test_an_interrupted_run_resume0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f24ad95d370>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_indicators', ...}
+
+    @pytest.mark.unit
+    def test_an_interrupted_run_resumes_from_its_checkpoint(tmp_path, monkeypatch, offline):
+        model = ScriptedModel(fail_at=12)            # past the analysts, before the decision
+        graph = _graph(tmp_path, monkeypatch, model, checkpoint_enabled=True)
+        with pytest.raises(RuntimeError, match="provider unavailable"):
+>           graph.propagate("NVDA", TRADE_DATE)
+
+tests/test_graph_end_to_end.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:398: in _run_graph
+    final_state = self.graph.invoke(graph_input, **args)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:4078: in invoke
+    for chunk in self.stream(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:3126: in stream
+    for _ in runner.tick(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:215: in tick
+    run_with_retry(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_retry.py:626: in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:788: in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:476: in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'bull_history': '', 'bear_history': '', 'history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+E       During task with name 'Bull Researcher' and id '9fdc4bdd-1a61-8404-a9c3-0284d12b85ad'
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+______________ test_a_graph_reused_across_runs_keeps_no_run_state ______________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-123/popen-gw7/test_a_graph_reused_across_run0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f24ada0f770>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_indicators', ...}
+
+    @pytest.mark.unit
+    def test_a_graph_reused_across_runs_keeps_no_run_state(tmp_path, monkeypatch, offline):
+        """A backtest reuses one graph over its whole grid; holding every run's full
+        state would grow without bound."""
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel())
+        for trade_date in ("2026-01-08", TRADE_DATE):
+>           graph.propagate("NVDA", trade_date)
+
+tests/test_graph_end_to_end.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:398: in _run_graph
+    final_state = self.graph.invoke(graph_input, **args)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:4078: in invoke
+    for chunk in self.stream(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:3126: in stream
+    for _ in runner.tick(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:215: in tick
+    run_with_retry(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_retry.py:626: in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:788: in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:476: in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'bull_history': '', 'bear_history': '', 'history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+E       During task with name 'Bull Researcher' and id '45ad96f5-747d-c191-7edb-1c717ef39744'
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+____________________ test_the_analysts_run_at_the_same_time ____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-123/popen-gw7/test_the_analysts_run_at_the_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f24adb98ec0>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_indicators', ...}
+
+    @pytest.mark.unit
+    def test_the_analysts_run_at_the_same_time(tmp_path, monkeypatch, offline):
+        model = ScriptedModel()
+        graph = _graph(tmp_path, monkeypatch, model)
+    
+        assert not [n for n in graph.graph.get_graph().nodes if n.startswith("Msg Clear")]
+>       graph.propagate("NVDA", TRADE_DATE)
+
+tests/test_graph_end_to_end.py:187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:398: in _run_graph
+    final_state = self.graph.invoke(graph_input, **args)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:4078: in invoke
+    for chunk in self.stream(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:3126: in stream
+    for _ in runner.tick(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:215: in tick
+    run_with_retry(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_retry.py:626: in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:788: in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:476: in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'bull_history': '', 'bear_history': '', 'history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+E       During task with name 'Bull Researcher' and id '386fd8d1-106f-061b-adfa-b377f74e1a60'
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+___ test_a_debug_run_prints_the_analysts_work_and_reaches_the_same_decision ____
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-123/popen-gw7/test_a_debug_run_prints_the_an0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f24add7a150>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_indicators', ...}
+capsys = <_pytest.capture.CaptureFixture object at 0x7f24ad99e1e0>
+
+    @pytest.mark.unit
+    def test_a_debug_run_prints_the_analysts_work_and_reaches_the_same_decision(tmp_path, monkeypatch, offline, capsys):
+        """Debug mode streams the analysts' own graphs, so their tool calls still print."""
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(), debug=True)
+    
+>       state, signal = graph.propagate("NVDA", TRADE_DATE)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:389: in _run_graph
+    for messages, state in self.stream_run(graph_input, **args):
+tradingagents/graph/trading_graph.py:425: in stream_run
+    while (step := context.run(next, stream, None)) is not None:
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:3126: in stream
+    for _ in runner.tick(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:355: in tick
+    _panic_or_proceed(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:713: in _panic_or_proceed
+    raise exc
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_executor.py:88: in done
+    task.result()
+/usr/lib/python3.12/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/usr/lib/python3.12/concurrent/futures/thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_retry.py:626: in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:788: in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:476: in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'bull_history': '', 'bear_history': '', 'history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+E       During task with name 'Bull Researcher' and id '647058be-fad1-64ca-bfe5-150489f9d307'
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+----------------------------- Captured stdout call -----------------------------
+================================ Human Message =================================
+
+NVDA
+================================== Ai Message ==================================
+
+Report.
+
+**Rating**: Overweight
+
+FINAL TRANSACTION PROPOSAL: **BUY**
+================================== Ai Message ==================================
+Tool Calls:
+  get_fundamentals (call_0)
+ Call ID: call_0
+  Args:
+    curr_date: 2026-01-09
+  get_balance_sheet (call_1)
+ Call ID: call_1
+  Args:
+    curr_date: 2026-01-09
+    freq: quarterly
+  get_cashflow (call_2)
+ Call ID: call_2
+  Args:
+    curr_date: 2026-01-09
+    freq: quarterly
+  get_income_statement (call_3)
+ Call ID: call_3
+  Args:
+    curr_date: 2026-01-09
+    freq: quarterly
+  get_insider_transactions (call_4)
+ Call ID: call_4
+  Args:
+================================== Ai Message ==================================
+Tool Calls:
+  get_stock_data (call_0)
+ Call ID: call_0
+  Args:
+    start_date: 2026-01-02
+    end_date: 2026-01-09
+  get_indicators (call_1)
+ Call ID: call_1
+  Args:
+    curr_date: 2026-01-09
+    indicator: rsi
+  get_verified_market_snapshot (call_2)
+ Call ID: call_2
+  Args:
+    curr_date: 2026-01-09
+================================== Ai Message ==================================
+Tool Calls:
+  get_news (call_0)
+ Call ID: call_0
+  Args:
+    start_date: 2026-01-02
+    end_date: 2026-01-09
+  get_global_news (call_1)
+ Call ID: call_1
+  Args:
+    curr_date: 2026-01-09
+  get_macro_indicators (call_2)
+ Call ID: call_2
+  Args:
+    curr_date: 2026-01-09
+    indicator: rsi
+  get_prediction_markets (call_3)
+ Call ID: call_3
+  Args:
+    topic: Fed rate cut
+================================= Tool Message =================================
+Name: get_fundamentals
+
+get_fundamentals data
+================================= Tool Message =================================
+Name: get_balance_sheet
+
+get_balance_sheet data
+================================= Tool Message =================================
+Name: get_cashflow
+
+get_cashflow data
+================================= Tool Message =================================
+Name: get_income_statement
+
+get_income_statement data
+================================= Tool Message =================================
+Name: get_insider_transactions
+
+get_insider_transactions data
+================================= Tool Message =================================
+Name: get_stock_data
+
+get_stock_data data
+================================= Tool Message =================================
+Name: get_indicators
+
+get_indicators data
+================================= Tool Message =================================
+Name: get_verified_market_snapshot
+
+## Verified market data snapshot for NVDA
+
+- Requested analysis date: 2026-01-09
+- Latest trading row used: 2026-01-09
+- Rows after the requested analysis date are excluded before verification.
+
+### Latest verified OHLCV row
+
+| Field | Value |
+|---|---:|
+| Open | 100.00 |
+| High | 101.00 |
+| Low | 99.00 |
+| Close | 100.50 |
+| Volume | 1000000 |
+
+### Verified technical indicators (latest row)
+
+| Indicator | Value |
+|---|---:|
+| close_10_ema | 100.50 |
+| close_50_sma | 100.50 |
+| close_200_sma | 100.50 |
+| rsi | 50.00 |
+| boll | 100.50 |
+| boll_ub | 100.50 |
+| boll_lb | 100.50 |
+| macd | 0.00 |
+| macds | 0.00 |
+| macdh | 0.00 |
+| atr | 2.00 |
+
+### Recent verified closes (last 30 rows)
+
+| Date | Close |
+|---|---:|
+| 2025-12-01 | 100.50 |
+| 2025-12-02 | 100.50 |
+| 2025-12-03 | 100.50 |
+| 2025-12-04 | 100.50 |
+| 2025-12-05 | 100.50 |
+| 2025-12-08 | 100.50 |
+| 2025-12-09 | 100.50 |
+| 2025-12-10 | 100.50 |
+| 2025-12-11 | 100.50 |
+| 2025-12-12 | 100.50 |
+| 2025-12-15 | 100.50 |
+| 2025-12-16 | 100.50 |
+| 2025-12-17 | 100.50 |
+| 2025-12-18 | 100.50 |
+| 2025-12-19 | 100.50 |
+| 2025-12-22 | 100.50 |
+| 2025-12-23 | 100.50 |
+| 2025-12-24 | 100.50 |
+| 2025-12-25 | 100.50 |
+| 2025-12-26 | 100.50 |
+| 2025-12-29 | 100.50 |
+| 2025-12-30 | 100.50 |
+| 2025-12-31 | 100.50 |
+| 2026-01-01 | 100.50 |
+| 2026-01-02 | 100.50 |
+| 2026-01-05 | 100.50 |
+| 2026-01-06 | 100.50 |
+| 2026-01-07 | 100.50 |
+| 2026-01-08 | 100.50 |
+| 2026-01-09 | 100.50 |
+
+Use this snapshot as the source of truth for exact OHLCV, price-level, and indicator-value claims. If another tool output conflicts with it, flag the discrepancy rather than inventing a reconciled number. Do not claim historical validation, support/resistance bounces, or exact percentage moves unless directly supported by tool output with concrete dates and prices.
+================================= Tool Message =================================
+Name: get_news
+
+get_news data
+================================= Tool Message =================================
+Name: get_global_news
+
+get_global_news data
+================================= Tool Message =================================
+Name: get_macro_indicators
+
+get_macro_indicators data
+================================= Tool Message =================================
+Name: get_prediction_markets
+
+get_prediction_markets data
+================================== Ai Message ==================================
+
+Report.
+
+**Rating**: Overweight
+
+FINAL TRANSACTION PROPOSAL: **BUY**
+================================== Ai Message ==================================
+
+Report.
+
+**Rating**: Overweight
+
+FINAL TRANSACTION PROPOSAL: **BUY**
+================================== Ai Message ==================================
+
+Report.
+
+**Rating**: Overweight
+
+FINAL TRANSACTION PROPOSAL: **BUY**
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+_ test_researcher_opening_has_no_phantom_opponent[create_bull_researcher-bear] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+factory = <function create_bull_researcher at 0x707b2c976520>, opponent = 'bear'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize(
+        "factory,opponent",
+        [(create_bull_researcher, "bear"), (create_bear_researcher, "bull")],
+    )
+    def test_researcher_opening_has_no_phantom_opponent(factory, opponent):
+        captured = {}
+>       factory(_capturing_llm(captured))(_investment_state(""))
+
+tests/test_debate_opening.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'history': '', 'bull_history': '', 'bear_history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+________________ test_researcher_passes_real_opponent_argument _________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_researcher_passes_real_opponent_argument():
+        captured = {}
+        state = _investment_state("Bear Analyst: valuation is stretched")
+>       create_bull_researcher(_capturing_llm(captured))(state)
+
+tests/test_debate_opening.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'history': '', 'bull_history': '', 'bear_history': '', 'current_response': 'Bear Analyst: valuation is stretched', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+________________ test_a_streamed_run_reads_its_own_graph_config ________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-123/popen-gw7/test_a_streamed_run_reads_its_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f24add69670>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_indicators', ...}
+
+    @pytest.mark.unit
+    def test_a_streamed_run_reads_its_own_graph_config(tmp_path, monkeypatch, offline):
+        """The CLI streams the run; a process-wide config set elsewhere must not reach
+        its tools, and the graph's config must not reach the caller between steps."""
+        from tradingagents.dataflows.config import get_config, set_config
+    
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(), output_language="French")
+        set_config({"output_language": "German"})
+        seen = []
+        monkeypatch.setitem(router.VENDOR_METHODS["get_stock_data"], "yfinance",
+                            lambda *a, **k: seen.append(get_config()["output_language"]) or "prices")
+    
+>       between = [get_config()["output_language"]
+                   for _ in graph.stream_run(graph.create_run_state("NVDA", TRADE_DATE), **graph.propagator.get_graph_args())]
+
+tests/test_graph_end_to_end.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:425: in stream_run
+    while (step := context.run(next, stream, None)) is not None:
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:3126: in stream
+    for _ in runner.tick(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:355: in tick
+    _panic_or_proceed(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:713: in _panic_or_proceed
+    raise exc
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_executor.py:88: in done
+    task.result()
+/usr/lib/python3.12/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/usr/lib/python3.12/concurrent/futures/thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_retry.py:626: in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:788: in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:476: in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'bull_history': '', 'bear_history': '', 'history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+E       During task with name 'Bull Researcher' and id 'b96b536d-259b-f35b-c80a-0e65366fed20'
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+___ test_an_analyst_that_keeps_calling_tools_writes_its_report_at_the_limit ____
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-123/popen-gw7/test_an_analyst_that_keeps_cal0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f24add69640>
+offline = {'get_fundamentals', 'get_news', 'get_stock_data'}
+
+    @pytest.mark.unit
+    def test_an_analyst_that_keeps_calling_tools_writes_its_report_at_the_limit(tmp_path, monkeypatch, offline):
+        """A model that does not stop calling tools must not end the run (#1420)."""
+        model = LoopingModel(structured=True)
+        graph = _graph(tmp_path, monkeypatch, model, max_tool_rounds=3)
+    
+>       final_state, rating = graph.propagate("NVDA", TRADE_DATE)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:398: in _run_graph
+    final_state = self.graph.invoke(graph_input, **args)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:4078: in invoke
+    for chunk in self.stream(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:3126: in stream
+    for _ in runner.tick(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:215: in tick
+    run_with_retry(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_retry.py:626: in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:788: in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:476: in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'bull_history': '', 'bear_history': '', 'history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+E       During task with name 'Bull Researcher' and id '92dd3680-1cb7-f9be-8b25-e5c01d7e93d7'
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.graph.setup:setup.py:81 Fundamentals Analyst used its 3 tool rounds (get_fundamentals x3); asking for its report
+WARNING  tradingagents.graph.setup:setup.py:81 Market Analyst used its 3 tool rounds (get_stock_data x3); asking for its report
+WARNING  tradingagents.graph.setup:setup.py:81 News Analyst used its 3 tool rounds (get_news x3); asking for its report
+__ test_the_last_turn_is_offered_no_tools_and_reads_its_tool_results_as_text ___
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-123/popen-gw7/test_the_last_turn_is_offered_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f24add694c0>
+offline = {'get_fundamentals', 'get_news', 'get_stock_data'}
+
+    @pytest.mark.unit
+    def test_the_last_turn_is_offered_no_tools_and_reads_its_tool_results_as_text(tmp_path, monkeypatch, offline):
+        """Offered tools, a model may call one whatever it is told; a history holding
+        tool calls may be refused by a provider when no tools are bound."""
+        model = LoopingModel(structured=True)
+        graph = _graph(tmp_path, monkeypatch, model, max_tool_rounds=2)
+    
+>       graph.propagate("NVDA", TRADE_DATE)
+
+tests/test_graph_end_to_end.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:398: in _run_graph
+    final_state = self.graph.invoke(graph_input, **args)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:4078: in invoke
+    for chunk in self.stream(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:3126: in stream
+    for _ in runner.tick(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:215: in tick
+    run_with_retry(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_retry.py:626: in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:788: in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:476: in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'bull_history': '', 'bear_history': '', 'history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+E       During task with name 'Bull Researcher' and id '688735ce-44d4-5f05-613e-c0e70c04ec99'
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.graph.setup:setup.py:81 Fundamentals Analyst used its 2 tool rounds (get_fundamentals x2); asking for its report
+WARNING  tradingagents.graph.setup:setup.py:81 Market Analyst used its 2 tool rounds (get_stock_data x2); asking for its report
+WARNING  tradingagents.graph.setup:setup.py:81 News Analyst used its 2 tool rounds (get_news x2); asking for its report
+______________ test_past_decisions_settle_alongside_the_analysts _______________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-123/popen-gw7/test_past_decisions_settle_alo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f24add69910>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_indicators', ...}
+
+    @pytest.mark.unit
+    def test_past_decisions_settle_alongside_the_analysts(tmp_path, monkeypatch, offline):
+        from tradingagents.memory import settlement
+    
+        model = TimedModel()
+        graph = _graph(tmp_path, monkeypatch, model)
+        graph.memory_log.store_decision("NVDA", "2025-12-31", "Rating: Buy\n\nBuy NVDA.")
+        closes = pd.Series([100.0 + i for i in range(10)], index=pd.bdate_range("2026-01-02", periods=10))
+        monkeypatch.setattr(settlement, "get_closes", lambda *a, **k: closes)
+    
+>       graph.propagate("NVDA", TRADE_DATE)
+
+tests/test_graph_end_to_end.py:319: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:398: in _run_graph
+    final_state = self.graph.invoke(graph_input, **args)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:4078: in invoke
+    for chunk in self.stream(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:3126: in stream
+    for _ in runner.tick(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:215: in tick
+    run_with_retry(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_retry.py:626: in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:788: in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:476: in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'bull_history': '', 'bear_history': '', 'history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+E       During task with name 'Bull Researcher' and id '9a7e4b76-6eec-5fbf-9dde-425017267caa'
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+____________ test_a_settlement_failure_is_noted_and_the_run_goes_on ____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-123/popen-gw7/test_a_settlement_failure_is_n0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f24add68a40>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_indicators', ...}
+
+    @pytest.mark.unit
+    def test_a_settlement_failure_is_noted_and_the_run_goes_on(tmp_path, monkeypatch, offline):
+        """The analysts have spent their tokens by the time the join waits on settlement."""
+        from tradingagents.reporting import write_report_tree
+    
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=True))
+    
+        def locked():
+            raise OSError("memory log is locked")
+    
+        monkeypatch.setattr(graph, "settle_all_pending", locked)
+>       final_state, rating = graph.propagate("NVDA", TRADE_DATE)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:398: in _run_graph
+    final_state = self.graph.invoke(graph_input, **args)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:4078: in invoke
+    for chunk in self.stream(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/main.py:3126: in stream
+    for _ in runner.tick(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_runner.py:215: in tick
+    run_with_retry(
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/pregel/_retry.py:626: in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:788: in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../venvs/TradingAgents/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:476: in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/researchers/bull_researcher.py:23: in bull_node
+    prompt = generate_prompt(investment_debate_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+investment_debate_state = {'bull_history': '', 'bear_history': '', 'history': '', 'current_response': '', ...}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+>       return prompt
+               ^^^^^^
+E       NameError: name 'prompt' is not defined
+E       During task with name 'Bull Researcher' and id 'aa48c7a2-fd2e-bfc7-f26c-7adbbc7b0d41'
+
+tradingagents/agents/researchers/bull_researcher.py:35: NameError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.graph.trading_graph:trading_graph.py:327 Settling past decisions failed: test_a_settlement_failure_is_noted_and_the_run_goes_on.<locals>.locked() got an unexpected keyword argument 'wait'
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_graph_end_to_end.py::test_a_full_run_reaches_a_logged_decision[free-text]
+FAILED tests/test_graph_end_to_end.py::test_the_run_settles_other_tickers_due_decisions_too
+FAILED tests/test_i18n_coverage.py::test_report_agent_applies_language_instruction[researchers/bull_researcher.py]
+FAILED tests/test_prompt_integrity.py::test_a_report_that_was_never_produced_says_so[tradingagents.agents.researchers.bull_researcher-create_bull_researcher]
+FAILED tests/test_graph_end_to_end.py::test_a_full_run_reaches_a_logged_decision[structured]
+FAILED tests/test_graph_end_to_end.py::test_an_interrupted_run_resumes_from_its_checkpoint
+FAILED tests/test_graph_end_to_end.py::test_a_graph_reused_across_runs_keeps_no_run_state
+FAILED tests/test_graph_end_to_end.py::test_the_analysts_run_at_the_same_time
+FAILED tests/test_graph_end_to_end.py::test_a_debug_run_prints_the_analysts_work_and_reaches_the_same_decision
+FAILED tests/test_debate_opening.py::test_researcher_opening_has_no_phantom_opponent[create_bull_researcher-bear]
+FAILED tests/test_debate_opening.py::test_researcher_passes_real_opponent_argument
+FAILED tests/test_graph_end_to_end.py::test_a_streamed_run_reads_its_own_graph_config
+FAILED tests/test_graph_end_to_end.py::test_an_analyst_that_keeps_calling_tools_writes_its_report_at_the_limit
+FAILED tests/test_graph_end_to_end.py::test_the_last_turn_is_offered_no_tools_and_reads_its_tool_results_as_text
+FAILED tests/test_graph_end_to_end.py::test_past_decisions_settle_alongside_the_analysts
+FAILED tests/test_graph_end_to_end.py::test_a_settlement_failure_is_noted_and_the_run_goes_on
+16 failed, 1396 passed, 1 skipped, 24 warnings, 100 subtests passed in 18.32s

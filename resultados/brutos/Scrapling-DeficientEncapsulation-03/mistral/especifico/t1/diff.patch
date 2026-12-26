@@ -1,0 +1,42 @@
+--- a/scrapling/core/storage.py
++++ b/scrapling/core/storage.py
+@@ -70,7 +70,6 @@
+         return f"{hash_value}_{len(_identifier_bytes)}"  # Length to reduce collision chance
+ 
+ 
+-@lru_cache(1, typed=True)
+ class SQLiteStorageSystem(StorageSystemMixin):
+     """The recommended system to use, it's race condition safe and thread safe.
+     Mainly built, so the library can run in threaded frameworks like scrapy or threaded tools
+@@ -85,10 +84,8 @@
+         super().__init__(url)
+         self.storage_file = storage_file
+         self.lock = RLock()  # Better than Lock for reentrancy
+-        # >SQLite default mode in the earlier version is 1 not 2 (1=thread-safe 2=serialized)
+-        # `check_same_thread=False` to allow it to be used across different threads.
++        self._storage_tools = _StorageTools()
+         self.connection = db_connect(self.storage_file, check_same_thread=False)
+-        # WAL (Write-Ahead Logging) allows for better concurrency.
+         self.connection.execute("PRAGMA journal_mode=WAL")
+         self.cursor = self.connection.cursor()
+         self._setup_database()
+@@ -106,6 +103,9 @@
+         """)
+         self.connection.commit()
+ 
++    def get_storage_tools(self):
++        return self._storage_tools
++
+     def save(self, element: HtmlElement, identifier: str) -> None:
+         """Saves the elements unique properties to the storage for retrieval and relocation later
+ 
+@@ -114,7 +114,8 @@
+             the docs for more info.
+         """
+         url = self._get_base_url()
+-        element_data = _StorageTools.element_to_dict(element)
++        storage_tools = self.get_storage_tools()
++        element_data = storage_tools.element_to_dict(element)
+         with self.lock:
+             self.cursor.execute(
+                 """

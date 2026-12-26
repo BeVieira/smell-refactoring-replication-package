@@ -1,0 +1,61 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Deficient encapsulation (line 123)
+- Finding: Class 'CSVFeedSpider' accesses non-public code elements _decompress from parse
+- LOC: 15
+- WMC: 5
+- NOM: 2
+- NOPM: 2
+- NOF: 0
+- NOPF: 0
+- LCOM: 0
+- Fan-In: 0
+- Fan-Out: 0
+- DIT: 1
+
+Code:
+```python
+from io import StringIO
+from typing import AsyncGenerator, Dict, List, Optional, Union
+from csv import DictReader
+
+from scrapy import Spider, Request
+
+
+class CSVFeedSpider(Spider):
+    """A Spider that iterates over the rows of a CSV feed."""
+
+    delimiter: str = ","
+    quotechar: str = '"'
+    headers: Optional[List[str]] = None
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        try:
+            body = _decompress(response.body, response.headers.get("content-type"))
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+            async for result in self.parse_row(response, row):
+                yield result
+
+    async def parse_row(
+        self, response: "Response", row: Dict[str, Any]
+    ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Override to process one feed row as a `{column: value}` dictionary."""
+        raise NotImplementedError(f"{self.__class__.__name__} must implement parse_row() method")
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

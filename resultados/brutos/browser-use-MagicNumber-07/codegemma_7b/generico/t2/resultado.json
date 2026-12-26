@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-07",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b0daaae32181a3fd",
+  "tokens_entrada": 552,
+  "tokens_saida": 319,
+  "total_duration": 7641084436,
+  "load_duration": 706292,
+  "prompt_eval_duration": 499673000,
+  "eval_duration": 6827573000,
+  "tempo_parede_s": 7.645,
+  "estado_proxima": {
+    "codigo": "def _read_api_key_stdin() -> str:\n    \"\"\"\n    Reads the API key from stdin and validates it.\n\n    Raises:\n        auth.AuthError: If the key is invalid or cannot be used.\n    \"\"\"\n\n    key = auth._read_manual_api_key()\n\n    if not _is_valid_key(key):\n        raise auth.AuthError('Invalid API key.')\n\n    try:\n        urlopen_keyed(urllib.request.Request(f'{auth.auth_base()}/api/v4/browsers?pageSize=1', headers={'X-Browser-Use-API-Key': key}), 15).close()\n    except urllib.error.HTTPError as e:\n        if e.code == 401:\n            raise auth.AuthError('Invalid API key.') from None\n    except OSError as e:\n        reason = getattr(e, 'reason', e)\n        if isinstance(reason, ssl.SSLError):\n            raise auth.AuthError('Could not connect to the API server. Please check your internet connection.') from None\n\n    return key\n\ndef _is_valid_key(key: str) -> bool:\n    if not key.startswith('bu_'):\n        return False\n\n    if not key.isascii() or any(c.isspace() or not c.isprintable() for c in key):\n        return False\n\n    return True\n",
+    "relatorio": "Smell: Magic number (line 354)\n- Finding: Magic number 401 used in _read_api_key_stdin.\n- LOC: 16\n- CC: 6\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

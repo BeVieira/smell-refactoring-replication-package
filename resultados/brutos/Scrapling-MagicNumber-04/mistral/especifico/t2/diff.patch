@@ -1,0 +1,36 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -944,26 +944,14 @@
+         pierce_shadow: Annotated[
+             bool, Field(description="Include open Shadow DOM content; ignored for snapshots.")
+         ] = False,
+-    ) -> ResponseModel:
+-        """Fetch a URL in an open stealthy browser session. Options apply only to this request."""
++    ):
+         entry = self._get_session(session_id, expected_type=["stealthy"])
+-        fetch_params = dict(
+-            wait=wait,
+-            timeout=timeout,
+-            google_search=google_search,
+-            network_idle=network_idle,
+-            pierce_shadow=pierce_shadow,
+-            load_dom=load_dom,
+-            disable_resources=disable_resources,
+-            wait_selector=wait_selector,
+-            wait_selector_state=wait_selector_state,
+-            extra_headers=extra_headers,
+-            blocked_domains=blocked_domains,
+-            solve_cloudflare=solve_cloudflare,
+-        )
+-        page = await entry.session.fetch(
+-            url, **{name: value for name, value in fetch_params.items() if name in _STEALTH_FETCH_KEYS}
+-        )
++        fetch_params = {
++            name: value
++            for name, value in locals().items()
++            if name in _STEALTH_FETCH_KEYS and value is not self and value is not entry
++        }
++        page = await entry.session.fetch(url, **fetch_params)
+         if extraction_type == "snapshot":
+             return ResponseModel(
+                 status=page.status, content=[await self._browser_snapshot(session_id, css_selector)], url=page.url

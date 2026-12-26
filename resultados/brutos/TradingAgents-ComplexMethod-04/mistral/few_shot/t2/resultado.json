@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-04",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e155fda34da0d9b1",
+  "tokens_entrada": 693,
+  "tokens_saida": 493,
+  "total_duration": 8536413481,
+  "load_duration": 929500,
+  "prompt_eval_duration": 565447000,
+  "eval_duration": 7669354000,
+  "tempo_parede_s": 8.54,
+  "estado_proxima": {
+    "codigo": "def _offer_reports(final_state, graph, ticker, save=None, show=None, html=None):\n    options = {\"save\": save is not None, \"show\": show is not None}\n    answers = {key: typer.prompt(f\"{key}?\", default=\"Y\").strip().upper() in (\"Y\", \"YES\", \"\") for key in options}\n\n    save_path = graph.default_report_path(ticker) if options[\"save\"] else None\n    save_path = Path(typer.prompt(\n        \"Save path (press Enter for default)\", default=str(save_path)\n    ).strip()) if save_path else None\n\n    html_answer = options[\"save\"] and _yes(\"Also save it as an HTML page?\") if options[\"save\"] else True\n\n    saved, report_file = graph.save_reports(final_state, ticker, save_path, html=html_answer) if options[\"save\"] else (False, None)\n\n    console_print = console.print if options[\"show\"] else lambda *args: None\n\n    if saved:\n        console_print(f\"\\n[green]✓ Report saved to:[/green] {save_path.resolve()}\")\n        console_print(f\"  [dim]Complete report:[/dim] {report_file.name}\")\n\n        page = (save_path / \"complete_report.html\").resolve()\n        console_print(f\"  [dim]HTML report:[/dim] {page.name}\")\n        if options[\"show\"]:\n            _open_page(page)\n\n    console_print(f\"\\nDisplay full report on screen? {('[green]✓' if answers['show'] else '[red]X')}\")\n\ndef _yes(question):\n    return typer.confirm(question, default=True)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

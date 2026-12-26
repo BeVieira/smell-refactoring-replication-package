@@ -1,0 +1,49 @@
+ ```python
+def find_binary(executable_path: str | None = None, chrome_only: bool = False) -> str:
+    def _get_browser_paths(platform, apps, roots):
+        return [str(root / f'{a}.app/Contents/MacOS/{a}')
+                for a in apps
+                for root in (Path('/Applications'), Path.home() / 'Applications')] \
+            if sys.platform == 'darwin' \
+            or [str(root / rel) for rel in apps for root in roots] \
+            if sys.platform == 'win32' \
+            or p for n in on_path if (p := shutil.which(n)) \
+            else []
+
+    def _playwright_chromium():
+        # `browser-use install` (Playwright's Chromium)
+        return []
+
+    on_path = _get_browser_paths(sys.platform, ['Google Chrome', 'Chromium', 'Microsoft Edge', 'Google Chrome Canary']
+                                  if not chrome_only
+                                  else ['Google Chrome'],
+                                  ['PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA'])
+
+    tried = [p for k in ('BH_CHROME_PATH', 'CHROME_PATH') if (p := (os.environ.get(k) or '').strip())]
+    tried += _get_browser_paths(sys.platform, [], [])
+    tried += _playwright_chromium() if not chrome_only else []
+
+    snaps = []
+    for path in tried:
+        if Path(path).expanduser().is_file():
+            if is_snap(str(Path(path).expanduser())):
+                snaps.append(path)
+                continue
+            return str(Path(path).expanduser())
+    if snaps:
+        raise RuntimeError(_snap_error(snaps[0]))
+    if not chrome_only:
+        raise RuntimeError(
+            f'No Chrome, Chromium or Edge found (tried {", ".join(tried)}). Install one or run `browser-use install` '
+            "(Playwright's Chromium), or pass executable_path=... or set BH_CHROME_PATH."
+        )
+    if executable_path:
+        if not Path(executable_path).expanduser().is_file():
+            raise FileNotFoundError(f'executable_path={executable_path!r} is not a file')
+        if is_snap(str(Path(executable_path).expanduser())):
+            raise RuntimeError(_snap_error(executable_path))
+        return str(Path(executable_path).expanduser())
+    raise RuntimeError(
+        f'No Google Chrome found (tried {", ".join(tried)}). Install it, or pass executable_path=... or set BH_CHROME_PATH.'
+    )
+```

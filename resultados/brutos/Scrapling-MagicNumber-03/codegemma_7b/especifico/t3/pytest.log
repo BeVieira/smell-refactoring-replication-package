@@ -1,0 +1,673 @@
+[2026-12-18 21:53:01,974] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:53:02,696] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:53:02,737] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:53:02,800] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:53:02,841] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:53:02,907] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:53:02,941] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:53:03,070] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:53:03,082] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+.................................F...F.................F................ [  6%]
+...F.................................................................... [  9%]
+......................F....................F...F...F.........F.....F.F.. [ 12%]
+...F.F.......F......................................F................... [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_ TestOneShotTools.test_failed_one_shot_closes_without_touching_registered_sessions[browser_fetch_once] _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestOneShotTools object at 0x705aaae621e0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x705aa77f8c50>
+tool = 'browser_fetch_once'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("tool", ["make_request", "browser_fetch_once"])
+    async def test_failed_one_shot_closes_without_touching_registered_sessions(self, monkeypatch, tool):
+        context = AsyncMock()
+        context.__aenter__.return_value = context
+        request = context.get if tool == "make_request" else context.fetch
+        request.side_effect = RuntimeError("fetch failed")
+        factory = Mock(return_value=context)
+        monkeypatch.setattr(
+            "scrapling.core.ai.server.FetcherSession"
+            if tool == "make_request"
+            else "scrapling.core.ai.server.AsyncStealthySession",
+            factory,
+        )
+        server = ScraplingMCPServer()
+        existing = _SessionEntry(Mock(_is_alive=True), "stealthy")
+        server._sessions["existing"] = existing
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool(tool, {"url": "https://example.com"})
+        assert result.is_error
+        assert result.content and isinstance(result.content[0], TextContent)
+>       assert "fetch failed" in result.content[0].text
+E       AssertionError: assert 'fetch failed' in 'Error executing tool browser_fetch_once'
+E        +  where 'Error executing tool browser_fetch_once' = TextContent(type='text', text='Error executing tool browser_fetch_once', annotations=None, meta=None).text
+
+ai/test_ai_mcp.py:285: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_fetch_once' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 805, in browser_fetch_once
+    wait=wait,
+         ^^^^
+NameError: name 'wait' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_fetch_once
+_ TestServerToolRegistration.test_one_shot_schemas_keep_original_options_and_defaults _
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestServerToolRegistration object at 0x79fb5687ef90>
+
+    @pytest.mark.asyncio
+    async def test_one_shot_schemas_keep_original_options_and_defaults(self):
+        async with Client(ScraplingMCPServer()._build_server("127.0.0.1", 8000)) as client:
+            tools = {tool.name: tool for tool in (await client.list_tools()).tools}
+        for name in ("make_request", "browser_fetch_once"):
+            props = tools[name].input_schema["properties"]
+>           assert props["url"]["type"] == "string"
+                   ^^^^^^^^^^^^
+E           KeyError: 'url'
+
+ai/test_ai_mcp.py:1510: KeyError
+_ TestServerToolRegistration.test_one_shot_tools_reject_batches_before_opening_sessions[args0-browser_fetch_once] _
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestServerToolRegistration object at 0x79fb5687f2f0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79fb53974fe0>
+tool = 'browser_fetch_once', args = {'url': ['https://example.com']}
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("tool", ["make_request", "browser_fetch_once"])
+    @pytest.mark.parametrize("args", [{"url": ["https://example.com"]}, {"urls": ["https://example.com"]}])
+    async def test_one_shot_tools_reject_batches_before_opening_sessions(self, monkeypatch, tool, args):
+        static = Mock()
+        browser = Mock()
+        monkeypatch.setattr("scrapling.core.ai.server.FetcherSession", static)
+        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", browser)
+        async with Client(ScraplingMCPServer()._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool(tool, args)
+        assert result.is_error
+        assert result.content and isinstance(result.content[0], TextContent)
+>       assert "url" in result.content[0].text
+E       AssertionError: assert 'url' in 'Error executing tool browser_fetch_once'
+E        +  where 'Error executing tool browser_fetch_once' = TextContent(type='text', text='Error executing tool browser_fetch_once', annotations=None, meta=None).text
+
+ai/test_ai_mcp.py:1545: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_fetch_once' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 805, in browser_fetch_once
+    wait=wait,
+         ^^^^
+NameError: name 'wait' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_fetch_once
+_ TestServerToolRegistration.test_one_shot_tools_reject_batches_before_opening_sessions[args1-browser_fetch_once] _
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestServerToolRegistration object at 0x79fb5687f620>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79fb539c7320>
+tool = 'browser_fetch_once', args = {'urls': ['https://example.com']}
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("tool", ["make_request", "browser_fetch_once"])
+    @pytest.mark.parametrize("args", [{"url": ["https://example.com"]}, {"urls": ["https://example.com"]}])
+    async def test_one_shot_tools_reject_batches_before_opening_sessions(self, monkeypatch, tool, args):
+        static = Mock()
+        browser = Mock()
+        monkeypatch.setattr("scrapling.core.ai.server.FetcherSession", static)
+        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", browser)
+        async with Client(ScraplingMCPServer()._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool(tool, args)
+        assert result.is_error
+        assert result.content and isinstance(result.content[0], TextContent)
+>       assert "url" in result.content[0].text
+E       AssertionError: assert 'url' in 'Error executing tool browser_fetch_once'
+E        +  where 'Error executing tool browser_fetch_once' = TextContent(type='text', text='Error executing tool browser_fetch_once', annotations=None, meta=None).text
+
+ai/test_ai_mcp.py:1545: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_fetch_once' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 805, in browser_fetch_once
+    wait=wait,
+         ^^^^
+NameError: name 'wait' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_fetch_once
+______________ test_shadow_option_reaches_browser_session[False] _______________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79fb534fcda0>
+enabled = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("enabled", [False, True])
+    async def test_shadow_option_reaches_browser_session(monkeypatch, enabled):
+        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
+        server = ScraplingMCPServer()._build_server("127.0.0.1", 8000)
+        async with Client(server) as client:
+            result = await client.call_tool("browser_fetch_once", {"url": "https://example.com", "pierce_shadow": enabled})
+>       assert not result.is_error
+E       AssertionError: assert not True
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5...ool browser_fetch_once', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_ai_mcp.py:1638: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_fetch_once' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 805, in browser_fetch_once
+    wait=wait,
+         ^^^^
+NameError: name 'wait' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_fetch_once
+_______________ test_shadow_option_reaches_browser_session[True] _______________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79fb5370dc40>
+enabled = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("enabled", [False, True])
+    async def test_shadow_option_reaches_browser_session(monkeypatch, enabled):
+        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
+        server = ScraplingMCPServer()._build_server("127.0.0.1", 8000)
+        async with Client(server) as client:
+            result = await client.call_tool("browser_fetch_once", {"url": "https://example.com", "pierce_shadow": enabled})
+>       assert not result.is_error
+E       AssertionError: assert not True
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5...ool browser_fetch_once', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_ai_mcp.py:1638: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_fetch_once' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 805, in browser_fetch_once
+    wait=wait,
+         ^^^^
+NameError: name 'wait' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_fetch_once
+_ TestExecutablePath.test_browser_fetch_once_overrides_global_executable_path __
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestExecutablePath object at 0x705aaac83560>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x705aa76231a0>
+
+    @pytest.mark.asyncio
+    async def test_browser_fetch_once_overrides_global_executable_path(self, monkeypatch):
+        """browser_fetch_once forwards a per-call executable_path instead of the server default"""
+        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
+        server = ScraplingMCPServer(executable_path="/opt/default-chromium")
+    
+>       result = await server.browser_fetch_once(url="https://example.com", executable_path="/opt/request-chromium")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ScraplingMCPServer.browser_fetch_once() got an unexpected keyword argument 'url'
+
+ai/test_ai_mcp.py:705: TypeError
+____ TestExecutablePath.test_browser_fetch_once_uses_global_executable_path ____
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestExecutablePath object at 0x705aaac82ea0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x705aa7695c40>
+
+    @pytest.mark.asyncio
+    async def test_browser_fetch_once_uses_global_executable_path(self, monkeypatch):
+        """browser_fetch_once forwards the server executable_path default"""
+        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
+        server = ScraplingMCPServer(executable_path="/opt/default-chromium")
+    
+>       result = await server.browser_fetch_once(url="https://example.com")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ScraplingMCPServer.browser_fetch_once() got an unexpected keyword argument 'url'
+
+ai/test_ai_mcp.py:716: TypeError
+_____ TestExecutablePath.test_browser_fetch_once_uses_environment_default ______
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestExecutablePath object at 0x705aaac82870>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x705aa7694bc0>
+
+    @pytest.mark.asyncio
+    async def test_browser_fetch_once_uses_environment_default(self, monkeypatch):
+        monkeypatch.setenv("SCRAPLING_EXECUTABLE_PATH", "/opt/environment-chromium")
+        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
+>       await ScraplingMCPServer().browser_fetch_once(url="https://example.com")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ScraplingMCPServer.browser_fetch_once() got an unexpected keyword argument 'url'
+
+ai/test_ai_mcp.py:725: TypeError
+______________ test_browser_extract_returns_plain_mcp_text[None] _______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_browser_extract.py", line 46, in test_browser_extract_returns_plain_mcp_text
+  |     async with Client(server._build_server("127.0.0.1", 8000)) as client:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/client.py", line 480, in __aexit__
+  |     await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+  |   File "/usr/lib/python3.12/contextlib.py", line 754, in __aexit__
+  |     raise exc_details[1]
+  |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_browser_extract.py", line 77, in test_browser_extract_returns_plain_mcp_text
+      |     assert "snapshot" not in tools["browser_fetch_once"].input_schema["properties"]["extraction_type"]["enum"]
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+      | KeyError: 'extraction_type'
+      +------------------------------------
+_ TestOneShotBrowserForwarding.test_each_call_uses_a_closed_stealth_session_with_all_options[defaults] _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_ai_mcp.py", line 797, in test_each_call_uses_a_closed_stealth_session_with_all_options
+  |     async with Client(server._build_server("127.0.0.1", 8000)) as client:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/client.py", line 480, in __aexit__
+  |     await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+  |   File "/usr/lib/python3.12/contextlib.py", line 754, in __aexit__
+  |     raise exc_details[1]
+  |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_ai_mcp.py", line 800, in test_each_call_uses_a_closed_stealth_session_with_all_options
+      |     assert not result.is_error
+      | AssertionError: assert not True
+      |  +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5...ool browser_fetch_once', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+      +------------------------------------
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_fetch_once' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 805, in browser_fetch_once
+    wait=wait,
+         ^^^^
+NameError: name 'wait' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_fetch_once
+______________ test_browser_extract_returns_plain_mcp_text[False] ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_browser_extract.py", line 46, in test_browser_extract_returns_plain_mcp_text
+  |     async with Client(server._build_server("127.0.0.1", 8000)) as client:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/client.py", line 480, in __aexit__
+  |     await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+  |   File "/usr/lib/python3.12/contextlib.py", line 754, in __aexit__
+  |     raise exc_details[1]
+  |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_browser_extract.py", line 77, in test_browser_extract_returns_plain_mcp_text
+      |     assert "snapshot" not in tools["browser_fetch_once"].input_schema["properties"]["extraction_type"]["enum"]
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+      | KeyError: 'extraction_type'
+      +------------------------------------
+_ TestOneShotBrowserForwarding.test_each_call_uses_a_closed_stealth_session_with_all_options[overrides] _
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_ai_mcp.py", line 797, in test_each_call_uses_a_closed_stealth_session_with_all_options
+  |     async with Client(server._build_server("127.0.0.1", 8000)) as client:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/client.py", line 480, in __aexit__
+  |     await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+  |   File "/usr/lib/python3.12/contextlib.py", line 754, in __aexit__
+  |     raise exc_details[1]
+  |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_ai_mcp.py", line 800, in test_each_call_uses_a_closed_stealth_session_with_all_options
+      |     assert not result.is_error
+      | AssertionError: assert not True
+      |  +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5...ool browser_fetch_once', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+      +------------------------------------
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_fetch_once' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 805, in browser_fetch_once
+    wait=wait,
+         ^^^^
+NameError: name 'wait' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_fetch_once
+______________ test_browser_extract_returns_plain_mcp_text[True] _______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_browser_extract.py", line 46, in test_browser_extract_returns_plain_mcp_text
+  |     async with Client(server._build_server("127.0.0.1", 8000)) as client:
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/client.py", line 480, in __aexit__
+  |     await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+  |   File "/usr/lib/python3.12/contextlib.py", line 754, in __aexit__
+  |     raise exc_details[1]
+  |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/usr/lib/python3.12/contextlib.py", line 737, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_browser_extract.py", line 77, in test_browser_extract_returns_plain_mcp_text
+      |     assert "snapshot" not in tools["browser_fetch_once"].input_schema["properties"]["extraction_type"]["enum"]
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+      | KeyError: 'extraction_type'
+      +------------------------------------
+_ TestRemoteBrowserSessions.test_one_shot_rejects_cdp_before_creating_session __
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.ai.test_ai_mcp.TestRemoteBrowserSessions object at 0x705aaac898e0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x705aa8494830>
+
+    @pytest.mark.asyncio
+    async def test_one_shot_rejects_cdp_before_creating_session(self, monkeypatch):
+        local = Mock()
+        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", local)
+        with pytest.raises(TypeError, match="cdp_url"):
+>           await ScraplingMCPServer().browser_fetch_once(
+                **{"url": "https://example.com", "cdp_url": "http://localhost:9222"}
+            )
+E           TypeError: ScraplingMCPServer.browser_fetch_once() got an unexpected keyword argument 'url'
+
+ai/test_ai_mcp.py:1063: TypeError
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.ai.test_ai_mcp.TestRemoteBrowserSessions object at 0x705aaac898e0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x705aa8494830>
+
+    @pytest.mark.asyncio
+    async def test_one_shot_rejects_cdp_before_creating_session(self, monkeypatch):
+        local = Mock()
+        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", local)
+>       with pytest.raises(TypeError, match="cdp_url"):
+E       AssertionError: Regex pattern did not match.
+E        Regex: 'cdp_url'
+E        Input: "ScraplingMCPServer.browser_fetch_once() got an unexpected keyword argument 'url'"
+
+ai/test_ai_mcp.py:1062: AssertionError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-MagicNumber-03/codegemma_7b/especifico/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED ai/test_ai_mcp.py::TestOneShotTools::test_failed_one_shot_closes_without_touching_registered_sessions[browser_fetch_once]
+FAILED ai/test_ai_mcp.py::TestServerToolRegistration::test_one_shot_schemas_keep_original_options_and_defaults
+FAILED ai/test_ai_mcp.py::TestServerToolRegistration::test_one_shot_tools_reject_batches_before_opening_sessions[args0-browser_fetch_once]
+FAILED ai/test_ai_mcp.py::TestServerToolRegistration::test_one_shot_tools_reject_batches_before_opening_sessions[args1-browser_fetch_once]
+FAILED ai/test_ai_mcp.py::test_shadow_option_reaches_browser_session[False]
+FAILED ai/test_ai_mcp.py::test_shadow_option_reaches_browser_session[True] - ...
+FAILED ai/test_ai_mcp.py::TestExecutablePath::test_browser_fetch_once_overrides_global_executable_path
+FAILED ai/test_ai_mcp.py::TestExecutablePath::test_browser_fetch_once_uses_global_executable_path
+FAILED ai/test_ai_mcp.py::TestExecutablePath::test_browser_fetch_once_uses_environment_default
+FAILED ai/test_browser_extract.py::test_browser_extract_returns_plain_mcp_text[None]
+FAILED ai/test_ai_mcp.py::TestOneShotBrowserForwarding::test_each_call_uses_a_closed_stealth_session_with_all_options[defaults]
+FAILED ai/test_browser_extract.py::test_browser_extract_returns_plain_mcp_text[False]
+FAILED ai/test_ai_mcp.py::TestOneShotBrowserForwarding::test_each_call_uses_a_closed_stealth_session_with_all_options[overrides]
+FAILED ai/test_browser_extract.py::test_browser_extract_returns_plain_mcp_text[True]
+FAILED ai/test_ai_mcp.py::TestRemoteBrowserSessions::test_one_shot_rejects_cdp_before_creating_session
+======================= 15 failed, 2232 passed in 15.90s =======================

@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-LongStatement-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "0056eaa0e2902735",
+  "tokens_entrada": 613,
+  "tokens_saida": 401,
+  "total_duration": 8303050080,
+  "load_duration": 638917,
+  "prompt_eval_duration": 455927000,
+  "eval_duration": 7535110000,
+  "tempo_parede_s": 8.306,
+  "estado_proxima": {
+    "codigo": "def system_one(state, questions: dict) -> dict[str, dict]:\n    \"\"\"Ask ``questions`` about ``state``; return the answers keyed by question name.\n\n    Rate-limit and overload responses and dropped connections are retried with\n    backoff, honouring ``Retry-After``; any other failure raises\n    ``TypeSafeError`` at once.\n    \"\"\"\n\n    def _request():\n        body = {\n            \"state\": state,\n            \"model\": os.environ.get(\"TYPESAFE_DEFAULT_MODEL\") or _DEFAULT_MODEL,\n            \"questions\": questions,\n        }\n        headers = {\"Authorization\": f\"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}\"}\n        return requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)\n\n    def _handle_response(response):\n        if response.status_code == 200:\n            return _answers(response, questions)\n        raise TypeSafeError(f\"HTTP {response.status_code}\")\n\n    def _retry_with_backoff(attempt):\n        if attempt >= _ATTEMPTS:\n            raise TypeSafeError(\"Maximum retries reached.\")\n        time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))\n        backoff *= 2\n        return _request()\n\n    for attempt in range(_ATTEMPTS):\n        try:\n            response = _retry_with_backoff(attempt)\n        except requests.RequestException as exc:\n            failure, retry_after = type(exc).__name__, None\n            if isinstance(exc, _TRANSIENT):\n                continue\n            raise\n        _handle_response(response)\n",
+    "relatorio": "Smell: Long statement (line 69)\n- Finding: A line with 265 chars in system_one exceeds the maximum length of 120 characters.\n- LOC: 29\n- CC: 5\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

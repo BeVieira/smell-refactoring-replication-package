@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-10",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Long identifier:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f584a47f71c3a7b8",
+  "tokens_entrada": 899,
+  "tokens_saida": 723,
+  "total_duration": 14023739596,
+  "load_duration": 724533,
+  "prompt_eval_duration": 723874000,
+  "eval_duration": 13085429000,
+  "tempo_parede_s": 14.029,
+  "estado_proxima": {
+    "codigo": "    def _extract_form_content_and_plain_pages(page, markdown_chunks):\n        result, is_form_page = _extract_form_content(page, markdown_chunks)\n        if is_form_page:\n            return page, result, True\n\n        text = page.extract_text()\n        if text and text.strip():\n            markdown_chunks.append(text.strip())\n            return None, text.strip(), False\n        return None, None, False\n\n    def _process_pages(pdf, markdown_chunks):\n        for page, content, is_form_page in _extract_form_content_and_plain_pages(pdf.pages, markdown_chunks):\n            if content:\n                markdown_chunks.append(content)\n            if not is_form_page:\n                markdown_chunks.append(page.extract_text().strip() if page.extract_text() else \"\")\n\n    def convert(\n        self,\n        file_stream: BinaryIO,\n        stream_info: StreamInfo,\n        **kwargs: Any,\n    ) -> DocumentConverterResult:\n        if _dependency_exc_info is not None:\n            raise MissingDependencyException(\n                MISSING_DEPENDENCY_MESSAGE.format(\n                    converter=type(self).__name__,\n                    extension=\".pdf\",\n                    feature=\"pdf\",\n                )\n            ) from _dependency_exc_info[1].with_traceback(\n                _dependency_exc_info[2]\n            )  # type: ignore[union-attr]\n\n        assert isinstance(file_stream, io.IOBase)\n\n        pdf_bytes = io.BytesIO(file_stream.read())\n\n        markdown_chunks: list[str] = []\n\n        with pdfplumber.open(pdf_bytes) as pdf:\n            _process_pages(pdf, markdown_chunks)\n\n        if not markdown_chunks:\n            pdf_bytes.seek(0)\n            markdown = pdfminer.high_level.extract_text(pdf_bytes)\n        else:\n            markdown = \"\\n\\n\".join(markdown_chunks).strip()\n\n        # Fallback if still empty\n        if not markdown:\n            pdf_bytes.seek(0)\n            markdown = pdfminer.high_level.extract_text(pdf_bytes)\n\n        # Post-process to merge MasterFormat-style partial numbering with following text\n        markdown = _merge_partial_numbering_lines(markdown)\n\n        return DocumentConverterResult(markdown=markdown)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

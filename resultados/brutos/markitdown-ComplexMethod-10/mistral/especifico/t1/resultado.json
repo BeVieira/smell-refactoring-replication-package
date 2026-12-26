@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-10",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "cf22035e54730472",
+  "tokens_entrada": 1042,
+  "tokens_saida": 689,
+  "total_duration": 13330017029,
+  "load_duration": 741125,
+  "prompt_eval_duration": 722991000,
+  "eval_duration": 12486821000,
+  "tempo_parede_s": 13.335,
+  "estado_proxima": {
+    "codigo": "    def _check_dependency():\n        if _dependency_exc_info is not None:\n            raise MissingDependencyException(\n                MISSING_DEPENDENCY_MESSAGE.format(\n                    converter=type(__name__).__name__,\n                    extension=\".pdf\",\n                    feature=\"pdf\",\n                )\n            ) from _dependency_exc_info[1].with_traceback(_dependency_exc_info[2])\n\n    def _read_file_stream_to_bytes_io(file_stream: BinaryIO) -> io.BytesIO:\n        pdf_bytes = io.BytesIO(file_stream.read())\n        return pdf_bytes\n\n    def _extract_markdown(\n        pdf_bytes: io.BytesIO,\n        pdf_plumber_extract: Callable[[int, pdfplumber.pages.PDFPage], str],\n        pdf_miner_extract: Callable[[io.BytesIO], str],\n    ) -> str:\n        markdown_chunks: list[str] = []\n        form_page_count = 0\n        plain_page_indices: list[int] = []\n\n        with pdfplumber.open(pdf_bytes) as pdf:\n            for page_idx, page in enumerate(pdf.pages):\n                page_content = pdf_plumber_extract(page_idx, page)\n                if page_content is not None:\n                    form_page_count += 1\n                    if page_content.strip():\n                        markdown_chunks.append(page_content)\n                else:\n                    plain_page_indices.append(page_idx)\n\n        if form_page_count == 0:\n            pdf_bytes.seek(0)\n            markdown = pdf_miner_extract(pdf_bytes)\n        else:\n            markdown = \"\\n\\n\".join(markdown_chunks).strip()\n\n        return markdown\n\n    def convert(\n        self,\n        file_stream: BinaryIO,\n        stream_info: StreamInfo,\n        **kwargs: Any,\n    ) -> DocumentConverterResult:\n        _check_dependency()\n\n        pdf_bytes = _read_file_stream_to_bytes_io(file_stream)\n\n        markdown = _extract_markdown(\n            pdf_bytes,\n            lambda page_idx, page: _extract_form_content_from_words(page) or \"\",\n            lambda pdf_bytes: pdfminer.high_level.extract_text(pdf_bytes),\n        )\n\n        markdown = _merge_partial_numbering_lines(markdown)\n\n        return DocumentConverterResult(markdown=markdown)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-04",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f8e9f7715d0f606d",
+  "tokens_entrada": 1620,
+  "tokens_saida": 694,
+  "total_duration": 54395062110,
+  "load_duration": 774450,
+  "prompt_eval_duration": 2440964000,
+  "eval_duration": 51802829000,
+  "tempo_parede_s": 54.399,
+  "estado_proxima": {
+    "codigo": "\tdef _build(self) -> None:\n\t    model, settings = resolve_model(self.llm)  # raises here, before any browser: missing key or extra\n\t    self._model = model\n\t    self._model_name = getattr(model, 'model_name', str(model))\n\t    system = getattr(model, 'system', None)  # 'anthropic', 'google-gla', ...: prices are looked up per provider\n\t    base_url = str(getattr(model, 'base_url', '') or '')\n\t    system = self._determine_system(system, base_url)\n\t    self._model_ref = self._create_model_ref(system, self._model_name)\n\t    self._gateway = gateway_llm(model)  # any form: ChatBrowserUse, ChatOpenAI(base_url=gateway), pydantic_model()\n\t    if self._gateway:  # cost is only what the gateway charged (charge_usd), never a retail estimate\n\t        self._model_ref = f'browser-use:{self._model_name}'\n\t    self._provider = getattr(self.llm, 'provider', None) or getattr(model, 'system', '')\n\t    self._search = self._web_search()\n\t    self._handle_reasoning(model)\n\t    alias = self._is_alias_model()\n\t    self._agent = self._build_agent(model, alias)\n\n\tdef _determine_system(self, system, base_url):\n\t    if system == 'openai' and base_url and urlparse(base_url).hostname != 'api.openai.com':\n\t        with contextlib.suppress(Exception):\n\t            system = calc_price(RequestUsage(), model_ref=self._model_name, provider_api_url=base_url).provider.id\n\t    return system\n\n\tdef _create_model_ref(self, system, model_name):\n\t    return f'{system}:{model_name}' if system and ':' not in model_name else model_name\n\n\tdef _handle_reasoning(self, model):\n\t    if self.reasoning is not None and not reasoning_supported(model):\n\t        logger.warning(\n\t            f'reasoning={self.reasoning!r} is ignored: {self._model_name} gets no reasoning setting. For an '\n\t            'OpenAI-compatible server pass ChatOpenAI(..., reasoning_effort=...) instead.'\n\t        )\n\n\tdef _is_alias_model(self):\n\t    return bool(self._gateway and self._gateway.model.startswith('bu-'))\n\n\tdef _build_agent(self, model, alias):\n\t    return build_agent(\n\t        model,\n\t        output_type=self.output_model_schema,\n\t        reasoning_effort=self.reasoning or (None if alias else 'medium'),\n\t        instructions='\\n'.join(\n\t            filter(\n\t                None,\n\t                [\n\t                    f'{CLOUD_PROMPT} {CAPTCHA_PROMPT if self.browser.captcha_solver else NO_CAPTCHA_PROMPT}'\n\t                    if self.browser.use_cloud\n\t                    else LOCAL_PROMPT\n\t                    if self._launched()\n\t                    else '',\n\t                    SEARCH_PROMPT if self._search else '',  # off: the default prompt stays byte-identical\n\t                    self.browser.domains.prompt(\n\t                        browser_blocks=not self.browser._attached()\n\t                    ),  # '' without restrictions: the default prompt stays byte-identical\n\t                    redact(self.extend_system_message, self.sensitive_data),\n\t                ],\n\t            )\n\t        ),\n\t        max_context_chars=self.max_context_chars,\n\t        mode=self.mode,\n\t        tools=self.tools.functions if self.tools else (),\n\t        model_settings=settings,\n\t    )\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

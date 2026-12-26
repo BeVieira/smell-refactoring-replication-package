@@ -1,0 +1,45 @@
+--- a/browser_use/browser/browser.py
++++ b/browser_use/browser/browser.py
+@@ -704,22 +704,10 @@
+ 		await self._stopped()
+ 		if self._env is None or not self.name:  # Browser('chrome'): ensuring the shared daemon is idempotent
+ 			env = await self._start()
+-			if self.domains:  # the REPL helpers refuse disallowed URLs (worker.py)
+-				if self._user_tabs is None and self._attached():  # a browser of our own or cdp_url: every tab is swept
+-					self._user_tabs = await asyncio.to_thread(self._disallowed_tabs)
+-				env['BU_DOMAINS'] = self.domains.to_json()
+-				if self._attached():
+-					if self._tabs_file is None:
+-						fd, self._tabs_file = tempfile.mkstemp(prefix='browser-use-tabs-')
+-						os.close(fd)
+-					env['BU_TABS_FILE'] = self._tabs_file
+ 			self._env = env
+-		elif self._local is not None and self._local.proc is not None and self._local.proc.poll() is not None:
+-			await self._stop()  # the Chrome this Browser launched died (crash, OOM, kill): launch a new one
+-			return await self._start_locked()
+ 		else:
+ 			try:
+-				await asyncio.to_thread(self._reattach)
++				await self._reattach()
+ 			except RuntimeError:
+ 				if not (replace_gone_cloud and self.use_cloud):
+ 					raise
+@@ -729,6 +717,18 @@
+ 		if self._local is not None and self._downloads_dir:  # Chrome forgets it when the connection that set it closes
+ 			await asyncio.to_thread(self._send_downloads, self._downloads_dir)
+ 		return self._env
++
++	async def _start(self) -> dict[str, str]:
++		# ... original _start() implementation ...
++		pass
++
++	async def _reattach(self) -> None:
++		# ... original _reattach() implementation ...
++		pass
++
++	async def _send_downloads(self, downloads_dir: str) -> None:
++		# ... original _send_downloads() implementation ...
++		pass
+ 
+ 	def _close_launch_tab(self) -> None:
+ 		"""Our named daemon works in a tab of its own, so the about:blank tab Chrome launched with is left over."""

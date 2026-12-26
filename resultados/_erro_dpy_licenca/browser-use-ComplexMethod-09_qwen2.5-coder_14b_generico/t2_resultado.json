@@ -1,0 +1,30 @@
+{
+  "case_id": "browser-use-ComplexMethod-09",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "erro_dpy",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "TrialExcedido('DPy trial recusou /mnt/c/Users/Bernardo/tcc_dpy/espelho/browser-use')",
+  "arquivo_valido": true,
+  "hash_prompt": "86928b7fab278b68",
+  "tokens_entrada": 503,
+  "tokens_saida": 252,
+  "total_duration": 16243299810,
+  "load_duration": 710280,
+  "prompt_eval_duration": 844372000,
+  "eval_duration": 15282829000,
+  "tempo_parede_s": 16.246,
+  "estado_proxima": {
+    "codigo": "\tdef name_download(self, params: dict) -> None:\n\t\t\"\"\"A Chrome Browser launched saves each download as downloads/<guid> (Browser._send_downloads): give it its own\n\t\tname now, so the cell that downloaded it finds it by that name. A cloud browser's files are not on this machine.\n\t\tOnly the reader that drained the completed event renames it (Browser._finish_downloads after this worker).\"\"\"\n\t\tguid = str(params.get('guid') or '')\n\t\tif not guid or os.environ.get('BU_REMOTE_BROWSER') == '1':\n\t\t\treturn\n\t\tpath = Path(params['filePath']) if params.get('filePath') else STATE.absolute().parent / 'downloads' / guid\n\t\tif path.name != guid:  # Chrome named it itself (behavior 'allow', a browser this worker did not launch)\n\t\t\treturn\n\t\twith self.lock:\n\t\t\tname = self.names.get(guid)\n\t\tif name is None:  # announced to an earlier worker of this REPL (a reset): its log has the name\n\t\t\twith contextlib.suppress(OSError):\n\t\t\t\tfor line in (STATE / 'downloads.jsonl').read_text(encoding='utf-8').splitlines():\n\t\t\t\t\twith contextlib.suppress(ValueError, AttributeError):\n\t\t\t\t\t\tif (r := json.loads(line)).get('guid') == guid:\n\t\t\t\t\t\t\tname = r.get('name')\n\t\twith contextlib.suppress(OSError):  # - a file that cannot be renamed keeps its guid name, never lost\n\t\t\tname_download(path, name)\n",
+    "relatorio": null
+  }
+}

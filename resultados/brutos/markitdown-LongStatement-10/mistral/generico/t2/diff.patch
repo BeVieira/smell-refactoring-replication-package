@@ -1,0 +1,47 @@
+--- a/packages/markitdown/src/markitdown/converters/_xlsx_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_xlsx_converter.py
+@@ -169,25 +169,25 @@
+ 
+         return DocumentConverterResult(markdown=md_content.strip())
+ 
+-    def _image_to_html(
+-        self,
+-        image_stream: BinaryIO,
+-        stream_info: StreamInfo,
+-        **kwargs: Any,
+-    ) -> Optional[str]:
+-        """Override to render an embedded image as an HTML fragment.
+-
+-        The stream is borrowed, seekable, and positioned at zero; do not close
+-        or retain it. StreamInfo describes the image, not the workbook. Existing
+-        conversion options are forwarded through kwargs.
+-
+-        Return None or blank text to retain the native representation (no image
+-        output). Otherwise return HTML, escaping any literal text. Images appear
+-        after their sheet's table, in the existing worksheet image order. Linked
+-        images are not fetched. Hook failures propagate through the normal
+-        conversion failure path.
+-        """
+-        return None
++    class StreamInfo:
++        def __init__(self, *, image_format: str, image_name: str):
++            self.image_format = image_format
++            self.image_name = image_name
++
++        def __repr__(self):
++            return f"StreamInfo(image_format={self.image_format}, image_name={self.image_name})"
++
++        def _image_to_html_template(self) -> str:
++            return f"<img src='data:{self.image_format};base64,{base64.b64encode(self.image_name).decode()}' alt='{escape_html(self.image_name)}' />"
++
++        def _image_to_html(
++            self, image_stream: BinaryIO, **kwargs: Any
++        ) -> Optional[str]:
++            image_name = self.image_name
++            return None if not self._image_to_html_template() else self._image_to_html_template()
++
++        def escape_html(text: str) -> str:
++            return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+ 
+ 
+ class XlsConverter(DocumentConverter):

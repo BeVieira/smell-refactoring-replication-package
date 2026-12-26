@@ -1,0 +1,230 @@
+--- a/cli/display.py
++++ b/cli/display.py
+@@ -181,7 +181,13 @@
+ 
+ 
+ def update_display(layout, spinner_text=None, stats_handler=None, start_time=None):
+-    # Header with welcome message
++    _update_header(layout)
++    _update_progress(layout, spinner_text)
++    _update_messages(layout)
++    _update_analysis(layout)
++    _update_footer(layout, stats_handler, start_time)
++
++def _update_header(layout):
+     layout["header"].update(
+         Panel(
+             "[bold green]Welcome to TradingAgents CLI[/bold green]\n"
+@@ -193,47 +199,13 @@
+         )
+     )
+ 
+-    # Progress panel showing agent status
+-    progress_table = Table(
+-        show_header=True,
+-        header_style="bold magenta",
+-        show_footer=False,
+-        box=box.SIMPLE_HEAD,  # Use simple header with horizontal lines
+-        title=None,  # Remove the redundant Progress title
+-        padding=(0, 2),  # Add horizontal padding
+-        expand=True,  # Make table expand to fill available space
+-    )
+-    progress_table.add_column("Team", style="cyan", justify="center", width=20)
+-    progress_table.add_column("Agent", style="green", justify="center", width=20)
+-    progress_table.add_column("Status", style="yellow", justify="center", width=20)
+-
+-    # Group agents by team - filter to only include agents in agent_status
+-    all_teams = {
+-        "Analyst Team": [
+-            "Market Analyst",
+-            "Sentiment Analyst",
+-            "News Analyst",
+-            "Fundamentals Analyst",
+-        ],
+-        "Research Team": ["Bull Researcher", "Bear Researcher", "Research Manager"],
+-        "Trading Team": ["Trader"],
+-        "Risk Management": ["Aggressive Analyst", "Neutral Analyst", "Conservative Analyst"],
+-        "Portfolio Management": ["Portfolio Manager"],
+-    }
+-
+-    teams = {}
+-    for team, agents in all_teams.items():
+-        active_agents = [a for a in agents if a in message_buffer.agent_status]
+-        if active_agents:
+-            teams[team] = active_agents
+-
+-    for team, agents in teams.items():
++def _update_progress(layout, spinner_text):
++    progress_table = _create_progress_table()
++    for team, agents in message_buffer.agent_status.items():
+         first_agent = agents[0]
+-        status = message_buffer.agent_status.get(first_agent, "pending")
++        status = agents[1]
+         if status == "in_progress":
+-            spinner = Spinner(
+-                "dots", text="[blue]in_progress[/blue]", style="bold cyan"
+-            )
++            spinner = Spinner(spinner_text, text="[blue]in_progress[/blue]", style="bold cyan")
+             status_cell = spinner
+         else:
+             status_color = {
+@@ -244,12 +216,10 @@
+             status_cell = f"[{status_color}]{status}[/{status_color}]"
+         progress_table.add_row(team, first_agent, status_cell)
+ 
+-        for agent in agents[1:]:
++        for agent in agents[2:]:
+             status = message_buffer.agent_status.get(agent, "pending")
+             if status == "in_progress":
+-                spinner = Spinner(
+-                    "dots", text="[blue]in_progress[/blue]", style="bold cyan"
+-                )
++                spinner = Spinner(spinner_text, text="[blue]in_progress[/blue]", style="bold cyan")
+                 status_cell = spinner
+             else:
+                 status_color = {
+@@ -260,13 +230,48 @@
+                 status_cell = f"[{status_color}]{status}[/{status_color}]"
+             progress_table.add_row("", agent, status_cell)
+ 
+-        progress_table.add_row("─" * 20, "─" * 20, "─" * 20, style="dim")
+-
+-    layout["progress"].update(
+-        Panel(progress_table, title="Progress", border_style="cyan", padding=(1, 2))
+-    )
+-
+-    # Messages panel showing recent messages and tool calls
++    layout["progress"].update(Panel(progress_table, title="Progress", border_style="cyan", padding=(1, 2)))
++
++def _update_messages(layout):
++    messages_table = _create_messages_table()
++    all_messages = _combine_messages_and_tool_calls()
++    recent_messages = all_messages[:12]
++
++    for timestamp, msg_type, content in recent_messages:
++        wrapped_content = Text(content, overflow="fold")
++        messages_table.add_row(timestamp, msg_type, wrapped_content)
++
++    layout["messages"].update(Panel(messages_table, title="Messages & Tools", border_style="blue", padding=(1, 2)))
++
++def _update_analysis(layout):
++    if message_buffer.current_report:
++        layout["analysis"].update(Panel(Markdown(message_buffer.current_report), title="Current Report", border_style="green", padding=(1, 2)))
++    else:
++        layout["analysis"].update(Panel("[italic]Waiting for analysis report...[/italic]", title="Current Report", border_style="green", padding=(1, 2)))
++
++def _update_footer(layout, stats_handler, start_time):
++    stats_parts = _get_stats_parts(stats_handler)
++    stats_table = Table(show_header=False, box=None, padding=(0, 2), expand=True)
++    stats_table.add_column("Stats", justify="center")
++    stats_table.add_row(" | ".join(stats_parts))
++    layout["footer"].update(Panel(stats_table, border_style="grey50"))
++
++def _create_progress_table():
++    progress_table = Table(
++        show_header=True,
++        header_style="bold magenta",
++        show_footer=False,
++        box=box.SIMPLE_HEAD,  # Use simple header with horizontal lines
++        title=None,  # Remove the redundant Progress title
++        padding=(0, 2),  # Add horizontal padding
++        expand=True,  # Make table expand to fill available space
++    )
++    progress_table.add_column("Team", style="cyan", justify="center", width=20)
++    progress_table.add_column("Agent", style="green", justify="center", width=20)
++    progress_table.add_column("Status", style="yellow", justify="center", width=20)
++    return progress_table
++
++def _create_messages_table():
+     messages_table = Table(
+         show_header=True,
+         header_style="bold magenta",
+@@ -281,8 +286,9 @@
+     messages_table.add_column(
+         "Content", style="white", no_wrap=False, ratio=1
+     )  # Make content column expand
+-
+-    # Combine tool calls and messages
++    return messages_table
++
++def _combine_messages_and_tool_calls():
+     all_messages = []
+ 
+     for timestamp, tool_name, args in message_buffer.tool_calls:
+@@ -295,60 +301,19 @@
+             content_str = content_str[:197] + "..."
+         all_messages.append((timestamp, msg_type, content_str))
+ 
+-    # Sort by timestamp descending (newest first)
+-    all_messages.sort(key=lambda x: x[0], reverse=True)
+-
+-    max_messages = 12
+-
+-    recent_messages = all_messages[:max_messages]
+-
+-    for timestamp, msg_type, content in recent_messages:
+-        wrapped_content = Text(content, overflow="fold")
+-        messages_table.add_row(timestamp, msg_type, wrapped_content)
+-
+-    layout["messages"].update(
+-        Panel(
+-            messages_table,
+-            title="Messages & Tools",
+-            border_style="blue",
+-            padding=(1, 2),
+-        )
+-    )
+-
+-    # Analysis panel showing current report
+-    if message_buffer.current_report:
+-        layout["analysis"].update(
+-            Panel(
+-                Markdown(message_buffer.current_report),
+-                title="Current Report",
+-                border_style="green",
+-                padding=(1, 2),
+-            )
+-        )
+-    else:
+-        layout["analysis"].update(
+-            Panel(
+-                "[italic]Waiting for analysis report...[/italic]",
+-                title="Current Report",
+-                border_style="green",
+-                padding=(1, 2),
+-            )
+-        )
+-
+-    # Footer with statistics
+-    # Agent progress - derived from agent_status dict
++    return all_messages
++
++def _get_stats_parts(stats_handler):
+     agents_completed = sum(
+         1 for status in message_buffer.agent_status.values() if status == "completed"
+     )
+     agents_total = len(message_buffer.agent_status)
+ 
+-    # Report progress - based on agent completion (not just content existence)
+     reports_completed = message_buffer.get_completed_reports_count()
+     reports_total = len(message_buffer.report_sections)
+ 
+     stats_parts = [f"Agents: {agents_completed}/{agents_total}"]
+ 
+-    # LLM and tool stats from callback handler
+     if stats_handler:
+         stats = stats_handler.get_stats()
+         stats_parts.append(f"LLM: {stats['llm_calls']}")
+@@ -369,11 +334,7 @@
+         elapsed_str = f"\u23f1 {int(elapsed // 60):02d}:{int(elapsed % 60):02d}"
+         stats_parts.append(elapsed_str)
+ 
+-    stats_table = Table(show_header=False, box=None, padding=(0, 2), expand=True)
+-    stats_table.add_column("Stats", justify="center")
+-    stats_table.add_row(" | ".join(stats_parts))
+-
+-    layout["footer"].update(Panel(stats_table, border_style="grey50"))
++    return stats_parts
+ 
+ 
+ def display_complete_report(final_state):

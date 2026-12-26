@@ -1,0 +1,181 @@
+--- a/scrapling/spiders/session.py
++++ b/scrapling/spiders/session.py
+@@ -9,17 +9,52 @@
+ Session = FetcherSession | AsyncStealthySession
+ 
+ 
++from typing import Any, Dict, Set, TypeVar, Union
++from collections.abc import Callable
++from concurrent.futures import Lock
++from abc import ABC, abstractmethod
++
++Session = TypeVar("Session")
++Request = TypeVar("Request")
++Response = TypeVar("Response")
++
++class SessionInterface(ABC):
++    @abstractmethod
++    async def fetch(self, url: str, **kwargs: Any) -> Response:
++        pass
++
+ class SessionManager:
+-    """Manages pre-configured session instances."""
++    class _SessionWrapper(ABC):
++        @property
++        @abstractmethod
++        def _is_alive(self) -> bool:
++            pass
++
++        async def start(self) -> None:
++            pass
++
++        async def close(self) -> None:
++            pass
++
++    class _Session(SessionWrapper):
++        def __init__(self, session: SessionInterface):
++            self._session = session
++
++        async def fetch(self, *args, **kwargs):
++            return await self._session.fetch(*args, **kwargs)
++
++        @property
++        def _is_alive(self) -> bool:
++            return self._session._is_alive
+ 
+     def __init__(self) -> None:
+-        self._sessions: dict[str, Session] = {}
+-        self._default_session_id: str | None = None
++        self._sessions: Dict[str, SessionManager._Session] = {}
++        self._default_session: Union[str, None] = None
+         self._started: bool = False
+         self._lazy_sessions: Set[str] = set()
+         self._lazy_lock = Lock()
+ 
+-    def add(self, session_id: str, session: Session, *, default: bool = False, lazy: bool = False) -> "SessionManager":
++    def add(self, session_id: str, session: SessionInterface, *, default: bool = False, lazy: bool = False) -> "SessionManager":
+         """Register a session instance.
+ 
+         :param session_id: Name to reference this session in requests
+@@ -30,10 +65,10 @@
+         if session_id in self._sessions:
+             raise ValueError(f"Session '{session_id}' already registered")
+ 
+-        self._sessions[session_id] = session
++        self._sessions[session_id] = self._Session(session)
+ 
+-        if default or self._default_session_id is None:
+-            self._default_session_id = session_id
++        if default or self._default_session is None:
++            self._default_session = session_id
+ 
+         if lazy:
+             self._lazy_sessions.add(session_id)
+@@ -47,11 +82,7 @@
+         """
+         _ = self.pop(session_id)
+ 
+-    def pop(self, session_id: str) -> Session:
+-        """Remove and returns a session.
+-
+-        :param session_id: ID of session to remove
+-        """
++    def pop(self, session_id: str) -> SessionInterface:
+         if session_id not in self._sessions:
+             raise KeyError(f"Session '{session_id}' not found")
+ 
+@@ -59,22 +90,22 @@
+         if session_id in self._lazy_sessions:
+             self._lazy_sessions.remove(session_id)
+ 
+-        if session and self._default_session_id == session_id:
+-            self._default_session_id = next(iter(self._sessions), None)
++        if session and self._default_session == session_id:
++            self._default_session = next(iter(self._sessions), None)
+ 
+-        return session
++        return session._session
+ 
+     @property
+-    def default_session_id(self) -> str:
+-        if self._default_session_id is None:
++    def default_session(self) -> Union[str, None]:
++        if self._default_session is None:
+             raise RuntimeError("No sessions registered")
+-        return self._default_session_id
++        return self._default_session
+ 
+     @property
+     def session_ids(self) -> list[str]:
+         return list(self._sessions.keys())
+ 
+-    def get(self, session_id: str) -> Session:
++    def get(self, session_id: str) -> SessionInterface:
+         if session_id not in self._sessions:
+             available = ", ".join(self._sessions.keys())
+             raise KeyError(f"Session '{session_id}' not found. Available: {available}")
+@@ -87,7 +118,7 @@
+ 
+         for sid, session in self._sessions.items():
+             if sid not in self._lazy_sessions and not session._is_alive:
+-                await session.__aenter__()
++                await session.start()
+ 
+         self._started = True
+ 
+@@ -96,45 +127,28 @@
+         for sid, session in self._sessions.items():
+             if sid in self._lazy_sessions and not session._is_alive:
+                 continue
+-            _ = await session.__aexit__(None, None, None)
++            await session.close()
+ 
+         self._started = False
+ 
+     async def fetch(self, request: Request) -> Response:
+-        sid = request.sid if request.sid else self.default_session_id
++        sid = request.sid if request.sid else self.default_session
+         session = self.get(sid)
+ 
+         if session:
+             if sid in self._lazy_sessions and not session._is_alive:
+                 async with self._lazy_lock:
+                     if not session._is_alive:
+-                        await session.__aenter__()
++                        await session.start()
+ 
+-            if isinstance(session, FetcherSession):
+-                client = session._client
++            response = await session.fetch(url=request.url, **request._session_kwargs)
++        else:
++            raise RuntimeError("No session found with the request session id")
+ 
+-                if isinstance(client, _ASyncSessionLogic):
+-                    kwargs = request._session_kwargs.copy()
+-                    method = cast(SUPPORTED_HTTP_METHODS, kwargs.pop("method", "GET"))
+-                    if "stealthy_headers" in kwargs:
+-                        # Same mapping as the public session methods (`get`, `post`, ...), so it doesn't reach curl_cffi
+-                        kwargs["stealth"] = kwargs.pop("stealthy_headers")
+-                    response = await client._make_request(
+-                        method=method,
+-                        url=request.url,
+-                        **kwargs,
+-                    )
+-                else:
+-                    # Sync session or other types - shouldn't happen in async context
+-                    raise TypeError(f"Session type {type(client)} not supported for async fetch")
+-            else:
+-                response = await session.fetch(url=request.url, **request._session_kwargs)
+-
+-            response.request = request
+-            # Merge request meta into response meta (response meta takes priority)
+-            response.meta = {**request.meta, **response.meta}
+-            return response
+-        raise RuntimeError("No session found with the request session id")
++        response.request = request
++        # Merge request meta into response meta (response meta takes priority)
++        response.meta = {**request.meta, **response.meta}
++        return response
+ 
+     async def __aenter__(self) -> "SessionManager":
+         await self.start()

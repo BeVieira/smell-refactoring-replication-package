@@ -1,0 +1,20 @@
+--- a/packages/markitdown/src/markitdown/converters/_csv_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_csv_converter.py
+@@ -20,13 +20,10 @@
+ 
+ 
+ def _escape_table_cell(value: str) -> str:
+-    r"""Escape a CSV value so it is safe inside a Markdown table cell.
+-
+-    A pipe is a column separator, so it must be escaped.
+-    Line breaks would end the row early, so they collapse to a single space.
+-    """
+-    value = _PIPE_ESCAPE_RE.sub(lambda m: m.group(1) * 2 + r"\|", value)
+-    return value.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
++    """Escape a CSV value for Markdown table cells."""
++    value = value.replace("|", r"\|")
++    value = value.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
++    return value
+ 
+ 
+ def _trim_outer_blank_rows(rows: list[list[str]]) -> None:

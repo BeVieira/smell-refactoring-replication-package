@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-10",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d368f33269b197af",
+  "tokens_entrada": 1655,
+  "tokens_saida": 377,
+  "total_duration": 10532273341,
+  "load_duration": 748733,
+  "prompt_eval_duration": 1231583000,
+  "eval_duration": 8796414000,
+  "tempo_parede_s": 10.538,
+  "estado_proxima": {
+    "codigo": "    def convert(\n        self,\n        file_stream: BinaryIO,\n        stream_info: StreamInfo,\n        **kwargs: Any,\n    ) -> DocumentConverterResult:\n        try:\n            pdf_bytes = io.BytesIO(file_stream.read())\n            markdown = _extract_form_content(pdf_bytes)\n        except Exception:\n            pdf_bytes.seek(0)\n            markdown = pdfminer.high_level.extract_text(pdf_bytes)\n\n        if not markdown:\n            pdf_bytes.seek(0)\n            markdown = pdfminer.high_level.extract_text(pdf_bytes)\n\n        markdown = _merge_partial_numbering_lines(markdown)\n\n        return DocumentConverterResult(markdown=markdown)\n\n    def _extract_form_content(pdf_bytes: io.BytesIO) -> str:\n        with pdfplumber.open(pdf_bytes) as pdf:\n            markdown_chunks: list[str] = []\n            form_page_count = 0\n\n            for page in pdf.pages:\n                page_content = _extract_form_content_from_words(page)\n\n                if page_content is not None:\n                    form_page_count += 1\n                    if page_content.strip():\n                        markdown_chunks.append(page_content)\n\n                page.close()\n\n            if form_page_count == 0:\n                pdf_bytes.seek(0)\n                markdown = pdfminer.high_level.extract_text(pdf_bytes)\n            else:\n                markdown = \"\\n\\n\".join(markdown_chunks).strip()\n\n        return markdown\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

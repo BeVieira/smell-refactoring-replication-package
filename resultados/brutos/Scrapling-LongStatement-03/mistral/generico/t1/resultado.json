@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-03",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "bc55f8be61c20f39",
+  "tokens_entrada": 774,
+  "tokens_saida": 1007,
+  "total_duration": 22905619110,
+  "load_duration": 4504100310,
+  "prompt_eval_duration": 658452000,
+  "eval_duration": 17736666000,
+  "tempo_parede_s": 22.912,
+  "estado_proxima": {
+    "codigo": "    from typing import Dict, List, Any, Tuple, Union\n    from dataclasses import asdict\n    from datetime import timedelta\n    from functools import wraps\n    import json\n    import time\n    from aiohttp import web\n    from pydantic import BaseModel, Field, validator\n\n    class ImageContent(BaseModel):\n        format: str = \"jpeg\"\n        data: bytes\n\n    class TextContent(BaseModel):\n        type: str = \"text\"\n        text: str\n\n    class BrowserSession:\n        def __init__(self, **kwargs):\n            self._aiohttp_session = web.ClientSession(**kwargs)\n\n        async def _browser_page(self, session_id: str) -> Tuple[web.Response, web.HTTPRequest]:\n            async with self._aiohttp_session.get(f\"http://localhost:{self._port}/session/{session_id}\") as resp:\n                return resp, self._aiohttp_session.request\n\n        async def _stop_screencast(self, page: web.HTTPRequest):\n            await page.screencast.stop()\n\n        async def browser_observe(\n            self,\n            session_id: str,\n            duration_ms: int = 1500,\n            max_frames: int = 12,\n        ) -> List[Union[ImageContent, TextContent]]:\n\n            class FrameData(BaseModel):\n                timestamp_ms: int\n                viewport_width: int\n                viewport_height: int\n\n            class ScreencastObserver:\n                def __init__(self, max_frames: int, duration_ms: int):\n                    self.frames: Dict[int, Dict[str, Any]] = {}\n                    self.duration_ms = duration_ms\n                    self.max_frames = max_frames\n                    self.started = time.monotonic()\n\n                def __call__(self, frame: Dict[str, Any]):\n                    elapsed = (time.monotonic() - self.started) * 1000\n                    if elapsed < self.duration_ms:\n                        self.frames[int(elapsed * self.max_frames / self.duration_ms)] = frame\n\n                def __enter__(self):\n                    return self\n\n                def __exit__(self, exc_type, exc_val, exc_tb):\n                    elapsed = (time.monotonic() - self.started) * 1000\n                    if elapsed < self.duration_ms:\n                        sleep_time = self.duration_ms - elapsed\n                        await asyncio.sleep(sleep_time / 1000)\n\n            @wraps(self.browser_observe)\n            async def wrapped_browser_observe(*args, **kwargs):\n                observer = ScreencastObserver(*args, **kwargs)\n                try:\n                    with observer:\n                        _, page = await self._browser_page(*args)\n                        await page.screencast.start(on_frame=observer, quality=60, size={\"width\": 800, \"height\": 800})\n                except BaseException as error:\n                    try:\n                        await self._stop_screencast(page)\n                    except Exception as cleanup_error:\n                        raise error from cleanup_error\n                    raise\n                await self._stop_screencast(page)\n                if not observer.frames:\n                    raise RuntimeError(\"No frames were captured. Try browser_screenshot or a longer observation window.\")\n                return [\n                    TextContent(**asdict(FrameData(**frame))) if frame[\"timestamp\"] else ImageContent(data=frame[\"data\"], format=\"jpeg\")\n                    for frame in sorted(observer.frames.values(), key=lambda x: x[\"timestamp_ms\"])\n                ]\n\n            return wrapped_browser_observe(session_id, duration_ms, max_frames)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

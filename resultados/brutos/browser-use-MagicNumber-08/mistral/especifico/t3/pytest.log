@@ -1,0 +1,325 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+...ss................................................................... [ 38%]
+........................................................................ [ 45%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 84%]
+................F.....FF....FF.....F...............F..FF.....F......F... [ 91%]
+.FFF.FFF.F.s.......................F..FFFFFF............................ [ 99%]
+.FF.                                                                     [100%]
+=================================== FAILURES ===================================
+____________ test_a_1000_step_run_builds_under_50_ms_and_fits_64_kb ____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:1534: in test_a_1000_step_run_builds_under_50_ms_and_fits_64_kb
+    built = service.ProductTelemetry()._event(job)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/telemetry/service.py:357: in _event
+    MAX_BYTES_SEPARATORS = MAX_BYTES_SEPARATORS_COUNT - 2
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NameError: name 'MAX_BYTES_SEPARATORS_COUNT' is not defined
+_ test_an_outbox_file_a_dead_sender_claimed_is_sent_and_one_this_process_still_owns_is_not _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:1699: in test_an_outbox_file_a_dead_sender_claimed_is_sent_and_one_this_process_still_owns_is_not
+    (box / f'{uuid.uuid4().hex}.{dead.pid}.sending').write_bytes(body('stranded'))
+                                                                 ^^^^^^^^^^^^^^^^
+tests/ci/test_telemetry.py:1698: in <lambda>
+    body = lambda model: t._body([t._event(Job('agent_event', lambda s, k: {'model': model}))])  # noqa: E731
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/telemetry/service.py:357: in _event
+    MAX_BYTES_SEPARATORS = MAX_BYTES_SEPARATORS_COUNT - 2
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NameError: name 'MAX_BYTES_SEPARATORS_COUNT' is not defined
+_ test_a_one_shot_process_sends_the_outbox_it_finds_and_a_full_outbox_keeps_its_event _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:1731: in test_a_one_shot_process_sends_the_outbox_it_finds_and_a_full_outbox_keeps_its_event
+    put(f'old{i}', 3600 + i)
+tests/ci/test_telemetry.py:1727: in put
+    path.write_bytes(t._body([t._event(Job('agent_event', lambda s, k: {'model': model}))]))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/telemetry/service.py:357: in _event
+    MAX_BYTES_SEPARATORS = MAX_BYTES_SEPARATORS_COUNT - 2
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NameError: name 'MAX_BYTES_SEPARATORS_COUNT' is not defined
+_ test_once_the_process_exits_its_thread_claims_no_outbox_file_or_crash_report _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:1762: in test_once_the_process_exits_its_thread_claims_no_outbox_file_or_crash_report
+    (box / f'{uuid.uuid4().hex}.gz').write_bytes(t._body([t._event(Job('agent_event', lambda s, k: {'model': 'old'}))]))
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/telemetry/service.py:357: in _event
+    MAX_BYTES_SEPARATORS = MAX_BYTES_SEPARATORS_COUNT - 2
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NameError: name 'MAX_BYTES_SEPARATORS_COUNT' is not defined
+___________ test_a_send_that_fails_goes_to_the_outbox_and_is_counted ___________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:1785: in test_a_send_that_fails_goes_to_the_outbox_and_is_counted
+    assert t.send_failures == 1 and len(list(posthog.config.glob('telemetry/outbox/*.gz'))) == 1
+E   assert (0 == 1)
+E    +  where 0 = <browser_use.telemetry.service.ProductTelemetry object at 0x76955ca43860>.send_failures
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.telemetry.service] Using anonymized usage telemetry: model, steps, cost, timing, helper names, the URLs visited (without query strings), error messages and the final result. Never the task text, typed text, code or secrets. ANONYMIZED_TELEMETRY=false or `browser-use telemetry disable` turns it off.
+_______________ test_a_run_whose_process_died_is_sent_as_crashed _______________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:1806: in test_a_run_whose_process_died_is_sent_as_crashed
+    posthog.telemetry._send_crashed()
+browser_use/telemetry/service.py:558: in _send_crashed
+    if self._post(self._body([self._event(job)])):
+                              ^^^^^^^^^^^^^^^^
+browser_use/telemetry/service.py:357: in _event
+    MAX_BYTES_SEPARATORS = MAX_BYTES_SEPARATORS_COUNT - 2
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NameError: name 'MAX_BYTES_SEPARATORS_COUNT' is not defined
+__________ test_a_queued_event_does_not_keep_the_runs_messages_alive ___________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2001: in test_a_queued_event_does_not_keep_the_runs_messages_alive
+    (job,) = dead_posthog.telemetry._pending.values()
+    ^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.telemetry.service] Using anonymized usage telemetry: model, steps, cost, timing, helper names, the URLs visited (without query strings), error messages and the final result. Never the task text, typed text, code or secrets. ANONYMIZED_TELEMETRY=false or `browser-use telemetry disable` turns it off.
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-14/popen-gw7/test_a_queued_event_does_not_k0/ws)
+INFO     [browser_use.agent.loop] step 1: x = 1
+INFO     [browser_use.agent.loop] step 2: x = 1
+INFO     [browser_use.agent.service] completed in 3 steps, 0s
+__ test_a_crash_report_whose_sender_died_mid_send_is_sent_by_the_next_process __
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2126: in test_a_crash_report_whose_sender_died_mid_send_is_sent_by_the_next_process
+    posthog.telemetry._send_crashed()
+browser_use/telemetry/service.py:558: in _send_crashed
+    if self._post(self._body([self._event(job)])):
+                              ^^^^^^^^^^^^^^^^
+browser_use/telemetry/service.py:357: in _event
+    MAX_BYTES_SEPARATORS = MAX_BYTES_SEPARATORS_COUNT - 2
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NameError: name 'MAX_BYTES_SEPARATORS_COUNT' is not defined
+_ test_an_exit_with_no_queued_event_still_hands_the_outbox_to_the_exit_sender __
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2187: in test_an_exit_with_no_queued_event_still_hands_the_outbox_to_the_exit_sender
+    old.write_bytes(t._body([t._event(Job('agent_event', lambda s, k: {'model': 'old'}))]))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+browser_use/telemetry/service.py:357: in _event
+    MAX_BYTES_SEPARATORS = MAX_BYTES_SEPARATORS_COUNT - 2
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NameError: name 'MAX_BYTES_SEPARATORS_COUNT' is not defined
+________ test_cli_event_goes_to_the_library_project_under_the_device_id ________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:676: in test_cli_event_goes_to_the_library_project_under_the_device_id
+    (event,) = posthog.events()
+               ^^^^^^^^^^^^^^^^
+tests/ci/test_telemetry.py:194: in events
+    raise AssertionError(f'{len(bodies)} bodies arrived, wanted {n} events')
+E   AssertionError: 0 bodies arrived, wanted 1 events
+________ test_browser_use_telemetry_disable_stops_agent_and_mcp_events _________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:1109: in test_browser_use_telemetry_disable_stops_agent_and_mcp_events
+    (event,) = posthog.events()
+               ^^^^^^^^^^^^^^^^
+tests/ci/test_telemetry.py:194: in events
+    raise AssertionError(f'{len(bodies)} bodies arrived, wanted {n} events')
+E   AssertionError: 0 bodies arrived, wanted 1 events
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-14/popen-gw4/test_browser_use_telemetry_dis0/ws)
+INFO     [browser_use.agent.service] completed in 1 steps, 0s
+INFO     [browser_use.telemetry.service] Using anonymized usage telemetry: model, steps, cost, timing, helper names, the URLs visited (without query strings), error messages and the final result. Never the task text, typed text, code or secrets. ANONYMIZED_TELEMETRY=false or `browser-use telemetry disable` turns it off.
+_ test_cli_feedback_says_it_was_sent_to_the_browser_use_team[argv1-piped: wrong path\n] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2395: in test_cli_feedback_says_it_was_sent_to_the_browser_use_team
+    assert r.stdout == 'Sent your feedback to the Browser Use team. Thanks!\n'
+E   AssertionError: assert 'Sending your...nd. Thanks!\n' == 'Sent your fe...am. Thanks!\n'
+E     
+E     - Sent your feedback to the Browser Use team. Thanks!
+E     ?    ^
+E     + Sending your feedback to the Browser Use team in the background. Thanks!
+E     ?    ^^^^                                      ++++++++++++++++++
+_____ test_a_one_shot_script_exits_fast_and_its_event_still_arrives[False] _____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:1609: in test_a_one_shot_script_exits_fast_and_its_event_still_arrives
+    assert posthog.state.attempts == 1 and len(list(outbox.glob('*.gz'))) == 1, (posthog.state, list(outbox.iterdir()))
+                                                                                                ^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/pathlib.py:1058: in iterdir
+    for name in os.listdir(self):
+                ^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-bernardo/pytest-14/popen-gw2/test_a_one_shot_script_exits_f0/config/telemetry/outbox'
+----------------------------- Captured stdout call -----------------------------
+
+exit handler with a queued event: 0.5 ms
+__ test_a_run_in_progress_has_a_marker_that_goes_away_when_its_event_is_sent ___
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:1828: in test_a_run_in_progress_has_a_marker_that_goes_away_when_its_event_is_sent
+    (event,) = posthog.events()
+               ^^^^^^^^^^^^^^^^
+tests/ci/test_telemetry.py:194: in events
+    raise AssertionError(f'{len(bodies)} bodies arrived, wanted {n} events')
+E   AssertionError: 0 bodies arrived, wanted 1 events
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.telemetry.service] Using anonymized usage telemetry: model, steps, cost, timing, helper names, the URLs visited (without query strings), error messages and the final result. Never the task text, typed text, code or secrets. ANONYMIZED_TELEMETRY=false or `browser-use telemetry disable` turns it off.
+INFO     [browser_use.agent.service] Task: Zq-marker-task-text (workspace /tmp/pytest-of-bernardo/pytest-14/popen-gw3/test_a_run_in_progress_has_a_m0/ws)
+INFO     [browser_use.agent.service] completed in 1 steps, 1s
+_ test_feedback_sent_with_usage_stats_off_leaves_no_file_and_no_device_id[False] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2456: in test_feedback_sent_with_usage_stats_off_leaves_no_file_and_no_device_id
+    (cmd,) = spawned
+    ^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_feedback_still_queued_at_exit_reaches_posthog_when_the_outbox_cannot_be_written _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2485: in test_feedback_still_queued_at_exit_reaches_posthog_when_the_outbox_cannot_be_written
+    (cmd,) = spawned
+    ^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.telemetry.service] Using anonymized usage telemetry: model, steps, cost, timing, helper names, the URLs visited (without query strings), error messages and the final result. Never the task text, typed text, code or secrets. ANONYMIZED_TELEMETRY=false or `browser-use telemetry disable` turns it off.
+_________ test_a_forked_childs_first_run_and_first_event_are_not_wiped _________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2172: in test_a_forked_childs_first_run_and_first_event_are_not_wiped
+    assert str(uuid.UUID(event_id)) in {e['uuid'] for e in posthog.events(1)}, "the forked child's first event was dropped"
+                                                           ^^^^^^^^^^^^^^^^^
+tests/ci/test_telemetry.py:194: in events
+    raise AssertionError(f'{len(bodies)} bodies arrived, wanted {n} events')
+E   AssertionError: 0 bodies arrived, wanted 1 events
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.telemetry.service] Using anonymized usage telemetry: model, steps, cost, timing, helper names, the URLs visited (without query strings), error messages and the final result. Never the task text, typed text, code or secrets. ANONYMIZED_TELEMETRY=false or `browser-use telemetry disable` turns it off.
+_ test_an_event_the_exit_handler_could_not_write_is_still_written_by_the_thread _
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2207: in test_an_event_the_exit_handler_could_not_write_is_still_written_by_the_thread
+    t._send(job)  # the thread, mid-send as the process exits
+    ^^^^^^^^^^^^
+browser_use/telemetry/service.py:412: in _send
+    data = self._body([self._event(job)])
+                       ^^^^^^^^^^^^^^^^
+browser_use/telemetry/service.py:357: in _event
+    MAX_BYTES_SEPARATORS = MAX_BYTES_SEPARATORS_COUNT - 2
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NameError: name 'MAX_BYTES_SEPARATORS_COUNT' is not defined
+_ test_report_issue_sends_scrubbed_feedback_joined_to_its_run_at_most_three_times _
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2280: in test_report_issue_sends_scrubbed_feedback_joined_to_its_run_at_most_three_times
+    events = posthog.events(4)
+             ^^^^^^^^^^^^^^^^^
+tests/ci/test_telemetry.py:194: in events
+    raise AssertionError(f'{len(bodies)} bodies arrived, wanted {n} events')
+E   AssertionError: 0 bodies arrived, wanted 4 events
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.telemetry.service] Using anonymized usage telemetry: model, steps, cost, timing, helper names, the URLs visited (without query strings), error messages and the final result. Never the task text, typed text, code or secrets. ANONYMIZED_TELEMETRY=false or `browser-use telemetry disable` turns it off.
+INFO     [browser_use.agent.service] Task: Zq9 compare the prices of these shoes (workspace /tmp/pytest-of-bernardo/pytest-14/popen-gw7/test_report_issue_sends_scrubb0)
+INFO     [browser_use.agent.loop] step 1: import sys -> ValueError: boom
+INFO     [browser_use.agent.loop] step 2: import sys
+INFO     [browser_use.agent.loop] step 3: for i in range(3):
+INFO     [browser_use.agent.service] completed in 4 steps, 0s
+___________ test_the_mcp_feedback_tool_is_listed_and_sends_one_event ___________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2340: in test_the_mcp_feedback_tool_is_listed_and_sends_one_event
+    events = posthog.events(3)
+             ^^^^^^^^^^^^^^^^^
+tests/ci/test_telemetry.py:194: in events
+    raise AssertionError(f'{len(bodies)} bodies arrived, wanted {n} events')
+E   AssertionError: 0 bodies arrived, wanted 3 events
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.telemetry.service] Using anonymized usage telemetry: model, steps, cost, timing, helper names, the URLs visited (without query strings), error messages and the final result. Never the task text, typed text, code or secrets. ANONYMIZED_TELEMETRY=false or `browser-use telemetry disable` turns it off.
+_ test_python_feedback_is_the_users_consent_sent_with_usage_stats_off_and_nothing_else_with_it _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2368: in test_python_feedback_is_the_users_consent_sent_with_usage_stats_off_and_nothing_else_with_it
+    (event,) = posthog.events()
+               ^^^^^^^^^^^^^^^^
+tests/ci/test_telemetry.py:194: in events
+    raise AssertionError(f'{len(bodies)} bodies arrived, wanted {n} events')
+E   AssertionError: 0 bodies arrived, wanted 1 events
+____ test_cli_feedback_says_it_was_sent_to_the_browser_use_team[argv0-None] ____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2395: in test_cli_feedback_says_it_was_sent_to_the_browser_use_team
+    assert r.stdout == 'Sent your feedback to the Browser Use team. Thanks!\n'
+E   AssertionError: assert 'Sending your...nd. Thanks!\n' == 'Sent your fe...am. Thanks!\n'
+E     
+E     - Sent your feedback to the Browser Use team. Thanks!
+E     ?    ^
+E     + Sending your feedback to the Browser Use team in the background. Thanks!
+E     ?    ^^^^                                      ++++++++++++++++++
+_ test_the_models_code_is_pointed_at_report_issue_not_the_users_feedback_path __
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2432: in test_the_models_code_is_pointed_at_report_issue_not_the_users_feedback_path
+    events = posthog.events(2)
+             ^^^^^^^^^^^^^^^^^
+tests/ci/test_telemetry.py:194: in events
+    raise AssertionError(f'{len(bodies)} bodies arrived, wanted {n} events')
+E   AssertionError: 0 bodies arrived, wanted 2 events
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.telemetry.service] Using anonymized usage telemetry: model, steps, cost, timing, helper names, the URLs visited (without query strings), error messages and the final result. Never the task text, typed text, code or secrets. ANONYMIZED_TELEMETRY=false or `browser-use telemetry disable` turns it off.
+INFO     [browser_use.agent.service] Task: t (workspace /tmp/pytest-of-bernardo/pytest-14/popen-gw4/test_the_models_code_is_pointe0)
+INFO     [browser_use.agent.loop] step 1: import subprocess, sys
+INFO     [browser_use.agent.service] completed in 2 steps, 0s
+_ test_feedback_sent_with_usage_stats_off_leaves_no_file_and_no_device_id[True] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2456: in test_feedback_sent_with_usage_stats_off_leaves_no_file_and_no_device_id
+    (cmd,) = spawned
+    ^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_____ test_a_one_shot_script_exits_fast_and_its_event_still_arrives[True] ______
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:1598: in test_a_one_shot_script_exits_fast_and_its_event_still_arrives
+    (event,) = posthog.events()
+               ^^^^^^^^^^^^^^^^
+tests/ci/test_telemetry.py:194: in events
+    raise AssertionError(f'{len(bodies)} bodies arrived, wanted {n} events')
+E   AssertionError: 0 bodies arrived, wanted 1 events
+----------------------------- Captured stdout call -----------------------------
+
+exit handler with a queued event: 0.5 ms
+__________ test_the_mcp_feedback_tool_sends_at_most_three_per_server ___________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:2356: in test_the_mcp_feedback_tool_sends_at_most_three_per_server
+    assert [e['properties']['message'] for e in _feedback(posthog.events(3))] == [f'goto_url hangs {i}' for i in range(3)]
+                                                          ^^^^^^^^^^^^^^^^^
+tests/ci/test_telemetry.py:194: in events
+    raise AssertionError(f'{len(bodies)} bodies arrived, wanted {n} events')
+E   AssertionError: 0 bodies arrived, wanted 3 events
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.telemetry.service] Using anonymized usage telemetry: model, steps, cost, timing, helper names, the URLs visited (without query strings), error messages and the final result. Never the task text, typed text, code or secrets. ANONYMIZED_TELEMETRY=false or `browser-use telemetry disable` turns it off.
+_____ test_a_fresh_installs_first_run_is_sent_under_the_device_id_it_keeps _____
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_telemetry.py:1638: in test_a_fresh_installs_first_run_is_sent_under_the_device_id_it_keeps
+    posthog.events()
+tests/ci/test_telemetry.py:194: in events
+    raise AssertionError(f'{len(bodies)} bodies arrived, wanted {n} events')
+E   AssertionError: 0 bodies arrived, wanted 1 events
+=============================== warnings summary ===============================
+tests/ci/test_llm.py::test_a_streamed_compaction_item_goes_back_as_response_completed_carries_it
+  /home/bernardo/tcc_work/venvs/browser-use/lib/python3.12/site-packages/pydantic_ai/models/openai.py:7135: UserWarning: Handling of this event type is not yet implemented. Please report on our GitHub: ResponseCompactionCompactingEvent(item_id='cmp_2', output_index=0, sequence_number=2, type='response.compaction.compacting')
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/ci/test_telemetry.py::test_a_1000_step_run_builds_under_50_ms_and_fits_64_kb
+FAILED tests/ci/test_telemetry.py::test_an_outbox_file_a_dead_sender_claimed_is_sent_and_one_this_process_still_owns_is_not
+FAILED tests/ci/test_telemetry.py::test_a_one_shot_process_sends_the_outbox_it_finds_and_a_full_outbox_keeps_its_event
+FAILED tests/ci/test_telemetry.py::test_once_the_process_exits_its_thread_claims_no_outbox_file_or_crash_report
+FAILED tests/ci/test_telemetry.py::test_a_send_that_fails_goes_to_the_outbox_and_is_counted
+FAILED tests/ci/test_telemetry.py::test_a_run_whose_process_died_is_sent_as_crashed
+FAILED tests/ci/test_telemetry.py::test_a_queued_event_does_not_keep_the_runs_messages_alive
+FAILED tests/ci/test_telemetry.py::test_a_crash_report_whose_sender_died_mid_send_is_sent_by_the_next_process
+FAILED tests/ci/test_telemetry.py::test_an_exit_with_no_queued_event_still_hands_the_outbox_to_the_exit_sender
+FAILED tests/ci/test_telemetry.py::test_cli_event_goes_to_the_library_project_under_the_device_id
+FAILED tests/ci/test_telemetry.py::test_browser_use_telemetry_disable_stops_agent_and_mcp_events
+FAILED tests/ci/test_telemetry.py::test_cli_feedback_says_it_was_sent_to_the_browser_use_team[argv1-piped: wrong path\n]
+FAILED tests/ci/test_telemetry.py::test_a_one_shot_script_exits_fast_and_its_event_still_arrives[False]
+FAILED tests/ci/test_telemetry.py::test_a_run_in_progress_has_a_marker_that_goes_away_when_its_event_is_sent
+FAILED tests/ci/test_telemetry.py::test_feedback_sent_with_usage_stats_off_leaves_no_file_and_no_device_id[False]
+FAILED tests/ci/test_telemetry.py::test_feedback_still_queued_at_exit_reaches_posthog_when_the_outbox_cannot_be_written
+FAILED tests/ci/test_telemetry.py::test_a_forked_childs_first_run_and_first_event_are_not_wiped
+FAILED tests/ci/test_telemetry.py::test_an_event_the_exit_handler_could_not_write_is_still_written_by_the_thread
+FAILED tests/ci/test_telemetry.py::test_report_issue_sends_scrubbed_feedback_joined_to_its_run_at_most_three_times
+FAILED tests/ci/test_telemetry.py::test_the_mcp_feedback_tool_is_listed_and_sends_one_event
+FAILED tests/ci/test_telemetry.py::test_python_feedback_is_the_users_consent_sent_with_usage_stats_off_and_nothing_else_with_it
+FAILED tests/ci/test_telemetry.py::test_cli_feedback_says_it_was_sent_to_the_browser_use_team[argv0-None]
+FAILED tests/ci/test_telemetry.py::test_the_models_code_is_pointed_at_report_issue_not_the_users_feedback_path
+FAILED tests/ci/test_telemetry.py::test_feedback_sent_with_usage_stats_off_leaves_no_file_and_no_device_id[True]
+FAILED tests/ci/test_telemetry.py::test_a_one_shot_script_exits_fast_and_its_event_still_arrives[True]
+FAILED tests/ci/test_telemetry.py::test_the_mcp_feedback_tool_sends_at_most_three_per_server
+FAILED tests/ci/test_telemetry.py::test_a_fresh_installs_first_run_is_sent_under_the_device_id_it_keeps
+27 failed, 910 passed, 3 skipped, 1 warning in 75.97s (0:01:15)

@@ -1,0 +1,61 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 256)
+- Finding: Magic number 20 used in check_delivery.
+- LOC: 31
+- CC: 8
+- PC: 2
+
+Code:
+```python
+def check_delivery(ctx: RunContext[Session], value: Any) -> None:
+    """Checks if the delivery is valid."""
+    s = ctx.deps
+    text = as_text(value)
+
+    if s.checked_delivery:
+        return
+
+    problem = None
+
+    if not re.search(r'[^\W_]', text) or (not isinstance(value, str) and _holds_nothing(json.loads(text))):
+        problem = (f'The result {text[:20]!r} is a placeholder, not the answer.', 'delivery_placeholder')
+
+    missing = sorted(
+        {
+            t
+            for t in LINK.findall(text) + FILE.findall(text)
+            if not re.match(r'^([a-z][\w+.-]*:|#|//)', t, re.I)
+            and not any((d / t.split('#')[0]).exists() for d in (s.repl.workspace, s.repl.workspace / 'downloads'))
+        }
+    )
+
+    if missing:
+        problem = (f'These linked files do not exist in the workspace: {", ".join(missing[:10])}.', 'delivery_missing_files')
+
+    if problem is None:
+        return
+
+    what, cause = problem
+
+    if ctx.run_step > s.max_steps:
+        logger.warning(printable(f'Delivered as it is on the last request: {redact(what, s.repl.secrets)}'))
+        return
+
+    s.checked_delivery = True
+
+    if ctx.run_step < s.max_steps:
+        s.rec.retry(cause)
+        raise ModelRetry(
+            f'{what} Deliver the actual result: finish_from_repl with the existing records, or '
+            'finish with the full answer inline. Do not repeat browser actions.'
+        )
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

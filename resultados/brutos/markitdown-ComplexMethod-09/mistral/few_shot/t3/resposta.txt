@@ -1,0 +1,35 @@
+ ```python
+def _convert(notebook_content: dict) -> DocumentConverterResult:
+    md_output = []
+    title = None
+
+    for cell in notebook_content.get("cells", []):
+        cell_type = cell.get("cell_type", "")
+        source_lines = cell.get("source", [])
+
+        if cell_type == "markdown":
+            md_output.append("".join(source_lines))
+
+            if title is None:
+                for line in source_lines:
+                    if line.startswith("# "):
+                        title = line.removeprefix("# ").strip()
+                        break
+
+        elif cell_type == "code":
+            md_output.append(f"```python\n{''.join(source_lines)}\n```")
+        elif cell_type == "raw":
+            md_output.append(f"```\n{''.join(source_lines)}\n```")
+
+    md_text = "\n\n".join(md_output)
+
+    metadata = notebook_content.get("metadata", {})
+    title = metadata.get("title", title) if title is None else title
+
+    return DocumentConverterResult(
+        markdown=md_text,
+        title=title,
+    )
+```
+
+The refactored code eliminates the syntax error by removing the unnecessary backslash in the f-string literal.

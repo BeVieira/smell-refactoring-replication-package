@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-07",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f3aa56b0952476fc",
+  "tokens_entrada": 602,
+  "tokens_saida": 319,
+  "total_duration": 7675786530,
+  "load_duration": 886230,
+  "prompt_eval_duration": 516945000,
+  "eval_duration": 6775292000,
+  "tempo_parede_s": 7.685,
+  "estado_proxima": {
+    "codigo": "    PROPERTIES_HEADER_SIZE = 32\n    PROPERTY_ENTRY_SIZE = 16\n\n    def _get_long_properties(self, msg: Any) -> Dict[int, int]:\n        \"\"\"Helper to read the message's PT_LONG properties, keyed by property id.\n\n        Fixed-width properties carry no stream of their own: they sit in the\n        message's property stream, whose entries are 16 bytes of tag, flags and\n        value, following a 32-byte header for a top-level message.\n        \"\"\"\n        assert olefile is not None\n        assert isinstance(msg, olefile.OleFileIO)\n\n        properties: Dict[int, int] = {}\n        try:\n            if not msg.exists(self.PROPERTIES_STREAM):\n                return properties\n            data = msg.openstream(self.PROPERTIES_STREAM).read()\n        except Exception:\n            return properties\n\n        offset = self.PROPERTIES_HEADER_SIZE\n        while offset + self.PROPERTY_ENTRY_SIZE <= len(data):\n            entry = data[offset : offset + self.PROPERTY_ENTRY_SIZE]\n            offset += self.PROPERTY_ENTRY_SIZE\n            tag, _flags, value = struct.unpack(\"<III\", entry[:12])\n            if tag & 0xFFFF == self.PT_LONG:\n                properties[tag >> 16] = value\n        return properties\n",
+    "relatorio": "Smell: Magic number (line 225)\n- Finding: Magic number 65535 used in _get_long_properties.\n- LOC: 19\n- CC: 3\n- PC: 1\n\nSmell: Magic number (line 226)\n- Finding: Magic number 16 used in _get_long_properties.\n- LOC: 19\n- CC: 3\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,52 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 302)
+- Finding: A line with 385 chars in _common_browser_options exceeds the maximum length of 120 characters.
+- LOC: 28
+- CC: 0
+- PC: 1
+
+Code:
+```python
+def _common_browser_options(f):
+    """Apply Click options for browser fetching."""
+
+    def decorator(func):
+        def wrapper(*args, **kwargs):
+            return func(*args, **kwargs)
+
+        return wrapper
+
+    decorators = [
+        decorator(
+            option(
+                "--ai-targeted",
+                is_flag=True,
+                default=False,
+                help="Extract only main content and sanitize hidden elements for AI consumption (default: False)",
+            )
+        ),
+        decorator(
+            option(
+                "--executable-path",
+                type=str,
+                default=None,
+                help="Path to a custom Chromium-compatible browser executable. Falls back to the SCRAPLING_EXECUTABLE_PATH environment variable when not set.",
+            )
+        ),
+        # ... remaining options
+    ]
+
+    for decorator in decorators:
+        f = decorator(f)
+
+    return f
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

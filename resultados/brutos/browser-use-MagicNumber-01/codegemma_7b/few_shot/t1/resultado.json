@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-01",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "82d215e1dec6e061",
+  "tokens_entrada": 1317,
+  "tokens_saida": 538,
+  "total_duration": 13388650946,
+  "load_duration": 776509,
+  "prompt_eval_duration": 982763000,
+  "eval_duration": 11886457000,
+  "tempo_parede_s": 13.395,
+  "estado_proxima": {
+    "codigo": "DELIVERY_PLACEHOLDER_REGEX = r'[^\\W_]'\nDELIVERY_MISSING_FILES_REGEX = r'^([a-z][\\w+.-]*:|#|//)'\n\ndef check_delivery(ctx: RunContext[Session], value: Any) -> None:\n\t\"\"\"One-shot repair: a placeholder or links to unwritten files. Not on the run's last request (the repair after the\n\tdelivery-only turn): nothing can follow it, and the refused result was lost (status max_steps, ''). There the\n\tresult is delivered and the problem logged.\"\"\"\n\ts = ctx.deps\n\ttext = as_text(value)\n\tif s.checked_delivery:\n\t\treturn\n\tproblem = None  # (what is wrong, the retry's stats cause)\n\tif not re.search(DELIVERY_PLACEHOLDER_REGEX, text) or (not isinstance(value, str) and _holds_nothing(json.loads(text))):\n\t\tproblem = (f'The result {text[:20]!r} is a placeholder, not the answer.', 'delivery_placeholder')\n\telse:\n\t\tmissing = sorted(\n\t\t\t{\n\t\t\t\tt\n\t\t\t\tfor t in LINK.findall(text) + FILE.findall(text)\n\t\t\t\tif not re.match(DELIVERY_MISSING_FILES_REGEX, t, re.I)\n\t\t\t\t# downloads land in workspace/downloads; an answer names them by file name\n\t\t\t\tand not any((d / t.split('#')[0]).exists() for d in (s.repl.workspace, s.repl.workspace / 'downloads'))\n\t\t\t}\n\t\t)\n\t\tif missing:\n\t\t\tproblem = (f'These linked files do not exist in the workspace: {\", \".join(missing[:10])}.', 'delivery_missing_files')\n\tif problem is None:\n\t\treturn\n\twhat, cause = problem\n\tif ctx.run_step > s.max_steps:\n\t\tlogger.warning(printable(f'Delivered as it is on the last request: {redact(what, s.repl.secrets)}'))\n\t\treturn\n\ts.checked_delivery = True\n\ts.rec.retry(cause)\n\traise ModelRetry(\n\t\tf'{what} Deliver the actual result: finish_from_repl with the existing records, or '\n\t\t'finish with the full answer inline. Do not repeat browser actions.'\n\t)\n",
+    "relatorio": "Smell: Magic number (line 258)\n- Finding: Magic number 20 used in check_delivery.\n- LOC: 32\n- CC: 7\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

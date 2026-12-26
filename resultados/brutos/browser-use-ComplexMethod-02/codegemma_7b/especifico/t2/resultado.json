@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-02",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "335c0aaaa8640f40",
+  "tokens_entrada": 671,
+  "tokens_saida": 434,
+  "total_duration": 10229650659,
+  "load_duration": 778525,
+  "prompt_eval_duration": 547795000,
+  "eval_duration": 9269151000,
+  "tempo_parede_s": 10.233,
+  "estado_proxima": {
+    "codigo": "def usage_and_cost(messages: list[ModelMessage], model_ref: str) -> tuple[dict[str, int], float | None]:\n\t\"\"\"Tokens and USD cost of these messages.\"\"\"\n\ttotal = calculate_usage(messages)\n\tcost = calculate_cost(messages, model_ref)\n\treturn total, cost\n\ndef calculate_usage(messages: list[ModelMessage]) -> dict[str, int]:\n\ttotal = {'input': 0, 'output': 0, 'cache_read': 0, 'cache_write': 0, 'requests': 0}\n\tfor m in messages:\n\t\tif isinstance(m, ModelResponse):\n\t\t\ttotal['input'] += m.usage.input_tokens\n\t\t\ttotal['output'] += m.usage.output_tokens\n\t\t\ttotal['cache_read'] += m.usage.cache_read_tokens\n\t\t\ttotal['cache_write'] += m.usage.cache_write_tokens\n\t\t\ttotal['requests'] += 1\n\treturn total\n\ndef calculate_cost(messages: list[ModelMessage], model_ref: str) -> float | None:\n\tprovider = 'openai'\n\tif ':' in model_ref:\n\t\tprovider, model_ref = model_ref.split(':', 1)\n\t\tprovider = provider.removesuffix('-responses').removesuffix('-chat')\n\tcost: float | None = 0.0\n\tfor m in messages:\n\t\tif isinstance(m, ModelResponse):\n\t\t\tcharge = gateway_charge(m)\n\t\t\tif charge is not None:\n\t\t\t\tcost += charge\n\t\t\t\tcontinue\n\t\t\tif provider == 'browser-use':\n\t\t\t\tcost = None\n\t\t\t\tcontinue\n\t\t\ttry:\n\t\t\t\tcost += float(calc_price(m.usage, model_ref=model_ref, provider_id=provider).total_price)\n\t\t\texcept Exception:\n\t\t\t\tcost = None\n\treturn cost\n",
+    "relatorio": "Smell: Complex method (line 1227)\n- Finding: Method 'calculate_cost' has a cyclomatic complexity of 7, exceeding the max of 6.\n- LOC: 20\n- CC: 7\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

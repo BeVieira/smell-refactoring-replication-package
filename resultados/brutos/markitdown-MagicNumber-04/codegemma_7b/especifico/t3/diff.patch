@@ -1,0 +1,20 @@
+--- a/packages/markitdown/src/markitdown/converter_utils/docx/math/omml.py
++++ b/packages/markitdown/src/markitdown/converter_utils/docx/math/omml.py
+@@ -192,13 +192,13 @@
+     def __unicode__(self):
+         return self.__str__(self)
+ 
++    DIRECT_TAGS = {"Pr"}
++
+     def process_unknow(self, elm, stag):
+-        if stag in self.__direct_tags:
+-            return self.process_children(elm)
+-        elif stag[-2:] == "Pr":
++        if stag in self.__direct_tags or stag.endswith(tuple(DIRECT_TAGS)):
+             return Pr(elm)
+         else:
+-            return None
++            return self.process_children(elm)
+ 
+     @property
+     def latex(self):

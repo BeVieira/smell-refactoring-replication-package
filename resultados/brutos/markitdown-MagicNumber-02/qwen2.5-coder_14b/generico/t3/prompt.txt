@@ -1,0 +1,77 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 20)
+- Finding: Magic number 2 used in _is_unc_or_device_path.
+- LOC: 3
+- CC: 1
+- PC: 1
+
+Smell: Magic number (line 21)
+- Finding: Magic number 3 used in _is_unc_or_device_path.
+- LOC: 3
+- CC: 1
+- PC: 1
+
+Smell: Magic number (line 22)
+- Finding: Magic number 2 used in _is_unc_or_device_path.
+- LOC: 3
+- CC: 1
+- PC: 1
+
+Smell: Magic number (line 39)
+- Finding: Magic number 2 used in file_uri_to_path.
+- LOC: 21
+- CC: 6
+- PC: 1
+
+Smell: Magic number (line 39)
+- Finding: Magic number 3 used in file_uri_to_path.
+- LOC: 21
+- CC: 6
+- PC: 1
+
+Code:
+```python
+from urllib.parse import urlparse, unquote_to_bytes, url2pathname
+from typing import Tuple
+import os
+
+def _is_unc_or_device_path(path: str) -> bool:
+    UNC_PREFIX_LENGTH = 2
+    DEVICE_PATH_PREFIX_LENGTH = 3
+    return path.startswith("\\\\") or (os.name == "nt" and len(path) > DEVICE_PATH_PREFIX_LENGTH and path[1] == ":" and path[2] in "\\ /")
+
+def file_uri_to_path(file_uri: str) -> Tuple[str | None, str]:
+    """Convert a file URI to a path, rejecting UNC and Windows device paths."""
+    parsed = urlparse(file_uri)
+    if parsed.scheme != "file":
+        raise ValueError(f"Not a file URL: {file_uri}")
+
+    decoded_path = unquote_to_bytes(parsed.path).replace(b"\\", b"/")
+    if decoded_path.startswith(b"//"):
+        raise ValueError(
+            f"Unsupported file URI: {file_uri}. "
+            "UNC and Windows device paths are not supported."
+        )
+
+    netloc = parsed.netloc if parsed.netloc else None
+    path = url2pathname(parsed.path)
+    if os.name == "nt" and path[:1] in "/\\" and path[2:3] == ":":
+        path = path[1:]
+    path = os.path.abspath(path)
+
+    if _is_unc_or_device_path(path):
+        raise ValueError(
+            f"Unsupported file URI: {file_uri}. "
+            "UNC and Windows device paths are not supported."
+        )
+    return netloc, path
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

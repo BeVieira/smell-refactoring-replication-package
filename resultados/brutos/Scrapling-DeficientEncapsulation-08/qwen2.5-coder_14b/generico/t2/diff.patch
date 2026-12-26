@@ -1,0 +1,67 @@
+--- a/scrapling/spiders/templates/feed.py
++++ b/scrapling/spiders/templates/feed.py
+@@ -29,6 +29,13 @@
+ __all__ = ["XMLFeedSpider", "CSVFeedSpider"]
+ 
+ 
++from typing import AsyncGenerator, Dict, Any, Tuple, Union, Iterator, Optional
++from lxml import etree
++from copy import deepcopy
++from scrapy import Spider
++from scrapy.http import Response
++from scrapy.Request import Request
++
+ class XMLFeedSpider(Spider):
+     """A Spider that iterates over the nodes of an XML feed (RSS, Atom, product feeds, etc.).
+ 
+@@ -49,7 +56,7 @@
+         """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+         content_type = response.headers.get("content-type") if response.headers else None
+         try:
+-            body = _decompress(response.body, content_type)
++            body = self._decompress(response.body, content_type)
+         except OSError as e:
+             self.logger.warning(f"Failed to decompress feed: {e}")
+             return
+@@ -65,7 +72,7 @@
+                 yield result
+ 
+     async def parse_node(
+-        self, response: "Response", node: _Element
++        self, response: "Response", node: etree._Element
+     ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+         """Override to process one feed node; `node` is a namespace-stripped `lxml` element."""
+         raise NotImplementedError(f"{self.__class__.__name__} must implement parse_node() method")
+@@ -81,7 +88,7 @@
+             raise ValueError(f"`itertag` prefix {prefix!r} is not defined in `namespaces`")
+         return uri, name
+ 
+-    def _iter_nodes(self, root: _Element) -> Iterator[_Element]:
++    def _iter_nodes(self, root: etree._Element) -> Iterator[etree._Element]:
+         uri, name = self._wanted_tag()
+         for el in root.iter():
+             if isinstance(el.tag, str):
+@@ -90,7 +97,7 @@
+                     yield self._strip_namespaces(el)
+ 
+     @staticmethod
+-    def _strip_namespaces(node: _Element) -> _Element:
++    def _strip_namespaces(node: etree._Element) -> etree._Element:
+         """Return a copy of `node` with namespaces removed from every tag and attribute."""
+         node = deepcopy(node)
+         for el in node.iter():
+@@ -101,6 +108,14 @@
+                     el.attrib[etree.QName(key).localname] = el.attrib.pop(key)
+         etree.cleanup_namespaces(node)
+         return node
++
++    @staticmethod
++    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
++        """Decompress the body if it is gzipped."""
++        if content_type and "gzip" in content_type:
++            import gzip
++            return gzip.decompress(body)
++        return body
+ 
+ 
+ class CSVFeedSpider(Spider):

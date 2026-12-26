@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-05",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b5ae1d8f4127d397",
+  "tokens_entrada": 938,
+  "tokens_saida": 505,
+  "total_duration": 9885191869,
+  "load_duration": 4058724,
+  "prompt_eval_duration": 670903000,
+  "eval_duration": 9048395000,
+  "tempo_parede_s": 9.889,
+  "estado_proxima": {
+    "codigo": "def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:\n    input_docx.seek(0)\n    raw = bytearray(input_docx.read())\n\n    cd_entries = {}\n    try:\n        with zipfile.ZipFile(BytesIO(raw), \"r\") as zf:\n            cd_entries = {zi.header_offset: (zi.orig_filename, zi.flag_bits) for zi in zf.infolist()}\n    except zipfile.BadZipFile:\n        input_docx.seek(0)\n        return input_docx\n\n    patched = False\n    for offset, (cd_name, flag_bits) in cd_entries.items():\n        if offset + 30 > len(raw) or raw[offset : offset + 4] != b\"PK\\x03\\x04\":\n            continue\n\n        local_fname_len = struct.unpack_from(\"<H\", raw, offset + 26)[0]\n        if offset + 30 + local_fname_len > len(raw):\n            continue\n\n        local_name = bytes(raw[offset + 30 : offset + 30 + local_fname_len])\n        central_name = cd_name.encode(\"utf-8\" if flag_bits & 0x800 else \"cp437\")\n\n        if (\n            local_name != central_name\n            and len(local_name) == len(central_name)\n            and local_name.lower() == central_name.lower()\n        ):\n            raw[offset + 30 : offset + 30 + local_fname_len] = central_name\n            patched = True\n\n    if patched:\n        return BytesIO(bytes(raw))\n    input_docx.seek(0)\n    return input_docx\n",
+    "relatorio": "Smell: Complex method (line 147)\n- Finding: Method '_fix_zip_filename_casing' has a cyclomatic complexity of 7, exceeding the max of 6.\n- LOC: 33\n- CC: 7\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

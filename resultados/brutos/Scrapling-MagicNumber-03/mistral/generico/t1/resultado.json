@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-03",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "2e6816c41e1b7e6d",
+  "tokens_entrada": 1463,
+  "tokens_saida": 875,
+  "total_duration": 17332039440,
+  "load_duration": 785250,
+  "prompt_eval_duration": 1047864000,
+  "eval_duration": 15908017000,
+  "tempo_parede_s": 17.338,
+  "estado_proxima": {
+    "codigo": "    from typing import Any, Dict, List, Optional, Union\n    from dataclasses import asdict, field\n    from pydantic import Annotated, Field, validator\n    from playwright.async_api import (\n        AsyncSession,\n        Page,\n        SetCookieParam,\n        SelectorWaitStates,\n        ResponseModel,\n    )\n\n    class BrowserFetchOnceParams(BaseModel):\n        url: str\n        extraction_type: extraction_types = \"markdown\"\n        css_selector: Optional[str] = None\n        main_content_only: bool = True\n        headless: bool = True\n        google_search: bool = True\n        real_chrome: bool = False\n        wait: Union[int, float] = 0\n        proxy: Optional[Union[str, Dict[str, str]]] = None\n        timezone_id: Optional[str] = None\n        locale: Optional[str] = None\n        extra_headers: Optional[Dict[str, str]] = None\n        useragent: Optional[str] = None\n        hide_canvas: bool = False\n        executable_path: Optional[str] = None\n        timeout: Union[int, float] = 30000\n        disable_resources: bool = False\n        wait_selector: Optional[str] = None\n        cookies: Optional[List[SetCookieParam]] = None\n        network_idle: bool = False\n        wait_selector_state: SelectorWaitStates = \"attached\"\n        block_webrtc: bool = False\n        allow_webgl: bool = True\n        solve_cloudflare: bool = False\n        additional_args: Optional[Dict[str, Any]] = None\n        pierce_shadow: bool = False\n\n        @validator(\"url\")\n        def url_validation(cls, value: str) -> str:\n            if not value.startswith(\"http\"):\n                raise ValueError(\"URL must start with 'http'\")\n            return value\n\n        @validator(\"proxy\")\n        def proxy_validation(cls, value: Optional[Union[str, Dict[str, str]]]) -> Optional[Union[str, Dict[str, str]]]:\n            if value and not isinstance(value, dict) and not value.startswith(\"http\"):\n                raise ValueError(\"Proxy must be a URL or a dictionary\")\n            return value\n\n        @validator(\"timezone_id\", \"locale\")\n        def timezone_locale_validation(cls, value: Optional[str]) -> Optional[str]:\n            if value and not value.strip():\n                raise ValueError(\"Timezone/Locale must not be empty\")\n            return value\n\n        @validator(\"extra_headers\", \"useragent\", \"additional_args\")\n        def dict_validation(cls, value: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:\n            if value and not all(isinstance(k, str) for k in value.keys()):\n                raise ValueError(\"Dictionary keys must be strings\")\n            return value\n\n    async def browser_fetch_once(\n        params: BrowserFetchOnceParams\n    ) -> ResponseModel:\n        async with AsyncSession(**asdict(params)) as session:\n            page = await session.new_page()\n            await page.goto(params.url, **params.additional_args)\n\n            return _translate_response(page, params.extraction_type, params.css_selector, params.main_content_only)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

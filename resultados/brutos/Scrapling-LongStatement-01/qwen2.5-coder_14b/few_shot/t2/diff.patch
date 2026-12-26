@@ -1,0 +1,19 @@
+--- a/scrapling/cli.py
++++ b/scrapling/cli.py
+@@ -367,9 +367,13 @@
+             help="Block requests to known ad and tracker domains (default: False)",
+         ),
+     ]
+-    for decorator in decorators:
+-        f = decorator(f)
+-    return f
++
++    def apply_decorators(func, decorators):
++        for decorator in decorators:
++            func = decorator(func)
++        return func
++
++    return apply_decorators(f, decorators)
+ 
+ 
+ def _data_options(f):

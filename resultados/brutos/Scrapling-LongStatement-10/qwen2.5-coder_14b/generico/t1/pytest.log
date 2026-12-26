@@ -1,0 +1,1641 @@
+[2026-12-18 23:02:49,437] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:02:50,545] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:02:50,642] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:02:50,819] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:02:50,837] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:02:50,914] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:02:50,952] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:02:51,103] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:02:51,240] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+.......................127.0.0.1 - - [18/Dec/2026 23:03:09] "GET /status/501 HTTP/1.1" 501 0
+................................................. [ 41%]
+........................................................................ [ 44%]
+..........................................................127.0.0.1 - - [18/Dec/2026 23:03:09] "GET /html HTTP/1.1" 200 3741
+.............. [ 48%]
+........................................................................ [ 51%]
+........127.0.0.1 - - [18/Dec/2026 23:03:10] "POST /post HTTP/1.1" 200 1253
+...............127.0.0.1 - - [18/Dec/2026 23:03:10] "POST /post HTTP/1.1" 200 1173
+............127.0.0.1 - - [18/Dec/2026 23:03:10] "POST /post HTTP/1.1" 200 1173
+..................................... [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+..................................FF....F............................F.F [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+.....................................................................F.. [ 89%]
+................................FF...FF.........F....FF.FFF..F.....F.... [ 92%]
+..FF.F..FF.....FF.FF.F.F.....F.F.F...............F...................... [ 96%]
+...........................................................F............ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_________ TestXMLFeedSpider.test_invalid_gzip_yields_nothing[deflate] __________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+body = b'\x1f\x8b\x08\x00\xde\xe5%k\x02\xff\x07\x91\xcdJ\xc40\x10\x80\xef}\x8a!g\xed\xb4=\x88\x944{\x91]XX\x10\xac\x0f\x90m\x...\x077\x9f\xbf\xd4\x9e\xa8q\xb6\xfd\x8f[\xf1\xddm\x1b\xc3\xf1\xeb\xb19\xc6\x1f\x10\xc9\x07\xe8p\xc5\xb1\xe7\x01\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        """Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs."""
+        if (content_type and ("gzip" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):
+            out = bytearray()
+            try:
+                with GzipFile(fileobj=BytesIO(body)) as f:
+>                   while chunk := f.read1(8192):
+                                   ^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/_utils.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/gzip.py:337: in read1
+    return self._buffer.read1(size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/_compression.py:68: in readinto
+    data = self.read(len(byte_view))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <gzip._GzipReader object at 0x71e058110640>, size = 8192
+
+    def read(self, size=-1):
+        if size < 0:
+            return self.readall()
+        # size=0 is special because decompress(max_length=0) is not supported
+        if not size:
+            return b""
+    
+        # For certain input data, a single
+        # call to decompress() may not return
+        # any data. In this case, retry until we get some data or reach EOF.
+        while True:
+            if self._decompressor.eof:
+                # Ending case: we've come to the end of a member in the file,
+                # so finish up this member, and read a new gzip header.
+                # Check the CRC and file size, and set the flag so we read
+                # a new member
+                self._read_eof()
+                self._new_member = True
+                self._decompressor = self._decomp_factory(
+                    **self._decomp_args)
+    
+            if self._new_member:
+                # If the _new_member flag is set, we have to
+                # jump to the next member, if there is one.
+                self._init_read()
+                if not self._read_gzip_header():
+                    self._size = self._pos
+                    return b""
+                self._new_member = False
+    
+            # Read a chunk of data from the file
+            if self._decompressor.needs_input:
+                buf = self._fp.read(READ_BUFFER_SIZE)
+>               uncompress = self._decompressor.decompress(buf, size)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               zlib.error: Error -3 while decompressing data: invalid block type
+
+/usr/lib/python3.12/gzip.py:535: error
+
+The above exception was the direct cause of the following exception:
+
+self = <_RSSSpider 'rss'>
+response = <data='<html><body>���%k���J�0��}�!g��=��4...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+>           body = _decompress(response.body, content_type)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/feed.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xde\xe5%k\x02\xff\x07\x91\xcdJ\xc40\x10\x80\xef}\x8a!g\xed\xb4=\x88\x944{\x91]XX\x10\xac\x0f\x90m\x...\x077\x9f\xbf\xd4\x9e\xa8q\xb6\xfd\x8f[\xf1\xddm\x1b\xc3\xf1\xeb\xb19\xc6\x1f\x10\xc9\x07\xe8p\xc5\xb1\xe7\x01\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        """Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs."""
+        if (content_type and ("gzip" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):
+            out = bytearray()
+            try:
+                with GzipFile(fileobj=BytesIO(body)) as f:
+                    while chunk := f.read1(8192):
+                        out.extend(chunk)
+                        if len(out) > _GUNZIP_MAX_SIZE:
+                            raise OSError(f"gzip output exceeds {_GUNZIP_MAX_SIZE} bytes")
+            except (EOFError, ZlibError) as e:
+>               raise BadGzipFile(str(e)) from e
+E               gzip.BadGzipFile: Error -3 while decompressing data: invalid block type
+
+../scrapling/spiders/templates/_utils.py:26: BadGzipFile
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x71e05abf1e20>
+damage = 'deflate'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(RSS_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_RSSSpider().parse(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_RSSSpider 'rss'>
+response = <data='<html><body>���%k���J�0��}�!g��=��4...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+>           self.logger.warning(f"Failed to decompress feed: {e}")
+            ^^^^^^^^^^^
+E           AttributeError: '_RSSSpider' object has no attribute 'logger'
+
+../scrapling/spiders/templates/feed.py:54: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:03:10] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_____ TestXMLFeedSpider.test_malformed_xml_logs_warning_and_yields_nothing _____
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x71e05abf36e0>
+
+    @pytest.mark.asyncio
+    async def test_malformed_xml_logs_warning_and_yields_nothing(self):
+        spider = _RSSSpider()
+        records = []
+    
+        class Capture(logging.Handler):
+            def emit(self, record):
+                records.append(record.getMessage())
+    
+>       spider.logger.addHandler(Capture())
+        ^^^^^^^^^^^^^
+E       AttributeError: '_RSSSpider' object has no attribute 'logger'
+
+spiders/test_feed.py:169: AttributeError
+____________ TestXMLFeedSpider.test_start_requests_uses_start_urls _____________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x71e05abf1700>
+
+    @pytest.mark.asyncio
+    async def test_start_requests_uses_start_urls(self):
+>       requests = await _collect(_RSSSpider().start_requests())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_RSSSpider 'rss'>
+
+    async def start_requests(self) -> AsyncGenerator[Request, None]:
+        """Generate initial requests to start the crawl.
+    
+        By default, this generates Request objects for each URL in `start_urls`
+        using the session manager's default session and `parse()` as callback.
+    
+        Override this method for more control over initial requests
+        (e.g., to add custom headers, use different callbacks, etc.)
+        """
+        if not self.start_urls:
+            raise RuntimeError(
+                "Spider has no starting point, either set `start_urls` or override `start_requests` function."
+            )
+    
+        for url in self.start_urls:
+>           yield Request(url, sid=self._session_manager.default_session_id)
+                                   ^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: '_RSSSpider' object has no attribute '_session_manager'. Did you mean: 'SessionManager'?
+
+../scrapling/spiders/spider.py:209: AttributeError
+________ TestCSVFeedSpider.test_invalid_gzip_yields_nothing[truncated] _________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+body = b'\x1f\x8b\x08\x00\xde\xe5%k\x02\xff+\xc9,\xc9I\xd5)(\xcaLN\xd5)-\xca\xe1r\xcb,*.\xd114\xd03\xd5\xc9())(\xb6\xd2\xd7O\xadH\xcc-\xc8I\xd5K\xce\xcf\xd5/(\xcaO)M.)\xd67\xe4\nNM\xce\xcfK\xd112\xc0\xaf\xd0\x88\x0b\x00\x82>\xb8l'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        """Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs."""
+        if (content_type and ("gzip" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):
+            out = bytearray()
+            try:
+                with GzipFile(fileobj=BytesIO(body)) as f:
+>                   while chunk := f.read1(8192):
+                                   ^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/_utils.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/gzip.py:337: in read1
+    return self._buffer.read1(size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/_compression.py:68: in readinto
+    data = self.read(len(byte_view))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/gzip.py:518: in read
+    self._read_eof()
+/usr/lib/python3.12/gzip.py:560: in _read_eof
+    crc32, isize = struct.unpack("<II", _read_exact(self._fp, 8))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fp = <gzip._PaddedFile object at 0x71e058163f50>, n = 8
+
+    def _read_exact(fp, n):
+        '''Read exactly *n* bytes from `fp`
+    
+        This method is required because fp may be unbuffered,
+        i.e. return short reads.
+        '''
+        data = fp.read(n)
+        while len(data) < n:
+            b = fp.read(n - len(data))
+            if not b:
+>               raise EOFError("Compressed file ended before the "
+                               "end-of-stream marker was reached")
+E               EOFError: Compressed file ended before the end-of-stream marker was reached
+
+/usr/lib/python3.12/gzip.py:440: EOFError
+
+The above exception was the direct cause of the following exception:
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>���%k�+�,�I�)(�LN�)-��r�,...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+>           body = _decompress(response.body, content_type)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/feed.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xde\xe5%k\x02\xff+\xc9,\xc9I\xd5)(\xcaLN\xd5)-\xca\xe1r\xcb,*.\xd114\xd03\xd5\xc9())(\xb6\xd2\xd7O\xadH\xcc-\xc8I\xd5K\xce\xcf\xd5/(\xcaO)M.)\xd67\xe4\nNM\xce\xcfK\xd112\xc0\xaf\xd0\x88\x0b\x00\x82>\xb8l'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        """Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs."""
+        if (content_type and ("gzip" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):
+            out = bytearray()
+            try:
+                with GzipFile(fileobj=BytesIO(body)) as f:
+                    while chunk := f.read1(8192):
+                        out.extend(chunk)
+                        if len(out) > _GUNZIP_MAX_SIZE:
+                            raise OSError(f"gzip output exceeds {_GUNZIP_MAX_SIZE} bytes")
+            except (EOFError, ZlibError) as e:
+>               raise BadGzipFile(str(e)) from e
+E               gzip.BadGzipFile: Compressed file ended before the end-of-stream marker was reached
+
+../scrapling/spiders/templates/_utils.py:26: BadGzipFile
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x71e05abf2d20>
+damage = 'truncated'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(CSV_BODY)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_PriceSpider().parse(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>���%k�+�,�I�)(�LN�)-��r�,...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+>           self.logger.warning(f"Failed to decompress feed: {e}")
+            ^^^^^^^^^^^
+E           AttributeError: '_PriceSpider' object has no attribute 'logger'
+
+../scrapling/spiders/templates/feed.py:126: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:03:10] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_________ TestCSVFeedSpider.test_invalid_gzip_yields_nothing[deflate] __________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+body = b'\x1f\x8b\x08\x00\xde\xe5%k\x02\xff\x07\xc9,\xc9I\xd5)(\xcaLN\xd5)-\xca\xe1r\xcb,*.\xd114\xd03\xd5\xc9())(\xb6\xd2\xd7O\xadH\xcc-\xc8I\xd5K\xce\xcf\xd5/(\xcaO)M.)\xd67\xe4\nNM\xce\xcfK\xd112\xc0\xaf\xd0\x88\x0b\x00\x82>\xb8lc\x00\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        """Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs."""
+        if (content_type and ("gzip" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):
+            out = bytearray()
+            try:
+                with GzipFile(fileobj=BytesIO(body)) as f:
+>                   while chunk := f.read1(8192):
+                                   ^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/_utils.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/gzip.py:337: in read1
+    return self._buffer.read1(size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/_compression.py:68: in readinto
+    data = self.read(len(byte_view))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <gzip._GzipReader object at 0x71e058143880>, size = 8192
+
+    def read(self, size=-1):
+        if size < 0:
+            return self.readall()
+        # size=0 is special because decompress(max_length=0) is not supported
+        if not size:
+            return b""
+    
+        # For certain input data, a single
+        # call to decompress() may not return
+        # any data. In this case, retry until we get some data or reach EOF.
+        while True:
+            if self._decompressor.eof:
+                # Ending case: we've come to the end of a member in the file,
+                # so finish up this member, and read a new gzip header.
+                # Check the CRC and file size, and set the flag so we read
+                # a new member
+                self._read_eof()
+                self._new_member = True
+                self._decompressor = self._decomp_factory(
+                    **self._decomp_args)
+    
+            if self._new_member:
+                # If the _new_member flag is set, we have to
+                # jump to the next member, if there is one.
+                self._init_read()
+                if not self._read_gzip_header():
+                    self._size = self._pos
+                    return b""
+                self._new_member = False
+    
+            # Read a chunk of data from the file
+            if self._decompressor.needs_input:
+                buf = self._fp.read(READ_BUFFER_SIZE)
+>               uncompress = self._decompressor.decompress(buf, size)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               zlib.error: Error -3 while decompressing data: invalid block type
+
+/usr/lib/python3.12/gzip.py:535: error
+
+The above exception was the direct cause of the following exception:
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>���%k��,�I�)(�LN�)-��r�,...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+>           body = _decompress(response.body, content_type)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/feed.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xde\xe5%k\x02\xff\x07\xc9,\xc9I\xd5)(\xcaLN\xd5)-\xca\xe1r\xcb,*.\xd114\xd03\xd5\xc9())(\xb6\xd2\xd7O\xadH\xcc-\xc8I\xd5K\xce\xcf\xd5/(\xcaO)M.)\xd67\xe4\nNM\xce\xcfK\xd112\xc0\xaf\xd0\x88\x0b\x00\x82>\xb8lc\x00\x00\x00'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        """Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs."""
+        if (content_type and ("gzip" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):
+            out = bytearray()
+            try:
+                with GzipFile(fileobj=BytesIO(body)) as f:
+                    while chunk := f.read1(8192):
+                        out.extend(chunk)
+                        if len(out) > _GUNZIP_MAX_SIZE:
+                            raise OSError(f"gzip output exceeds {_GUNZIP_MAX_SIZE} bytes")
+            except (EOFError, ZlibError) as e:
+>               raise BadGzipFile(str(e)) from e
+E               gzip.BadGzipFile: Error -3 while decompressing data: invalid block type
+
+../scrapling/spiders/templates/_utils.py:26: BadGzipFile
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x71e05abf2ea0>
+damage = 'deflate'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(CSV_BODY)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_PriceSpider().parse(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:272: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>���%k��,�I�)(�LN�)-��r�,...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+>           self.logger.warning(f"Failed to decompress feed: {e}")
+            ^^^^^^^^^^^
+E           AttributeError: '_PriceSpider' object has no attribute 'logger'
+
+../scrapling/spiders/templates/feed.py:126: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:03:10] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+________ TestXMLFeedSpider.test_invalid_gzip_yields_nothing[truncated] _________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+body = b'\x1f\x8b\x08\x00\xde\xe5%k\x02\xff\x9d\x91\xcdJ\xc40\x10\x80\xef}\x8a!g\xed\xb4=\x88\x944{\x91]XX\x10\xac\x0f\x90m\x...x97\xfe\xc2\xf0S\x077\x9f\xbf\xd4\x9e\xa8q\xb6\xfd\x8f[\xf1\xddm\x1b\xc3\xf1\xeb\xb19\xc6\x1f\x10\xc9\x07\xe8p\xc5\xb1'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        """Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs."""
+        if (content_type and ("gzip" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):
+            out = bytearray()
+            try:
+                with GzipFile(fileobj=BytesIO(body)) as f:
+>                   while chunk := f.read1(8192):
+                                   ^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/_utils.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/gzip.py:337: in read1
+    return self._buffer.read1(size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/_compression.py:68: in readinto
+    data = self.read(len(byte_view))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/gzip.py:518: in read
+    self._read_eof()
+/usr/lib/python3.12/gzip.py:560: in _read_eof
+    crc32, isize = struct.unpack("<II", _read_exact(self._fp, 8))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fp = <gzip._PaddedFile object at 0x7e1d871cb4d0>, n = 8
+
+    def _read_exact(fp, n):
+        '''Read exactly *n* bytes from `fp`
+    
+        This method is required because fp may be unbuffered,
+        i.e. return short reads.
+        '''
+        data = fp.read(n)
+        while len(data) < n:
+            b = fp.read(n - len(data))
+            if not b:
+>               raise EOFError("Compressed file ended before the "
+                               "end-of-stream marker was reached")
+E               EOFError: Compressed file ended before the end-of-stream marker was reached
+
+/usr/lib/python3.12/gzip.py:440: EOFError
+
+The above exception was the direct cause of the following exception:
+
+self = <_RSSSpider 'rss'>
+response = <data='<html><body>���%k����J�0��}�!g��=��4...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+>           body = _decompress(response.body, content_type)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/feed.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b'\x1f\x8b\x08\x00\xde\xe5%k\x02\xff\x9d\x91\xcdJ\xc40\x10\x80\xef}\x8a!g\xed\xb4=\x88\x944{\x91]XX\x10\xac\x0f\x90m\x...x97\xfe\xc2\xf0S\x077\x9f\xbf\xd4\x9e\xa8q\xb6\xfd\x8f[\xf1\xddm\x1b\xc3\xf1\xeb\xb19\xc6\x1f\x10\xc9\x07\xe8p\xc5\xb1'
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        """Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs."""
+        if (content_type and ("gzip" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):
+            out = bytearray()
+            try:
+                with GzipFile(fileobj=BytesIO(body)) as f:
+                    while chunk := f.read1(8192):
+                        out.extend(chunk)
+                        if len(out) > _GUNZIP_MAX_SIZE:
+                            raise OSError(f"gzip output exceeds {_GUNZIP_MAX_SIZE} bytes")
+            except (EOFError, ZlibError) as e:
+>               raise BadGzipFile(str(e)) from e
+E               gzip.BadGzipFile: Compressed file ended before the end-of-stream marker was reached
+
+../scrapling/spiders/templates/_utils.py:26: BadGzipFile
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7e1d87a34470>
+damage = 'truncated'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the feed's existing error handling."""
+        body = gzip.compress(RSS_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(_RSSSpider().parse(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_RSSSpider 'rss'>
+response = <data='<html><body>���%k����J�0��}�!g��=��4...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+>           self.logger.warning(f"Failed to decompress feed: {e}")
+            ^^^^^^^^^^^
+E           AttributeError: '_RSSSpider' object has no attribute 'logger'
+
+../scrapling/spiders/templates/feed.py:54: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:03:10] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+______ TestSitemapSpiderFlow.test_invalid_gzip_yields_nothing[truncated] _______
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+body = b"\x1f\x8b\x08\x00\xdf\xe5%k\x02\xff\x95\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$...x92\x8b\xc9\xe5\x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd"
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        """Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs."""
+        if (content_type and ("gzip" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):
+            out = bytearray()
+            try:
+                with GzipFile(fileobj=BytesIO(body)) as f:
+>                   while chunk := f.read1(8192):
+                                   ^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/_utils.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/gzip.py:337: in read1
+    return self._buffer.read1(size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/_compression.py:68: in readinto
+    data = self.read(len(byte_view))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/gzip.py:518: in read
+    self._read_eof()
+/usr/lib/python3.12/gzip.py:560: in _read_eof
+    crc32, isize = struct.unpack("<II", _read_exact(self._fp, 8))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fp = <gzip._PaddedFile object at 0x71e0581562d0>, n = 8
+
+    def _read_exact(fp, n):
+        '''Read exactly *n* bytes from `fp`
+    
+        This method is required because fp may be unbuffered,
+        i.e. return short reads.
+        '''
+        data = fp.read(n)
+        while len(data) < n:
+            b = fp.read(n - len(data))
+            if not b:
+>               raise EOFError("Compressed file ended before the "
+                               "end-of-stream marker was reached")
+E               EOFError: Compressed file ended before the end-of-stream marker was reached
+
+/usr/lib/python3.12/gzip.py:440: EOFError
+
+The above exception was the direct cause of the following exception:
+
+self = <S 's'>
+body = b"\x1f\x8b\x08\x00\xdf\xe5%k\x02\xff\x95\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$...x92\x8b\xc9\xe5\x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd"
+content_type = None
+
+    def _sm_body(self, body: bytes, content_type: Optional[str] = None) -> SitemapResult:
+        """Parse a sitemap body and return its URLs and any child sitemaps."""
+        try:
+>           body = _decompress(body, content_type)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/sitemap.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b"\x1f\x8b\x08\x00\xdf\xe5%k\x02\xff\x95\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$...x92\x8b\xc9\xe5\x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd"
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        """Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs."""
+        if (content_type and ("gzip" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):
+            out = bytearray()
+            try:
+                with GzipFile(fileobj=BytesIO(body)) as f:
+                    while chunk := f.read1(8192):
+                        out.extend(chunk)
+                        if len(out) > _GUNZIP_MAX_SIZE:
+                            raise OSError(f"gzip output exceeds {_GUNZIP_MAX_SIZE} bytes")
+            except (EOFError, ZlibError) as e:
+>               raise BadGzipFile(str(e)) from e
+E               gzip.BadGzipFile: Compressed file ended before the end-of-stream marker was reached
+
+../scrapling/spiders/templates/_utils.py:26: BadGzipFile
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x71e05a98aed0>
+damage = 'truncated'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the sitemap's existing error handling."""
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+        body = gzip.compress(URLSET_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(S()._parse_sitemap(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:152: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>
+body = b"\x1f\x8b\x08\x00\xdf\xe5%k\x02\xff\x95\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$...x92\x8b\xc9\xe5\x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd"
+content_type = None
+
+    def _sm_body(self, body: bytes, content_type: Optional[str] = None) -> SitemapResult:
+        """Parse a sitemap body and return its URLs and any child sitemaps."""
+        try:
+            body = _decompress(body, content_type)
+        except OSError as e:
+>           self.logger.warning(f"Failed to decompress sitemap: {e}")
+            ^^^^^^^^^^^
+E           AttributeError: 'S' object has no attribute 'logger'
+
+../scrapling/spiders/templates/sitemap.py:116: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:03:11] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+____________ TestParsing.test_parse_collection_stops_on_empty_page _____________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_shopify.TestParsing object at 0x7a26ce1f7560>
+
+    @pytest.mark.asyncio
+    async def test_parse_collection_stops_on_empty_page(self):
+        spider = ExampleStoreSpider()
+        response = _make_response(
+            "https://example.com/collections/lipsticks/products.json?page=2&limit=250",
+            {"products": []},
+            {"handle": "lipsticks", "page": 2},
+        )
+>       assert [r async for r in spider.parse_collection(response)] == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_shopify.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ExampleStoreSpider 'shopify'>
+response = <data='<html><body>{"products":[]}</body></html...'>
+
+    async def parse_collection(
+        self, response: "Response"
+    ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        collection_handle, current_page = response.meta["handle"], response.meta.get("page", 1)
+        products = response.json()["products"]
+        if products:
+            for product in products:
+                for item in self._process_product(product, collection_handle):
+                    yield item
+    
+            yield Request(
+                self.products_url.format(website=self.target_website, handle=collection_handle, page=current_page + 1),
+                callback=self.parse_collection,
+                meta={"handle": collection_handle, "page": current_page + 1},
+            )
+        else:
+>           self.logger.debug(f"Extracted all products from collection {collection_handle}")
+            ^^^^^^^^^^^
+E           AttributeError: 'ExampleStoreSpider' object has no attribute 'logger'
+
+../scrapling/spiders/templates/shopify.py:112: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:03:11] INFO: Fetched (200) <GET https://example.com/collections/lipsticks/products.json?page=2&limit=250> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/collections/lipsticks/products.json?page=2&limit=250> (referer: None)
+_________ TestContentSpider.test_inherited_crawl_strategy[bfs-paths0] __________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestContentSpider object at 0x755aad3da090>
+strategy = 'bfs', paths = ['/docs/page-1', '/blog/post-1']
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "strategy, paths", [("bfs", ["/docs/page-1", "/blog/post-1"]), ("dfs", ["/blog/post-1", "/docs/page-1"])]
+    )
+    async def test_inherited_crawl_strategy(self, strategy, paths):
+        spider = _spider(crawl_strategy=strategy)
+>       engine = CrawlerEngine(spider, spider._session_manager)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_session_manager'. Did you mean: 'SessionManager'?
+
+spiders/test_site_to_markdown.py:61: AttributeError
+_________ TestContentSpider.test_inherited_crawl_strategy[dfs-paths1] __________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_site_to_markdown.TestContentSpider object at 0x755aad3dadb0>
+strategy = 'dfs', paths = ['/blog/post-1', '/docs/page-1']
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "strategy, paths", [("bfs", ["/docs/page-1", "/blog/post-1"]), ("dfs", ["/blog/post-1", "/docs/page-1"])]
+    )
+    async def test_inherited_crawl_strategy(self, strategy, paths):
+        spider = _spider(crawl_strategy=strategy)
+>       engine = CrawlerEngine(spider, spider._session_manager)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute '_session_manager'. Did you mean: 'SessionManager'?
+
+spiders/test_site_to_markdown.py:61: AttributeError
+_______ TestSitemapSpiderFlow.test_invalid_gzip_yields_nothing[deflate] ________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+body = b"\x1f\x8b\x08\x00\xdf\xe5%k\x02\xff\x07\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$...x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd\xa4\x01\x00\x00"
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        """Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs."""
+        if (content_type and ("gzip" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):
+            out = bytearray()
+            try:
+                with GzipFile(fileobj=BytesIO(body)) as f:
+>                   while chunk := f.read1(8192):
+                                   ^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/_utils.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/gzip.py:337: in read1
+    return self._buffer.read1(size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/_compression.py:68: in readinto
+    data = self.read(len(byte_view))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <gzip._GzipReader object at 0x71e04bf111b0>, size = 8192
+
+    def read(self, size=-1):
+        if size < 0:
+            return self.readall()
+        # size=0 is special because decompress(max_length=0) is not supported
+        if not size:
+            return b""
+    
+        # For certain input data, a single
+        # call to decompress() may not return
+        # any data. In this case, retry until we get some data or reach EOF.
+        while True:
+            if self._decompressor.eof:
+                # Ending case: we've come to the end of a member in the file,
+                # so finish up this member, and read a new gzip header.
+                # Check the CRC and file size, and set the flag so we read
+                # a new member
+                self._read_eof()
+                self._new_member = True
+                self._decompressor = self._decomp_factory(
+                    **self._decomp_args)
+    
+            if self._new_member:
+                # If the _new_member flag is set, we have to
+                # jump to the next member, if there is one.
+                self._init_read()
+                if not self._read_gzip_header():
+                    self._size = self._pos
+                    return b""
+                self._new_member = False
+    
+            # Read a chunk of data from the file
+            if self._decompressor.needs_input:
+                buf = self._fp.read(READ_BUFFER_SIZE)
+>               uncompress = self._decompressor.decompress(buf, size)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               zlib.error: Error -3 while decompressing data: invalid block type
+
+/usr/lib/python3.12/gzip.py:535: error
+
+The above exception was the direct cause of the following exception:
+
+self = <S 's'>
+body = b"\x1f\x8b\x08\x00\xdf\xe5%k\x02\xff\x07\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$...x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd\xa4\x01\x00\x00"
+content_type = None
+
+    def _sm_body(self, body: bytes, content_type: Optional[str] = None) -> SitemapResult:
+        """Parse a sitemap body and return its URLs and any child sitemaps."""
+        try:
+>           body = _decompress(body, content_type)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../scrapling/spiders/templates/sitemap.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = b"\x1f\x8b\x08\x00\xdf\xe5%k\x02\xff\x07\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$...x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd\xa4\x01\x00\x00"
+content_type = None
+
+    def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+        """Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs."""
+        if (content_type and ("gzip" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):
+            out = bytearray()
+            try:
+                with GzipFile(fileobj=BytesIO(body)) as f:
+                    while chunk := f.read1(8192):
+                        out.extend(chunk)
+                        if len(out) > _GUNZIP_MAX_SIZE:
+                            raise OSError(f"gzip output exceeds {_GUNZIP_MAX_SIZE} bytes")
+            except (EOFError, ZlibError) as e:
+>               raise BadGzipFile(str(e)) from e
+E               gzip.BadGzipFile: Error -3 while decompressing data: invalid block type
+
+../scrapling/spiders/templates/_utils.py:26: BadGzipFile
+
+During handling of the above exception, another exception occurred:
+
+self = <tests.spiders.test_sitemap.TestSitemapSpiderFlow object at 0x71e05a98b080>
+damage = 'deflate'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("damage", ["truncated", "deflate"])
+    async def test_invalid_gzip_yields_nothing(self, damage: str) -> None:
+        """Malformed gzip must follow the sitemap's existing error handling."""
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+    
+        body = gzip.compress(URLSET_XML)
+        body = body[:-4] if damage == "truncated" else body[:10] + b"\x07" + body[11:]
+    
+>       assert await _collect(S()._parse_sitemap(_make_response(body))) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_sitemap.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_sitemap.py:79: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../scrapling/spiders/templates/sitemap.py:152: in _parse_sitemap
+    result = self._sm_body(response.body, content_type=content_type)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>
+body = b"\x1f\x8b\x08\x00\xdf\xe5%k\x02\xff\x07\x90\xc1N\xc4 \x10\x86\xef}\n\xc2\xbd\x0c%\xd1\xac\x86\xb27\x9f@\x1f\x00)\xb6$...x8b\xe2\xec \xe16U(hT\x7f\xa6\x13\xbf\xd3\x89^\xf0\x1ft\xff\xb9\xae_\xe3)\xdfn\xb7\xe4W)?W\xdd'|JP\xcd\xa4\x01\x00\x00"
+content_type = None
+
+    def _sm_body(self, body: bytes, content_type: Optional[str] = None) -> SitemapResult:
+        """Parse a sitemap body and return its URLs and any child sitemaps."""
+        try:
+            body = _decompress(body, content_type)
+        except OSError as e:
+>           self.logger.warning(f"Failed to decompress sitemap: {e}")
+            ^^^^^^^^^^^
+E           AttributeError: 'S' object has no attribute 'logger'
+
+../scrapling/spiders/templates/sitemap.py:116: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:03:11] INFO: Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/sitemap.xml> (referer: None)
+______________ TestSpiderInit.test_spider_logger_has_log_counter _______________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x7a26ce224fb0>
+
+    def test_spider_logger_has_log_counter(self):
+        """Test that spider logger has log counter handler."""
+        spider = ConcreteSpider()
+    
+>       assert spider._log_counter is not None
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_log_counter'
+
+spiders/test_spider.py:209: AttributeError
+___________________ TestSpiderInit.test_spider_requires_name ___________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x755aad3ddb20>
+
+    def test_spider_requires_name(self):
+        """Test that spider without name raises ValueError."""
+    
+        class NoNameSpider(Spider):
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield None
+    
+>       with pytest.raises(ValueError, match="must have a name"):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+spiders/test_spider.py:195: Failed
+___________________ TestSpiderInit.test_spider_with_crawldir ___________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x7a26ce224c50>
+
+    def test_spider_with_crawldir(self):
+        """Test spider initialization with crawldir."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+>           spider = ConcreteSpider(crawldir=tmpdir)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: ConcreteSpider() takes no arguments
+
+spiders/test_spider.py:215: TypeError
+_________________ TestSpiderInit.test_spider_default_interval __________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x71e05a9b4920>
+
+    def test_spider_default_interval(self):
+        """Test spider has default checkpoint interval."""
+        spider = ConcreteSpider()
+    
+>       assert spider._interval == 300.0
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_interval'
+
+spiders/test_spider.py:235: AttributeError
+_______ TestRobotsTxt.test_parse_sitemap_robots_with_no_directives_warns _______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_sitemap.TestRobotsTxt object at 0x7bb9ecf6bad0>
+
+    @pytest.mark.asyncio
+    async def test_parse_sitemap_robots_with_no_directives_warns(self):
+        # Spider's logger has propagate=False, so we attach our own handler to it.
+        import logging
+    
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/robots.txt"]
+    
+        spider = S()
+        records: list[logging.LogRecord] = []
+    
+        class _Capture(logging.Handler):
+            def emit(self, record: logging.LogRecord) -> None:
+                records.append(record)
+    
+>       spider.logger.addHandler(_Capture())
+        ^^^^^^^^^^^^^
+E       AttributeError: 'S' object has no attribute 'logger'
+
+spiders/test_sitemap.py:302: AttributeError
+________________ TestSpiderInit.test_spider_initializes_logger _________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x755aad3dd430>
+
+    def test_spider_initializes_logger(self):
+        """Test that spider creates a logger."""
+        spider = ConcreteSpider()
+    
+>       assert spider.logger is not None
+               ^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute 'logger'
+
+spiders/test_spider.py:202: AttributeError
+_________________ TestSpiderInit.test_spider_without_crawldir __________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x7a26ce224e60>
+
+    def test_spider_without_crawldir(self):
+        """Test spider initialization without crawldir."""
+        spider = ConcreteSpider()
+    
+>       assert spider.crawldir is None
+               ^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute 'crawldir'
+
+spiders/test_spider.py:223: AttributeError
+__ TestSpiderSessionConfiguration.test_configure_sessions_no_sessions_raises ___
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderSessionConfiguration object at 0x71e05a9b4c80>
+
+    def test_configure_sessions_no_sessions_raises(self):
+        """Test that not adding any sessions raises SessionConfigurationError."""
+    
+        class NoSessionSpider(Spider):
+            name = "no_session_spider"
+    
+            def configure_sessions(self, manager: SessionManager) -> None:
+                pass  # Don't add any sessions
+    
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield None
+    
+>       with pytest.raises(SessionConfigurationError, match="did not add any sessions"):
+E       Failed: DID NOT RAISE <class 'scrapling.spiders.spider.SessionConfigurationError'>
+
+spiders/test_spider.py:311: Failed
+________ TestSpiderSessionConfiguration.test_default_configure_sessions ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderSessionConfiguration object at 0x755aad3dc320>
+
+    def test_default_configure_sessions(self):
+        """Test that default configure_sessions adds a session."""
+        spider = ConcreteSpider()
+    
+>       assert len(spider._session_manager) > 0
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_session_manager'. Did you mean: 'SessionManager'?
+
+spiders/test_spider.py:282: AttributeError
+__________________ TestSpiderInit.test_spider_custom_interval __________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderInit object at 0x7a26ce224c80>
+
+    def test_spider_custom_interval(self):
+        """Test spider with custom checkpoint interval."""
+>       spider = ConcreteSpider(interval=60.0)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ConcreteSpider() takes no arguments
+
+spiders/test_spider.py:227: TypeError
+_______ TestSpiderStartRequests.test_start_requests_uses_default_session _______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderStartRequests object at 0x7bb9ecf8d430>
+
+    @pytest.mark.asyncio
+    async def test_start_requests_uses_default_session(self):
+        """Test that start_requests uses default session ID."""
+        spider = ConcreteSpider()
+>       requests = [r async for r in spider.start_requests()]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>
+
+    async def start_requests(self) -> AsyncGenerator[Request, None]:
+        """Generate initial requests to start the crawl.
+    
+        By default, this generates Request objects for each URL in `start_urls`
+        using the session manager's default session and `parse()` as callback.
+    
+        Override this method for more control over initial requests
+        (e.g., to add custom headers, use different callbacks, etc.)
+        """
+        if not self.start_urls:
+            raise RuntimeError(
+                "Spider has no starting point, either set `start_urls` or override `start_requests` function."
+            )
+    
+        for url in self.start_urls:
+>           yield Request(url, sid=self._session_manager.default_session_id)
+                                   ^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ConcreteSpider' object has no attribute '_session_manager'. Did you mean: 'SessionManager'?
+
+../scrapling/spiders/spider.py:209: AttributeError
+______ TestSpiderStartRequests.test_start_requests_yields_from_start_urls ______
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderStartRequests object at 0x71e05a9b6900>
+
+    @pytest.mark.asyncio
+    async def test_start_requests_yields_from_start_urls(self):
+        """Test that start_requests yields requests for start_urls."""
+    
+        class MultiUrlSpider(Spider):
+            name = "multi_url"
+            start_urls = [
+                "https://example.com/1",
+                "https://example.com/2",
+                "https://example.com/3",
+            ]
+    
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield None
+    
+        spider = MultiUrlSpider()
+>       requests = [r async for r in spider.start_requests()]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_spider.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <MultiUrlSpider 'multi_url'>
+
+    async def start_requests(self) -> AsyncGenerator[Request, None]:
+        """Generate initial requests to start the crawl.
+    
+        By default, this generates Request objects for each URL in `start_urls`
+        using the session manager's default session and `parse()` as callback.
+    
+        Override this method for more control over initial requests
+        (e.g., to add custom headers, use different callbacks, etc.)
+        """
+        if not self.start_urls:
+            raise RuntimeError(
+                "Spider has no starting point, either set `start_urls` or override `start_requests` function."
+            )
+    
+        for url in self.start_urls:
+>           yield Request(url, sid=self._session_manager.default_session_id)
+                                   ^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'MultiUrlSpider' object has no attribute '_session_manager'. Did you mean: 'SessionManager'?
+
+../scrapling/spiders/spider.py:209: AttributeError
+____________________ TestSpiderHooks.test_on_start_default _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderHooks object at 0x7bb9ecf8d610>
+
+    @pytest.mark.asyncio
+    async def test_on_start_default(self):
+        """Test default on_start doesn't raise."""
+        spider = ConcreteSpider()
+    
+        # Should not raise
+>       await spider.on_start(resuming=False)
+
+spiders/test_spider.py:378: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>, resuming = False
+
+    async def on_start(self, resuming: bool = False) -> None:
+        """Called before crawling starts. Override for setup logic.
+    
+        :param resuming: It's enabled if the spider is resuming from a checkpoint, left for the user to use.
+        """
+        if resuming:
+            self.logger.debug("Resuming spider from checkpoint")
+        else:
+>           self.logger.debug("Starting spider")
+            ^^^^^^^^^^^
+E           AttributeError: 'ConcreteSpider' object has no attribute 'logger'
+
+../scrapling/spiders/spider.py:225: AttributeError
+_ TestSpiderSessionConfiguration.test_configure_sessions_error_raises_custom_exception _
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderSessionConfiguration object at 0x755aad3dc8c0>
+
+    def test_configure_sessions_error_raises_custom_exception(self):
+        """Test that errors in configure_sessions raise SessionConfigurationError."""
+    
+        class BadSessionSpider(Spider):
+            name = "bad_spider"
+    
+            def configure_sessions(self, manager: SessionManager) -> None:
+                raise RuntimeError("Configuration failed!")
+    
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield None
+    
+>       with pytest.raises(SessionConfigurationError, match="Configuration failed"):
+E       Failed: DID NOT RAISE <class 'scrapling.spiders.spider.SessionConfigurationError'>
+
+spiders/test_spider.py:296: Failed
+_______________ TestSpiderLogging.test_log_file_creates_handler ________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderLogging object at 0x7a26ce2add30>
+
+    def test_log_file_creates_handler(self):
+        """Test spider with log file creates file handler."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            log_path = Path(tmpdir) / "spider.log"
+    
+            class FileLogSpider(Spider):
+                name = "file_log"
+                log_file = str(log_path)
+                start_urls = ["https://example.com"]
+    
+                async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                    yield None
+    
+            spider = FileLogSpider()
+    
+            # Should have a file handler
+            file_handlers = [
+>               h for h in spider.logger.handlers if isinstance(h, logging.FileHandler)
+                           ^^^^^^^^^^^^^
+            ]
+E           AttributeError: 'FileLogSpider' object has no attribute 'logger'
+
+spiders/test_spider.py:546: AttributeError
+_________________ TestSpiderLogging.test_custom_logging_level __________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderLogging object at 0x71e05a905fa0>
+
+    def test_custom_logging_level(self):
+        """Test spider with custom logging level."""
+    
+        class QuietSpider(Spider):
+            name = "quiet"
+            logging_level = logging.WARNING
+            start_urls = ["https://example.com"]
+    
+            async def parse(self, response) -> AsyncGenerator[Dict[str, Any] | Request | None, None]:
+                yield None
+    
+        spider = QuietSpider()
+>       assert spider.logger.level == logging.WARNING
+               ^^^^^^^^^^^^^
+E       AttributeError: 'QuietSpider' object has no attribute 'logger'
+
+spiders/test_spider.py:527: AttributeError
+_______________ TestSpiderPause.test_pause_without_engine_raises _______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderPause object at 0x755aad33e4e0>
+
+    def test_pause_without_engine_raises(self):
+        """Test that pause without active engine raises RuntimeError."""
+        spider = ConcreteSpider()
+    
+        with pytest.raises(RuntimeError, match="No active crawl to stop"):
+>           spider.pause()
+
+spiders/test_spider.py:451: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>
+
+    def pause(self):
+        """Request graceful shutdown of the crawling process."""
+>       if self._engine:
+           ^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_engine'
+
+../scrapling/spiders/spider.py:273: AttributeError
+_______________ TestSpiderLogging.test_logger_does_not_propagate _______________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderLogging object at 0x7a26ce2ad9a0>
+
+    def test_logger_does_not_propagate(self):
+        """Test that spider logger does not propagate to parent."""
+        spider = ConcreteSpider()
+    
+>       assert spider.logger.propagate is False
+               ^^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute 'logger'
+
+spiders/test_spider.py:558: AttributeError
+_______________ TestSpiderStats.test_stats_without_engine_raises _______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderStats object at 0x755aad3dc080>
+
+    def test_stats_without_engine_raises(self):
+        """Test that accessing stats without active crawl raises."""
+        spider = ConcreteSpider()
+    
+        with pytest.raises(RuntimeError, match="No active crawl"):
+>           _ = spider.stats
+                ^^^^^^^^^^^^
+
+spiders/test_spider.py:462: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>
+
+    @property
+    def stats(self) -> CrawlStats:
+        """Access current crawl stats (works during streaming)."""
+>       if self._engine:
+           ^^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute '_engine'
+
+../scrapling/spiders/spider.py:367: AttributeError
+________ TestCrawlSpider.test_crawl_strategy_with_callbacks[dfs-order1] ________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x7a26ce2aea80>
+strategy = 'dfs', order = ['/', '/b', '/b/1', '/a', '/a/1']
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "strategy, order", [("bfs", ["/", "/a", "/b", "/a/1", "/b/1"]), ("dfs", ["/", "/b", "/b/1", "/a", "/a/1"])]
+    )
+    async def test_crawl_strategy_with_callbacks(self, strategy, order):
+        pages = {
+            "/": '<a href="/a">A</a><a href="/b">B</a>',
+            "/a": '<a href="/a/1">A1</a>',
+            "/b": '<a href="/b/1">B1</a>',
+            "/a/1": '<a href="/">Home</a>',
+            "/b/1": '<a href="/">Home</a>',
+        }
+    
+        async def fetch(url, **kwargs):
+            return _make_response(url, pages[url.removeprefix("https://example.com")])
+    
+        session = AsyncMock()
+        session._is_alive = False
+        session.fetch.side_effect = fetch
+    
+        class OrderedSpider(CrawlSpider):
+            name = "ordered"
+            start_urls = ["https://example.com/"]
+            concurrent_requests = 1
+            crawl_strategy = strategy
+    
+            def configure_sessions(self, manager):
+                manager.add("graph", session)
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(), callback=self.parse_page)]
+    
+            async def parse_page(self, response):
+                yield {"url": response.url}
+                async for request in self.parse(response):
+                    yield request
+    
+>       items = [item async for item in OrderedSpider().stream()]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_templates.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <OrderedSpider 'ordered'>
+
+    async def stream(self) -> AsyncGenerator[Dict[str, Any], None]:
+        """Stream items as they're scraped. Ideal for long-running spiders or building applications on top of the spiders.
+    
+        Must be called from an async context. Yields items one by one as they are scraped.
+        Access `spider.stats` during iteration for real-time statistics.
+    
+        Note: SIGINT handling for pause/resume is not available in stream mode.
+        """
+>       token = set_logger(self.logger)
+                           ^^^^^^^^^^^
+E       AttributeError: 'OrderedSpider' object has no attribute 'logger'
+
+../scrapling/spiders/spider.py:351: AttributeError
+____________________ TestSpiderHooks.test_on_close_default _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_spider.TestSpiderHooks object at 0x7bb9ecf8d850>
+
+    @pytest.mark.asyncio
+    async def test_on_close_default(self):
+        """Test default on_close doesn't raise."""
+        spider = ConcreteSpider()
+    
+        # Should not raise
+>       await spider.on_close()
+
+spiders/test_spider.py:387: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ConcreteSpider 'test_spider'>
+
+    async def on_close(self) -> None:
+        """Called after crawling finishes. Override for cleanup logic."""
+>       self.logger.debug("Spider closed")
+        ^^^^^^^^^^^
+E       AttributeError: 'ConcreteSpider' object has no attribute 'logger'
+
+../scrapling/spiders/spider.py:229: AttributeError
+__________ TestCrawlSpider.test_malformed_link_does_not_drop_articles __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x7bb9ecf8ee70>
+linked_pages = ('http://127.0.0.1:42543/', [])
+
+    @pytest.mark.asyncio
+    async def test_malformed_link_does_not_drop_articles(self, linked_pages: tuple[str, list[str]]) -> None:
+        """A real HTTP crawl must fetch both valid articles despite a bad href."""
+        index_url, visited = linked_pages
+    
+        class PagesSpider(CrawlSpider):
+            name = "malformed-links"
+            start_urls = [index_url]
+    
+            def rules(self) -> list[CrawlRule]:
+                """Follow the index links to article callbacks."""
+                return [CrawlRule(LinkExtractor(), callback=self.parse_article)]
+    
+            async def parse_article(self, response: Response) -> AsyncGenerator[Dict[str, Any], None]:
+                """Extract an item from each article reached over HTTP."""
+                yield {"title": response.css("h1::text").get()}
+    
+>       items = [item async for item in PagesSpider().stream()]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_templates.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <PagesSpider 'malformed-links'>
+
+    async def stream(self) -> AsyncGenerator[Dict[str, Any], None]:
+        """Stream items as they're scraped. Ideal for long-running spiders or building applications on top of the spiders.
+    
+        Must be called from an async context. Yields items one by one as they are scraped.
+        Access `spider.stats` during iteration for real-time statistics.
+    
+        Note: SIGINT handling for pause/resume is not available in stream mode.
+        """
+>       token = set_logger(self.logger)
+                           ^^^^^^^^^^^
+E       AttributeError: 'PagesSpider' object has no attribute 'logger'
+
+../scrapling/spiders/spider.py:351: AttributeError
+________ TestCrawlSpider.test_crawl_strategy_with_callbacks[bfs-order0] ________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_templates.TestCrawlSpider object at 0x7bb9ecf8eba0>
+strategy = 'bfs', order = ['/', '/a', '/b', '/a/1', '/b/1']
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "strategy, order", [("bfs", ["/", "/a", "/b", "/a/1", "/b/1"]), ("dfs", ["/", "/b", "/b/1", "/a", "/a/1"])]
+    )
+    async def test_crawl_strategy_with_callbacks(self, strategy, order):
+        pages = {
+            "/": '<a href="/a">A</a><a href="/b">B</a>',
+            "/a": '<a href="/a/1">A1</a>',
+            "/b": '<a href="/b/1">B1</a>',
+            "/a/1": '<a href="/">Home</a>',
+            "/b/1": '<a href="/">Home</a>',
+        }
+    
+        async def fetch(url, **kwargs):
+            return _make_response(url, pages[url.removeprefix("https://example.com")])
+    
+        session = AsyncMock()
+        session._is_alive = False
+        session.fetch.side_effect = fetch
+    
+        class OrderedSpider(CrawlSpider):
+            name = "ordered"
+            start_urls = ["https://example.com/"]
+            concurrent_requests = 1
+            crawl_strategy = strategy
+    
+            def configure_sessions(self, manager):
+                manager.add("graph", session)
+    
+            def rules(self):
+                return [CrawlRule(LinkExtractor(), callback=self.parse_page)]
+    
+            async def parse_page(self, response):
+                yield {"url": response.url}
+                async for request in self.parse(response):
+                    yield request
+    
+>       items = [item async for item in OrderedSpider().stream()]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_templates.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <OrderedSpider 'ordered'>
+
+    async def stream(self) -> AsyncGenerator[Dict[str, Any], None]:
+        """Stream items as they're scraped. Ideal for long-running spiders or building applications on top of the spiders.
+    
+        Must be called from an async context. Yields items one by one as they are scraped.
+        Access `spider.stats` during iteration for real-time statistics.
+    
+        Note: SIGINT handling for pause/resume is not available in stream mode.
+        """
+>       token = set_logger(self.logger)
+                           ^^^^^^^^^^^
+E       AttributeError: 'OrderedSpider' object has no attribute 'logger'
+
+../scrapling/spiders/spider.py:351: AttributeError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-LongStatement-10/qwen2.5-coder_14b/generico/t1/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_invalid_gzip_yields_nothing[deflate]
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_malformed_xml_logs_warning_and_yields_nothing
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_start_requests_uses_start_urls
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_invalid_gzip_yields_nothing[truncated]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_invalid_gzip_yields_nothing[deflate]
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_invalid_gzip_yields_nothing[truncated]
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_invalid_gzip_yields_nothing[truncated]
+FAILED spiders/test_shopify.py::TestParsing::test_parse_collection_stops_on_empty_page
+FAILED spiders/test_site_to_markdown.py::TestContentSpider::test_inherited_crawl_strategy[bfs-paths0]
+FAILED spiders/test_site_to_markdown.py::TestContentSpider::test_inherited_crawl_strategy[dfs-paths1]
+FAILED spiders/test_sitemap.py::TestSitemapSpiderFlow::test_invalid_gzip_yields_nothing[deflate]
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_logger_has_log_counter
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_requires_name - Fa...
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_with_crawldir - Ty...
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_default_interval
+FAILED spiders/test_sitemap.py::TestRobotsTxt::test_parse_sitemap_robots_with_no_directives_warns
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_initializes_logger
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_without_crawldir
+FAILED spiders/test_spider.py::TestSpiderSessionConfiguration::test_configure_sessions_no_sessions_raises
+FAILED spiders/test_spider.py::TestSpiderSessionConfiguration::test_default_configure_sessions
+FAILED spiders/test_spider.py::TestSpiderInit::test_spider_custom_interval - ...
+FAILED spiders/test_spider.py::TestSpiderStartRequests::test_start_requests_uses_default_session
+FAILED spiders/test_spider.py::TestSpiderStartRequests::test_start_requests_yields_from_start_urls
+FAILED spiders/test_spider.py::TestSpiderHooks::test_on_start_default - Attri...
+FAILED spiders/test_spider.py::TestSpiderSessionConfiguration::test_configure_sessions_error_raises_custom_exception
+FAILED spiders/test_spider.py::TestSpiderLogging::test_log_file_creates_handler
+FAILED spiders/test_spider.py::TestSpiderLogging::test_custom_logging_level
+FAILED spiders/test_spider.py::TestSpiderPause::test_pause_without_engine_raises
+FAILED spiders/test_spider.py::TestSpiderLogging::test_logger_does_not_propagate
+FAILED spiders/test_spider.py::TestSpiderStats::test_stats_without_engine_raises
+FAILED spiders/test_templates.py::TestCrawlSpider::test_crawl_strategy_with_callbacks[dfs-order1]
+FAILED spiders/test_spider.py::TestSpiderHooks::test_on_close_default - Attri...
+FAILED spiders/test_templates.py::TestCrawlSpider::test_malformed_link_does_not_drop_articles
+FAILED spiders/test_templates.py::TestCrawlSpider::test_crawl_strategy_with_callbacks[bfs-order0]
+======================= 34 failed, 2213 passed in 24.13s =======================

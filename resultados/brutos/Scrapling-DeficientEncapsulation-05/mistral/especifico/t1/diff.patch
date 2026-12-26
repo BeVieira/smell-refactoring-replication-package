@@ -1,0 +1,25 @@
+--- a/scrapling/engines/_browsers/_page.py
++++ b/scrapling/engines/_browsers/_page.py
+@@ -19,6 +19,10 @@
+     state: PageState
+     url: Optional[str]
+ 
++    @property
++    def _other_page_class(self):
++        return self.__class__
++
+     def mark_busy(self, url: str = ""):
+         """Mark the page as busy"""
+         self.state = "busy"
+@@ -37,10 +41,7 @@
+         return f'Page(URL="{self.url!r}", state={self.state!r})'
+ 
+     def __eq__(self, other_page):
+-        """Comparing this page to another page object."""
+-        if other_page.__class__ is not self.__class__:
+-            return NotImplemented
+-        return self.page == other_page.page
++        return isinstance(other_page, self._other_page_class) and self.page == other_page.page
+ 
+ 
+ class PagePool:

@@ -1,0 +1,23 @@
+--- a/browser_use/telemetry/service.py
++++ b/browser_use/telemetry/service.py
+@@ -348,8 +348,10 @@
+ 		get_browser_use_version()
+ 		get_install_source()
+ 
++	MAX_BYTES_CONSTANT = 32
++
+ 	def _event(self, job: Job) -> dict[str, Any]:
+-		"""job.event, built once: properties at the first level that fits MAX_BYTES."""
++		"""job.event, built once: properties at the first level that fits MAX_BYTES_CONSTANT bytes."""
+ 		if job.event is not None:
+ 			return job.event
+ 		from browser_use.utils import get_browser_use_version
+@@ -360,7 +362,7 @@
+ 		for steps, keys in LEVELS:
+ 			props = job.build(steps, keys)
+ 			size = len(json.dumps(props, separators=(',', ':'), default=str))
+-			if size <= MAX_BYTES:
++			if size <= MAX_BYTES_CONSTANT:
+ 				break
+ 		if 'tel_build_us' in props:
+ 			props.update(

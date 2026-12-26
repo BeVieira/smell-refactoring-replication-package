@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-07",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "Empty catch block:1",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "93798fd2419a6583",
+  "tokens_entrada": 2773,
+  "tokens_saida": 1438,
+  "total_duration": 29680910532,
+  "load_duration": 1055816,
+  "prompt_eval_duration": 1913116000,
+  "eval_duration": 27196781000,
+  "tempo_parede_s": 29.687,
+  "estado_proxima": {
+    "codigo": "\tfrom typing import Dict, Optional\n\timport asyncio\n\timport uuid\n\timport sys\n\timport suppress\n\timport browser_harness\n\tfrom browser_harness import _ipc as ipc\n\tfrom browser_harness.local import LocalBrowser\n\tfrom browser_harness.admin import ensure_daemon\n\tfrom browser_use_api_key import browser_use_api_key\n\tfrom _ws_url import _ws_url\n\tfrom _unreachable import _unreachable\n\tfrom _local import _local, LocalBrowserBase\n\tfrom _daemon_cdp import _daemon_cdp\n\tfrom guard import Guard\n\n\tclass LocalBrowser(LocalBrowserBase):\n\t    def watch(self, name: str, daemon_pid: int):\n\t        super().watch(name, daemon_pid)\n\t        asyncio.create_task(self._close_launch_tab())\n\n\tdef _start_step_1_and_2(browser: browser_harness.Browser) -> None:\n\t    require_harness_dirs()\n\t    if browser.kind == 'chrome' and browser.chrome_profile is None:\n\t        _check_runtime_dir()\n\t        asyncio.create_task(_check_one_chrome)\n\t        asyncio.create_task(_local.require_debug_port_unless_attached)\n\t        asyncio.create_task(ensure_daemon(wait=LOCAL_START_WAIT_S, env={'BH_TAB_MARKER': '0'}))\n\n\t        if not await asyncio.create_task(browser._stop_now):\n\t            raise RuntimeError(\n\t                f'Browser(\"chrome\") could not attach to your Chrome: ...'\n\t            )\n\n\tdef _start_step_3(browser: browser_harness.Browser) -> None:\n\t    _install_cleanup()\n\t    _name_daemon_files()\n\t    browser.name = f'bu{uuid.uuid4().hex[:8]}'\n\n\tdef _start_step_4(browser: browser_harness.Browser) -> None:\n\t    try:\n\t        _check_socket_path(browser.name)\n\t    except RuntimeError:\n\t        browser.name = None\n\t        raise\n\n\tdef _start_step_5(browser: browser_harness.Browser) -> None:\n\t    _LIVE.add(browser)\n\n\tdef _start_step_6(browser: browser_harness.Browser) -> None:\n\t    _start_step_7(browser)\n\t    _start_step_8(browser)\n\t    _start_step_9(browser)\n\t    _start_step_10(browser)\n\t    _start_step_11(browser)\n\t    _start_step_12(browser)\n\t    _start_step_13(browser)\n\t    _start_step_14(browser)\n\t    _start_step_15(browser)\n\t    _start_step_16(browser)\n\n\t    if browser._local is not None:\n\t        browser._local.watch(browser.name, daemon_pid)\n\t    else:\n\t        browser._watchdog = LocalBrowser.start_watchdog(0, '', browser.name, daemon_pid, (browser.id or '') if browser.use_cloud else '')\n\n\t    if browser.domains:\n\t        browser._guard = Guard(browser._daemon_env['BU_CDP_WS'], browser.domains)\n\t        asyncio.create_task(browser._guard.start)\n\n\t    if browser.use_cloud and not browser.captcha_solver:\n\t        asyncio.create_task(_daemon_cdp(browser.name, 'BrowserUse.setCaptchaSolverEnabled', enabled=False))\n\n\t    if browser.use_cloud:\n\t        record_auth_event('cloud_browser_started')\n\n\t    if browser.live_view is not False and browser.live_url:\n\t        with suppress(OSError, ValueError):\n\t            print(f'Live view: {browser.live_url}', file=sys.stderr)\n\t            record_auth_event('live_view_printed')\n\n\t        if browser.live_view:\n\t            with suppress(Exception):\n\t                webbrowser.open(browser.live_url, new=2)\n\n\tdef _start_step_7(browser: browser_harness.Browser) -> Optional[str]:\n\t    if browser.cdp_url:\n\t        try:\n\t            return await asyncio.create_task(_ws_url(browser.cdp_url))\n\t        except (OSError, ValueError, KeyError) as e:\n\t            return _unreachable(browser.cdp_url, getattr(e, 'reason', None) or e)\n\n\tdef _start_step_8(browser: browser_harness.Browser) -> None:\n\t    if browser.use_cloud:\n\t        browser._daemon_env['BU_CDP_WS'] = await browser._start_cloud()\n\t    else:\n\t        browser._local = LocalBrowser()\n\t        browser._daemon_env['BU_CDP_WS'] = await asyncio.create_task(browser._local.start(**{\n\t            'executable_path': browser.executable_path,\n\t            'headless': browser.headless,\n\t            'user_data_dir': browser.user_data_dir,\n\t            'profile': browser.chrome_profile,\n\t        }))\n\n\tdef _start_step_9(browser: browser_harness.Browser) -> None:\n\t    asyncio.create_task(browser._ensure_daemon)\n\n\tdef _start_step_10(browser: browser_harness.Browser) -> int:\n\t    return await asyncio.create_task(ipc.identify(browser.name, 5.0))\n\n\tasync def _start(browser: browser_harness.Browser) -> Dict[str, str]:\n\t    _start_step_1_and_2(browser)\n\t    _start_step_6(browser)\n",
+    "relatorio": "Smell: Complex method (line 922)\n- Finding: Method '_start_step_6' has a cyclomatic complexity of 10, exceeding the max of 6.\n- LOC: 30\n- CC: 10\n- PC: 1"
+  },
+  "dpy_modo": "projeto_fatiado"
+}

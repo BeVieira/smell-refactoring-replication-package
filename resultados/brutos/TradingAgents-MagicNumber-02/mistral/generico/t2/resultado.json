@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-02",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Long identifier:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f1aaee7410b30cb2",
+  "tokens_entrada": 698,
+  "tokens_saida": 560,
+  "total_duration": 11080821631,
+  "load_duration": 1818850,
+  "prompt_eval_duration": 668970000,
+  "eval_duration": 10237362000,
+  "tempo_parede_s": 11.084,
+  "estado_proxima": {
+    "codigo": "from typing import List, Optional\nimport re\n\nOPENROUTER_MAINSTREAM = frozenset([\"google\", \"microsoft\", \"samsung\"])\n\ndef _fetch_openrouter_models() -> List[(str, str)]:\n    # ... (assuming this function returns a list of tuples where the first element is the model name and the second is the model ID)\n    pass\n\ndef _select_listed_model(prompt: str, options: List[str], default: Optional[str], validator: callable) -> str:\n    selected = default\n    while selected not in options:\n        selected = validator(prompt)\n    return selected\n\ndef _require_text(prompt: str, error_message: str) -> str:\n    while True:\n        user_input = input()\n        if re.match(r'^[a-zA-Z0-9/]+$', user_input):\n            return user_input\n        print(error_message)\n\ndef _get_mainstream_and_latest_models(models: List[(str, str)]) -> List[str]:\n    mainstream = [name for name, mid in models if not re.match(r'^~\\w+', mid) and mid.split(\"/\", 1)[0] in OPENROUTER_MAINSTREAM]\n    return mainstream + sorted(models, key=lambda x: x[1])[:len(mainstream)]\n\ndef select_openrouter_model(mode: str, default=None) -> str:\n    models = _fetch_openrouter_models()\n    top = _get_mainstream_and_latest_models(models)\n    return _select_listed_model(\n        f\"Select Your [{mode.title()}-Thinking] OpenRouter Model (latest available):\", top, default,\n        lambda: _require_text(f\"Enter OpenRouter model ID (e.g. google/gemma-4-26b-a4b-it):\",\n                              \"Please enter a model ID.\"))\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

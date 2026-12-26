@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-06",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Long statement:1;Magic number:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "075bf24eda2fd877",
+  "tokens_entrada": 848,
+  "tokens_saida": 584,
+  "total_duration": 11251649557,
+  "load_duration": 763950,
+  "prompt_eval_duration": 700860000,
+  "eval_duration": 10434473000,
+  "tempo_parede_s": 11.269,
+  "estado_proxima": {
+    "codigo": "    def _get_metadata(metadata_keys, metadata):\n        md_content = \"\"\n        for f in metadata_keys:\n            if f in metadata:\n                md_content += f\"{f}: {metadata[f]}\\n\"\n        return md_content\n\n    def _get_audio_format(stream_info):\n        audio_formats = [\n            (\"wav\", \".wav\", \"audio/x-wav\"),\n            (\"mp3\", \".mp3\", \"audio/mpeg\"),\n            (\"mp4\", [\".mp4\", \".m4a\"], \"video/mp4\"),\n        ]\n\n        for format_info in audio_formats:\n            if (\n                stream_info.extension in format_info[1]\n                or stream_info.mimetype == format_info[2]\n            ):\n                return format_info[0]\n        return None\n\n    def convert(\n        self,\n        file_stream: BinaryIO,\n        stream_info: StreamInfo,\n        **kwargs: Any,\n    ):\n        md_content = \"\"\n\n        metadata = _get_metadata(\n            [\n                \"Title\",\n                \"Artist\",\n                \"Author\",\n                \"Band\",\n                \"Album\",\n                \"Genre\",\n                \"Track\",\n                \"DateTimeOriginal\",\n                \"CreateDate\",\n                # \"Duration\", -- Wrong values when read from memory\n                \"NumChannels\",\n                \"SampleRate\",\n                \"AvgBytesPerSec\",\n                \"BitsPerSample\",\n            ],\n            exiftool_metadata(\n                file_stream, exiftool_path=kwargs.get(\"exiftool_path\")\n            ),\n        )\n        if metadata:\n            md_content += md_content\n\n        audio_format = _get_audio_format(stream_info)\n\n        language = kwargs.get(\"language\", \"en-US\")\n\n        if audio_format:\n            try:\n                transcript = transcribe_audio(\n                    file_stream, audio_format=audio_format, language=language\n                )\n                if transcript:\n                    md_content += \"\\n\\n### Audio Transcript:\\n\" + transcript\n            except MissingDependencyException:\n                pass\n\n        return DocumentConverterResult(markdown=md_content.strip())\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

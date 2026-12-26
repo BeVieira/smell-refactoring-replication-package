@@ -1,0 +1,35 @@
+--- a/scrapling/engines/_browsers/_page.py
++++ b/scrapling/engines/_browsers/_page.py
+@@ -21,24 +21,26 @@
+ 
+     def mark_busy(self, url: str = ""):
+         """Mark the page as busy"""
+-        self.state = "busy"
+-        self.url = url
++        self._set_state("busy", url)
+ 
+     def mark_ready(self):
+         """Mark the page as ready to be reused by the next request"""
+-        self.state = "ready"
+-        self.url = ""
++        self._set_state("ready", "")
+ 
+     def mark_error(self):
+         """Mark the page as having an error"""
+-        self.state = "error"
++        self._set_state("error", "")
++
++    def _set_state(self, new_state, url=None):
++        self.state = new_state
++        self.url = url
+ 
+     def __repr__(self):
+         return f'Page(URL="{self.url!r}", state={self.state!r})'
+ 
+     def __eq__(self, other_page):
+         """Comparing this page to another page object."""
+-        if other_page.__class__ is not self.__class__:
++        if not isinstance(other_page, self.__class__):
+             return NotImplemented
+         return self.page == other_page.page
+ 

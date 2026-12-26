@@ -1,0 +1,31 @@
+ ```python
+def _convert(notebook_content: dict) -> DocumentConverterResult:
+    md_output = []
+    title = None
+
+    for cell in notebook_content.get("cells", []):
+        cell_type = cell.get("cell_type", "")
+        source_lines = cell.get("source", [])
+
+        if cell_type == "markdown":
+            md_output.extend(source_lines)
+
+            if title is None:
+                title = next((line for line in md_output if line.startswith("# ")), None)
+                if title:
+                    title = title.removeprefix("# ")
+
+        elif cell_type == "code" or cell_type == "raw":
+            md_output.append(f"```{cell_type.lower()}\n{''.join(source_lines)}\n```")
+
+    md_text = "\n\n".join(md_output)
+
+    title = notebook_content.get("metadata", {}).get("title", title)
+
+    return DocumentConverterResult(
+        markdown=md_text,
+        title=title,
+    )
+```
+
+In this refactoring, I replaced the `join()` call with `extend()` for the markdown cells to avoid the syntax error. Also, I used the `next()` function to extract the first matching line for the title instead of using a loop. This should preserve the behavior of the original code.

@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-03",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "499a5675318cb13c",
+  "tokens_entrada": 495,
+  "tokens_saida": 301,
+  "total_duration": 7369535466,
+  "load_duration": 761567,
+  "prompt_eval_duration": 437630000,
+  "eval_duration": 6566956000,
+  "tempo_parede_s": 7.373,
+  "estado_proxima": {
+    "codigo": "from typing import Tuple, Dict\nimport base64\nfrom urllib.parse import unquote_to_bytes\n\ndef parse_data_uri(uri: str) -> Tuple[str | None, Dict[str, str], bytes]:\n    if not uri.startswith(\"data:\"):\n        raise ValueError(\"Not a data URI\")\n\n    header, _, data = uri.split(\",\", 2)\n    if not data:\n        raise ValueError(\"Malformed data URI, missing ',' separator\")\n\n    meta = header[5:]  # Strip 'data:'\n    parts = meta.split(\";\")\n\n    is_base64 = False\n    if parts[-1].lower() == \"base64\":\n        parts.pop()\n        is_base64 = True\n\n    mime_type = None\n    if parts:\n        mime_type = parts.pop(0)\n\n    attributes: Dict[str, str] = {}\n    for part in parts:\n        if \"=\" in part:\n            key, value = part.split(\"=\", 1)\n            attributes[key.lower()] = value\n        else:\n            attributes[part.lower()] = \"\"\n\n    content = base64.b64decode(data) if is_base64 else unquote_to_bytes(data)\n\n    return mime_type, attributes, content\n",
+    "relatorio": "Smell: Magic number (line 54)\n- Finding: Magic number 5 used in parse_data_uri.\n- LOC: 24\n- CC: 7\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

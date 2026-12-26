@@ -1,0 +1,60 @@
+--- a/cli/prompts.py
++++ b/cli/prompts.py
+@@ -511,26 +511,40 @@
+     ).ask()
+ 
+ 
+-def ask_anthropic_effort() -> str | None:
+-    """Ask for Anthropic effort level.
+-
+-    Controls token usage and response thoroughness on Claude 4.5 / 4.6 / 4.7
+-    models. The API also accepts "max"; we expose low/medium/high as the
+-    common selection range.
+-    """
+-    return questionary.select(
+-        "Select Effort Level:",
+-        choices=[
+-        questionary.Choice("High (recommended)", "high"),
+-        questionary.Choice("Medium (balanced)", "medium"),
+-        questionary.Choice("Low (faster, cheaper)", "low"),
+-        ],
+-        style=questionary.Style([
++from typing import Optional
++import questionary
++
++class AnthropicEffort:
++    HIGH = "high"
++    MEDIUM = "medium"
++    LOW = "low"
++    MAX = "max"
++
++    @staticmethod
++    def choices():
++        return [
++            questionary.Choice(AnthropicEffort.get_label(level), level)
++            for level in (AnthropicEffort.HIGH, AnthropicEffort.MEDIUM, AnthropicEffort.LOW, AnthropicEffort.MAX)
++        ]
++
++    @staticmethod
++    def get_label(level):
++        if level == AnthropicEffort.MAX:
++            return "Max"
++        return f"{level.capitalize()} ({level})"
++
++    @staticmethod
++    def ask() -> Optional[str]:
++        style = questionary.Style([
+             ("selected", "fg:cyan noinherit"),
+             ("highlighted", "fg:cyan noinherit"),
+             ("pointer", "fg:cyan noinherit"),
+-        ]),
+-    ).ask()
++        ])
++        return questionary.select(
++            "Select Effort Level:",
++            choices=AnthropicEffort.choices(),
++            style=style
++        ).ask()
+ 
+ 
+ def ask_gemini_thinking_config() -> str | None:

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "1c91a95aaba36919",
+  "tokens_entrada": 743,
+  "tokens_saida": 494,
+  "total_duration": 11403083369,
+  "load_duration": 730125,
+  "prompt_eval_duration": 547047000,
+  "eval_duration": 10505731000,
+  "tempo_parede_s": 11.406,
+  "estado_proxima": {
+    "codigo": "\tdef settle(self, cap_ms: float = 800, quiet_ms: float = 80, since: float = 0) -> dict:\n\t\t\"\"\"Event-based wait, never a fixed sleep: document parsed, no fresh in-flight requests\n\t\t(older than 1.5 s are treated as long-poll/analytics), and no DOM mutation for quiet_ms. Bounded by cap_ms.\"\"\"\n\t\tcap, quiet, start = cap_ms, quiet_ms, now()\n\t\ttry:\n\t\t\tsession = self._track_network()\n\t\texcept Exception:\n\t\t\tsession = None\n\t\tlimit, pending, probe = cap, 0, None\n\n\t\tdef inflight() -> int:\n\t\t\tif not session:\n\t\t\t\treturn 0\n\t\t\twith self._lock:\n\t\t\t\treturn sum(now() - t < LONG_POLL_THRESHOLD for t in self.inflight.get(session, {}).values())\n\n\t\tdef net_busy() -> bool:\n\t\t\tnonlocal pending\n\t\t\ttry:\n\t\t\t\tself._pump()\n\t\t\texcept Exception:\n\t\t\t\tpass\n\t\t\tpending = inflight()\n\t\t\treturn pending > 0 or ((now() - self.last_net.get(session, 0)) if session else quiet) < quiet\n\n\t\tdef is_settled(probe):\n\t\t\treturn probe['ready'] != 'loading' and probe['idle'] >= quiet and not net_busy()\n\n\t\tdef settle_timeout(start, limit):\n\t\t\twhile now() - start < limit:\n\t\t\t\ttry:\n\t\t\t\t\tprobe = self._probe()\n\t\t\t\t\tif is_settled(probe):\n\t\t\t\t\t\treturn {'why': 'quiet', 'pending': pending, 'ms': now() - start, 'probe': probe}\n\t\t\t\texcept Exception as e:\n\t\t\t\t\tif not is_context_loss(e):\n\t\t\t\t\t\treturn {'why': 'error', 'pending': pending, 'ms': now() - start}\n\t\t\t\ttime.sleep((max(20, quiet - probe['idle']) if probe else 40) / 1000)\n\t\t\treturn {'why': 'cap', 'pending': inflight(), 'ms': now() - start}\n\n\t\treturn settle_timeout(start, cap)\n",
+    "relatorio": "Smell: Magic number (line 408)\n- Finding: Magic number 800 used in settle.\n- LOC: 34\n- CC: 3\n- PC: 3\n\nSmell: Magic number (line 408)\n- Finding: Magic number 80 used in settle.\n- LOC: 34\n- CC: 3\n- PC: 3"
+  },
+  "dpy_modo": "arquivo_unico"
+}

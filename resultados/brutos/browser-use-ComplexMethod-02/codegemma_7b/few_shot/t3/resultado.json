@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-02",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "Empty catch block:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "697f14922f5bc539",
+  "tokens_entrada": 569,
+  "tokens_saida": 327,
+  "total_duration": 7566511584,
+  "load_duration": 885775,
+  "prompt_eval_duration": 448912000,
+  "eval_duration": 6904496000,
+  "tempo_parede_s": 7.569,
+  "estado_proxima": {
+    "codigo": "def usage_and_cost(messages: list[ModelMessage], model_ref: str) -> tuple[dict[str, int], float | None]:\n\t\"\"\"Tokens and USD cost of these messages.\"\"\"\n\ttotal = {'input': 0, 'output': 0, 'cache_read': 0, 'cache_write': 0, 'requests': 0}\n\tcost: float | None = 0.0\n\n\tfor m in messages:\n\t\tif isinstance(m, ModelResponse):\n\t\t\tu = m.usage\n\t\t\ttotal['input'] += u.input_tokens\n\t\t\ttotal['output'] += u.output_tokens\n\t\t\ttotal['cache_read'] += u.cache_read_tokens\n\t\t\ttotal['cache_write'] += u.cache_write_tokens\n\t\t\ttotal['requests'] += 1\n\n\t\t\tif cost is None:\n\t\t\t\tcontinue\n\n\t\t\tcharge = gateway_charge(m)\n\t\t\tif charge is not None:\n\t\t\t\tcost += charge\n\t\t\t\tcontinue\n\n\t\t\tserved = m.model_name\n\t\t\tnames = [served] if served and not served.startswith(model_ref) else [served, model_ref]\n\n\t\t\tfor name in dict.fromkeys(filter(None, names)):\n\t\t\t\ttry:\n\t\t\t\t\tcost += float(calc_price(u, model_ref=name, provider_id='openai').total_price)\n\t\t\t\t\tbreak\n\t\t\t\texcept Exception:\n\t\t\t\t\tpass\n\n\treturn total, cost\n",
+    "relatorio": "Smell: Complex method (line 1210)\n- Finding: Method 'usage_and_cost' has a cyclomatic complexity of 8, exceeding the max of 6.\n- LOC: 30\n- CC: 8\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

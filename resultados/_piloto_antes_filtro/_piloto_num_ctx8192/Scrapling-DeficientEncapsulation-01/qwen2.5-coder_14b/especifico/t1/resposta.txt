@@ -1,0 +1,357 @@
+```python
+from typing import Any, Dict, Optional, Sequence, Set, Mapping, Union
+from pydantic import BaseModel, Field, Annotated
+from scrapling.server import MCPServer, Icon, CacheHint, TransportSecuritySettings, AnyHttpUrl
+from scrapling.session import AsyncStealthySession, AsyncRequestSession
+from scrapling.tools import _mcp_tool, _StaticTokenVerifier
+from scrapling.utils import _normalize_credentials, _translate_response, _SESSION_TOOL_ANNOTATIONS, _INPUT_TOOL_ANNOTATIONS, _FETCH_TOOL_ANNOTATIONS, _LIST_TOOL_ANNOTATIONS
+from scrapling.constants import SUPPORTED_HTTP_METHODS, SessionExtractionType, SelectorWaitStates, FollowRedirects, extraction_types
+import logging
+
+log = logging.getLogger(__name__)
+
+class ScraplingServer:
+    def __init__(self, auth_token: Optional[str] = None):
+        self._auth_token = auth_token
+        self._sessions = {}
+
+    def _resolve_executable_path(self, executable_path: Optional[str]) -> Optional[str]:
+        # Implementation of _resolve_executable_path
+        pass
+
+    def _get_session(self, session_id: str, expected_type: Sequence[str]) -> Any:
+        # Implementation of _get_session
+        pass
+
+    async def browser_open(
+        self,
+        url: Annotated[str, Field(description="URL to fetch.")],
+        headless: Annotated[bool, Field(description="Run the browser in headless mode.")] = True,
+        proxy: Annotated[Optional[str], Field(description="Proxy server to use.")] = None,
+        locale: Annotated[Optional[str], Field(description="Locale to use.")] = None,
+        timezone_id: Annotated[Optional[str], Field(description="Timezone ID to use.")] = None,
+        real_chrome: Annotated[bool, Field(description="Use real Chrome instead of a headless browser.")] = False,
+        extra_headers: Annotated[Optional[Dict[str, str]], Field(description="Additional request headers.")] = None,
+        useragent: Annotated[
+            Optional[str],
+            Field(description="User-Agent override; otherwise generated in headless mode, native in headful mode."),
+        ] = None,
+        hide_canvas: Annotated[bool, Field(description="Add noise to canvas operations.")] = False,
+        executable_path: Annotated[
+            Optional[str],
+            Field(description="Absolute Chromium-compatible executable path; overrides the server default."),
+        ] = None,
+        timeout: Annotated[
+            int | float, Field(description="Navigation and page-operation timeout in milliseconds.")
+        ] = 30000,
+        disable_resources: Annotated[
+            bool,
+            Field(
+                description="Block font, image, media, beacon, object, imageset, texttrack, websocket, csp_report, and stylesheet requests."
+            ),
+        ] = False,
+        wait_selector: Annotated[
+            Optional[str], Field(description="Wait for the first CSS match; continue if the wait fails.")
+        ] = None,
+        cookies: Annotated[
+            Sequence[SetCookieParam] | None, Field(description="Initial cookies as Playwright cookie dictionaries.")
+        ] = None,
+        network_idle: Annotated[
+            bool, Field(description="Try to wait for 500 ms without network activity; continue if the wait fails.")
+        ] = False,
+        wait_selector_state: Annotated[
+            SelectorWaitStates, Field(description="Target state of `wait_selector`.")
+        ] = "attached",
+        block_webrtc: Annotated[bool, Field(description="Disable non-proxied WebRTC UDP to reduce IP leaks.")] = False,
+        allow_webgl: Annotated[bool, Field(description="Enable WebGL; disabling it can trigger bot detection.")] = True,
+        solve_cloudflare: Annotated[
+            bool, Field(description="Attempt to solve Cloudflare Turnstile/interstitial challenges before returning.")
+        ] = False,
+        additional_args: Annotated[
+            Optional[Dict], Field(description="Browser context options that override Scrapling settings.")
+        ] = None,
+        pierce_shadow: Annotated[bool, Field(description="Include open Shadow DOM content.")] = False,
+    ) -> ResponseModel:
+        # Implementation of browser_open
+        pass
+
+    async def browser_save_state(self, session_id: Annotated[str, Field(description="Browser session ID.")]) -> None:
+        # Implementation of browser_save_state
+        pass
+
+    async def browser_load_state(self, session_id: Annotated[str, Field(description="Browser session ID.")]) -> None:
+        # Implementation of browser_load_state
+        pass
+
+    async def open_request_session(
+        self,
+        proxy: Annotated[Optional[str], Field(description="Proxy server to use.")] = None,
+        locale: Annotated[Optional[str], Field(description="Locale to use.")] = None,
+        timezone_id: Annotated[Optional[str], Field(description="Timezone ID to use.")] = None,
+        real_chrome: Annotated[bool, Field(description="Use real Chrome instead of a headless browser.")] = False,
+        extra_headers: Annotated[Optional[Dict[str, str]], Field(description="Additional request headers.")] = None,
+        useragent: Annotated[
+            Optional[str],
+            Field(description="User-Agent override; otherwise generated in headless mode, native in headful mode."),
+        ] = None,
+        hide_canvas: Annotated[bool, Field(description="Add noise to canvas operations.")] = False,
+        executable_path: Annotated[
+            Optional[str],
+            Field(description="Absolute Chromium-compatible executable path; overrides the server default."),
+        ] = None,
+        timeout: Annotated[
+            int | float, Field(description="Navigation and page-operation timeout in milliseconds.")
+        ] = 30000,
+        disable_resources: Annotated[
+            bool,
+            Field(
+                description="Block font, image, media, beacon, object, imageset, texttrack, websocket, csp_report, and stylesheet requests."
+            ),
+        ] = False,
+        wait_selector: Annotated[
+            Optional[str], Field(description="Wait for the first CSS match; continue if the wait fails.")
+        ] = None,
+        cookies: Annotated[
+            Sequence[SetCookieParam] | None, Field(description="Initial cookies as Playwright cookie dictionaries.")
+        ] = None,
+        network_idle: Annotated[
+            bool, Field(description="Try to wait for 500 ms without network activity; continue if the wait fails.")
+        ] = False,
+        wait_selector_state: Annotated[
+            SelectorWaitStates, Field(description="Target state of `wait_selector`.")
+        ] = "attached",
+        block_webrtc: Annotated[bool, Field(description="Disable non-proxied WebRTC UDP to reduce IP leaks.")] = False,
+        allow_webgl: Annotated[bool, Field(description="Enable WebGL; disabling it can trigger bot detection.")] = True,
+        solve_cloudflare: Annotated[
+            bool, Field(description="Attempt to solve Cloudflare Turnstile/interstitial challenges before returning.")
+        ] = False,
+        additional_args: Annotated[
+            Optional[Dict], Field(description="Browser context options that override Scrapling settings.")
+        ] = None,
+        pierce_shadow: Annotated[bool, Field(description="Include open Shadow DOM content.")] = False,
+    ) -> ResponseModel:
+        # Implementation of open_request_session
+        pass
+
+    async def close_session(self, session_id: Annotated[str, Field(description="Session ID to close.")]) -> None:
+        # Implementation of close_session
+        pass
+
+    async def list_sessions(self) -> ResponseModel:
+        # Implementation of list_sessions
+        pass
+
+    async def make_request(
+        self,
+        url: Annotated[str, Field(description="URL to fetch.")],
+        method: Annotated[SUPPORTED_HTTP_METHODS, Field(description="HTTP method.")] = "GET",
+        extraction_type: Annotated[extraction_types, Field(description="Content output format.")] = "markdown",
+        css_selector: Annotated[
+            Optional[str], Field(description="Select matching elements after `main_content_only` filtering.")
+        ] = None,
+        main_content_only: Annotated[
+            bool, Field(description="Sanitize <body> content before selection; False uses the full document.")
+        ] = True,
+        params: Annotated[Optional[Dict], Field(description="Query parameters.")] = None,
+        data: Annotated[Optional[Dict[str, str] | str], Field(description="Form or raw body; ignored for GET.")] = None,
+        json: Annotated[Optional[Dict | List], Field(description="JSON body; ignored for GET.")] = None,
+        headers: Annotated[Optional[Mapping[str, Optional[str]]], Field(description="Request headers.")] = None,
+        cookies: Annotated[Optional[Dict[str, str]], Field(description="Request cookies.")] = None,
+        timeout: Annotated[Optional[int | float], Field(description="Timeout in seconds.")] = 30,
+        follow_redirects: Annotated[
+            FollowRedirects,
+            Field(
+                description='"safe" blocks redirects to private/internal IPs; True allows all; False disables redirects.'
+            ),
+        ] = "safe",
+        max_redirects: Annotated[int, Field(description="Redirect limit; -1 means unlimited.")] = 30,
+        retries: Annotated[
+            Optional[int], Field(description="Maximum attempts, including the first; None or values below 1 send once.")
+        ] = 3,
+        retry_delay: Annotated[Optional[int], Field(description="Seconds between retries.")] = 1,
+        auth: Annotated[
+            Optional[Dict[str, str]], Field(description='Basic auth: {"username": ..., "password": ...}.')
+        ] = None,
+        verify: Annotated[Optional[bool], Field(description="Verify TLS certificates.")] = True,
+        http3: Annotated[
+            Optional[bool], Field(description="Use HTTP/3; may conflict with browser impersonation.")
+        ] = False,
+        stealthy_headers: Annotated[
+            Optional[bool],
+            Field(description="Fill missing browser headers and use a Google referer if none was supplied."),
+        ] = True,
+    ) -> ResponseModel:
+        # Implementation of make_request
+        pass
+
+    async def browser_fetch_once(
+        self,
+        url: Annotated[str, Field(description="URL to fetch.")],
+        extraction_type: Annotated[
+            SessionExtractionType, Field(description="Content output format; snapshots include element bounding boxes.")
+        ] = "markdown",
+        css_selector: Annotated[
+            Optional[str],
+            Field(description="Select after `main_content_only` filtering; snapshots require exactly one match."),
+        ] = None,
+        main_content_only: Annotated[
+            bool,
+            Field(description="Sanitize <body> before selection; False uses the full document. Ignored for snapshots."),
+        ] = True,
+        wait: Annotated[
+            int | float, Field(description="Extra milliseconds after the page is ready, before returning.")
+        ] = 0,
+        proxy: Annotated[Optional[str], Field(description="Proxy server to use.")] = None,
+        locale: Annotated[Optional[str], Field(description="Locale to use.")] = None,
+        timezone_id: Annotated[Optional[str], Field(description="Timezone ID to use.")] = None,
+        real_chrome: Annotated[bool, Field(description="Use real Chrome instead of a headless browser.")] = False,
+        google_search: Annotated[
+            bool, Field(description="Set a Google referer, overriding any supplied referer.")
+        ] = True,
+        extra_headers: Annotated[Optional[Dict[str, str]], Field(description="Additional request headers.")] = None,
+        useragent: Annotated[
+            Optional[str],
+            Field(description="User-Agent override; otherwise generated in headless mode, native in headful mode."),
+        ] = None,
+        hide_canvas: Annotated[bool, Field(description="Add noise to canvas operations.")] = False,
+        executable_path: Annotated[
+            Optional[str],
+            Field(description="Absolute Chromium-compatible executable path; overrides the server default."),
+        ] = None,
+        timeout: Annotated[
+            int | float, Field(description="Navigation and page-operation timeout in milliseconds.")
+        ] = 30000,
+        disable_resources: Annotated[
+            bool,
+            Field(
+                description="Block font, image, media, beacon, object, imageset, texttrack, websocket, csp_report, and stylesheet requests."
+            ),
+        ] = False,
+        wait_selector: Annotated[
+            Optional[str], Field(description="Wait for the first CSS match; continue if the wait fails.")
+        ] = None,
+        cookies: Annotated[
+            Sequence[SetCookieParam] | None, Field(description="Initial cookies as Playwright cookie dictionaries.")
+        ] = None,
+        network_idle: Annotated[
+            bool, Field(description="Try to wait for 500 ms without network activity; continue if the wait fails.")
+        ] = False,
+        wait_selector_state: Annotated[
+            SelectorWaitStates, Field(description="Target state of `wait_selector`.")
+        ] = "attached",
+        block_webrtc: Annotated[bool, Field(description="Disable non-proxied WebRTC UDP to reduce IP leaks.")] = False,
+        allow_webgl: Annotated[bool, Field(description="Enable WebGL; disabling it can trigger bot detection.")] = True,
+        solve_cloudflare: Annotated[
+            bool, Field(description="Attempt to solve Cloudflare Turnstile/interstitial challenges before returning.")
+        ] = False,
+        additional_args: Annotated[
+            Optional[Dict], Field(description="Browser context options that override Scrapling settings.")
+        ] = None,
+        pierce_shadow: Annotated[bool, Field(description="Include open Shadow DOM content.")] = False,
+    ) -> ResponseModel:
+        # Implementation of browser_fetch_once
+        pass
+
+    async def browser_fetch(
+        self,
+        url: Annotated[str, Field(description="URL to fetch.")],
+        session_id: Annotated[str, Field(description="Browser session ID.")],
+        extraction_type: Annotated[
+            SessionExtractionType, Field(description="Content output format; snapshots include element bounding boxes.")
+        ] = "markdown",
+        css_selector: Annotated[
+            Optional[str],
+            Field(description="Select after `main_content_only` filtering; snapshots require exactly one match."),
+        ] = None,
+        main_content_only: Annotated[
+            bool,
+            Field(description="Sanitize <body> before selection; False uses the full document. Ignored for snapshots."),
+        ] = True,
+        wait: Annotated[
+            int | float, Field(description="Extra milliseconds after the page is ready, before returning.")
+        ] = 0,
+        timeout: Annotated[
+            int | float, Field(description="Navigation and page-operation timeout in milliseconds.")
+        ] = 30000,
+        google_search: Annotated[
+            bool, Field(description="Set a Google referer, overriding any supplied referer.")
+        ] = True,
+        network_idle: Annotated[
+            bool, Field(description="Try to wait for 500 ms without network activity; continue if the wait fails.")
+        ] = False,
+        load_dom: Annotated[bool, Field(description="Wait for DOMContentLoaded.")] = True,
+        disable_resources: Annotated[
+            bool,
+            Field(
+                description="Block font, image, media, beacon, object, imageset, texttrack, websocket, csp_report, and stylesheet requests."
+            ),
+        ] = False,
+        wait_selector: Annotated[
+            Optional[str], Field(description="Wait for the first CSS match; continue if the wait fails.")
+        ] = None,
+        wait_selector_state: Annotated[
+            SelectorWaitStates, Field(description="Target state of `wait_selector`.")
+        ] = "attached",
+        extra_headers: Annotated[Optional[Dict[str, str]], Field(description="Additional request headers.")] = None,
+        blocked_domains: Annotated[
+            Optional[Set[str]], Field(description="Block requests to these domains and their subdomains.")
+        ] = None,
+        solve_cloudflare: Annotated[
+            bool, Field(description="Attempt to solve Cloudflare Turnstile/interstitial challenges.")
+        ] = False,
+        pierce_shadow: Annotated[
+            bool, Field(description="Include open Shadow DOM content; ignored for snapshots.")
+        ] = False,
+    ) -> ResponseModel:
+        # Implementation of browser_fetch
+        pass
+
+    async def session_make_request(
+        self,
+        url: Annotated[str, Field(description="URL to fetch.")],
+        session_id: Annotated[str, Field(description="HTTP session ID from `open_request_session`.")],
+        method: Annotated[SUPPORTED_HTTP_METHODS, Field(description="HTTP method.")] = "GET",
+        extraction_type: Annotated[extraction_types, Field(description="Content output format.")] = "markdown",
+        css_selector: Annotated[
+            Optional[str], Field(description="Select matching elements after `main_content_only` filtering.")
+        ] = None,
+        main_content_only: Annotated[
+            bool, Field(description="Sanitize <body> content before selection; False uses the full document.")
+        ] = True,
+        params: Annotated[Optional[Dict], Field(description="Query parameters.")] = None,
+        data: Annotated[Optional[Dict[str, str] | str], Field(description="Form or raw body; ignored for GET.")] = None,
+        json: Annotated[Optional[Dict | List], Field(description="JSON body; ignored for GET.")] = None,
+        headers: Annotated[Optional[Mapping[str, Optional[str]]], Field(description="Request headers.")] = None,
+        cookies: Annotated[Optional[Dict[str, str]], Field(description="Request cookies.")] = None,
+        timeout: Annotated[Optional[int | float], Field(description="Timeout in seconds.")] = 30,
+        follow_redirects: Annotated[
+            FollowRedirects,
+            Field(
+                description='"safe" blocks redirects to private/internal IPs; True allows all; False disables redirects.'
+            ),
+        ] = "safe",
+        max_redirects: Annotated[int, Field(description="Redirect limit; -1 means unlimited.")] = 30,
+        retries: Annotated[
+            Optional[int], Field(description="Maximum attempts, including the first; None or values below 1 send once.")
+        ] = 3,
+        retry_delay: Annotated[Optional[int], Field(description="Seconds between retries.")] = 1,
+        auth: Annotated[
+            Optional[Dict[str, str]], Field(description='Basic auth: {"username": ..., "password": ...}.')
+        ] = None,
+        verify: Annotated[Optional[bool], Field(description="Verify TLS certificates.")] = True,
+        http3: Annotated[
+            Optional[bool], Field(description="Use HTTP/3; may conflict with browser impersonation.")
+        ] = False,
+        stealthy_headers: Annotated[
+            Optional[bool],
+            Field(description="Fill missing browser headers and use a Google referer if none was supplied."),
+        ] = True,
+    ) -> ResponseModel:
+        # Implementation of session_make_request
+        pass
+
+    async def browser_extract(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID.")],
+        extraction_type: Annotated[extraction_types, Field(description="Content output format.")] = "markdown",
+        css_selector: An

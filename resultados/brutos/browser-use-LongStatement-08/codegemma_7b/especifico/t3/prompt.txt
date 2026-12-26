@@ -1,0 +1,63 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 643)
+- Finding: A line with 219 chars in _start_own_chromium exceeds the maximum length of 120 characters.
+- LOC: 23
+- CC: 4
+- PC: 2
+
+Smell: Long statement (line 664)
+- Finding: A line with 177 chars in _start_own_chromium exceeds the maximum length of 120 characters.
+- LOC: 23
+- CC: 4
+- PC: 2
+
+Code:
+```python
+def _start_own_chromium(why: str, setup: RuntimeError | None) -> str:
+	"""Launch the CLI's own Chromium (headless with no display) on a fresh profile, detached: it outlives this call.
+	As --cli-mcp: Playwright's Chromium is installed first only on a machine with no browser and no display."""
+	from browser_use.auth import browser_use_api_key
+	from browser_use.browser import local
+	from browser_use.mcp.cli_mcp import _install_chromium, no_browser_text
+
+	udd, chromium = _own_chromium_dir(), local.LocalBrowser()
+
+	try:
+		ws = _start_chromium(chromium, why, setup)
+	except Exception as e:
+		chromium.stop()  # one that did not open its DevTools port in time is still running
+		if setup is not None:  # a browser find_binary cannot launch (Brave, Arc): the setup steps are the way
+			raise setup from None
+		try:
+			browser_use_api_key()
+			cloud = ', or start a cloud browser: start_remote_daemon()'
+		except RuntimeError:  # MissingAPIKeyError, or a corrupt key store
+			cloud = ', or for a Browser Use Cloud browser: browser-use login, then start_remote_daemon()'
+		raise RuntimeError(no_browser_text(f"no Chrome to attach ({why}), and browser-use's own Chromium", e, cloud)) from None
+
+	print(
+		f"browser-use: Browser: browser-use's own Chromium on a temp profile, not your Chrome ({why}). Later calls "
+		f'use it too; `browser-use --reload` closes it.',
+		file=sys.stderr,
+	)
+	return ws
+
+def _start_chromium(chromium: local.LocalBrowser, why: str, setup: RuntimeError | None) -> str:
+	try:
+		ws = chromium.start(user_data_dir=udd)
+	except RuntimeError as e:
+		if not str(e).startswith('No Chrome, Chromium or Edge found') or local.has_display():
+			raise
+		_install_chromium()  # Install Playwright's Chromium
+		ws = chromium.start(user_data_dir=udd)
+	return ws
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

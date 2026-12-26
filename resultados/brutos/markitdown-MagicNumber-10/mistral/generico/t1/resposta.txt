@@ -1,0 +1,27 @@
+ Here's a refactored version of the code with some improvements:
+
+```python
+import time
+from typing import Callable
+
+class RetryOperation:
+    def __init__(self, operation: Callable, retries=3, delay=2):
+        self.operation = operation
+        self.retries = retries
+        self.delay = delay
+
+    def __call__(self):
+        attempt = 0
+        while attempt < self.retries:
+            try:
+                return self.operation()  # Attempt the operation
+            except Exception as e:
+                print(f"Attempt {attempt + 1} failed: {e}")
+                if attempt < self.retries - 1:
+                    time.sleep(self.delay)  # Wait before retrying
+                attempt += 1
+        # If all attempts fail, raise the last exception
+        raise Exception(f"Operation failed after {self.retries} attempts.")
+```
+
+In this refactored version, I've created a class `RetryOperation` that takes the operation as a callable and the number of retries and delay as parameters. The class has a `__call__` method that handles the retry logic. This way, the retry logic is encapsulated and reusable.

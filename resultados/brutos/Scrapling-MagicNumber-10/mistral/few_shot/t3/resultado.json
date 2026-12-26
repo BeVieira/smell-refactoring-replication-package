@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-10",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "5815d2c1d75d7046",
+  "tokens_entrada": 546,
+  "tokens_saida": 369,
+  "total_duration": 6853828290,
+  "load_duration": 743050,
+  "prompt_eval_duration": 448726000,
+  "eval_duration": 6321597000,
+  "tempo_parede_s": 6.857,
+  "estado_proxima": {
+    "codigo": "GZIP_CONTENT_TYPE = \"gzip\"\nGZIP_MAGIC = b'\\x1f\\x8b'\nGUNZIP_MAX_SIZE = int(2 ** 31) - 1\n\nGZIP_MAX_SIZE_HELPER = int(2 ** 31) - 1\n\ndef _decompress(body: bytes, content_type: Optional[str]) -> bytes:\n    gzip_content_type = GZIP_CONTENT_TYPE.lower()\n    gzip_max_size = GZIP_MAX_SIZE_HELPER\n\n    if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):\n        out = bytearray()\n        gzip_file = gzip.GzipFile(fileobj=io.BytesIO(body))\n\n        try:\n            while chunk := gzip_file.read(8192):\n                out.extend(chunk)\n                if len(out) > gzip_max_size:\n                    raise OSError(f\"gzip output exceeds {gzip_max_size} bytes\")\n        except (EOFError, zlib.error) as e:\n            raise BadGzipFile(str(e)) from e\n        return bytes(out)\n    return body\n",
+    "relatorio": "Smell: Magic number (line 25)\n- Finding: Magic number 2 used in _decompress.\n- LOC: 16\n- CC: 6\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

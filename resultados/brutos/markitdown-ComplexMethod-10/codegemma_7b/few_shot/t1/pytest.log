@@ -1,0 +1,1307 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 36%]
+....sss................................................................. [ 42%]
+........ssssssssss.s...............................s.................... [ 48%]
+F....F............F......F..s.........FF.....FF......................... [ 54%]
+........F.................................F...F....FF..........F........ [ 60%]
+................FF..FF................F.......F............F..F.F...F... [ 66%]
+F..........F..................F.F.......F...........................F... [ 72%]
+...............................F........................F............... [ 78%]
+..............................F......................................... [ 85%]
+.....................................................F.................. [ 91%]
+...........................................................F.FFF........ [ 97%]
+.......F.F.......................                                        [100%]
+=================================== FAILURES ===================================
+______________________ test_convert_local[test_vector11] _______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_local(test_vector):
+        """Test the conversion of a local file."""
+        markitdown = MarkItDown()
+    
+        result = markitdown.convert(
+            os.path.join(TEST_FILES_DIR, test_vector.filename), url=test_vector.url
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+E            +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n' = <markitdown._base_converter.DocumentConverterResult object at 0x771a30b951f0>.markdown
+
+tests/test_module_vectors.py:66: AssertionError
+______________________ test_convert_local[test_vector12] _______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_local(test_vector):
+        """Test the conversion of a local file."""
+        markitdown = MarkItDown()
+    
+        result = markitdown.convert(
+            os.path.join(TEST_FILES_DIR, test_vector.filename), url=test_vector.url
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+E            +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n' = <markitdown._base_converter.DocumentConverterResult object at 0x771a30c94aa0>.markdown
+
+tests/test_module_vectors.py:66: AssertionError
+______________ test_input_from_stdin_without_hints[test_vector11] ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-175/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_input_from_stdin_without_hints(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI reads from stdin correctly."""
+    
+        test_input = b""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            test_input = stream.read()
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+            ],
+            input=test_input,
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+        assert (
+            result.returncode == 0
+        ), f"CLI exited with error: {result.stderr.decode('utf-8')}"
+        for test_string in test_vector.must_include:
+>           assert test_string in stdout
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...e mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n\n'
+
+tests/test_cli_vectors.py:123: AssertionError
+__________________________ test_speech_transcription ___________________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+>           result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x781ef33edc10>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3'>
+stream_info_guesses = [StreamInfo(mimetype='audio/mpeg', extension='.mp3', charset=None, filename='test.mp3', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - AudioConverter threw FileNotFoundError with message: [Errno 2] No such file or directory: 'ffprobe'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+________________ test_convert_stream_with_hints[test_vector11] _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_with_hints(test_vector):
+        """Test the conversion of a stream with full stream info."""
+        markitdown = MarkItDown()
+    
+        stream_info = StreamInfo(
+            extension=os.path.splitext(test_vector.filename)[1],
+            mimetype=test_vector.mimetype,
+            charset=test_vector.charset,
+        )
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            result = markitdown.convert(
+                stream, stream_info=stream_info, url=test_vector.url
+            )
+            for string in test_vector.must_include:
+>               assert string in result.markdown
+E               AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+E                +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n' = <markitdown._base_converter.DocumentConverterResult object at 0x770da698f6e0>.markdown
+
+tests/test_module_vectors.py:87: AssertionError
+________________ test_convert_stream_with_hints[test_vector12] _________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_with_hints(test_vector):
+        """Test the conversion of a stream with full stream info."""
+        markitdown = MarkItDown()
+    
+        stream_info = StreamInfo(
+            extension=os.path.splitext(test_vector.filename)[1],
+            mimetype=test_vector.mimetype,
+            charset=test_vector.charset,
+        )
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            result = markitdown.convert(
+                stream, stream_info=stream_info, url=test_vector.url
+            )
+            for string in test_vector.must_include:
+>               assert string in result.markdown
+E               AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+E                +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n' = <markitdown._base_converter.DocumentConverterResult object at 0x770da05e3560>.markdown
+
+tests/test_module_vectors.py:87: AssertionError
+_______________ test_convert_stream_without_hints[test_vector11] _______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_without_hints(test_vector):
+        """Test the conversion of a stream with no stream info."""
+        markitdown = MarkItDown()
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            result = markitdown.convert(stream, url=test_vector.url)
+            for string in test_vector.must_include:
+>               assert string in result.markdown
+E               AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+E                +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n' = <markitdown._base_converter.DocumentConverterResult object at 0x781ef35c57f0>.markdown
+
+tests/test_module_vectors.py:100: AssertionError
+_______________ test_convert_stream_without_hints[test_vector12] _______________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_without_hints(test_vector):
+        """Test the conversion of a stream with no stream info."""
+        markitdown = MarkItDown()
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            result = markitdown.convert(stream, url=test_vector.url)
+            for string in test_vector.must_include:
+>               assert string in result.markdown
+E               AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+E                +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n' = <markitdown._base_converter.DocumentConverterResult object at 0x781ef0469520>.markdown
+
+tests/test_module_vectors.py:100: AssertionError
+______________ test_input_from_stdin_without_hints[test_vector12] ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-175/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_input_from_stdin_without_hints(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI reads from stdin correctly."""
+    
+        test_input = b""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            test_input = stream.read()
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+            ],
+            input=test_input,
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+        assert (
+            result.returncode == 0
+        ), f"CLI exited with error: {result.stderr.decode('utf-8')}"
+        for test_string in test_vector.must_include:
+>           assert test_string in stdout
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...e mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n\n'
+
+tests/test_cli_vectors.py:123: AssertionError
+_____________________ test_convert_data_uri[test_vector11] _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+E            +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n' = <markitdown._base_converter.DocumentConverterResult object at 0x770da698d7c0>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_data_uri[test_vector12] _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+E            +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n' = <markitdown._base_converter.DocumentConverterResult object at 0x770da6d0d7c0>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+_____________________ test_convert_file_uri[test_vector11] _____________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+        result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+E            +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n' = <markitdown._base_converter.DocumentConverterResult object at 0x771a30b97380>.markdown
+
+tests/test_module_vectors.py:136: AssertionError
+_____________________ test_convert_file_uri[test_vector12] _____________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+        result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+E            +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n' = <markitdown._base_converter.DocumentConverterResult object at 0x771a30b33a40>.markdown
+
+tests/test_module_vectors.py:136: AssertionError
+___________ TestPdfTableExtraction.test_borderless_table_extraction ____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfTableExtraction object at 0x7109b803bbc0>
+markitdown = <markitdown._markitdown.MarkItDown object at 0x7109b4890c20>
+
+    def test_borderless_table_extraction(self, markitdown):
+        """Test extraction of borderless tables from SPARSE inventory PDF.
+    
+        Expected output structure:
+        - Header: INVENTORY RECONCILIATION REPORT with Report ID, Warehouse, Date, Prepared By
+        - Pipe-separated rows with inventory data
+        - Text section: Variance Analysis with Summary Statistics
+        - More pipe-separated rows with extended inventory review
+        - Footer: Recommendations section
+        """
+        pdf_path = os.path.join(
+            TEST_FILES_DIR, "SPARSE-2024-INV-1234_borderless_table.pdf"
+        )
+    
+        if not os.path.exists(pdf_path):
+            pytest.skip(f"Test file not found: {pdf_path}")
+    
+        result = markitdown.convert(pdf_path)
+        text_content = result.text_content
+    
+        # Validate document header content
+        expected_strings = [
+            "INVENTORY RECONCILIATION REPORT",
+            "Report ID: SPARSE-2024-INV-1234",
+            "Warehouse: Distribution Center East",
+            "Report Date: 2024-11-15",
+            "Prepared By: Sarah Martinez",
+        ]
+        validate_strings(result, expected_strings)
+    
+        # Validate pipe-separated format is used
+>       assert "|" in text_content, "Should have pipe separators for form-style data"
+E       AssertionError: Should have pipe separators for form-style data
+E       assert '|' in 'INVENTORY RECONCILIATION REPORT\n\nReport ID: SPARSE-2024-INV-1234\nWarehouse: Distribution Center East\nReport Date:...cation for critical\nitems. 3. Schedule follow-up audit for high-value products (SKU-6678, SKU-2234).\n\nApproval:\n\n'
+
+tests/test_pdf.py:143: AssertionError
+___________ TestPdfTableExtraction.test_multipage_invoice_extraction ___________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfTableExtraction object at 0x7109b803acf0>
+markitdown = <markitdown._markitdown.MarkItDown object at 0x7109b7abc9b0>
+
+    def test_multipage_invoice_extraction(self, markitdown):
+        """Test extraction of multipage invoice PDF with form-style layout.
+    
+        Expected output: Pipe-separated format with clear cell boundaries.
+        Form data should be extracted with pipes indicating column separations.
+        """
+        pdf_path = os.path.join(TEST_FILES_DIR, "REPAIR-2022-INV-001_multipage.pdf")
+    
+        if not os.path.exists(pdf_path):
+            pytest.skip(f"Test file not found: {pdf_path}")
+    
+        result = markitdown.convert(pdf_path)
+        text_content = result.text_content
+    
+        # Validate basic content is extracted
+        expected_strings = [
+            "ZAVA AUTO REPAIR",
+            "Collision Repair",
+            "Redmond, WA",
+            "Gabriel Diaz",
+            "Jeep",
+            "Grand Cherokee",
+            "Parts",
+            "Body Labor",
+            "Paint Labor",
+            "GRAND TOTAL",
+            # Second page content
+            "Bruce Wayne",
+            "Batmobile",
+        ]
+        validate_strings(result, expected_strings)
+    
+        # Validate pipe-separated table format
+        # Form-style documents should use pipes to separate cells
+>       assert "|" in text_content, "Form-style PDF should contain pipe separators"
+E       AssertionError: Form-style PDF should contain pipe separators
+E       assert '|' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+
+tests/test_pdf.py:532: AssertionError
+_______ TestPdfTableStructureConsistency.test_borderless_table_structure _______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfTableStructureConsistency object at 0x770da6ed1eb0>
+markitdown = <markitdown._markitdown.MarkItDown object at 0x770da6a761b0>
+
+    def test_borderless_table_structure(self, markitdown):
+        """Test that borderless table PDF has pipe-separated structure."""
+        pdf_path = os.path.join(
+            TEST_FILES_DIR, "SPARSE-2024-INV-1234_borderless_table.pdf"
+        )
+    
+        if not os.path.exists(pdf_path):
+            pytest.skip(f"Test file not found: {pdf_path}")
+    
+        result = markitdown.convert(pdf_path)
+        text_content = result.text_content
+    
+        # Should have pipe-separated content
+>       assert "|" in text_content, "Borderless table PDF should have pipe separators"
+E       AssertionError: Borderless table PDF should have pipe separators
+E       assert '|' in 'INVENTORY RECONCILIATION REPORT\n\nReport ID: SPARSE-2024-INV-1234\nWarehouse: Distribution Center East\nReport Date:...cation for critical\nitems. 3. Schedule follow-up audit for high-value products (SKU-6678, SKU-2234).\n\nApproval:\n\n'
+
+tests/test_pdf.py:932: AssertionError
+___ TestPdfTableStructureConsistency.test_multipage_invoice_table_structure ____
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfTableStructureConsistency object at 0x770da6ed2870>
+markitdown = <markitdown._markitdown.MarkItDown object at 0x770da6b16180>
+
+    def test_multipage_invoice_table_structure(self, markitdown):
+        """Test that multipage invoice PDF has pipe-separated format."""
+        pdf_path = os.path.join(TEST_FILES_DIR, "REPAIR-2022-INV-001_multipage.pdf")
+    
+        if not os.path.exists(pdf_path):
+            pytest.skip(f"Test file not found: {pdf_path}")
+    
+        result = markitdown.convert(pdf_path)
+        text_content = result.text_content
+    
+        # Should have pipe-separated content
+>       assert "|" in text_content, "Invoice PDF should have pipe separators"
+E       AssertionError: Invoice PDF should have pipe separators
+E       assert '|' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+
+tests/test_pdf.py:950: AssertionError
+_______ TestPdfTableExtraction.test_movie_theater_booking_pdf_extraction _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfTableExtraction object at 0x7109b803a6c0>
+markitdown = <markitdown._markitdown.MarkItDown object at 0x7109b79c4650>
+
+    def test_movie_theater_booking_pdf_extraction(self, markitdown):
+        """Test extraction of movie theater booking PDF with complex tables.
+    
+        Expected output: Pipe-separated format with booking details, agency info,
+        customer details, and show schedules in structured tables.
+        """
+        pdf_path = os.path.join(TEST_FILES_DIR, "movie-theater-booking-2024.pdf")
+    
+        if not os.path.exists(pdf_path):
+            pytest.skip(f"Test file not found: {pdf_path}")
+    
+        result = markitdown.convert(pdf_path)
+        text_content = result.text_content
+    
+        # Validate pipe-separated table format
+>       assert "|" in text_content, "Booking order should contain pipe separators"
+E       AssertionError: Booking order should contain pipe separators
+E       assert '|' in 'BOOKING ORDER\n\nPrint Date 12/15/2024 14:30:22\n\nPage 1 of 1\n\nSTARLIGHT CINEMAS\n\nOrders\n\nOrder / Rev:\n\nAlt ...nue:\n\nType\nPM\n\nMT\n\nPM\n\nTotal\n$3,000\n\n$3,600\n\n$3,600\n\nRevenue\n$3,000\n$3,600\n$3,600\n\n$12,500.00\n\n'
+
+tests/test_pdf.py:647: AssertionError
+_ TestPdfTableStructureConsistency.test_all_pdfs_table_rows_consistent[SPARSE-2024-INV-1234_borderless_table.pdf-2] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfTableStructureConsistency object at 0x770da6ed2a50>
+markitdown = <markitdown._markitdown.MarkItDown object at 0x770da6924080>
+pdf_file = 'SPARSE-2024-INV-1234_borderless_table.pdf', expected_table_count = 2
+
+    @pytest.mark.parametrize(
+        "pdf_file, expected_table_count",
+        [
+            ("SPARSE-2024-INV-1234_borderless_table.pdf", 2),
+            ("REPAIR-2022-INV-001_multipage.pdf", 6),
+            ("RECEIPT-2024-TXN-98765_retail_purchase.pdf", 0),
+            ("test.pdf", 0),
+        ],
+    )
+    def test_all_pdfs_table_rows_consistent(
+        self, markitdown, pdf_file, expected_table_count
+    ):
+        """Test that all PDF tables have rows with pipe-separated content.
+    
+        Note: With gap-based column detection, rows may have different column counts
+        depending on how content is spaced in the PDF. What's important is that each
+        row has pipe separators and the content is readable.
+        """
+        pdf_path = os.path.join(TEST_FILES_DIR, pdf_file)
+        result = markitdown.convert(pdf_path)
+        assert result.text_content.strip(), f"{pdf_file}: No text extracted"
+    
+        tables = extract_markdown_tables(result.text_content)
+>       assert (
+            len(tables) == expected_table_count
+        ), f"{pdf_file}: Expected {expected_table_count} tables, found {len(tables)}"
+E       AssertionError: SPARSE-2024-INV-1234_borderless_table.pdf: Expected 2 tables, found 0
+E       assert 0 == 2
+E        +  where 0 = len([])
+
+tests/test_pdf.py:1009: AssertionError
+_ TestPdfTableStructureConsistency.test_all_pdfs_table_rows_consistent[REPAIR-2022-INV-001_multipage.pdf-6] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfTableStructureConsistency object at 0x770da6ed3680>
+markitdown = <markitdown._markitdown.MarkItDown object at 0x770da6c7bce0>
+pdf_file = 'REPAIR-2022-INV-001_multipage.pdf', expected_table_count = 6
+
+    @pytest.mark.parametrize(
+        "pdf_file, expected_table_count",
+        [
+            ("SPARSE-2024-INV-1234_borderless_table.pdf", 2),
+            ("REPAIR-2022-INV-001_multipage.pdf", 6),
+            ("RECEIPT-2024-TXN-98765_retail_purchase.pdf", 0),
+            ("test.pdf", 0),
+        ],
+    )
+    def test_all_pdfs_table_rows_consistent(
+        self, markitdown, pdf_file, expected_table_count
+    ):
+        """Test that all PDF tables have rows with pipe-separated content.
+    
+        Note: With gap-based column detection, rows may have different column counts
+        depending on how content is spaced in the PDF. What's important is that each
+        row has pipe separators and the content is readable.
+        """
+        pdf_path = os.path.join(TEST_FILES_DIR, pdf_file)
+        result = markitdown.convert(pdf_path)
+        assert result.text_content.strip(), f"{pdf_file}: No text extracted"
+    
+        tables = extract_markdown_tables(result.text_content)
+>       assert (
+            len(tables) == expected_table_count
+        ), f"{pdf_file}: Expected {expected_table_count} tables, found {len(tables)}"
+E       AssertionError: REPAIR-2022-INV-001_multipage.pdf: Expected 6 tables, found 0
+E       assert 0 == 6
+E        +  where 0 = len([])
+
+tests/test_pdf.py:1009: AssertionError
+__________ TestPdfFullOutputComparison.test_movie_theater_full_output __________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfFullOutputComparison object at 0x7109b803a2a0>
+markitdown = <markitdown._markitdown.MarkItDown object at 0x7109ac5efad0>
+
+    def test_movie_theater_full_output(self, markitdown):
+        """Test complete output for movie theater booking PDF."""
+        pdf_path = os.path.join(TEST_FILES_DIR, "movie-theater-booking-2024.pdf")
+        expected_path = os.path.join(
+            TEST_FILES_DIR, "expected_outputs", "movie-theater-booking-2024.md"
+        )
+    
+        if not os.path.exists(pdf_path):
+            pytest.skip(f"Test file not found: {pdf_path}")
+    
+        if not os.path.exists(expected_path):
+            pytest.skip(f"Expected output not found: {expected_path}")
+    
+        result = markitdown.convert(pdf_path)
+        actual_output = result.text_content
+    
+        with open(expected_path, "r", encoding="utf-8") as f:
+            expected_output = f.read()
+    
+>       assert actual_output == expected_output
+E       AssertionError: assert 'BOOKING ORDE...12,500.00\n\n' == 'BOOKING ORDE... ---------- |'
+E         
+E           BOOKING ORDER
+E         + 
+E           Print Date 12/15/2024 14:30:22
+E         + 
+E           Page 1 of 1
+E         + ...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_pdf.py:727: AssertionError
+________ TestPdfMemoryOptimization.test_page_close_called_on_every_page ________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfMemoryOptimization object at 0x771a31088aa0>
+pdf_activity = [('pdfminer', None)]
+
+    def test_page_close_called_on_every_page(self, pdf_activity):
+        markdown = _convert_cleanup_fixture("form")
+        assert markdown.count("ZAVA AUTO REPAIR") == 3
+        for page in (1, 2, 3):
+>           extracted = pdf_activity.index(("form", page))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: ('form', 1) is not in list
+
+tests/test_pdf.py:1263: ValueError
+_____ TestPdfFullOutputComparison.test_sparse_borderless_table_full_output _____
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfFullOutputComparison object at 0x7109b8039f40>
+markitdown = <markitdown._markitdown.MarkItDown object at 0x7109e5e87080>
+
+    def test_sparse_borderless_table_full_output(self, markitdown):
+        """Test complete output for SPARSE borderless table PDF."""
+        pdf_path = os.path.join(
+            TEST_FILES_DIR, "SPARSE-2024-INV-1234_borderless_table.pdf"
+        )
+        expected_path = os.path.join(
+            TEST_FILES_DIR,
+            "expected_outputs",
+            "SPARSE-2024-INV-1234_borderless_table.md",
+        )
+    
+        if not os.path.exists(pdf_path):
+            pytest.skip(f"Test file not found: {pdf_path}")
+    
+        if not os.path.exists(expected_path):
+            pytest.skip(f"Expected output not found: {expected_path}")
+    
+        result = markitdown.convert(pdf_path)
+        actual_output = result.text_content
+    
+        with open(expected_path, "r", encoding="utf-8") as f:
+            expected_output = f.read()
+    
+>       assert actual_output == expected_output
+E       AssertionError: assert 'INVENTORY RE...Approval:\n\n' == 'INVENTORY RE...).\nApproval:'
+E         
+E           INVENTORY RECONCILIATION REPORT
+E         + 
+E           Report ID: SPARSE-2024-INV-1234
+E           Warehouse: Distribution Center East
+E           Report Date: 2024-11-15
+E           Prepared By: Sarah Martinez...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_pdf.py:752: AssertionError
+____ TestPdfTableStructureConsistency.test_borderless_table_data_integrity _____
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfTableStructureConsistency object at 0x770da6ed33e0>
+markitdown = <markitdown._markitdown.MarkItDown object at 0x770da01d99a0>
+
+    def test_borderless_table_data_integrity(self, markitdown):
+        """Test that borderless table extraction preserves data integrity."""
+        pdf_path = os.path.join(
+            TEST_FILES_DIR, "SPARSE-2024-INV-1234_borderless_table.pdf"
+        )
+    
+        if not os.path.exists(pdf_path):
+            pytest.skip(f"Test file not found: {pdf_path}")
+    
+        result = markitdown.convert(pdf_path)
+        tables = extract_markdown_tables(result.text_content)
+    
+>       assert len(tables) >= 2, "Should have at least 2 tables"
+E       AssertionError: Should have at least 2 tables
+E       assert 0 >= 2
+E        +  where 0 = len([])
+
+tests/test_pdf.py:1031: AssertionError
+________ TestPdfFullOutputComparison.test_repair_multipage_full_output _________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfFullOutputComparison object at 0x7109b8039cd0>
+markitdown = <markitdown._markitdown.MarkItDown object at 0x7109ac5ffb60>
+
+    def test_repair_multipage_full_output(self, markitdown):
+        """Test complete output for REPAIR multipage invoice PDF."""
+        pdf_path = os.path.join(TEST_FILES_DIR, "REPAIR-2022-INV-001_multipage.pdf")
+        expected_path = os.path.join(
+            TEST_FILES_DIR, "expected_outputs", "REPAIR-2022-INV-001_multipage.md"
+        )
+    
+        if not os.path.exists(pdf_path):
+            pytest.skip(f"Test file not found: {pdf_path}")
+    
+        if not os.path.exists(expected_path):
+            pytest.skip(f"Expected output not found: {expected_path}")
+    
+        result = markitdown.convert(pdf_path)
+        actual_output = result.text_content
+    
+        with open(expected_path, "r", encoding="utf-8") as f:
+            expected_output = f.read()
+    
+>       assert actual_output == expected_output
+E       AssertionError: assert 'ZAVA AUTO RE... charges.\n\n' == 'ZAVA AUTO RE... for charges.'
+E         
+E         Skipping 91 identical leading characters in diff, use -v to show
+E            000-0000
+E         + 
+E           Preliminary Estimate (ID: EST-1008)
+E         - | Customer Information |                     |     | Vehicle Information |                   |
+E         - | -------------------- | ------------------- | --- | ------------------- | ----------------- |...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_pdf.py:773: AssertionError
+_____ TestPdfMemoryOptimization.test_plain_text_pdf_falls_back_to_pdfminer _____
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfMemoryOptimization object at 0x771a311d6330>
+pdf_activity = [('pdfminer', None)]
+
+    def test_plain_text_pdf_falls_back_to_pdfminer(self, pdf_activity):
+        markdown = _convert_cleanup_fixture("plain")
+        assert pdf_activity.count(("pdfminer", None)) == 1
+>       assert [(kind, page) for kind, page in pdf_activity if kind == "plain"] == [
+            ("plain", 1),
+            ("plain", 2),
+            ("plain", 3),
+        ]
+E       AssertionError: assert [] == [('plain', 1)... ('plain', 3)]
+E         
+E         Right contains 3 more items, first extra item: ('plain', 1)
+E         Use -v to get more diff
+
+tests/test_pdf.py:1272: AssertionError
+_____ TestPdfMemoryOptimization.test_plain_text_pdf_still_closes_all_pages _____
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfMemoryOptimization object at 0x771a310887d0>
+pdf_activity = [('pdfminer', None)]
+
+    def test_plain_text_pdf_still_closes_all_pages(self, pdf_activity):
+        _convert_cleanup_fixture("plain")
+        fallback = pdf_activity.index(("pdfminer", None))
+        for page in (1, 2, 3):
+>           extracted = pdf_activity.index(("plain", page))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: ('plain', 1) is not in list
+
+tests/test_pdf.py:1283: ValueError
+________ TestPdfTableMarkdownFormat.test_markdown_table_has_pipe_format ________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfTableMarkdownFormat object at 0x7109b8038d40>
+markitdown = <markitdown._markitdown.MarkItDown object at 0x7109b4892a20>
+
+    def test_markdown_table_has_pipe_format(self, markitdown):
+        """Test that form-style PDFs have pipe-separated format."""
+        pdf_path = os.path.join(
+            TEST_FILES_DIR, "SPARSE-2024-INV-1234_borderless_table.pdf"
+        )
+    
+        if not os.path.exists(pdf_path):
+            pytest.skip(f"Test file not found: {pdf_path}")
+    
+        result = markitdown.convert(pdf_path)
+        text_content = result.text_content
+    
+        # Find rows with pipes
+        lines = text_content.split("\n")
+        pipe_rows = [
+            line for line in lines if line.startswith("|") and line.endswith("|")
+        ]
+    
+>       assert len(pipe_rows) > 0, "Should have pipe-separated rows"
+E       AssertionError: Should have pipe-separated rows
+E       assert 0 > 0
+E        +  where 0 = len([])
+
+tests/test_pdf.py:878: AssertionError
+______ TestPdfTableMarkdownFormat.test_markdown_table_columns_have_pipes _______
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfTableMarkdownFormat object at 0x7109b8039940>
+markitdown = <markitdown._markitdown.MarkItDown object at 0x7109b7bc7770>
+
+    def test_markdown_table_columns_have_pipes(self, markitdown):
+        """Test that form-style PDF columns are separated with pipes."""
+        pdf_path = os.path.join(
+            TEST_FILES_DIR, "SPARSE-2024-INV-1234_borderless_table.pdf"
+        )
+    
+        if not os.path.exists(pdf_path):
+            pytest.skip(f"Test file not found: {pdf_path}")
+    
+        result = markitdown.convert(pdf_path)
+        text_content = result.text_content
+    
+        # Find table rows and verify column structure
+        lines = text_content.split("\n")
+        table_rows = [
+            line for line in lines if line.startswith("|") and line.endswith("|")
+        ]
+    
+>       assert len(table_rows) > 0, "Should have markdown table rows"
+E       AssertionError: Should have markdown table rows
+E       assert 0 > 0
+E        +  where 0 = len([])
+
+tests/test_pdf.py:902: AssertionError
+____ TestPdfMemoryOptimization.test_mixed_pdf_uses_form_extraction_per_page ____
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfMemoryOptimization object at 0x771a31088b90>
+pdf_activity = [('pdfminer', None)]
+
+    def test_mixed_pdf_uses_form_extraction_per_page(self, pdf_activity):
+        markdown = _convert_cleanup_fixture("mixed")
+>       assert [
+            (kind, page) for kind, page in pdf_activity if kind in ("form", "plain")
+        ] == [("form", 1), ("plain", 2), ("form", 3)]
+E       AssertionError: assert [] == [('form', 1),..., ('form', 3)]
+E         
+E         Right contains 3 more items, first extra item: ('form', 1)
+E         Use -v to get more diff
+
+tests/test_pdf.py:1291: AssertionError
+_________ TestPdfMemoryOptimization.test_only_one_pdfplumber_open_call _________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfMemoryOptimization object at 0x771a3108a630>
+pdf_activity = [('pdfminer', None)]
+
+    def test_only_one_pdfplumber_open_call(self, pdf_activity):
+        _convert_cleanup_fixture("form")
+>       assert pdf_activity.count(("open", None)) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <built-in method count of list object at 0x771a30b7da40>(('open', None))
+E        +    where <built-in method count of list object at 0x771a30b7da40> = [('pdfminer', None)].count
+
+tests/test_pdf.py:1301: AssertionError
+_____________ TestPdfMemoryOptimization.test_real_pdf_page_cleanup _____________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+self = <tests.test_pdf.TestPdfMemoryOptimization object at 0x771a31089790>
+
+    @pytest.mark.skipif(
+        not os.path.exists(
+            os.path.join(TEST_FILES_DIR, "REPAIR-2022-INV-001_multipage.pdf")
+        ),
+        reason="Multipage invoice PDF not available",
+    )
+    def test_real_pdf_page_cleanup(self):
+        """Close each real page before the next page or document cleanup begins."""
+        import pdfplumber
+    
+        events = []
+        page_numbers = []
+        original_extract_words = pdfplumber.page.Page.extract_words
+        original_page_close = pdfplumber.page.Page.close
+        original_pdf_close = pdfplumber.PDF.close
+    
+        def tracking_extract_words(page, *args, **kwargs):
+            events.append(("extract", page.page_number))
+            return original_extract_words(page, *args, **kwargs)
+    
+        def tracking_page_close(page):
+            events.append(("close", page.page_number))
+            return original_page_close(page)
+    
+        def tracking_pdf_close(pdf):
+            page_numbers.extend(page.page_number for page in pdf.pages)
+            events.append(("document_close", None))
+            return original_pdf_close(pdf)
+    
+        with patch.object(
+            pdfplumber.page.Page, "extract_words", tracking_extract_words
+        ), patch.object(
+            pdfplumber.page.Page, "close", tracking_page_close
+        ), patch.object(
+            pdfplumber.PDF, "close", tracking_pdf_close
+        ):
+            pdf_path = os.path.join(TEST_FILES_DIR, "REPAIR-2022-INV-001_multipage.pdf")
+            MarkItDown().convert(pdf_path)
+    
+        # Assert outside the spies: conversion catches pdfplumber exceptions and
+        # falls back to pdfminer, which could otherwise hide assertion failures.
+>       assert len(page_numbers) > 1, "The fixture must exercise multiple pages"
+E       AssertionError: The fixture must exercise multiple pages
+E       assert 0 > 1
+E        +  where 0 = len([])
+
+tests/test_pdf.py:1344: AssertionError
+_____________________ test_convert_http_uri[test_vector11] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+        result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+E            +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n' = <markitdown._base_converter.DocumentConverterResult object at 0x76e9ec41e3f0>.markdown
+
+tests/test_module_vectors.py:121: AssertionError
+_____________________ test_convert_http_uri[test_vector12] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+        result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+E            +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n' = <markitdown._base_converter.DocumentConverterResult object at 0x76e9f0ddab40>.markdown
+
+tests/test_module_vectors.py:121: AssertionError
+_____________________ test_output_to_stdout[test_vector11] _____________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-175/popen-gw0/pytest_tmp0')
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_stdout(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to stdout correctly."""
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+        assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+        for test_string in test_vector.must_include:
+>           assert test_string in result.stdout
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...e mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n\n'
+E            +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...e mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n\n' = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', '/home/bernardo/tcc_... concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n\n', stderr='').stdout
+
+tests/test_cli_vectors.py:61: AssertionError
+______________________ test_output_to_file[test_vector11] ______________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-175/popen-gw1/pytest_tmp0')
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_file(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to a file correctly."""
+    
+        output_file = os.path.join(shared_tmp_dir, test_vector.filename + ".output")
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                "-o",
+                output_file,
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+        assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+        assert os.path.exists(output_file), f"Output file not created: {output_file}"
+    
+        with open(output_file, "r", encoding="utf-8") as f:
+            output_data = f.read()
+            for test_string in test_vector.must_include:
+>               assert test_string in output_data
+E               AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+
+tests/test_cli_vectors.py:90: AssertionError
+_____________________ test_output_to_stdout[test_vector12] _____________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-175/popen-gw0/pytest_tmp0')
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_stdout(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to stdout correctly."""
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+        assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+        for test_string in test_vector.must_include:
+>           assert test_string in result.stdout
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...e mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n\n'
+E            +  where 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...e mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n\n' = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', '/home/bernardo/tcc_... concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n\n', stderr='').stdout
+
+tests/test_cli_vectors.py:61: AssertionError
+______________________ test_output_to_file[test_vector12] ______________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-175/popen-gw1/pytest_tmp0')
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_file(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to a file correctly."""
+    
+        output_file = os.path.join(shared_tmp_dir, test_vector.filename + ".output")
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                "-o",
+                output_file,
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+        assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+        assert os.path.exists(output_file), f"Output file not created: {output_file}"
+    
+        with open(output_file, "r", encoding="utf-8") as f:
+            output_data = f.read()
+            for test_string in test_vector.must_include:
+>               assert test_string in output_data
+E               AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...the mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n'
+
+tests/test_cli_vectors.py:90: AssertionError
+_______________________ test_convert_url[test_vector11] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-175/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='pdf_cleanup_form.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZAV...rmation |', 'Gabriel Diaz', '| GRAND TOTAL', '5,738'], must_not_include=['While there is contemporaneous exploration'])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+        assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+        for test_string in test_vector.must_include:
+>           assert test_string in stdout
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...e mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n\n'
+
+tests/test_cli_vectors.py:153: AssertionError
+_______________________ test_convert_url[test_vector12] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-175/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='pdf_cleanup_mixed.pdf', mimetype='application/pdf', charset=None, url=None, must_include=['ZA...'| GRAND TOTAL', '5,738', 'While there is contemporaneous exploration of multi-agent approaches'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+        assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+        for test_string in test_vector.must_include:
+>           assert test_string in stdout
+E           AssertionError: assert '| Customer Information |' in 'ZAVA AUTO REPAIR\nCertified Collision Repair\n123 Main Street, Redmond, WA 98052\nPhone: (425) 000-0000\n\nPreliminar...e mechanical concern is\ndeemed not related to an insurance claim, vehicle owner will be reponsible for charges.\n\n\n'
+
+tests/test_cli_vectors.py:153: AssertionError
+=============================== warnings summary ===============================
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_data_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_file_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_http_uri[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+tests/test_module_misc.py::test_speech_transcription
+  /home/bernardo/tcc_work/venvs/markitdown/lib/python3.12/site-packages/pydub/utils.py:198: RuntimeWarning: Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work
+    warn("Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work", RuntimeWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_module_vectors.py::test_convert_local[test_vector11] - Asse...
+FAILED tests/test_module_vectors.py::test_convert_local[test_vector12] - Asse...
+FAILED tests/test_cli_vectors.py::test_input_from_stdin_without_hints[test_vector11]
+FAILED tests/test_module_misc.py::test_speech_transcription - markitdown._exc...
+FAILED tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector11]
+FAILED tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector12]
+FAILED tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector11]
+FAILED tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector12]
+FAILED tests/test_cli_vectors.py::test_input_from_stdin_without_hints[test_vector12]
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector11] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector12] - A...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector11] - A...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector12] - A...
+FAILED tests/test_pdf.py::TestPdfTableExtraction::test_borderless_table_extraction
+FAILED tests/test_pdf.py::TestPdfTableExtraction::test_multipage_invoice_extraction
+FAILED tests/test_pdf.py::TestPdfTableStructureConsistency::test_borderless_table_structure
+FAILED tests/test_pdf.py::TestPdfTableStructureConsistency::test_multipage_invoice_table_structure
+FAILED tests/test_pdf.py::TestPdfTableExtraction::test_movie_theater_booking_pdf_extraction
+FAILED tests/test_pdf.py::TestPdfTableStructureConsistency::test_all_pdfs_table_rows_consistent[SPARSE-2024-INV-1234_borderless_table.pdf-2]
+FAILED tests/test_pdf.py::TestPdfTableStructureConsistency::test_all_pdfs_table_rows_consistent[REPAIR-2022-INV-001_multipage.pdf-6]
+FAILED tests/test_pdf.py::TestPdfFullOutputComparison::test_movie_theater_full_output
+FAILED tests/test_pdf.py::TestPdfMemoryOptimization::test_page_close_called_on_every_page
+FAILED tests/test_pdf.py::TestPdfFullOutputComparison::test_sparse_borderless_table_full_output
+FAILED tests/test_pdf.py::TestPdfTableStructureConsistency::test_borderless_table_data_integrity
+FAILED tests/test_pdf.py::TestPdfFullOutputComparison::test_repair_multipage_full_output
+FAILED tests/test_pdf.py::TestPdfMemoryOptimization::test_plain_text_pdf_falls_back_to_pdfminer
+FAILED tests/test_pdf.py::TestPdfMemoryOptimization::test_plain_text_pdf_still_closes_all_pages
+FAILED tests/test_pdf.py::TestPdfTableMarkdownFormat::test_markdown_table_has_pipe_format
+FAILED tests/test_pdf.py::TestPdfTableMarkdownFormat::test_markdown_table_columns_have_pipes
+FAILED tests/test_pdf.py::TestPdfMemoryOptimization::test_mixed_pdf_uses_form_extraction_per_page
+FAILED tests/test_pdf.py::TestPdfMemoryOptimization::test_only_one_pdfplumber_open_call
+FAILED tests/test_pdf.py::TestPdfMemoryOptimization::test_real_pdf_page_cleanup
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector11] - A...
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector12] - A...
+FAILED tests/test_cli_vectors.py::test_output_to_stdout[test_vector11] - Asse...
+FAILED tests/test_cli_vectors.py::test_output_to_file[test_vector11] - Assert...
+FAILED tests/test_cli_vectors.py::test_output_to_stdout[test_vector12] - Asse...
+FAILED tests/test_cli_vectors.py::test_output_to_file[test_vector12] - Assert...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector11] - Assertion...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector12] - Assertion...
+40 failed, 1129 passed, 16 skipped, 9 warnings in 106.74s (0:01:46)

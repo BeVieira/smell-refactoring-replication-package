@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-05",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: unindent does not match any outer indentation level (linha 50)",
+  "arquivo_valido": false,
+  "hash_prompt": "fdda7752a26f991d",
+  "tokens_entrada": 923,
+  "tokens_saida": 772,
+  "total_duration": 14861763273,
+  "load_duration": 1084600,
+  "prompt_eval_duration": 788642000,
+  "eval_duration": 13874286000,
+  "tempo_parede_s": 14.866,
+  "estado_proxima": {
+    "codigo": "    def convert_uri(\n            self,\n            uri: str,\n            *,\n            stream_info: Optional[StreamInfo] = None,\n            file_extension: Optional[str] = None,  # Deprecated -- use stream_info\n            mock_url: Optional[str] = None,\n            **kwargs: Any,\n        ) -> DocumentConverterResult:\n            uri = uri.strip()\n            scheme = scheme_from_uri(uri)\n\n            if scheme == \"file\":\n                path = path_from_file_uri(uri)\n                self._validate_file_uri(path)\n                return self.convert_local(\n                    path,\n                    stream_info=stream_info,\n                    file_extension=file_extension,\n                    url=mock_url,\n                    **kwargs,\n                )\n            elif scheme == \"data\":\n                mimetype, attributes, data = parse_data_uri(uri)\n                base_guess = base_guess_from_data_uri(mimetype, attributes)\n                if stream_info is not None:\n                    base_guess = base_guess.update(stream_info)\n                return self.convert_stream(\n                    io.BytesIO(data),\n                    stream_info=base_guess,\n                    file_extension=file_extension,\n                    url=mock_url,\n                    **kwargs,\n                )\n            elif scheme in (\"http\", \"https\"):\n                response = self._requests_session.get(uri, stream=True)\n                response.raise_for_status()\n                return self.convert_response(\n                    response,\n                    stream_info=stream_info,\n                    file_extension=file_extension,\n                    url=mock_url,\n                    **kwargs,\n                )\n            else:\n                raise ValueError(\n                    f\"Unsupported URI scheme: {uri.split(':')[0]}. Supported schemes are: file:, data:, http:, https:\"\n                )\n\n    def scheme_from_uri(uri: str) -> str:\n        return uriparse(uri).scheme.lower()\n\n    def path_from_file_uri(uri: str) -> str:\n        return urlparse(uri).path\n\n    def base_guess_from_data_uri(mimetype: str, attributes: dict) -> StreamInfo:\n        return StreamInfo(\n            mimetype=mimetype,\n            charset=attributes.get(\"charset\"),\n        )\n\n    def _validate_file_uri(self, path: str):\n            netloc, _ = urlparse(path)\n            if netloc and netloc != \"localhost\":\n                raise ValueError(\n                    f\"Unsupported file URI: {path}. Netloc must be empty or localhost.\"\n                )\n",
+    "relatorio": "SyntaxError: unindent does not match any outer indentation level (linha 50)",
+    "por_sintaxe": true
+  }
+}

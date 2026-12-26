@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-09",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: unterminated f-string literal (detected at line 13) (linha 13)",
+  "arquivo_valido": false,
+  "hash_prompt": "994db9cc4f2fc824",
+  "tokens_entrada": 694,
+  "tokens_saida": 376,
+  "total_duration": 7451563927,
+  "load_duration": 750658,
+  "prompt_eval_duration": 551315000,
+  "eval_duration": 6813686000,
+  "tempo_parede_s": 7.462,
+  "estado_proxima": {
+    "codigo": "    def _convert(self, notebook_content: dict) -> DocumentConverterResult:\n        \"\"\"Helper function that converts notebook JSON content to Markdown.\"\"\"\n        try:\n            md_output = []\n            title = None\n\n            for cell in notebook_content.get(\"cells\", []):\n                cell_type = cell.get(\"cell_type\", \"\")\n                source_lines = cell.get(\"source\", [])\n\n                if cell_type == \"markdown\":\n                    md_output.append(\"\".join(source_lines))\n\n                    # Extract the first # heading as title if not already found\n                    if title is None:\n                        for line in source_lines:\n                            if line.startswith(\"# \"):\n                                title = line.removeprefix(\"# \").strip()\n                                break\n\n                elif cell_type == \"code\":\n                    # Code cells are wrapped in Markdown code blocks\n                    md_output.append(f\"```python\\n{''.join(source_lines)}\\n```\")\n                elif cell_type == \"raw\":\n                    md_output.append(f\"```\\n{''.join(source_lines)}\\n```\")\n\n            md_text = \"\\n\\n\".join(md_output)\n\n            # Check for title in notebook metadata\n            title = notebook_content.get(\"metadata\", {}).get(\"title\", title)\n\n            return DocumentConverterResult(\n                markdown=md_text,\n                title=title,\n            )\n\n        except Exception as e:\n            raise FileConversionException(\n                f\"Error converting .ipynb file: {str(e)}\"\n            ) from e\n",
+    "relatorio": "SyntaxError: unterminated f-string literal (detected at line 13) (linha 13)",
+    "por_sintaxe": true
+  }
+}

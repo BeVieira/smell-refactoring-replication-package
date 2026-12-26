@@ -1,0 +1,102 @@
+--- a/packages/markitdown/src/markitdown/_markitdown.py
++++ b/packages/markitdown/src/markitdown/_markitdown.py
+@@ -637,41 +637,16 @@
+                     cur_pos == file_stream.tell()
+                 ), "File stream position should NOT change between guess iterations"
+ 
+-                _kwargs = {k: v for k, v in kwargs.items()}
+-
+-                # Copy any additional global options
+-                if "llm_client" not in _kwargs and self._llm_client is not None:
+-                    _kwargs["llm_client"] = self._llm_client
+-
+-                if "llm_model" not in _kwargs and self._llm_model is not None:
+-                    _kwargs["llm_model"] = self._llm_model
+-
+-                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+-                    _kwargs["llm_prompt"] = self._llm_prompt
+-
+-                if "style_map" not in _kwargs and self._style_map is not None:
+-                    _kwargs["style_map"] = self._style_map
+-
+-                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+-                    _kwargs["exiftool_path"] = self._exiftool_path
++                _kwargs = self._prepare_kwargs(kwargs)
+ 
+                 # Add the list of converters for nested processing
+                 _kwargs["_parent_converters"] = self._converters
+ 
+                 # Add legacy kwargs
+-                if stream_info is not None:
+-                    if stream_info.extension is not None:
+-                        _kwargs["file_extension"] = stream_info.extension
+-
+-                    if stream_info.url is not None:
+-                        _kwargs["url"] = stream_info.url
++                _kwargs = self._add_legacy_kwargs(_kwargs, stream_info)
+ 
+                 # Check if the converter will accept the file, and if so, try to convert it
+-                _accepts = False
+-                try:
+-                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+-                except NotImplementedError:
+-                    pass
++                _accepts = self._check_converter_accepts(converter, file_stream, stream_info, **_kwargs)
+ 
+                 # accept() should not have changed the file stream position
+                 assert (
+@@ -693,10 +668,7 @@
+ 
+                 if res is not None:
+                     # Normalize the content
+-                    res.text_content = "\n".join(
+-                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+-                    )
+-                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
++                    res.text_content = self._normalize_text_content(res.text_content)
+                     return res
+ 
+         # If we got this far without success, report any exceptions
+@@ -707,6 +679,42 @@
+         raise UnsupportedFormatException(
+             "Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported."
+         )
++
++    def _prepare_kwargs(self, kwargs):
++        _kwargs = {k: v for k, v in kwargs.items()}
++        # Copy any additional global options
++        if "llm_client" not in _kwargs and self._llm_client is not None:
++            _kwargs["llm_client"] = self._llm_client
++        if "llm_model" not in _kwargs and self._llm_model is not None:
++            _kwargs["llm_model"] = self._llm_model
++        if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
++            _kwargs["llm_prompt"] = self._llm_prompt
++        if "style_map" not in _kwargs and self._style_map is not None:
++            _kwargs["style_map"] = self._style_map
++        if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
++            _kwargs["exiftool_path"] = self._exiftool_path
++        return _kwargs
++
++    def _add_legacy_kwargs(self, _kwargs, stream_info):
++        if stream_info is not None:
++            if stream_info.extension is not None:
++                _kwargs["file_extension"] = stream_info.extension
++            if stream_info.url is not None:
++                _kwargs["url"] = stream_info.url
++        return _kwargs
++
++    def _check_converter_accepts(self, converter, file_stream, stream_info, **kwargs):
++        _accepts = False
++        try:
++            _accepts = converter.accepts(file_stream, stream_info, **kwargs)
++        except NotImplementedError:
++            pass
++        return _accepts
++
++    def _normalize_text_content(self, text_content):
++        text_content = "\n".join([line.rstrip() for line in re.split(r"\r?\n", text_content)])
++        text_content = re.sub(r"\n{3,}", "\n\n", text_content)
++        return text_content
+ 
+     def register_page_converter(self, converter: DocumentConverter) -> None:
+         """DEPRECATED: Use register_converter instead."""

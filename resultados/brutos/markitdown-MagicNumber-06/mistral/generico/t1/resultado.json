@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-06",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b2b117ee82a04fa4",
+  "tokens_entrada": 631,
+  "tokens_saida": 733,
+  "total_duration": 14195294670,
+  "load_duration": 689150,
+  "prompt_eval_duration": 549527000,
+  "eval_duration": 13465114000,
+  "tempo_parede_s": 14.203,
+  "estado_proxima": {
+    "codigo": "import json\nimport subprocess\nimport sys\nfrom typing import Any, Union\nfrom urllib.error import URLError\nfrom urllib.parse import urlparse\n\ndef _parse_version(version_output: str) -> tuple[int, int]:\n    version_parts = version_output.split(\" \")\n    major_version = int(version_parts[0].split(\".\")[0])\n    minor_version = int(version_parts[0].split(\".\")[1])\n    return major_version, minor_version\n\ndef _get_exiftool_path() -> Union[str, None]:\n    exiftool_path = shutil.which(\"exiftool\")\n    if not exiftool_path:\n        print(\"ExifTool not found in PATH. Please install it or provide the path explicitly.\")\n        sys.exit(1)\n    return exiftool_path\n\ndef _check_exiftool_version(exiftool_path: str) -> None:\n    try:\n        version_output = subprocess.run(\n            [exiftool_path, \"-ver\"],\n            capture_output=True,\n            text=True,\n            check=True,\n        ).stdout.strip()\n        version = _parse_version(version_output)\n        min_version = (12, 24)\n        if version < min_version:\n            raise RuntimeError(\n                f\"ExifTool version {version_output} is vulnerable to CVE-2021-22204. \"\n                \"Please upgrade to version 12.24 or later.\"\n            )\n    except (OSError, subprocess.CalledProcessError, ValueError) as e:\n        raise RuntimeError(\"Failed to verify ExifTool version.\") from e\n\ndef exiftool_metadata(\n    file_stream: BinaryIO,\n    *,\n    exiftool_path: Union[str, None] = None,\n) -> dict:\n    exiftool_path = exiftool_path or _get_exiftool_path()\n    _check_exiftool_version(exiftool_path)\n\n    cur_pos = file_stream.tell()\n    try:\n        output = subprocess.run(\n            [exiftool_path, \"-json\", \"-\"],\n            input=file_stream.read(),\n            capture_output=True,\n            text=False,\n        ).stdout\n\n        return json.loads(\n            output.decode(\"utf-8\"),\n            object_hook=lambda d: [d] if d else None,\n        )[0]\n    except (OSError, URLError) as e:\n        raise RuntimeError(f\"Failed to invoke exiftool at {exiftool_path}: {e}\") from e\n    finally:\n        file_stream.seek(cur_pos)\n",
+    "relatorio": "Smell: Magic number (line 39)\n- Finding: Magic number 12 used in _check_exiftool_version.\n- LOC: 17\n- CC: 3\n- PC: 1\n\nSmell: Magic number (line 39)\n- Finding: Magic number 24 used in _check_exiftool_version.\n- LOC: 17\n- CC: 3\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

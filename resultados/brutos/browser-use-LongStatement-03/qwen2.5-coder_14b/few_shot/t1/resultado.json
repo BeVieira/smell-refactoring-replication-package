@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-03",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f933129eeffe927a",
+  "tokens_entrada": 899,
+  "tokens_saida": 242,
+  "total_duration": 16869201570,
+  "load_duration": 869670,
+  "prompt_eval_duration": 1432847000,
+  "eval_duration": 15100364000,
+  "tempo_parede_s": 16.872,
+  "estado_proxima": {
+    "codigo": "\tdef run_sync(self, max_steps: int = 100, timeout: float = 1700, **kwargs: Any) -> AgentHistoryList:\n\t    \"\"\"run() without async. One event loop serves every run_sync() while the REPL lives (Browser(keep_alive=True)),\n\t    because the REPL worker's pipes belong to the loop that started it; close_sync() ends it.\"\"\"\n\t    if kwargs:\n\t        raise _unsupported(kwargs, 'Agent.run_sync')\n    \n\t    try:\n\t        asyncio.get_running_loop()\n\t    except RuntimeError:\n\t        pass  # no loop running here: run_sync() is the right call\n\t    else:\n\t        raise RuntimeError(\n\t            'run_sync() cannot run inside a running event loop (async code, Jupyter): use `await agent.run()` there.'\n\t        )\n    \n\t    self._runner = self._runner or asyncio.Runner()\n\t    self._sync = True\n    \n\t    try:\n\t        return self._runner.run(self.run(max_steps=max_steps, timeout=timeout))\n\t    finally:\n\t        self._sync = False\n\t        if self._repl is None:\n\t            self._runner.close()\n\t            self._runner = None\n",
+    "relatorio": "Smell: Long statement (line 630)\n- Finding: A line with 207 chars in run_sync exceeds the maximum length of 120 characters.\n- LOC: 20\n- CC: 5\n- PC: 2\n\nSmell: Long statement (line 640)\n- Finding: A line with 125 chars in run_sync exceeds the maximum length of 120 characters.\n- LOC: 20\n- CC: 5\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

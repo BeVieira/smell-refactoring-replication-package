@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-02",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "6ece8be419064f3d",
+  "tokens_entrada": 448,
+  "tokens_saida": 464,
+  "total_duration": 8776031114,
+  "load_duration": 1061408,
+  "prompt_eval_duration": 450763000,
+  "eval_duration": 8153196000,
+  "tempo_parede_s": 8.779,
+  "estado_proxima": {
+    "codigo": "from typing import List, Optional\nimport re\n\nOPENROUTER_MAINSTREAM = frozenset([\"google\", \"microsoft\", \"samsung\"])\n\ndef _fetch_openrouter_models() -> List[(str, str)]:\n    # ... (assuming this function returns a list of tuples where the first element is the model name and the second is the model ID)\n    pass\n\ndef _select_listed_model(prompt: str, options: List[str], default: Optional[str], validator: callable) -> str:\n    selected = default\n    while selected not in options:\n        selected = validator(prompt)\n    return selected\n\ndef _require_text(prompt: str, error_message: str) -> str:\n    while True:\n        user_input = input()\n        if re.match(r'^[a-zA-Z0-9/]+$', user_input):\n            return user_input\n        print(error_message)\n\ndef select_openrouter_model(mode: str, default=None) -> str:\n    models = _fetch_openrouter_models()\n    mainstream = [name for name, mid in models if not re.match(r'^~\\w+', mid) and mid.split(\"/\", 1)[0] in OPENROUTER_MAINSTREAM]\n    top = mainstream[:5] + models[:5 - len(mainstream)]\n    return _select_listed_model(\n        f\"Select Your [{mode.title()}-Thinking] OpenRouter Model (latest available):\", top, default,\n        lambda: _require_text(f\"Enter OpenRouter model ID (e.g. google/gemma-4-26b-a4b-it):\",\n                              \"Please enter a model ID.\"))\n",
+    "relatorio": "Smell: Magic number (line 329)\n- Finding: Magic number 5 used in select_openrouter_model.\n- LOC: 8\n- CC: 2\n- PC: 2\n\nSmell: Magic number (line 329)\n- Finding: Magic number 5 used in select_openrouter_model.\n- LOC: 8\n- CC: 2\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,24 @@
+--- a/scrapling/spiders/templates/feed.py
++++ b/scrapling/spiders/templates/feed.py
+@@ -49,7 +49,7 @@
+         """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+         content_type = response.headers.get("content-type") if response.headers else None
+         try:
+-            body = _decompress(response.body, content_type)
++            body = decompress(response.body, content_type)
+         except OSError as e:
+             self.logger.warning(f"Failed to decompress feed: {e}")
+             return
+@@ -102,6 +102,12 @@
+         etree.cleanup_namespaces(node)
+         return node
+ 
++def decompress(body: bytes, content_type: str) -> bytes:
++    """Decompresses the given body based on the content type."""
++    if content_type and content_type.startswith("gzip"):
++        return gzip.decompress(body)
++    return body
++
+ 
+ class CSVFeedSpider(Spider):
+     """A Spider that iterates over the rows of a CSV feed.

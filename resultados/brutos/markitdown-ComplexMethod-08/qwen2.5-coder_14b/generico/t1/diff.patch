@@ -1,0 +1,41 @@
+--- a/packages/markitdown/src/markitdown/converters/_doc_intel_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_doc_intel_converter.py
+@@ -271,6 +271,8 @@
+     return f"{pad}{_yaml_scalar(value)}"
+ 
+ 
++from typing import Any, Optional, List, Dict
++
+ def _fields_to_front_matter(documents: Any, model_id: Optional[str] = None) -> str:
+     """
+     Build a YAML front matter block from ``AnalyzeResult.documents[*].fields``.
+@@ -292,23 +294,18 @@
+     if not documents:
+         return ""
+ 
+-    document_fields: List[dict] = []
+-    for doc in documents:
+-        extracted: dict = {}
+-        fields = getattr(doc, "fields", None) or {}
+-        for name, field in fields.items():
+-            value = _field_value(field)
+-            if value is None or value == "" or value == [] or value == {}:
+-                continue
+-            extracted[name] = value
+-        document_fields.append(extracted)
++    def extract_non_empty_fields(fields: Dict) -> Dict:
++        return {name: value for name, field in fields.items() if (value := _field_value(field))}
++
++    document_fields = [extract_non_empty_fields(getattr(doc, "fields", {})) for doc in documents]
+ 
+     if not any(document_fields):
+         return ""
+ 
+-    payload: dict = {}
++    payload = {}
+     if model_id:
+         payload["modelId"] = model_id
++
+     if len(document_fields) == 1:
+         payload["fields"] = document_fields[0]
+     else:

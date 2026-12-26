@@ -1,0 +1,923 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+................s....................................................... [ 10%]
+........................................................................ [ 15%]
+.........................................u.uu........................... [ 20%]
+........................................................................ [ 25%]
+..............................................uuuuuuu.u................. [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+....................................uuuu..uuu.uuuuuuuu.uuuuuuuuuuuuuuu.u [ 42%]
+uuuuuuuuuuuuuuuuuuuuuuu.uuu.uuuuuuuuuuuuuuuuuuuuuu.uuuuuuuu..uu......... [ 43%]
+............................................................F........... [ 48%]
+......................F................F................................ [ 54%]
+......................................................................F. [ 59%]
+...............................................F......F.......FF........ [ 64%]
+.F.......................................F.............................. [ 69%]
+................F....................................F.................. [ 74%]
+.....................F.................................................. [ 79%]
+.F..............................F........F.............................. [ 84%]
+....................F............................F...................... [ 89%]
+..........................................................F.FF.......... [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_a_full_run_reaches_a_logged_decision[free-text] _____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-93/popen-gw7/test_a_full_run_reaches_a_logg0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75520ca715b0>
+offline = set(), structured = False
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("structured", [False, True], ids=["free-text", "structured"])
+    def test_a_full_run_reaches_a_logged_decision(tmp_path, monkeypatch, offline, structured):
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=structured))
+    
+>       state, signal = graph.propagate("NVDA", TRADE_DATE)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:376: in _run_graph
+    init_agent_state = self.create_run_state(company_name, trade_date, asset_type, portfolio)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/graph/trading_graph.py:305: in create_run_state
+    instrument_context=self.resolve_instrument_context(company_name, asset_type, trade_date),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x75520da3eff0>
+ticker = 'NVDA', asset_type = 'stock', trade_date = '2026-01-09'
+
+    def resolve_instrument_context(self, ticker: str, asset_type: str = "stock",
+                                   trade_date: str | None = None) -> str:
+        """Resolve ticker identity once and return the full instrument context.
+    
+        Deterministic yfinance lookup (cached, fail-open) injected into a
+        context string so every agent anchors to the real company instead of
+        hallucinating one from the price chart (#814). Both the propagate()
+        path and the CLI call this so the resolved identity reaches the whole
+        graph regardless of entry point.
+        """
+        identity = resolve_instrument_identity(ticker)
+>       return build_instrument_context(ticker, asset_type, identity, trade_date)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() takes 2 positional arguments but 4 were given
+
+tradingagents/graph/trading_graph.py:128: TypeError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+____________ test_a_full_run_reaches_a_logged_decision[structured] _____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-93/popen-gw7/test_a_full_run_reaches_a_logg1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75520ca27cb0>
+offline = set(), structured = True
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("structured", [False, True], ids=["free-text", "structured"])
+    def test_a_full_run_reaches_a_logged_decision(tmp_path, monkeypatch, offline, structured):
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=structured))
+    
+>       state, signal = graph.propagate("NVDA", TRADE_DATE)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:376: in _run_graph
+    init_agent_state = self.create_run_state(company_name, trade_date, asset_type, portfolio)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/graph/trading_graph.py:305: in create_run_state
+    instrument_context=self.resolve_instrument_context(company_name, asset_type, trade_date),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x75520cb7c230>
+ticker = 'NVDA', asset_type = 'stock', trade_date = '2026-01-09'
+
+    def resolve_instrument_context(self, ticker: str, asset_type: str = "stock",
+                                   trade_date: str | None = None) -> str:
+        """Resolve ticker identity once and return the full instrument context.
+    
+        Deterministic yfinance lookup (cached, fail-open) injected into a
+        context string so every agent anchors to the real company instead of
+        hallucinating one from the price chart (#814). Both the propagate()
+        path and the CLI call this so the resolved identity reaches the whole
+        graph regardless of entry point.
+        """
+        identity = resolve_instrument_identity(ticker)
+>       return build_instrument_context(ticker, asset_type, identity, trade_date)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() takes 2 positional arguments but 4 were given
+
+tradingagents/graph/trading_graph.py:128: TypeError
+_____________ test_the_run_settles_other_tickers_due_decisions_too _____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-93/popen-gw5/test_the_run_settles_other_tic0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7436a6696ea0>
+offline = set()
+
+    @pytest.mark.unit
+    def test_the_run_settles_other_tickers_due_decisions_too(tmp_path, monkeypatch, offline):
+        """A ticker a scheduler stopped analysing still gets its decisions settled (#1445)."""
+        from tradingagents.memory import settlement
+    
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=True))
+        graph.memory_log.store_decision("MSFT", "2026-01-02", "Rating: Buy\n\nBuy MSFT.")
+        closes = pd.Series([100.0 + i for i in range(10)], index=pd.bdate_range("2026-01-02", periods=10))
+        monkeypatch.setattr(settlement, "get_closes", lambda *a, **k: closes)
+    
+>       graph.propagate("NVDA", TRADE_DATE)
+
+tests/test_graph_end_to_end.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:376: in _run_graph
+    init_agent_state = self.create_run_state(company_name, trade_date, asset_type, portfolio)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/graph/trading_graph.py:305: in create_run_state
+    instrument_context=self.resolve_instrument_context(company_name, asset_type, trade_date),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x7436a6714890>
+ticker = 'NVDA', asset_type = 'stock', trade_date = '2026-01-09'
+
+    def resolve_instrument_context(self, ticker: str, asset_type: str = "stock",
+                                   trade_date: str | None = None) -> str:
+        """Resolve ticker identity once and return the full instrument context.
+    
+        Deterministic yfinance lookup (cached, fail-open) injected into a
+        context string so every agent anchors to the real company instead of
+        hallucinating one from the price chart (#814). Both the propagate()
+        path and the CLI call this so the resolved identity reaches the whole
+        graph regardless of entry point.
+        """
+        identity = resolve_instrument_identity(ticker)
+>       return build_instrument_context(ticker, asset_type, identity, trade_date)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() takes 2 positional arguments but 4 were given
+
+tradingagents/graph/trading_graph.py:128: TypeError
+_____________ test_an_interrupted_run_resumes_from_its_checkpoint ______________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-93/popen-gw7/test_an_interrupted_run_resume0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75520cb7c260>
+offline = set()
+
+    @pytest.mark.unit
+    def test_an_interrupted_run_resumes_from_its_checkpoint(tmp_path, monkeypatch, offline):
+        model = ScriptedModel(fail_at=12)            # past the analysts, before the decision
+        graph = _graph(tmp_path, monkeypatch, model, checkpoint_enabled=True)
+        with pytest.raises(RuntimeError, match="provider unavailable"):
+>           graph.propagate("NVDA", TRADE_DATE)
+
+tests/test_graph_end_to_end.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:376: in _run_graph
+    init_agent_state = self.create_run_state(company_name, trade_date, asset_type, portfolio)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/graph/trading_graph.py:305: in create_run_state
+    instrument_context=self.resolve_instrument_context(company_name, asset_type, trade_date),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x75520cbc9610>
+ticker = 'NVDA', asset_type = 'stock', trade_date = '2026-01-09'
+
+    def resolve_instrument_context(self, ticker: str, asset_type: str = "stock",
+                                   trade_date: str | None = None) -> str:
+        """Resolve ticker identity once and return the full instrument context.
+    
+        Deterministic yfinance lookup (cached, fail-open) injected into a
+        context string so every agent anchors to the real company instead of
+        hallucinating one from the price chart (#814). Both the propagate()
+        path and the CLI call this so the resolved identity reaches the whole
+        graph regardless of entry point.
+        """
+        identity = resolve_instrument_identity(ticker)
+>       return build_instrument_context(ticker, asset_type, identity, trade_date)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() takes 2 positional arguments but 4 were given
+
+tradingagents/graph/trading_graph.py:128: TypeError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+____ BuildInstrumentContextTests.test_crypto_uses_name_label_and_keeps_hint ____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_instrument_identity.BuildInstrumentContextTests testMethod=test_crypto_uses_name_label_and_keeps_hint>
+
+    def test_crypto_uses_name_label_and_keeps_hint(self):
+>       context = build_instrument_context(
+            "BTC-USD", "crypto", {"company_name": "Bitcoin USD"}
+        )
+E       TypeError: build_instrument_context() takes 2 positional arguments but 3 were given
+
+tests/test_instrument_identity.py:100: TypeError
+__________ BuildInstrumentContextTests.test_injects_resolved_identity __________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_instrument_identity.BuildInstrumentContextTests testMethod=test_injects_resolved_identity>
+
+    def test_injects_resolved_identity(self):
+>       context = build_instrument_context(
+            "TOTDY", "stock",
+            {
+                "company_name": "TOTO LTD.",
+                "sector": "Industrials",
+                "industry": "Building Products & Equipment",
+                "exchange": "PNK",
+            },
+        )
+E       TypeError: build_instrument_context() takes 2 positional arguments but 3 were given
+
+tests/test_instrument_identity.py:85: TypeError
+______________ test_a_graph_reused_across_runs_keeps_no_run_state ______________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-93/popen-gw7/test_a_graph_reused_across_run0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75520cbc9fa0>
+offline = set()
+
+    @pytest.mark.unit
+    def test_a_graph_reused_across_runs_keeps_no_run_state(tmp_path, monkeypatch, offline):
+        """A backtest reuses one graph over its whole grid; holding every run's full
+        state would grow without bound."""
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel())
+        for trade_date in ("2026-01-08", TRADE_DATE):
+>           graph.propagate("NVDA", trade_date)
+
+tests/test_graph_end_to_end.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:376: in _run_graph
+    init_agent_state = self.create_run_state(company_name, trade_date, asset_type, portfolio)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/graph/trading_graph.py:305: in create_run_state
+    instrument_context=self.resolve_instrument_context(company_name, asset_type, trade_date),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x75520ca24950>
+ticker = 'NVDA', asset_type = 'stock', trade_date = '2026-01-08'
+
+    def resolve_instrument_context(self, ticker: str, asset_type: str = "stock",
+                                   trade_date: str | None = None) -> str:
+        """Resolve ticker identity once and return the full instrument context.
+    
+        Deterministic yfinance lookup (cached, fail-open) injected into a
+        context string so every agent anchors to the real company instead of
+        hallucinating one from the price chart (#814). Both the propagate()
+        path and the CLI call this so the resolved identity reaches the whole
+        graph regardless of entry point.
+        """
+        identity = resolve_instrument_identity(ticker)
+>       return build_instrument_context(ticker, asset_type, identity, trade_date)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() takes 2 positional arguments but 4 were given
+
+tradingagents/graph/trading_graph.py:128: TypeError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+___ BuildInstrumentContextTests.test_mentions_exact_symbol_without_identity ____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_instrument_identity.BuildInstrumentContextTests testMethod=test_mentions_exact_symbol_without_identity>
+
+    def test_mentions_exact_symbol_without_identity(self):
+>       context = build_instrument_context("7203.T")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() missing 1 required positional argument: 'asset_type'
+
+tests/test_instrument_identity.py:79: TypeError
+_____ GetInstrumentContextFromStateTests.test_fallback_respects_asset_type _____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_instrument_identity.GetInstrumentContextFromStateTests testMethod=test_fallback_respects_asset_type>
+
+    def test_fallback_respects_asset_type(self):
+        context = get_instrument_context_from_state(
+            {"company_of_interest": "BTC-USD", "asset_type": "crypto"}
+        )
+>       self.assertIn("crypto asset", context)
+E       AssertionError: 'crypto asset' not found in 'BTC-USD_crypto'
+
+tests/test_instrument_identity.py:126: AssertionError
+____________________ test_the_analysts_run_at_the_same_time ____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-93/popen-gw7/test_the_analysts_run_at_the_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75520cbc8230>
+offline = set()
+
+    @pytest.mark.unit
+    def test_the_analysts_run_at_the_same_time(tmp_path, monkeypatch, offline):
+        model = ScriptedModel()
+        graph = _graph(tmp_path, monkeypatch, model)
+    
+        assert not [n for n in graph.graph.get_graph().nodes if n.startswith("Msg Clear")]
+>       graph.propagate("NVDA", TRADE_DATE)
+
+tests/test_graph_end_to_end.py:187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:376: in _run_graph
+    init_agent_state = self.create_run_state(company_name, trade_date, asset_type, portfolio)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/graph/trading_graph.py:305: in create_run_state
+    instrument_context=self.resolve_instrument_context(company_name, asset_type, trade_date),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x75520cbcb440>
+ticker = 'NVDA', asset_type = 'stock', trade_date = '2026-01-09'
+
+    def resolve_instrument_context(self, ticker: str, asset_type: str = "stock",
+                                   trade_date: str | None = None) -> str:
+        """Resolve ticker identity once and return the full instrument context.
+    
+        Deterministic yfinance lookup (cached, fail-open) injected into a
+        context string so every agent anchors to the real company instead of
+        hallucinating one from the price chart (#814). Both the propagate()
+        path and the CLI call this so the resolved identity reaches the whole
+        graph regardless of entry point.
+        """
+        identity = resolve_instrument_identity(ticker)
+>       return build_instrument_context(ticker, asset_type, identity, trade_date)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() takes 2 positional arguments but 4 were given
+
+tradingagents/graph/trading_graph.py:128: TypeError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+___ test_a_debug_run_prints_the_analysts_work_and_reaches_the_same_decision ____
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-93/popen-gw7/test_a_debug_run_prints_the_an0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75520cb7e870>
+offline = set()
+capsys = <_pytest.capture.CaptureFixture object at 0x75520c9ffec0>
+
+    @pytest.mark.unit
+    def test_a_debug_run_prints_the_analysts_work_and_reaches_the_same_decision(tmp_path, monkeypatch, offline, capsys):
+        """Debug mode streams the analysts' own graphs, so their tool calls still print."""
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(), debug=True)
+    
+>       state, signal = graph.propagate("NVDA", TRADE_DATE)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:376: in _run_graph
+    init_agent_state = self.create_run_state(company_name, trade_date, asset_type, portfolio)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/graph/trading_graph.py:305: in create_run_state
+    instrument_context=self.resolve_instrument_context(company_name, asset_type, trade_date),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x75520c9ff8f0>
+ticker = 'NVDA', asset_type = 'stock', trade_date = '2026-01-09'
+
+    def resolve_instrument_context(self, ticker: str, asset_type: str = "stock",
+                                   trade_date: str | None = None) -> str:
+        """Resolve ticker identity once and return the full instrument context.
+    
+        Deterministic yfinance lookup (cached, fail-open) injected into a
+        context string so every agent anchors to the real company instead of
+        hallucinating one from the price chart (#814). Both the propagate()
+        path and the CLI call this so the resolved identity reaches the whole
+        graph regardless of entry point.
+        """
+        identity = resolve_instrument_identity(ticker)
+>       return build_instrument_context(ticker, asset_type, identity, trade_date)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() takes 2 positional arguments but 4 were given
+
+tradingagents/graph/trading_graph.py:128: TypeError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+___________ test_each_report_streams_as_soon_as_its_analyst_files_it ___________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-93/popen-gw7/test_each_report_streams_as_so0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75520cbcbe90>
+offline = set()
+
+    @pytest.mark.unit
+    def test_each_report_streams_as_soon_as_its_analyst_files_it(tmp_path, monkeypatch, offline):
+        """The main state takes the analysts' reports only when the slowest one is
+        done; the CLI shows each report, and stops each clock, as it lands."""
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel())
+        reports = ("market_report", "sentiment_report", "news_report", "fundamentals_report")
+    
+>       first = next(state for _, state in graph.stream_run(graph.create_run_state("NVDA", TRADE_DATE),
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                                            **graph.propagator.get_graph_args())
+                     if state and any(state.get(k) for k in reports))
+
+tests/test_graph_end_to_end.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:305: in create_run_state
+    instrument_context=self.resolve_instrument_context(company_name, asset_type, trade_date),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x75520cb7d6d0>
+ticker = 'NVDA', asset_type = 'stock', trade_date = '2026-01-09'
+
+    def resolve_instrument_context(self, ticker: str, asset_type: str = "stock",
+                                   trade_date: str | None = None) -> str:
+        """Resolve ticker identity once and return the full instrument context.
+    
+        Deterministic yfinance lookup (cached, fail-open) injected into a
+        context string so every agent anchors to the real company instead of
+        hallucinating one from the price chart (#814). Both the propagate()
+        path and the CLI call this so the resolved identity reaches the whole
+        graph regardless of entry point.
+        """
+        identity = resolve_instrument_identity(ticker)
+>       return build_instrument_context(ticker, asset_type, identity, trade_date)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() takes 2 positional arguments but 4 were given
+
+tradingagents/graph/trading_graph.py:128: TypeError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+________________ test_a_streamed_run_reads_its_own_graph_config ________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-93/popen-gw7/test_a_streamed_run_reads_its_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75520ca72e10>
+offline = set()
+
+    @pytest.mark.unit
+    def test_a_streamed_run_reads_its_own_graph_config(tmp_path, monkeypatch, offline):
+        """The CLI streams the run; a process-wide config set elsewhere must not reach
+        its tools, and the graph's config must not reach the caller between steps."""
+        from tradingagents.dataflows.config import get_config, set_config
+    
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(), output_language="French")
+        set_config({"output_language": "German"})
+        seen = []
+        monkeypatch.setitem(router.VENDOR_METHODS["get_stock_data"], "yfinance",
+                            lambda *a, **k: seen.append(get_config()["output_language"]) or "prices")
+    
+        between = [get_config()["output_language"]
+>                  for _ in graph.stream_run(graph.create_run_state("NVDA", TRADE_DATE), **graph.propagator.get_graph_args())]
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:305: in create_run_state
+    instrument_context=self.resolve_instrument_context(company_name, asset_type, trade_date),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x75520cb7c2f0>
+ticker = 'NVDA', asset_type = 'stock', trade_date = '2026-01-09'
+
+    def resolve_instrument_context(self, ticker: str, asset_type: str = "stock",
+                                   trade_date: str | None = None) -> str:
+        """Resolve ticker identity once and return the full instrument context.
+    
+        Deterministic yfinance lookup (cached, fail-open) injected into a
+        context string so every agent anchors to the real company instead of
+        hallucinating one from the price chart (#814). Both the propagate()
+        path and the CLI call this so the resolved identity reaches the whole
+        graph regardless of entry point.
+        """
+        identity = resolve_instrument_identity(ticker)
+>       return build_instrument_context(ticker, asset_type, identity, trade_date)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() takes 2 positional arguments but 4 were given
+
+tradingagents/graph/trading_graph.py:128: TypeError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+___ test_an_analyst_that_keeps_calling_tools_writes_its_report_at_the_limit ____
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-93/popen-gw7/test_an_analyst_that_keeps_cal0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75520c9fcb30>
+offline = set()
+
+    @pytest.mark.unit
+    def test_an_analyst_that_keeps_calling_tools_writes_its_report_at_the_limit(tmp_path, monkeypatch, offline):
+        """A model that does not stop calling tools must not end the run (#1420)."""
+        model = LoopingModel(structured=True)
+        graph = _graph(tmp_path, monkeypatch, model, max_tool_rounds=3)
+    
+>       final_state, rating = graph.propagate("NVDA", TRADE_DATE)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:376: in _run_graph
+    init_agent_state = self.create_run_state(company_name, trade_date, asset_type, portfolio)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/graph/trading_graph.py:305: in create_run_state
+    instrument_context=self.resolve_instrument_context(company_name, asset_type, trade_date),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x75520c9ff4a0>
+ticker = 'NVDA', asset_type = 'stock', trade_date = '2026-01-09'
+
+    def resolve_instrument_context(self, ticker: str, asset_type: str = "stock",
+                                   trade_date: str | None = None) -> str:
+        """Resolve ticker identity once and return the full instrument context.
+    
+        Deterministic yfinance lookup (cached, fail-open) injected into a
+        context string so every agent anchors to the real company instead of
+        hallucinating one from the price chart (#814). Both the propagate()
+        path and the CLI call this so the resolved identity reaches the whole
+        graph regardless of entry point.
+        """
+        identity = resolve_instrument_identity(ticker)
+>       return build_instrument_context(ticker, asset_type, identity, trade_date)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() takes 2 positional arguments but 4 were given
+
+tradingagents/graph/trading_graph.py:128: TypeError
+_ TickerSymbolHandlingTests.test_build_instrument_context_mentions_exact_symbol _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_ticker_symbol_handling.TickerSymbolHandlingTests testMethod=test_build_instrument_context_mentions_exact_symbol>
+
+    def test_build_instrument_context_mentions_exact_symbol(self):
+>       context = build_instrument_context("7203.T")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() missing 1 required positional argument: 'asset_type'
+
+tests/test_ticker_symbol_handling.py:15: TypeError
+__ test_the_last_turn_is_offered_no_tools_and_reads_its_tool_results_as_text ___
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-93/popen-gw7/test_the_last_turn_is_offered_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75520c9fee40>
+offline = set()
+
+    @pytest.mark.unit
+    def test_the_last_turn_is_offered_no_tools_and_reads_its_tool_results_as_text(tmp_path, monkeypatch, offline):
+        """Offered tools, a model may call one whatever it is told; a history holding
+        tool calls may be refused by a provider when no tools are bound."""
+        model = LoopingModel(structured=True)
+        graph = _graph(tmp_path, monkeypatch, model, max_tool_rounds=2)
+    
+>       graph.propagate("NVDA", TRADE_DATE)
+
+tests/test_graph_end_to_end.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:376: in _run_graph
+    init_agent_state = self.create_run_state(company_name, trade_date, asset_type, portfolio)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/graph/trading_graph.py:305: in create_run_state
+    instrument_context=self.resolve_instrument_context(company_name, asset_type, trade_date),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x75520c9c8470>
+ticker = 'NVDA', asset_type = 'stock', trade_date = '2026-01-09'
+
+    def resolve_instrument_context(self, ticker: str, asset_type: str = "stock",
+                                   trade_date: str | None = None) -> str:
+        """Resolve ticker identity once and return the full instrument context.
+    
+        Deterministic yfinance lookup (cached, fail-open) injected into a
+        context string so every agent anchors to the real company instead of
+        hallucinating one from the price chart (#814). Both the propagate()
+        path and the CLI call this so the resolved identity reaches the whole
+        graph regardless of entry point.
+        """
+        identity = resolve_instrument_identity(ticker)
+>       return build_instrument_context(ticker, asset_type, identity, trade_date)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() takes 2 positional arguments but 4 were given
+
+tradingagents/graph/trading_graph.py:128: TypeError
+______________ test_past_decisions_settle_alongside_the_analysts _______________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-93/popen-gw7/test_past_decisions_settle_alo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75520c9bfa10>
+offline = set()
+
+    @pytest.mark.unit
+    def test_past_decisions_settle_alongside_the_analysts(tmp_path, monkeypatch, offline):
+        from tradingagents.memory import settlement
+    
+        model = TimedModel()
+        graph = _graph(tmp_path, monkeypatch, model)
+        graph.memory_log.store_decision("NVDA", "2025-12-31", "Rating: Buy\n\nBuy NVDA.")
+        closes = pd.Series([100.0 + i for i in range(10)], index=pd.bdate_range("2026-01-02", periods=10))
+        monkeypatch.setattr(settlement, "get_closes", lambda *a, **k: closes)
+    
+>       graph.propagate("NVDA", TRADE_DATE)
+
+tests/test_graph_end_to_end.py:319: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:376: in _run_graph
+    init_agent_state = self.create_run_state(company_name, trade_date, asset_type, portfolio)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/graph/trading_graph.py:305: in create_run_state
+    instrument_context=self.resolve_instrument_context(company_name, asset_type, trade_date),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x75520c9fff20>
+ticker = 'NVDA', asset_type = 'stock', trade_date = '2026-01-09'
+
+    def resolve_instrument_context(self, ticker: str, asset_type: str = "stock",
+                                   trade_date: str | None = None) -> str:
+        """Resolve ticker identity once and return the full instrument context.
+    
+        Deterministic yfinance lookup (cached, fail-open) injected into a
+        context string so every agent anchors to the real company instead of
+        hallucinating one from the price chart (#814). Both the propagate()
+        path and the CLI call this so the resolved identity reaches the whole
+        graph regardless of entry point.
+        """
+        identity = resolve_instrument_identity(ticker)
+>       return build_instrument_context(ticker, asset_type, identity, trade_date)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() takes 2 positional arguments but 4 were given
+
+tradingagents/graph/trading_graph.py:128: TypeError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+____________ test_a_settlement_failure_is_noted_and_the_run_goes_on ____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-93/popen-gw7/test_a_settlement_failure_is_n0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75520c9efb90>
+offline = set()
+
+    @pytest.mark.unit
+    def test_a_settlement_failure_is_noted_and_the_run_goes_on(tmp_path, monkeypatch, offline):
+        """The analysts have spent their tokens by the time the join waits on settlement."""
+        from tradingagents.reporting import write_report_tree
+    
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=True))
+    
+        def locked():
+            raise OSError("memory log is locked")
+    
+        monkeypatch.setattr(graph, "settle_all_pending", locked)
+>       final_state, rating = graph.propagate("NVDA", TRADE_DATE)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_graph_end_to_end.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/graph/trading_graph.py:187: in propagate
+    return self._run_graph(
+tradingagents/graph/trading_graph.py:376: in _run_graph
+    init_agent_state = self.create_run_state(company_name, trade_date, asset_type, portfolio)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/graph/trading_graph.py:305: in create_run_state
+    instrument_context=self.resolve_instrument_context(company_name, asset_type, trade_date),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tradingagents.graph.trading_graph.TradingAgentsGraph object at 0x75520c9ffad0>
+ticker = 'NVDA', asset_type = 'stock', trade_date = '2026-01-09'
+
+    def resolve_instrument_context(self, ticker: str, asset_type: str = "stock",
+                                   trade_date: str | None = None) -> str:
+        """Resolve ticker identity once and return the full instrument context.
+    
+        Deterministic yfinance lookup (cached, fail-open) injected into a
+        context string so every agent anchors to the real company instead of
+        hallucinating one from the price chart (#814). Both the propagate()
+        path and the CLI call this so the resolved identity reaches the whole
+        graph regardless of entry point.
+        """
+        identity = resolve_instrument_identity(ticker)
+>       return build_instrument_context(ticker, asset_type, identity, trade_date)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() takes 2 positional arguments but 4 were given
+
+tradingagents/graph/trading_graph.py:128: TypeError
+____________ test_an_unavailable_notice_names_no_date_after_the_run ____________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_an_unavailable_notice_names_no_date_after_the_run():
+        """A notice explaining why data is missing named where the vendor's coverage
+        starts or today's date, both after a historical run's date."""
+        from tradingagents.agents.context import build_instrument_context
+        from tradingagents.dataflows.date_window import (
+            coverage_gap,
+            get_current_date,
+            withhold_live_profile,
+        )
+    
+        today = get_current_date()
+        notices = [
+            coverage_gap([pd.Timestamp(today, tz="UTC")], "2025-01-01", "2025-01-07", "Feed", "news"),
+            withhold_live_profile("2025-01-07", "AAPL"),
+            _yf_insider(_insider_frame(today), "2025-01-07"),
+>           build_instrument_context("EXMP", "stock", {"company_name": "Example"}, trade_date="2025-01-07"),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ]
+E       TypeError: build_instrument_context() got an unexpected keyword argument 'trade_date'
+
+tests/test_undated_tools_as_of.py:257: TypeError
+______ test_a_historical_run_gets_the_current_name_only_as_an_identifier _______
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x714e2ec3f890>
+
+    @pytest.mark.unit
+    def test_a_historical_run_gets_the_current_name_only_as_an_identifier(monkeypatch):
+        """The profile is today's. The name still tells the company apart from others
+        (#814), so a past run keeps it, marked as today's; a sector, industry or
+        exchange that may not have held on the run's date is not given."""
+        from tradingagents.agents.context import build_instrument_context
+    
+        identity = {"company_name": "Example Corp", "sector": "Technology",
+                    "industry": "Software", "exchange": "NMS"}
+    
+>       historical = build_instrument_context("EXMP", "stock", identity, trade_date="2024-03-14")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build_instrument_context() got an unexpected keyword argument 'trade_date'
+
+tests/test_undated_tools_as_of.py:79: TypeError
+___________ test_a_current_run_is_not_cluttered_with_a_vintage_note ____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x714e2e88f680>
+
+    @pytest.mark.unit
+    def test_a_current_run_is_not_cluttered_with_a_vintage_note(monkeypatch):
+        from tradingagents.agents.context import build_instrument_context
+        from tradingagents.dataflows.date_window import get_current_date
+    
+>       today = build_instrument_context("EXMP", "stock", {"company_name": "Example Corp"},
+                                         trade_date=get_current_date())
+E       TypeError: build_instrument_context() got an unexpected keyword argument 'trade_date'
+
+tests/test_undated_tools_as_of.py:91: TypeError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_graph_end_to_end.py::test_a_full_run_reaches_a_logged_decision[free-text]
+FAILED tests/test_graph_end_to_end.py::test_a_full_run_reaches_a_logged_decision[structured]
+FAILED tests/test_graph_end_to_end.py::test_the_run_settles_other_tickers_due_decisions_too
+FAILED tests/test_graph_end_to_end.py::test_an_interrupted_run_resumes_from_its_checkpoint
+FAILED tests/test_instrument_identity.py::BuildInstrumentContextTests::test_crypto_uses_name_label_and_keeps_hint
+FAILED tests/test_instrument_identity.py::BuildInstrumentContextTests::test_injects_resolved_identity
+FAILED tests/test_graph_end_to_end.py::test_a_graph_reused_across_runs_keeps_no_run_state
+FAILED tests/test_instrument_identity.py::BuildInstrumentContextTests::test_mentions_exact_symbol_without_identity
+FAILED tests/test_instrument_identity.py::GetInstrumentContextFromStateTests::test_fallback_respects_asset_type
+FAILED tests/test_graph_end_to_end.py::test_the_analysts_run_at_the_same_time
+FAILED tests/test_graph_end_to_end.py::test_a_debug_run_prints_the_analysts_work_and_reaches_the_same_decision
+FAILED tests/test_graph_end_to_end.py::test_each_report_streams_as_soon_as_its_analyst_files_it
+FAILED tests/test_graph_end_to_end.py::test_a_streamed_run_reads_its_own_graph_config
+FAILED tests/test_graph_end_to_end.py::test_an_analyst_that_keeps_calling_tools_writes_its_report_at_the_limit
+FAILED tests/test_ticker_symbol_handling.py::TickerSymbolHandlingTests::test_build_instrument_context_mentions_exact_symbol
+FAILED tests/test_graph_end_to_end.py::test_the_last_turn_is_offered_no_tools_and_reads_its_tool_results_as_text
+FAILED tests/test_graph_end_to_end.py::test_past_decisions_settle_alongside_the_analysts
+FAILED tests/test_graph_end_to_end.py::test_a_settlement_failure_is_noted_and_the_run_goes_on
+FAILED tests/test_undated_tools_as_of.py::test_an_unavailable_notice_names_no_date_after_the_run
+FAILED tests/test_undated_tools_as_of.py::test_a_historical_run_gets_the_current_name_only_as_an_identifier
+FAILED tests/test_undated_tools_as_of.py::test_a_current_run_is_not_cluttered_with_a_vintage_note
+21 failed, 1391 passed, 1 skipped, 24 warnings, 100 subtests passed in 16.32s

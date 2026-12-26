@@ -1,0 +1,31 @@
+--- a/tradingagents/agents/context.py
++++ b/tradingagents/agents/context.py
+@@ -169,22 +169,15 @@
+     return context
+ 
+ 
+-def get_instrument_context_from_state(state: Mapping[str, Any]) -> str:
+-    """Return the instrument context for the current run.
+-
+-    Prefers the identity-resolved context computed once at run start and
+-    stored on the state (see ``TradingAgentsGraph.resolve_instrument_context``).
+-    Falls back to a ticker-only context — with no network lookup — when the
+-    state was constructed without it (bare programmatic states, tests), so a
+-    consumer is never forced to make a yfinance call mid-graph.
+-    """
++def _get_context_from_state(state: Mapping[str, Any]) -> str:
+     context = state.get("instrument_context")
+     if isinstance(context, str) and context.strip():
+         return context
+-    return build_instrument_context(
+-        str(state["company_of_interest"]),
+-        state.get("asset_type", "stock"),
+-    )
++    else:
++        return build_instrument_context(state["company_of_interest"], state.get("asset_type", "stock"))
++
++def get_instrument_context_from_state(state: Mapping[str, Any]) -> str:
++    return _get_context_from_state(state)
+ 
+ 
+ def report_or_absent(text: str, source: str) -> str:

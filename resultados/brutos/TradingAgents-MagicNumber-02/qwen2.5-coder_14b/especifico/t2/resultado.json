@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-02",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d619fddda0b15bad",
+  "tokens_entrada": 495,
+  "tokens_saida": 274,
+  "total_duration": 17564316767,
+  "load_duration": 874041,
+  "prompt_eval_duration": 850790000,
+  "eval_duration": 16629728000,
+  "tempo_parede_s": 17.567,
+  "estado_proxima": {
+    "codigo": "def select_openrouter_model(mode: str, default=None) -> str:\n    \"\"\"Select an OpenRouter model from the newest available, or enter a custom ID.\n\n    ``mode`` (\"quick\"/\"deep\") labels the prompt so the two consecutive\n    OpenRouter selections are distinguishable, like the other providers (#1000).\n    \"\"\"\n    def get_top_model_count():\n        return 5\n\n    models = _fetch_openrouter_models()  # newest first\n    # Prefer the newest from mainstream providers so the shortlist isn't crowded\n    # out by niche/experimental releases; fall back to all if none match.\n    mainstream = [\n        (name, mid) for name, mid in models\n        if not mid.startswith(\"~\")  # skip variant/alias duplicate routes\n        and mid.split(\"/\", 1)[0] in _OPENROUTER_MAINSTREAM\n    ]\n    top = (mainstream or models)[:get_top_model_count()]\n    return _select_listed_model(\n        f\"Select Your [{mode.title()}-Thinking] OpenRouter Model (latest available):\", top, default,\n        lambda: _require_text(\"Enter OpenRouter model ID (e.g. google/gemma-4-26b-a4b-it):\",\n                              \"Please enter a model ID.\"))\n",
+    "relatorio": "Smell: Magic number (line 311)\n- Finding: Magic number 5 used in select_openrouter_model.\n- LOC: 15\n- CC: 2\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

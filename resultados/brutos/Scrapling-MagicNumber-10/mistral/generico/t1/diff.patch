@@ -1,0 +1,45 @@
+--- a/scrapling/spiders/templates/_utils.py
++++ b/scrapling/spiders/templates/_utils.py
+@@ -12,17 +12,29 @@
+ _GUNZIP_MAX_SIZE = 64 * 1024 * 1024  # 64 MiB cap, defends against gzip bombs
+ 
+ 
+-def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+-    """Gunzip `body` when the content-type or the magic bytes say it's gzipped, capped against gzip bombs."""
+-    if (content_type and ("gzip" in content_type.lower())) or (body[:2] == _GZIP_MAGIC):
+-        out = bytearray()
+-        try:
+-            with GzipFile(fileobj=BytesIO(body)) as f:
+-                while chunk := f.read1(8192):
+-                    out.extend(chunk)
+-                    if len(out) > _GUNZIP_MAX_SIZE:
+-                        raise OSError(f"gzip output exceeds {_GUNZIP_MAX_SIZE} bytes")
+-        except (EOFError, ZlibError) as e:
+-            raise BadGzipFile(str(e)) from e
+-        return bytes(out)
++import gzip
++import io
++import sys
++from typing import Optional
++from zlib import error as ZlibError
++
++_GZIP_MAGIC = b'\x1f\x8b'
++_GUNZIP_MAX_SIZE = int(1e9)
++
++class BadGzipFile(Exception):
++    pass
++
++def decompress(body: bytes, content_type: Optional[str]) -> bytes:
++    if is_gzip(content_type) or body.startswith(_GZIP_MAGIC):
++        with gzip.GzipFile(fileobj=io.BytesIO(body)) as f:
++            try:
++                decompressed = f.read(8192)
++                if decompressed and len(decompressed) > _GUNZIP_MAX_SIZE:
++                    raise BadGzipFile(f"gzip output exceeds {_GUNZIP_MAX_SIZE} bytes")
++                return decompressed if not decompressed else decompress(decompressed, content_type)
++            except (ZlibError, EOFError) as e:
++                raise BadGzipFile(str(e)) from e
+     return body
++
++def is_gzip(content_type: Optional[str]) -> bool:
++    return content_type and "gzip" in content_type.lower()

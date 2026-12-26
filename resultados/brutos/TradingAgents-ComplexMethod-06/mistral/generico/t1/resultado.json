@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-06",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Deficient encapsulation:1",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "55f075d654765965",
+  "tokens_entrada": 1049,
+  "tokens_saida": 1525,
+  "total_duration": 26910547999,
+  "load_duration": 863684,
+  "prompt_eval_duration": 743047000,
+  "eval_duration": 25989659000,
+  "tempo_parede_s": 26.919,
+  "estado_proxima": {
+    "codigo": "from pathlib import Path\nfrom typing import List, Dict, Union, Callable\nimport logging\nfrom collections import defaultdict\n\nclass BacktestConfig:\n    def __init__(self, results_dir: str, **kwargs):\n        self.results_dir = Path(results_dir)\n        self.config = kwargs\n\n    def get_run_config(self, run_id: Union[str, None]):\n        if run_id:\n            run_id = safe_ticker_component(run_id)\n            run_dir = self.results_dir / run_id\n            return BacktestConfig(str(run_dir), **self.config, results_dir=str(run_dir))\n        return self\n\n    def _get_memory_log_path(self):\n        return self.results_dir / \"trading_memory.md\"\n\nclass TradingAgentsGraph:\n    def __init__(self, selected_analysts: tuple, config: BacktestConfig):\n        self.selected_analysts = selected_analysts\n        self.graph = defaultdict(lambda: defaultdict(lambda: defaultdict(str, {})))\n        self.memory_log = MemoryLog(config._get_memory_log_path())\n\n    def propagate(self, ticker: str, date: str, asset_type: str, portfolio=None):\n        cell_key = (ticker, date)\n        if cell_key not in self.graph[asset_type]:\n            self.graph[asset_type][cell_key] = {}\n        if portfolio:\n            self.graph[asset_type][cell_key][\"portfolio\"] = portfolio\n        self.memory_log.save_entry(cell_key, self.graph[asset_type][cell_key])\n\n    def settle_pending(self, ticker: str):\n        pending = self.memory_log.load_pending(ticker)\n        if pending:\n            settlement = Settlement(ticker, pending)\n            self.memory_log.save_settlement(settlement)\n            return settlement\n        return Settlement(ticker, {})\n\nclass MemoryLog:\n    def __init__(self, path: Path):\n        self.path = path\n\n    def load_entries(self):\n        entries = defaultdict(list)\n        with self.path.open(\"r\") as f:\n            for line in f:\n                cell_key, data = line.strip().split(\"\\t\")\n                entries[cell_key].append(data)\n        return entries\n\n    def save_entry(self, cell_key: tuple, data: Dict):\n        with self.path.open(\"a\") as f:\n            f.write(f\"{cell_key}\\t{data}\\n\")\n\n    def load_pending(self, ticker: str):\n        pending = defaultdict(list)\n        for cell_key, data in self.load_entries().items():\n            if ticker == cell_key[0]:\n                pending[cell_key[1]] = data\n        return pending\n\nclass Settlement:\n    def __init__(self, ticker: str, pending: Dict):\n        self.ticker = ticker\n        self.pending = pending\n        self.failed = []\n\n    def __repr__(self):\n        return f\"Settlement({self.ticker}, {self.pending}, {self.failed})\"\n\ndef safe_ticker_component(component: Union[str, Path]):\n    if isinstance(component, Path):\n        return component.name\n    return component\n\ndef _new_run(runs: Path):\n    run_id = 1\n    while runs / f\"backtest_{run_id}\".with_suffix(\"\"):\n        run_id += 1\n    return f\"backtest_{run_id}\"\n\ndef run_backtest(\n    tickers: List[str],\n    dates: List[str],\n    config: BacktestConfig,\n    asset_type: str = \"stock\",\n    portfolio=None,\n    selected_analysts=(\"market\", \"social\", \"news\", \"fundamentals\"),\n    run_id: Union[str, None] = None,\n    progress: Callable[[int, int, str, str], None] | None = None,\n) -> BacktestResult:\n    graph = TradingAgentsGraph(selected_analysts, config)\n    result = BacktestResult(run_id=run_id, log_path=config._get_memory_log_path())\n    done = {(e[\"ticker\"], e[\"date\"]) for e in graph.memory_log.load_entries()}\n\n    cells = [(ticker, date) for ticker in tickers for date in dates]\n    todo = [cell for cell in cells if cell not in done]\n    result.skipped = len(cells) - len(todo)\n    for index, (ticker, date) in enumerate(todo, 1):\n        if progress:\n            progress(index, len(todo), ticker, date)\n        try:\n            graph.propagate(ticker, date, asset_type, portfolio=portfolio)\n            result.cells_run += 1\n        except Exception as exc:  # one unreachable vendor must not end the sweep\n            logger.warning(\"Backtest cell %s %s failed: %s\", ticker, date, exc)\n            result.failures.append((ticker, date, str(exc)))\n\n    for ticker in tickers:\n        try:\n            settlement = graph.settle_pending(ticker)\n            result.settlement_failures.extend(\n                (failed_ticker, f\"{date}: {reason}\")\n                for failed_ticker, date, reason in settlement.failed\n            )\n        except Exception as exc:  # reflection calls an LLM; one failure is not the sweep's\n            logger.warning(\"Settling %s failed: %s\", ticker, exc)\n            result.settlement_failures.append((ticker, str(exc)))\n    return result\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-10",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "c8e5564c08ec96fd",
+  "tokens_entrada": 666,
+  "tokens_saida": 513,
+  "total_duration": 9523542844,
+  "load_duration": 1454383,
+  "prompt_eval_duration": 576506000,
+  "eval_duration": 8784181000,
+  "tempo_parede_s": 9.527,
+  "estado_proxima": {
+    "codigo": "from os import environ, path\nfrom ssl import create_default_context, PROTOCOL_TLS_CLIENT\nfrom truststore import SSLContext\nimport certifi\nimport logging\n\ndef new_tls_context() -> SSLContext or ssl.SSLContext:\n    ctx = truststore_context() or default_context()\n    if ctx:\n        if custom_ca():\n            load_custom_ca(ctx)\n        return ctx\n\ndef truststore_context() -> SSLContext or None:\n    try:\n        ctx = SSLContext(PROTOCOL_TLS_CLIENT)\n        return ctx if ctx else None\n    except Exception:\n        logging.debug('truststore unavailable: default TLS context with certifi')\n\ndef default_context() -> ssl.SSLContext:\n    ctx = create_default_context()\n    try:\n        ctx.load_verify_locations(certifi.where())\n        return ctx\n    except Exception:\n        logging.debug('certifi unavailable')\n\ndef custom_ca() -> bool:\n    return bool(environ.get('SSL_CERT_FILE')) or bool(environ.get('SSL_CERT_DIR'))\n\ndef load_custom_ca(ctx: SSLContext) -> None:\n    cafile, capath = environ.get('SSL_CERT_FILE'), environ.get('SSL_CERT_DIR')\n    if cafile or capath:\n        try:\n            ctx.load_verify_locations(cafile, capath)\n        except (OSError, ssl.SSLError) as e:\n            logging.debug('SSL_CERT_FILE / SSL_CERT_DIR not loaded: %s', e)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

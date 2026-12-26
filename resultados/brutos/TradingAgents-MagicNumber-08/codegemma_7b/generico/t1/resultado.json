@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-08",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "dcb8465fa3424a8c",
+  "tokens_entrada": 1571,
+  "tokens_saida": 1096,
+  "total_duration": 28663613643,
+  "load_duration": 1064249,
+  "prompt_eval_duration": 1444907000,
+  "eval_duration": 26791699000,
+  "tempo_parede_s": 28.672,
+  "estado_proxima": {
+    "codigo": "from datetime import datetime, timedelta\n\nDEFAULT_LOOKBACK_DAYS = 365\nMAX_ROWS = 10\n\ndef get_macro_data(\n    indicator: str,\n    as_of_date: str,\n    look_back_days: int | None = None,\n) -> str:\n    \"\"\"\n    Fetch a FRED macroeconomic series as a formatted markdown report.\n\n    Args:\n        indicator: A friendly alias or a raw FRED series ID.\n        as_of_date: The as-of date (yyyy-mm-dd).\n        look_back_days: Trailing window length; None uses DEFAULT_LOOKBACK_DAYS.\n\n    Returns:\n        A markdown report with the series title, units, frequency, the latest\n        value, the change over the window, and a recent observation table.\n    \"\"\"\n\n    if look_back_days is None:\n        look_back_days = DEFAULT_LOOKBACK_DAYS\n\n    end_dt = datetime.strptime(as_of_date, \"%Y-%m-%d\")\n    start_date = (end_dt - timedelta(days=look_back_days)).strftime(\"%Y-%m-%d\")\n\n    pit = min(as_of_date, _fred_today())\n    realtime = {\"realtime_start\": pit, \"realtime_end\": pit}\n\n    try:\n        series_id = _resolve_series_id(indicator)\n    except ValueError as e:\n        return f\"FRED: {e}\"\n\n    meta = _request(\"series\", {\"series_id\": series_id, **realtime}).get(\"seriess\") or []\n    if not meta:\n        return (\n            f\"FRED series '{series_id}' not found. Pass a known alias \"\n            f\"(e.g. 'cpi', 'unemployment') or a valid FRED series ID.\"\n        )\n\n    title = meta[0].get(\"title\", series_id)\n    units = meta[0].get(\"units_short\") or meta[0].get(\"units\", \"\")\n    frequency = meta[0].get(\"frequency\", \"\")\n    seasonal = meta[0].get(\"seasonal_adjustment_short\", \"\")\n\n    observations = _request(\n        \"series/observations\",\n        {\n            \"series_id\": series_id,\n            \"observation_start\": start_date,\n            \"observation_end\": as_of_date,\n            \"sort_order\": \"asc\",\n            **realtime,\n        },\n    ).get(\"observations\", [])\n\n    points = [\n        (o[\"date\"], o[\"value\"])\n        for o in observations\n        if o.get(\"value\") not in (\".\", None, \"\")\n    ]\n\n    header = (\n        f\"## FRED: {title} ({series_id})\\n\"\n        f\"- Units: {units}\\n\"\n        f\"- Frequency: {frequency}\"\n        f\"{f' ({seasonal})' if seasonal else ''}\\n\"\n        f\"- Window: {start_date} to {as_of_date}\\n\"\n    )\n\n    if not points:\n        return header + (\n            f\"\\nNo observations for {series_id} in this window at the {pit} \"\n            f\"vintage. The series may report less frequently than the window \"\n            f\"(try a longer look_back_days), or have no vintage published by \"\n            f\"then (unpublished as of {pit}, or before ALFRED coverage begins).\"\n        )\n\n    first_date, first_val = points[0]\n    last_date, last_val = points[-1]\n    try:\n        delta = float(last_val) - float(first_val)\n        base = float(first_val)\n        pct = f\" ({delta / base * 100:+.2f}%)\" if base != 0 else \"\"\n        summary = (\n            f\"\\n**Latest:** {last_val} ({last_date}) | \"\n            f\"**Change from {first_date} to {last_date}:** {delta:+.2f}{pct}, \"\n            f\"from {first_val}\\n\"\n        )\n    except ValueError:\n        summary = f\"\\n**Latest:** {last_val} ({last_date})\\n\"\n\n    shown = points\n    note = \"\"\n    if len(points) > MAX_ROWS:\n        shown = points[-MAX_ROWS:]\n        note = f\"\\n_(showing the most recent {MAX_ROWS} of {len(points)} observations)_\\n\"\n\n    table = (\n        \"\\n| Date | Value |\\n| --- | --- |\\n\"\n        + \"\\n\".join(f\"| {d} | {v} |\" for d, v in shown)\n        + \"\\n\"\n    )\n\n    return header + summary + note + table\n",
+    "relatorio": "Smell: Magic number (line 254)\n- Finding: Magic number 100 used in get_macro_data.\n- LOC: 76\n- CC: 6\n- PC: 3"
+  },
+  "dpy_modo": "arquivo_unico"
+}

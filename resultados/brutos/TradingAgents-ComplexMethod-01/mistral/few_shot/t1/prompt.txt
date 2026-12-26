@@ -1,0 +1,176 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Complex method
+Smell description: The method has a cyclomatic complexity above the recommended limit (6), i.e., it has too many execution paths (conditionals, loops, exception handling). It is usually fixed by extracting pieces into helper methods, simplifying conditionals, or using guard clauses.
+
+Metrics reported by the tool:
+- Finding: Method 'display_complete_report' has a cyclomatic complexity of 21, exceeding the max of 6.
+- LOC: 48
+- CC: 21
+- PC: 1
+
+Here are examples of refactorings that eliminate this same kind of smell:
+
+### Example 1
+
+Input code:
+```python
+def classify_ticket(ticket):
+    if ticket is None:
+        return "invalid"
+    if ticket.get("status") == "closed":
+        return "archived"
+    if ticket.get("priority") == "high":
+        if ticket.get("age_days", 0) > 7:
+            return "escalate"
+        else:
+            return "urgent"
+    elif ticket.get("priority") == "medium":
+        if ticket.get("assignee"):
+            return "in_progress"
+        else:
+            return "triage"
+    else:
+        return "backlog"
+```
+
+Refactored code:
+```python
+def classify_ticket(ticket):
+    if ticket is None:
+        return "invalid"
+    if ticket.get("status") == "closed":
+        return "archived"
+    priority = ticket.get("priority")
+    if priority == "high":
+        return _classify_high_priority(ticket)
+    if priority == "medium":
+        return "in_progress" if ticket.get("assignee") else "triage"
+    return "backlog"
+
+
+def _classify_high_priority(ticket):
+    return "escalate" if ticket.get("age_days", 0) > 7 else "urgent"
+```
+
+### Example 2
+
+Input code:
+```python
+class OrderProcessor:
+    def process(self, orders):
+        results = []
+        for order in orders:
+            if order.items:
+                total = 0
+                for item in order.items:
+                    if item.available:
+                        total += item.price * item.qty
+                    else:
+                        self.log.append(f"unavailable: {item.sku}")
+                if total > 0:
+                    if order.coupon and order.coupon.valid:
+                        total -= total * order.coupon.rate
+                    results.append((order.id, total))
+        return results
+```
+
+Refactored code:
+```python
+class OrderProcessor:
+    def process(self, orders):
+        results = []
+        for order in orders:
+            if not order.items:
+                continue
+            total = self._available_items_total(order)
+            if total > 0:
+                results.append((order.id, self._apply_coupon(order, total)))
+        return results
+
+    def _available_items_total(self, order):
+        total = 0
+        for item in order.items:
+            if item.available:
+                total += item.price * item.qty
+            else:
+                self.log.append(f"unavailable: {item.sku}")
+        return total
+
+    def _apply_coupon(self, order, total):
+        if order.coupon and order.coupon.valid:
+            return total - total * order.coupon.rate
+        return total
+```
+
+Now refactor the following code.
+
+Code:
+```python
+def display_complete_report(final_state):
+    """Display the complete analysis report sequentially (avoids truncation)."""
+    console.print()
+    console.print(Rule("Complete Analysis Report", style="bold green"))
+
+    # I. Analyst Team Reports
+    analysts = []
+    if final_state.get("market_report"):
+        analysts.append(("Market Analyst", final_state["market_report"]))
+    if final_state.get("sentiment_report"):
+        analysts.append(("Sentiment Analyst", final_state["sentiment_report"]))
+    if final_state.get("news_report"):
+        analysts.append(("News Analyst", final_state["news_report"]))
+    if final_state.get("fundamentals_report"):
+        analysts.append(("Fundamentals Analyst", final_state["fundamentals_report"]))
+    if analysts:
+        console.print(Panel("[bold]I. Analyst Team Reports[/bold]", border_style="cyan"))
+        for title, content in analysts:
+            console.print(Panel(Markdown(content), title=title, border_style="blue", padding=(1, 2)))
+
+    # II. Research Team Reports
+    if final_state.get("investment_debate_state"):
+        debate = final_state["investment_debate_state"]
+        research = []
+        if debate.get("bull_history"):
+            research.append(("Bull Researcher", debate["bull_history"]))
+        if debate.get("bear_history"):
+            research.append(("Bear Researcher", debate["bear_history"]))
+        if final_state.get("investment_plan"):
+            research.append(("Research Manager", final_state["investment_plan"]))
+        if research:
+            console.print(Panel("[bold]II. Research Team Decision[/bold]", border_style="magenta"))
+            for title, content in research:
+                console.print(Panel(Markdown(content), title=title, border_style="blue", padding=(1, 2)))
+
+    # III. Trading Team
+    if final_state.get("trader_investment_plan"):
+        console.print(Panel("[bold]III. Trading Team Plan[/bold]", border_style="yellow"))
+        console.print(Panel(Markdown(final_state["trader_investment_plan"]), title="Trader", border_style="blue", padding=(1, 2)))
+
+    # IV. Risk Management Team
+    if final_state.get("risk_debate_state"):
+        risk = final_state["risk_debate_state"]
+        risk_reports = []
+        if risk.get("aggressive_history"):
+            risk_reports.append(("Aggressive Analyst", risk["aggressive_history"]))
+        if risk.get("conservative_history"):
+            risk_reports.append(("Conservative Analyst", risk["conservative_history"]))
+        if risk.get("neutral_history"):
+            risk_reports.append(("Neutral Analyst", risk["neutral_history"]))
+        if risk_reports:
+            console.print(Panel("[bold]IV. Risk Management Team Decision[/bold]", border_style="red"))
+            for title, content in risk_reports:
+                console.print(Panel(Markdown(content), title=title, border_style="blue", padding=(1, 2)))
+
+    # V. Portfolio Manager Decision
+    if final_state.get("final_trade_decision"):
+        console.print(Panel("[bold]V. Portfolio Manager Decision[/bold]", border_style="green"))
+        console.print(Panel(Markdown(final_state["final_trade_decision"]), title="Portfolio Manager", border_style="blue", padding=(1, 2)))
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

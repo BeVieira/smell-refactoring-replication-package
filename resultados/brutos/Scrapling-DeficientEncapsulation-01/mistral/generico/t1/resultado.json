@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-01",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "459444b3e0585e8d",
+  "tokens_entrada": 1131,
+  "tokens_saida": 618,
+  "total_duration": 11984740511,
+  "load_duration": 855159,
+  "prompt_eval_duration": 844535000,
+  "eval_duration": 11001376000,
+  "tempo_parede_s": 11.99,
+  "estado_proxima": {
+    "codigo": "from typing import Dict\n\nclass SelectorsGeneration:\n    def _get_selector_part(self, css: bool, tag: str, id_: str | None, classes_: str | None, position: int | None) -> str:\n        part = tag\n        if id_:\n            part = f\"#{id_}\"\n        if classes_:\n            part += f\".{'.'.join(classes_.split())}\"\n        if position:\n            part += f\":nth-of-type({position})\" if css else f\"[{position}]\"\n        return part\n\n    def _general_selection(self, selection: str = \"css\", full_path: bool = False) -> str:\n        if self._is_text_node(self._root):\n            return \"\"\n\n        selector_path = []\n        current = self\n        while current is not None:\n            if current.parent:\n                id_ = current.attrib.get(\"id\")\n                tag = current.tag\n                classes_ = current.attrib.get(\"class\", \"\").split()\n                position = None\n                for child in current.parent.children:\n                    if child._root == current._root:\n                        position = current.parent.children.index(child) + 1\n                part = self._get_selector_part(selection == \"css\", tag, id_, classes_, position)\n                selector_path.append(part)\n                if not full_path:\n                    return \" > \".join(reversed(selector_path)) if selection == \"css\" else \"//*\" + \"/\".join(reversed(selector_path))\n                current = current.parent\n            else:\n                break\n\n        return \" > \".join(reversed(selector_path)) if selection == \"css\" else \"//\" + \"/\".join(reversed(selector_path))\n\n    @property\n    def generate_css_selector(self) -> str:\n        return self._general_selection()\n\n    @property\n    def generate_full_css_selector(self) -> str:\n        return self._general_selection(full_path=True)\n\n    @property\n    def generate_xpath_selector(self) -> str:\n        return self._general_selection(\"xpath\")\n\n    @property\n    def generate_full_xpath_selector(self) -> str:\n        return self._general_selection(\"xpath\", full_path=True)\n",
+    "relatorio": "Smell: Deficient encapsulation (line 30)\n- Finding: Class 'SelectorsGeneration' accesses non-public code elements _root from _general_selection\n- LOC: 40\n- WMC: 13\n- NOM: 6\n- NOPM: 4\n- NOF: 0\n- NOPF: 0\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 0\n\nSmell: Deficient encapsulation (line 30)\n- Finding: Class 'SelectorsGeneration' accesses non-public code elements _root from _general_selection\n- LOC: 40\n- WMC: 13\n- NOM: 6\n- NOPM: 4\n- NOF: 0\n- NOPF: 0\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 0"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

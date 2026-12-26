@@ -1,0 +1,70 @@
+--- a/packages/markitdown/src/markitdown/_markitdown.py
++++ b/packages/markitdown/src/markitdown/_markitdown.py
+@@ -70,32 +70,41 @@
+     return extended_filename or fallback_filename
+ 
+ 
+-def _read_charset_sample(file_stream: BinaryIO) -> bytes:
+-    """Read a 64 KiB sample, completing a trailing split UTF-8 character."""
+-    sample = file_stream.read(65536)
+-    if len(sample) < 65536:
+-        return sample
+-
+-    decoder = codecs.getincrementaldecoder("utf-8")(errors="strict")
+-    try:
+-        decoder.decode(sample, final=False)
+-        if not decoder.getstate()[0]:
+-            return sample
+-
+-        suffix = b""
+-        for _ in range(3):
+-            chunk = file_stream.read(1)
+-            if not chunk:
+-                break
+-            suffix += chunk
+-            decoder.decode(chunk, final=False)
+-            if not decoder.getstate()[0]:
+-                return sample + suffix
+-    except UnicodeDecodeError:
+-        # Leave invalid UTF-8 unchanged for the existing charset detector.
+-        pass
+-
+-    return sample
++from codecs import getincrementaldecoder, UnicodeDecodeError
++from io import BinaryIO
++
++MAX_READ_SIZE = 65536
++
++class Utf8SplitCharsetSampleReader:
++    def __init__(self, decoder=codecs.getincrementaldecoder("utf-8", errors="strict")):
++        self.decoder = decoder
++        self.suffix = b''
++        self.current_data = b''
++
++    def read(self, file_stream: BinaryIO) -> bytes:
++        self.current_data = file_stream.read(MAX_READ_SIZE)
++        if len(self.current_data) < MAX_READ_SIZE:
++            return self.current_data
++
++        try:
++            self.decoder.decode(self.current_data, final=False)
++            if not self.decoder.getstate()[0]:
++                return self.current_data
++
++            while True:
++                chunk = file_stream.read(1)
++                if not chunk:
++                    break
++                self.suffix += chunk
++                self.decoder.decode(chunk, final=False)
++                if not self.decoder.getstate()[0]:
++                    return self.current_data + self.suffix
++        except UnicodeDecodeError:
++            pass
++
++        self.current_data += self.suffix
++        self.suffix = b''
++        return self.current_data
+ 
+ 
+ # Lower priority values are tried first.

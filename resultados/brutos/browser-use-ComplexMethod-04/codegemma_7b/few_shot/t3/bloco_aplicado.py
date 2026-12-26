@@ -1,0 +1,27 @@
+	def _build(self) -> None:
+	    model, settings = resolve_model(self.llm)  # raises here, before any browser: missing key or extra
+	    self._model = model
+	    self._model_name = getattr(model, 'model_name', str(model))
+	    self._model_ref = self._determine_model_ref(model)
+	    self._gateway = gateway_llm(model)  # any form: ChatBrowserUse, ChatOpenAI(base_url=gateway), pydantic_model()
+	    self._provider = getattr(self.llm, 'provider', None) or getattr(model, 'system', '')
+	    self._search = self._web_search()
+	    self._agent = build_agent(
+	        model,
+	        output_type=self.output_model_schema,
+	        reasoning_effort=self.reasoning,
+	        instructions=self._build_instructions(),
+	        max_context_chars=self.max_context_chars,
+	        mode=self.mode,
+	        tools=self.tools.functions if self.tools else (),
+	        model_settings=settings,
+	    )
+
+	def _determine_model_ref(self, model):
+	    system = getattr(model, 'system', None)  # 'anthropic', 'google-gla', ...: prices are looked up per provider
+	    base_url = str(getattr(model, 'base_url', '') or '')
+	    if system == 'openai' and base_url and urlparse(base_url).hostname != 'api.openai.com':
+	        # ChatOpenAI(base_url=...) to DeepSeek, OpenRouter, xAI: the price is the provider's at that URL, not OpenAI's
+	        with contextlib.suppress(Exception):  # a backend genai-prices does not know: no price, cost_usd None
+	            system = calc_price(RequestUsage(), model_ref=self._model_name, provider_api_url=base_url).provider.id
+	    return f'{system}:{self._model_name}' if system and ':' not in self._model_name else self._model_name

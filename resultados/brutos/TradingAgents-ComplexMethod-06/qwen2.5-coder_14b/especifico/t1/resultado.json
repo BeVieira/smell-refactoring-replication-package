@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-06",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "2b03d52a9389ae94",
+  "tokens_entrada": 999,
+  "tokens_saida": 726,
+  "total_duration": 59537731957,
+  "load_duration": 790442,
+  "prompt_eval_duration": 1527286000,
+  "eval_duration": 57892047000,
+  "tempo_parede_s": 59.544,
+  "estado_proxima": {
+    "codigo": "def run_backtest(\n    tickers: list[str],\n    dates: list[str],\n    config: dict,\n    asset_type: str = \"stock\",\n    portfolio=None,\n    selected_analysts=(\"market\", \"social\", \"news\", \"fundamentals\"),\n    run_id: str | None = None,\n    progress: Callable[[int, int, str, str], None] | None = None,\n) -> BacktestResult:\n    \"\"\"Analyze every ticker on every date, into a memory log of this run's own.\n\n    The live log stays untouched: a sweep would otherwise flood the context that\n    real runs read back. Cells already in this run's log are skipped, so an\n    interrupted sweep resumes by being run again. ``progress(done, total,\n    ticker, date)`` is called before each cell that runs.\n    \"\"\"\n    runs = Path(config[\"results_dir\"]) / \"backtest\"\n    if run_id:\n        # run_id becomes a path segment, so it is validated like a ticker: an\n        # absolute or dotted value would otherwise place the run outside results_dir.\n        run_id = safe_ticker_component(run_id)\n        (runs / run_id).mkdir(parents=True, exist_ok=True)\n    else:\n        run_id = _new_run(runs)\n    run_dir = runs / run_id\n    run_config = {**config, \"results_dir\": str(run_dir),\n                  \"memory_log_path\": str(run_dir / \"trading_memory.md\")}\n\n    graph = TradingAgentsGraph(selected_analysts, config=run_config)\n    result = BacktestResult(run_id=run_id, log_path=Path(run_config[\"memory_log_path\"]))\n    done = {(e[\"ticker\"], e[\"date\"]) for e in graph.memory_log.load_entries()}\n\n    # A ticker or date given twice is one cell, run and settled once.\n    tickers, dates = list(dict.fromkeys(tickers)), list(dict.fromkeys(dates))\n    cells = [(ticker, date) for ticker in tickers for date in dates]\n    todo = [cell for cell in cells if cell not in done]\n    result.skipped = len(cells) - len(todo)\n    run_cells(todo, graph, result, progress)\n    settle_tickers(tickers, graph, result)\n    return result\n\ndef run_cells(todo, graph, result, progress):\n    for index, (ticker, date) in enumerate(todo, 1):\n        if progress:\n            progress(index, len(todo), ticker, date)\n        try:\n            graph.propagate(ticker, date, asset_type, portfolio=portfolio)\n            result.cells_run += 1\n        except Exception as exc:  # one unreachable vendor must not end the sweep\n            logger.warning(\"Backtest cell %s %s failed: %s\", ticker, date, exc)\n            result.failures.append((ticker, date, str(exc)))\n\ndef settle_tickers(tickers, graph, result):\n    for ticker in tickers:\n        try:\n            settlement = graph.settle_pending(ticker)\n            result.settlement_failures.extend(\n                (failed_ticker, f\"{date}: {reason}\")\n                for failed_ticker, date, reason in settlement.failed\n            )\n        except Exception as exc:  # reflection calls an LLM; one failure is not the sweep's\n            logger.warning(\"Settling %s failed: %s\", ticker, exc)\n            result.settlement_failures.append((ticker, str(exc)))\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

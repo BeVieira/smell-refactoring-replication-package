@@ -1,0 +1,30 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-01",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 10,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": true,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e2fec1bbc8358326",
+  "tokens_entrada": 13818,
+  "tokens_saida": 563,
+  "total_duration": 27545800494,
+  "load_duration": 4990300,
+  "prompt_eval_duration": 12769184000,
+  "eval_duration": 13984825000,
+  "tempo_parede_s": 27.569,
+  "estado_proxima": {
+    "codigo": "class ScraplingMCPServer:\n    def _get_session(self, session_id: str, expected_type: List[SessionType]) -> _SessionEntry:\n        \"\"\"Look up an active session by ID and validate its type against the allowed types.\"\"\"\n        entry = self._sessions.get(session_id)\n        if entry is None:\n            raise ValueError(f\"Session '{session_id}' not found. Use list_sessions to see active sessions.\")\n        if not entry.session_type in expected_type:\n            raise ValueError(\n                f\"Session '{session_id}' is a '{entry.session_type}' session, but this tool requires a \"\n                f\"{' or '.join(map(repr, expected_type))} session. Use the matching fetch tool for your session type.\"\n            )\n        return entry\n\n    def _register_session(self, session_id: str, session: Any, session_type: SessionType) -> SessionCreatedModel:\n        \"\"\"Store a started session and build its creation receipt.\"\"\"\n        self._sessions[session_id] = _SessionEntry(session=session, session_type=session_type)\n        return SessionCreatedModel(session_id=session_id, session_type=session_type)\n\n    async def open_request_session(\n        self,\n        session_id: Annotated[\n            Optional[str], Field(description=\"Custom ID; a random 12-character hex ID if omitted.\")\n        ] = None,\n        impersonate: Annotated[\n            _MCPImpersonateType,\n            Field(\n                description='Browser/version to impersonate; \"chrome\" uses the latest supported Chrome profile. Lists pick randomly per attempt; None disables impersonation.'\n            ),\n        ] = \"chrome\",\n        proxy: Annotated[\n            Optional[str | Dict[str, str]],\n            Field(description=\"Proxy URL, or dictionary with server and optional username/password.\"),\n        ] = None,\n    ) -> SessionCreatedModel:\n        \"\"\"Open a reusable HTTP session for `session_make_request`, keeping cookies, connections, and request settings.\"\"\"\n        session_id = self._new_session_id(session_id)\n        session = FetcherSession(impersonate=impersonate, proxy=proxy)\n        return self._register_session(session_id, session, \"static\")\n",
+    "relatorio": ""
+  }
+}

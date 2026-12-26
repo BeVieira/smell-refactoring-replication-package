@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-08",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d9fdd203b769793d",
+  "tokens_entrada": 560,
+  "tokens_saida": 276,
+  "total_duration": 6721811869,
+  "load_duration": 1029692,
+  "prompt_eval_duration": 544142000,
+  "eval_duration": 5987944000,
+  "tempo_parede_s": 6.741,
+  "estado_proxima": {
+    "codigo": "from typing import Any, List, Optional\n\ndef _fields_to_front_matter(documents: Any, model_id: Optional[str] = None) -> str:\n    \"\"\"\n    Builds a YAML front matter block from AnalyzeResult.documents[*].fields.\n\n    Returns an empty string when there are no documents or no non-empty fields.\n    \"\"\"\n\n    if not documents:\n        return \"\"\n\n    document_fields: List[dict] = []\n    for doc in documents:\n        fields = getattr(doc, \"fields\", None) or {}\n        extracted = {name: _field_value(field) for name, field in fields.items() if _field_value(field)}\n        document_fields.append(extracted)\n\n    if not any(document_fields):\n        return \"\"\n\n    payload: dict = {\"modelId\": model_id}\n    if len(document_fields) == 1:\n        payload[\"fields\"] = document_fields[0]\n    else:\n        payload[\"documents\"] = [{\"fields\": fields} for fields in document_fields]\n\n    body = _yaml_dump(payload)\n    return f\"---\\n{body}\\n---\\n\\n\"\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

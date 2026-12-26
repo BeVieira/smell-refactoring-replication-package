@@ -1,0 +1,58 @@
+--- a/browser_use/agent/loop.py
++++ b/browser_use/agent/loop.py
+@@ -420,27 +420,35 @@
+ 	"""Drop old screenshots in batches; one delivery-only turn near the time/step budget or after a structured text reply;
+ 	one retry of a transient provider error per run; a deadline per model request."""
+ 
++	async def _prune_and_update_messages(self, ctx: RunContext[Session], pruned=None):
++	    s = ctx.deps
++	    s.messages = ctx.messages
++	    if pruned is not None:
++	        ctx.messages[:] = pruned
++	        request_context = ctx.copy()
++	        request_context.messages = pruned.copy()
++	        return request_context
++
++	    if not s.finalizing:
++	        if ctx.run_step >= s.max_steps:
++	            s.budget_hit = 'max_steps'
++	        elif time.monotonic() - s.started >= s.delivery_at():
++	            s.budget_hit = 'timeout'
++	        if s.budget_hit:
++	            s.finalizing = True
++	            s.rec.deliver()
++	            ctx.enqueue(DELIVER_NOW)
++
++	    if s.finalizing:
++	        settings = dict(request_context.model_settings or {})
++	        settings['tool_choice'] = delivery_tool_choice(request_context.model, settings)
++	        request_context.model_settings = settings
++	        return request_context
++
++	    return await self.before_model_request(ctx, request_context)
++
+ 	async def before_model_request(self, ctx: RunContext[Session], request_context: ModelRequestContext):
+-		s = ctx.deps
+-		s.messages = ctx.messages
+-		pruned = _prune_images(ctx.messages)
+-		if pruned is not None:  # same pattern as ProcessHistory: new objects, persisted
+-			ctx.messages[:] = pruned
+-			request_context.messages = pruned.copy()
+-		if not s.finalizing:
+-			if ctx.run_step >= s.max_steps:  # 0.x: the last step is the forced done
+-				s.budget_hit = 'max_steps'
+-			elif time.monotonic() - s.started >= s.delivery_at():
+-				s.budget_hit = 'timeout'
+-			if s.budget_hit:
+-				s.finalizing = True
+-				s.rec.delivery()
+-				ctx.enqueue(DELIVER_NOW)
+-		if s.finalizing:  # restrict this very request
+-			settings: dict[str, Any] = dict(request_context.model_settings or {})  # resolved before this hook
+-			settings['tool_choice'] = delivery_tool_choice(request_context.model, settings)
+-			request_context.model_settings = cast(Any, settings)
+-		return request_context
++	    return await self._prune_and_update_messages(ctx, _prune_images(ctx.messages))
+ 
+ 	async def prepare_model_request(self, ctx: RunContext[Session], request_context: ModelRequestContext):
+ 		"""The request's deadline, per attempt: a retry after the provider's Retry-After kept the deadline computed

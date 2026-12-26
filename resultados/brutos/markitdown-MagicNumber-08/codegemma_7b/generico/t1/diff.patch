@@ -1,0 +1,33 @@
+--- a/packages/markitdown/src/markitdown/converters/_pdf_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_pdf_converter.py
+@@ -304,20 +304,24 @@
+ 
+     # Helper function to extract cells from a row
+     def extract_cells(info: dict) -> list[str]:
+-        cells: list[str] = ["" for _ in range(num_cols)]
++        cells = [""] * num_cols  # Initialize cells with empty strings
++
+         for word in info["words"]:
+             word_x = word["x0"]
+-            # Find the correct column using boundary ranges
+-            assigned_col = num_cols - 1  # Default to last column
+-            for col_idx in range(num_cols - 1):
+-                col_end = global_columns[col_idx + 1]
+-                if word_x < col_end - 20:
++
++            # Find the column based on word's x-coordinate
++            for col_idx in range(num_cols):
++                col_start, col_end = global_columns[col_idx], global_columns[col_idx + 1]
++                if col_start <= word_x < col_end:
+                     assigned_col = col_idx
+                     break
++
++            # Append word to the corresponding cell
+             if cells[assigned_col]:
+                 cells[assigned_col] += " " + word["text"]
+             else:
+                 cells[assigned_col] = word["text"]
++
+         return cells
+ 
+     # Process rows, collecting table data for proper formatting

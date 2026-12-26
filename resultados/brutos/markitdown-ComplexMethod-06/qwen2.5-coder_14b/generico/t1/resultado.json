@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-06",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Long statement:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "163c7d7d9360d690",
+  "tokens_entrada": 572,
+  "tokens_saida": 487,
+  "total_duration": 60237751410,
+  "load_duration": 701010,
+  "prompt_eval_duration": 1201645000,
+  "eval_duration": 58890534000,
+  "tempo_parede_s": 60.241,
+  "estado_proxima": {
+    "codigo": "    from typing import Any, BinaryIO, Dict, Optional\n\n    def extract_metadata(file_stream: BinaryIO, exiftool_path: Optional[str] = None) -> Dict[str, Any]:\n        metadata = exiftool_metadata(file_stream, exiftool_path=exiftool_path)\n        return {key: value for key, value in metadata.items() if key in [\n            \"Title\", \"Artist\", \"Author\", \"Band\", \"Album\", \"Genre\", \"Track\",\n            \"DateTimeOriginal\", \"CreateDate\", \"NumChannels\", \"SampleRate\",\n            \"AvgBytesPerSec\", \"BitsPerSample\"\n        ]}\n\n    def determine_audio_format(stream_info: StreamInfo) -> Optional[str]:\n        if stream_info.extension == \".wav\" or stream_info.mimetype == \"audio/x-wav\":\n            return \"wav\"\n        elif stream_info.extension == \".mp3\" or stream_info.mimetype == \"audio/mpeg\":\n            return \"mp3\"\n        elif stream_info.extension in [\".mp4\", \".m4a\"] or stream_info.mimetype == \"video/mp4\":\n            return \"mp4\"\n        return None\n\n    def format_metadata(metadata: Dict[str, Any]) -> str:\n        return \"\\n\".join(f\"{key}: {value}\" for key, value in metadata.items())\n\n    def convert(\n        self,\n        file_stream: BinaryIO,\n        stream_info: StreamInfo,\n        **kwargs: Any,  # Options to pass to the converter\n    ) -> DocumentConverterResult:\n        md_content = \"\"\n\n        # Add metadata\n        metadata = extract_metadata(file_stream, exiftool_path=kwargs.get(\"exiftool_path\"))\n        if metadata:\n            md_content += format_metadata(metadata)\n\n        # Figure out the audio format for transcription\n        audio_format = determine_audio_format(stream_info)\n\n        # Figure out the audio language for transcription, default to \"en-US\"\n        language = kwargs.get(\"language\", \"en-US\")\n\n        # Transcribe\n        if audio_format:\n            try:\n                transcript = transcribe_audio(\n                    file_stream, audio_format=audio_format, language=language\n                )\n                if transcript:\n                    md_content += \"\\n\\n### Audio Transcript:\\n\" + transcript\n            except MissingDependencyException:\n                pass\n\n        # Return the result\n        return DocumentConverterResult(markdown=md_content.strip())\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

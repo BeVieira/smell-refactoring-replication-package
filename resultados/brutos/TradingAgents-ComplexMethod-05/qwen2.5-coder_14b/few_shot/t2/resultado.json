@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-05",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "003434b7352ecc81",
+  "tokens_entrada": 608,
+  "tokens_saida": 396,
+  "total_duration": 25421120963,
+  "load_duration": 686492,
+  "prompt_eval_duration": 1113894000,
+  "eval_duration": 24144221000,
+  "tempo_parede_s": 25.424,
+  "estado_proxima": {
+    "codigo": "def _check_tier_providers(main_provider: str, backend_url: str | None = None) -> None:\n    \"\"\"Check each provider the model tiers use (#1440) before the run.\n\n    A tier on another provider needs its model from its variable, since the\n    model question offers the main provider's models. Each provider a tier uses\n    has its endpoint, sign-in and key checked now, prompting for a missing key,\n    rather than at its first call, which for the deep tier comes after everything\n    else has been paid for; a provider no tier uses needs no key.\n    \"\"\"\n    used_providers = _get_used_providers(main_provider)\n    _check_providers_endpoint(used_providers, backend_url)\n    _ensure_sign_in_and_api_key(used_providers)\n\n\ndef _get_used_providers(main_provider: str) -> list[str]:\n    used = []\n    for tier in (\"quick\", \"deep\"):\n        provider = (DEFAULT_CONFIG.get(f\"{tier}_think_provider\") or main_provider).lower()\n        if provider not in used:\n            used.append(provider)\n    return used\n\n\ndef _check_providers_endpoint(providers: list[str], backend_url: str | None) -> None:\n    for provider in providers:\n        url = DEFAULT_CONFIG.get(f\"{tier}_think_backend_url\") or (backend_url if provider == main_provider.lower() else None)\n        _check_provider_endpoint(provider, url)\n\n\ndef _ensure_sign_in_and_api_key(providers: list[str]) -> None:\n    for provider in providers:\n        ensure_signed_in(provider)\n        ensure_api_key(provider)\n\n\ndef _check_provider_endpoint(provider: str, url: str | None) -> None:\n    try:\n        check_endpoint(provider, url)\n    except ValueError as exc:\n        console.print(f\"[red]{exc}[/red]\")\n        raise typer.Exit(code=1) from None\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

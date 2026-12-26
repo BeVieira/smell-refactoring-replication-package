@@ -1,0 +1,34 @@
+--- a/packages/markitdown-mcp/src/markitdown_mcp/__main__.py
++++ b/packages/markitdown-mcp/src/markitdown_mcp/__main__.py
+@@ -82,6 +82,8 @@
+ # Main entry point
+ def main():
+     import argparse
++    import sys
++    import uvicorn
+ 
+     parser = argparse.ArgumentParser(description="Run a MarkItDown MCP server")
+ 
+@@ -111,9 +113,12 @@
+         )
+         sys.exit(1)
+ 
++    def create_starlette_app_with_defaults(mcp, host):
++        return create_starlette_app(mcp, host=host, debug=True)
++
+     if use_http:
+         host = args.host if args.host else "127.0.0.1"
+-        if args.host and args.host not in ("127.0.0.1", "localhost"):
++        if host not in ("127.0.0.1", "localhost"):
+             print(
+                 "\n"
+                 "WARNING: The server is being bound to a non-localhost interface "
+@@ -125,7 +130,7 @@
+                 "Only proceed if you understand the security implications.\n",
+                 file=sys.stderr,
+             )
+-        starlette_app = create_starlette_app(mcp, host=host, debug=True)
++        starlette_app = create_starlette_app_with_defaults(mcp, host)
+         uvicorn.run(
+             starlette_app,
+             host=host,

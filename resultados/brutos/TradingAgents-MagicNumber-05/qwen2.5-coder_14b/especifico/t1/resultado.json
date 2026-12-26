@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-05",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "d818152f6e6dafd5",
+  "tokens_entrada": 503,
+  "tokens_saida": 265,
+  "total_duration": 38498442895,
+  "load_duration": 751300,
+  "prompt_eval_duration": 770686000,
+  "eval_duration": 37643331000,
+  "tempo_parede_s": 38.501,
+  "estado_proxima": {
+    "codigo": "@tool\ndef get_verified_market_snapshot(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    curr_date: Annotated[str, \"the current trading date, YYYY-mm-dd\"],\n    look_back_days: Annotated[\n        int, \"number of recent trading rows to include for sanity-checking\"\n    ] = DEFAULT_LOOK_BACK_DAYS,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"Deterministic verification snapshot for exact market-data claims.\n\n    Returns the latest OHLCV row on or before curr_date, common technical\n    indicators, and recent closes. Call this before making exact claims about\n    price levels, Bollinger bands, RSI, MACD, moving averages, support /\n    resistance, or historical comparisons, and treat it as the source of truth.\n    \"\"\"\n    # An exception out of a tool would end the run.\n    try:\n        return build_verified_market_snapshot(symbol, as_of(curr_date, trade_date), look_back_days)\n    except VendorUnavailableError as exc:\n        return vendor_unavailable(\"get_verified_market_snapshot\", exc)\n    except NoMarketDataError as exc:\n        return no_data_available(exc)\n\nDEFAULT_LOOK_BACK_DAYS = 30\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

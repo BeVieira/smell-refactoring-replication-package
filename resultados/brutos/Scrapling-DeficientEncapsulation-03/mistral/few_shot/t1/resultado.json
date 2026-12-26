@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-03",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "dd790b4cb3c4fa25",
+  "tokens_entrada": 1704,
+  "tokens_saida": 584,
+  "total_duration": 11950883550,
+  "load_duration": 898290,
+  "prompt_eval_duration": 1201507000,
+  "eval_duration": 10556565000,
+  "tempo_parede_s": 11.957,
+  "estado_proxima": {
+    "codigo": "class SQLiteStorageSystem(StorageSystemMixin):\n    @property\n    def storage_tools(self):\n        return _StorageTools\n\n    @lru_cache(1, typed=True)\n    def __init__(self, storage_file: str, url: Optional[str] = None):\n        super().__init__(url)\n        self.storage_file = storage_file\n        self.lock = RLock()\n        self.connection = db_connect(self.storage_file, check_same_thread=False)\n        self.connection.execute(\"PRAGMA journal_mode=WAL\")\n        self.cursor = self.connection.cursor()\n        self._setup_database()\n        log.debug(f'Storage system loaded with arguments (storage_file=\"{storage_file}\", url=\"{url}\")')\n\n    def _setup_database(self):\n        self.cursor.execute(\"\"\"\n            CREATE TABLE IF NOT EXISTS storage (\n                id INTEGER PRIMARY KEY,\n                url TEXT,\n                identifier TEXT,\n                element_data TEXT,\n                UNIQUE (url, identifier)\n            )\n        \"\"\")\n        self.connection.commit()\n\n    def save(self, element: HtmlElement, identifier: str) -> None:\n        url = self._get_base_url()\n        element_data = self.storage_tools.element_to_dict(element)\n        with self.lock:\n            self.cursor.execute(\n                \"\"\"\n                INSERT OR REPLACE INTO storage (url, identifier, element_data)\n                VALUES (?, ?, ?)\n            \"\"\",\n                (url, identifier, dumps(element_data)),\n            )\n            self.connection.commit()\n\n    def retrieve(self, identifier: str) -> Optional[Dict[str, Any]]:\n        url = self._get_base_url()\n        with self.lock:\n            self.cursor.execute(\n                \"SELECT element_data FROM storage WHERE url = ? AND identifier = ?\",\n                (url, identifier),\n            )\n            result = self.cursor.fetchone()\n            if result:\n                return loads(result[0])\n            return None\n\n    def close(self):\n        with self.lock:\n            self.connection.commit()\n            self.cursor.close()\n            self.connection.close()\n\n    def __del__(self):\n        self.close()\n",
+    "relatorio": "Smell: Deficient encapsulation (line 76)\n- Finding: Class 'SQLiteStorageSystem' accesses non-public code elements _StorageTools from storage_tools\n- LOC: 57\n- WMC: 7\n- NOM: 7\n- NOPM: 4\n- NOF: 4\n- NOPF: 4\n- LCOM: 0.14\n- Fan-In: 3\n- Fan-Out: 0\n- DIT: 1"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

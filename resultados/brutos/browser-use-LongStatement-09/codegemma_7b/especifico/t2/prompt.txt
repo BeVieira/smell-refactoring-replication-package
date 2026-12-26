@@ -1,0 +1,49 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 59)
+- Finding: A line with 121 chars in _install_browser_use_tool exceeds the maximum length of 120 characters.
+- LOC: 19
+- CC: 6
+- PC: 0
+
+Code:
+```python
+def _install_browser_use_tool() -> None:
+	uv = shutil.which('uv')
+	if not uv:
+		raise RuntimeError('Installing the Browser Use skill requires `uv`. Install uv, then rerun `browser-use skill install`.')
+
+	from browser_use.utils import get_browser_use_version
+
+	version = get_browser_use_version()
+	if version == 'unknown':
+		raise RuntimeError('Cannot tell which browser-use version is running; rerun without --install-cli.')
+
+	tool_dir = _get_tool_dir()
+	if not tool_dir:
+		raise RuntimeError('Cannot determine uv tool directory.')
+
+	if Path(sys.prefix).resolve() == (Path(tool_dir) / 'browser-use').resolve():
+		print(f'browser-use {version} is already installed as a uv tool (this one); not reinstalling it.')
+		return
+
+	python = f'{sys.version_info[0]}.{sys.version_info[1]}'
+	args = ['tool', 'install', '--python', python, '--upgrade', '--force', f'browser-use=={version}']
+	result = subprocess.run([uv, *args])
+	if result.returncode != 0:
+		raise RuntimeError(f'Failed to install browser-use with `uv {" ".join(args)}`.')
+
+def _get_tool_dir() -> str:
+	probe = subprocess.run([uv, 'tool', 'dir'], capture_output=True, text=True)
+	if probe.returncode != 0 or not probe.stdout.strip():
+		return None
+	return probe.stdout.strip()
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

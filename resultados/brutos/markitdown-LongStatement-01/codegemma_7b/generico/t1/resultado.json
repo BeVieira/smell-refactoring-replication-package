@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-01",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e24b5262cc1ba120",
+  "tokens_entrada": 664,
+  "tokens_saida": 373,
+  "total_duration": 9264538355,
+  "load_duration": 740116,
+  "prompt_eval_duration": 553422000,
+  "eval_duration": 8233290999,
+  "tempo_parede_s": 9.28,
+  "estado_proxima": {
+    "codigo": "    from io import BufferedReader\n    from typing import BinaryIO\n\n    class LLMVisionExtractor:\n        def extract_text(\n            self,\n            image_stream: BinaryIO,\n            prompt: str | None = None,\n            **kwargs: Any,\n        ) -> OCRResult:\n            \"\"\"Extract text using LLM vision.\"\"\"\n            if self.client is None:\n                return OCRResult(\n                    text=\"\",\n                    backend_used=\"llm_vision\",\n                    error=\"LLM client not configured\",\n                )\n\n            try:\n                reader = BufferedReader(image_stream)\n                base64_image = base64.b64encode(reader.read()).decode(\"utf-8\")\n                reader.seek(0)\n\n                actual_prompt = prompt or self.default_prompt\n                response = self.client.chat.completions.create(\n                    model=self.model,\n                    messages=[\n                        {\n                            \"role\": \"user\",\n                            \"content\": [\n                                {\"type\": \"text\", \"text\": actual_prompt},\n                                {\n                                    \"type\": \"image_url\",\n                                    \"image_url\": {\"url\": f\"data:image/png;base64,{base64_image}\"},\n                                },\n                            ],\n                        }\n                    ],\n                )\n\n                text = response.choices[0].message.content\n                return OCRResult(\n                    text=text.strip() if text else \"\",\n                    backend_used=\"llm_vision\",\n                )\n            except Exception as e:\n                return OCRResult(text=\"\", backend_used=\"llm_vision\", error=str(e))\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

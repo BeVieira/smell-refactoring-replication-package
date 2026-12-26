@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-04",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "68d88a122990e714",
+  "tokens_entrada": 1620,
+  "tokens_saida": 500,
+  "total_duration": 9228113735,
+  "load_duration": 786042,
+  "prompt_eval_duration": 1004300000,
+  "eval_duration": 8041997000,
+  "tempo_parede_s": 9.233,
+  "estado_proxima": {
+    "codigo": "def _offer_reports(final_state, graph, ticker, save=None, show=None, html=None):\n    asked_save = save is None\n    asked_show = show is None\n\n    save_answer = asked_save and typer.prompt(\"Save report?\", default=\"Y\").strip().upper() in (\"Y\", \"YES\", \"\")\n    save_path = graph.default_report_path(ticker) if asked_save else None\n    save_path = Path(typer.prompt(\n        \"Save path (press Enter for default)\", default=str(save_path)\n    ).strip()) if save_path else None\n\n    html_answer = asked_save and _yes(\"Also save it as an HTML page?\") if asked_save else True\n\n    saved = False\n    if save_path:\n        try:\n            report_file = graph.save_reports(final_state, ticker, save_path, html=html_answer)\n            saved = True\n            console.print(f\"\\n[green]✓ Report saved to:[/green] {save_path.resolve()}\")\n            console.print(f\"  [dim]Complete report:[/dim] {report_file.name}\")\n        except Exception as e:\n            console.print(f\"[red]Error saving report: {e}[/red]\")\n\n        if saved and html:\n            page = (save_path / \"complete_report.html\").resolve()\n            console.print(f\"  [dim]HTML report:[/dim] {page.name}\")\n            if asked_show:\n                _open_page(page)\n\n    show_answer = asked_show and typer.prompt(\"\\nDisplay full report on screen?\", default=\"Y\").strip().upper() in (\"Y\", \"YES\", \"\")\n    if show_answer:\n        display_complete_report(final_state)\n",
+    "relatorio": "Smell: Complex method (line 426)\n- Finding: Method '_offer_reports' has a cyclomatic complexity of 10, exceeding the max of 6.\n- LOC: 27\n- CC: 10\n- PC: 6"
+  },
+  "dpy_modo": "arquivo_unico"
+}

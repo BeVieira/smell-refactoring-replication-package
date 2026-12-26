@@ -1,0 +1,66 @@
+--- a/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
++++ b/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
+@@ -176,32 +176,45 @@
+ 
+     patched = False
+     for offset, (cd_name, flag_bits) in cd_entries.items():
+-        # Verify local file header signature
+-        if offset + 30 > len(raw) or raw[offset : offset + 4] != b"PK\x03\x04":
++        if not _is_valid_local_file_header(raw, offset):
+             continue
+ 
+-        local_fname_len = struct.unpack_from("<H", raw, offset + 26)[0]
+-        if offset + 30 + local_fname_len > len(raw):
+-            continue
+-
+-        local_name = bytes(raw[offset + 30 : offset + 30 + local_fname_len])
+-        # ZIP filenames are cp437 unless flag bit 11 marks them as UTF-8, which is
+-        # how zipfile decoded orig_filename in the first place.
+-        central_name = cd_name.encode("utf-8" if flag_bits & 0x800 else "cp437")
+-
+-        # Only patch if lengths match but content differs (casing mismatch)
+-        if (
+-            local_name != central_name
+-            and len(local_name) == len(central_name)
+-            and local_name.lower() == central_name.lower()
+-        ):
+-            raw[offset + 30 : offset + 30 + local_fname_len] = central_name
++        local_name = _get_local_filename(raw, offset)
++        central_name = _get_central_filename(cd_name, flag_bits)
++
++        if _should_patch_filenames(local_name, central_name):
++            _patch_filename(raw, offset, central_name)
+             patched = True
+ 
+     if patched:
+         return BytesIO(bytes(raw))
+     input_docx.seek(0)
+     return input_docx
++
++def _is_valid_local_file_header(raw: bytearray, offset: int) -> bool:
++    return (
++        offset + 30 <= len(raw)
++        and raw[offset : offset + 4] == b"PK\x03\x04"
++        and offset + 30 + struct.unpack_from("<H", raw, offset + 26)[0] <= len(raw)
++    )
++
++def _get_local_filename(raw: bytearray, offset: int) -> bytes:
++    local_fname_len = struct.unpack_from("<H", raw, offset + 26)[0]
++    return bytes(raw[offset + 30 : offset + 30 + local_fname_len])
++
++def _get_central_filename(cd_name: str, flag_bits: int) -> bytes:
++    return cd_name.encode("utf-8" if flag_bits & 0x800 else "cp437")
++
++def _should_patch_filenames(local_name: bytes, central_name: bytes) -> bool:
++    return (
++        local_name != central_name
++        and len(local_name) == len(central_name)
++        and local_name.lower() == central_name.lower()
++    )
++
++def _patch_filename(raw: bytearray, offset: int, central_name: bytes) -> None:
++    local_fname_len = struct.unpack_from("<H", raw, offset + 26)[0]
++    raw[offset + 30 : offset + 30 + local_fname_len] = central_name
+ 
+ 
+ def _pre_process_styles(content: bytes) -> bytes:

@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-01",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "6d854e8e9d60aa90",
+  "tokens_entrada": 918,
+  "tokens_saida": 390,
+  "total_duration": 9534863952,
+  "load_duration": 734341,
+  "prompt_eval_duration": 760523000,
+  "eval_duration": 8310191999,
+  "tempo_parede_s": 9.539,
+  "estado_proxima": {
+    "codigo": "class SelectorsGeneration:\n    \"\"\"\n    Functions for generating selectors\n    \"\"\"\n\n    def _general_selection(self, selection: str = \"css\", full_path: bool = False) -> str:\n        \"\"\"Generate a selector for the current element.\n\n        :param selection: The type of selector to generate (\"css\" or \"xpath\").\n        :param full_path: Whether to generate a full path selector.\n        :return: A string of the generated selector.\n        \"\"\"\n\n        if self._is_text_node(self._root):\n            return \"\"\n\n        selector_path = []\n        target = self\n\n        while target is not None:\n            if target.parent:\n                if target.attrib.get(\"id\"):\n                    part = f\"#{target.attrib['id']}\" if selection == \"css\" else f\"*[@id='{target.attrib['id']}']\"\n                    selector_path.append(part)\n                else:\n                    part = f\"{target.tag}\"\n                    counter = {}\n                    position = 1\n\n                    for child in target.parent.children:\n                        counter.setdefault(child.tag, 0)\n                        counter[child.tag] += 1\n\n                        if child is target:\n                            position = counter[child.tag]\n\n                    if counter[target.tag] > 1:\n                        part += f\":nth-of-type({position})\" if selection == \"css\" else f\"[{position}]\"\n\n                    selector_path.append(part)\n\n                target = target.parent\n\n            else:\n                break\n\n        return \" > \".join(reversed(selector_path)) if selection == \"css\" else \"//\" + \"/\".join(reversed(selector_path))\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

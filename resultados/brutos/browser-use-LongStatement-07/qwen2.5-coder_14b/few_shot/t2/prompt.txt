@@ -1,0 +1,36 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 577)
+- Finding: A line with 158 chars in _close_over_cdp exceeds the maximum length of 120 characters.
+- LOC: 15
+- CC: 1
+- PC: 1
+
+Code:
+```python
+def _close_over_cdp(ws: str) -> bool:
+    """CDP Browser.close: Chrome shuts down as when its last window closes, writing cookies and storage to the profile
+    first. False when it could not be sent."""
+    try:
+        from websockets.sync.client import connect
+
+        def send_close_command(c):
+            c.send(json.dumps({'id': 1, 'method': 'Browser.close'}))
+            with contextlib.suppress(Exception):  # Chrome may close the socket before it answers
+                c.recv(timeout=3)
+
+        with connect(ws, open_timeout=3, close_timeout=1, max_size=None) as c:
+            send_close_command(c)
+        return True
+    except Exception as e:  # - fall back to a signal
+        logger.debug('Browser.close over CDP failed: %s', e)
+        return False
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

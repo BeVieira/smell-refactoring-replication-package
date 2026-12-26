@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-08",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "Long identifier:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "7e07286b152046d6",
+  "tokens_entrada": 897,
+  "tokens_saida": 714,
+  "total_duration": 12028238953,
+  "load_duration": 707483,
+  "prompt_eval_duration": 693422000,
+  "eval_duration": 11171660000,
+  "tempo_parede_s": 12.032,
+  "estado_proxima": {
+    "codigo": "from re import compile as re_compile\nfrom typing import Dict\n\n_ALIASES = {\n    \"XAUUSD+\": \"XAUUSD\",\n    # ... (add other aliases here)\n}\n\n_FOREX_CURRENCIES = {\n    \"USD\",\n    \"USDT\",\n    \"USDC\",\n    # ... (add other currencies here)\n}\n\n_HK_CODE_PATTERN = re_compile(r\"^(\\d{4})\\.HK$\")\n_SHANGHAI_SH_PATTERN = re_compile(r\"^(6\\d{5})\\.SH$\")\n\ndef _get_normalized_crypto_or_currency(symbol: str) -> str or None:\n        return f\"{symbol.replace('-', '')}-USD\" if any(crypto in symbol for crypto in _FOREX_CURRENCIES) else None\n\ndef _is_forex_pair(symbol: str) -> bool:\n    return len(symbol) == 6 and symbol[:3] in _FOREX_CURRENCIES and symbol[3:] in _FOREX_CURRENCIES\n\ndef _get_normalized_forex_pair(symbol: str) -> str:\n    return f\"{symbol}=X\" if _is_forex_pair(symbol) else None\n\ndef _get_normalized_hk_code(symbol: str) -> str:\n    match = _HK_CODE_PATTERN.match(symbol)\n    return f\"{int(match.group(1)):04d}.HK\" if match else None\n\ndef _get_normalized_shanghai_sh(symbol: str) -> str:\n    match = _SHANGHAI_SH_PATTERN.match(symbol)\n    return f\"{match.group(1)}.SS\" if match else None\n\ndef normalize_symbol(raw: str) -> str:\n    if not isinstance(raw, str) or not raw.strip():\n        return raw\n\n    s = raw.strip().upper().rstrip(\"+\")\n\n    crypto = _get_normalized_crypto_or_currency(s)\n    canonical = s if not crypto else crypto\n    if s in _ALIASES:\n        canonical = _ALIASES[s]\n    elif _is_forex_pair(s):\n        canonical = _get_normalized_forex_pair(s)\n    elif hk := _get_normalized_hk_code(s):\n        canonical = hk\n    elif sh := _get_normalized_shanghai_sh(s):\n        canonical = sh\n\n    if canonical != raw.strip().upper():\n        logger.info(\"Resolved symbol %r to Yahoo symbol %r\", raw, canonical)\n    return canonical\n",
+    "relatorio": "Smell: Complex method (line 138)\n- Finding: Method 'normalize_symbol' has a cyclomatic complexity of 7, exceeding the max of 6.\n- LOC: 17\n- CC: 7\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

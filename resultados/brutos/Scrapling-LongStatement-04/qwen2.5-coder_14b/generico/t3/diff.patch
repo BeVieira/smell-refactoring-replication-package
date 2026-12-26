@@ -1,0 +1,68 @@
+--- a/scrapling/core/custom_types.py
++++ b/scrapling/core/custom_types.py
+@@ -145,6 +145,44 @@
+         check_match: Literal[False] = False,
+     ) -> "TextHandlers": ...
+ 
++    import re
++    from typing import Union, Pattern, Iterable
++    from functools import reduce
++
++    class TextHandler:
++        def __init__(self, text: str):
++            self.text = text
++
++        def __repr__(self):
++            return f"TextHandler({self.text})"
++
++    class TextHandlers:
++        def __init__(self, handlers: Iterable[TextHandler]):
++            self.handlers = list(handlers)
++
++        def __repr__(self):
++            return f"TextHandlers({self.handlers})"
++
++    def _is_iterable(obj):
++        try:
++            iter(obj)
++            return True
++        except TypeError:
++            return False
++
++    def _replace_entities(text: str) -> str:
++        # Placeholder for entity replacement logic
++        return text
++
++    def _flatten(iterable: Iterable) -> list:
++        return reduce(lambda acc, x: acc + (x if _is_iterable(x) else [x]), iterable, [])
++
++    def _compile_regex(regex: str, case_sensitive: bool) -> Pattern:
++        flags = re.UNICODE
++        if not case_sensitive:
++            flags |= re.IGNORECASE
++        return re.compile(regex, flags=flags)
++
+     def re(
+         self,
+         regex: str | Pattern,
+@@ -163,10 +201,7 @@
+ 
+         """
+         if isinstance(regex, str):
+-            if case_sensitive:
+-                regex = re_compile(regex, UNICODE)
+-            else:
+-                regex = re_compile(regex, flags=UNICODE | IGNORECASE)
++            regex = _compile_regex(regex, case_sensitive)
+ 
+         input_text = self.clean() if clean_match else self
+         results = regex.findall(input_text)
+@@ -174,7 +209,7 @@
+             return bool(results)
+ 
+         if all(_is_iterable(res) for res in results):
+-            results = flatten(results)
++            results = _flatten(results)
+ 
+         if not replace_entities:
+             return TextHandlers([TextHandler(string) for string in results])

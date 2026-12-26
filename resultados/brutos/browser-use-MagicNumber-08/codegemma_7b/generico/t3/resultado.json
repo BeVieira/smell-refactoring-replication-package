@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-08",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "6e86c9cd27139cd9",
+  "tokens_entrada": 593,
+  "tokens_saida": 370,
+  "total_duration": 8445323043,
+  "load_duration": 712342,
+  "prompt_eval_duration": 486731000,
+  "eval_duration": 7757446000,
+  "tempo_parede_s": 8.448,
+  "estado_proxima": {
+    "codigo": "\tMAX_BYTES = 32\n\n\tdef _event(self, job: Job) -> dict[str, Any]:\n\t    \"\"\"job.event, built once: properties at the first level that fits MAX_BYTES.\"\"\"\n\t    if job.event is not None:\n\t        return job.event\n\n\t    started = time.perf_counter_ns()\n\t    props = job.build(*LEVELS[0])\n\t    size = len(json.dumps(props, separators=(',', ':'), default=str))\n\n\t    if size <= MAX_BYTES:\n\t        props.update({\n\t            'tel_build_us': (time.perf_counter_ns() - started) // 1000,\n\t            'tel_bytes': size,\n\t            'tel_prev_send_fail': self.send_failures\n\t        })\n\n\t    props.update({\n\t        '$lib': 'browser-use',\n\t        '$lib_version': get_browser_use_version()\n\t    })\n\n\t    event = {\n\t        'event': job.name,\n\t        'distinct_id': get_or_create_device_id() if self.enabled else os.environ.get('BROWSER_USE_DEVICE_ID') or _PROCESS_ID,\n\t        'uuid': str(uuid.UUID(job.run_id)) if len(job.run_id) == 32 else job.run_id,\n\t        'timestamp': job.timestamp,\n\t        'properties': props\n\t    }\n\n\t    job.event = event\n\n\t    return event\n",
+    "relatorio": "Smell: Magic number (line 377)\n- Finding: Magic number 32 used in _event.\n- LOC: 25\n- CC: 3\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

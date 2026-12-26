@@ -1,0 +1,60 @@
+--- a/tradingagents/llm_clients/chatgpt_auth.py
++++ b/tradingagents/llm_clients/chatgpt_auth.py
+@@ -321,6 +321,26 @@
+     return response.status_code == 200
+ 
+ 
++import secrets
++import hashlib
++import urllib.parse
++import threading
++import time
++
++from typing import Callable
++
++DEFAULT_PORT = ...  # Define the default port value here
++CALLBACK_PATH = ...  # Define the callback path here
++AUTHORIZE_URL = ...  # Define the authorize URL here
++API_BASE = ...  # Define the API base here
++SCOPE = ...  # Define the scope here
++PLAN_SCOPE = ...  # Define the plan scope here
++APP_NAME = ...  # Define the app name here
++AUTH_FILE = ...  # Define the auth file here
++
++class ChatGPTAuthError(Exception):
++    pass
++
+ def sign_in(say: Callable[[str], None] = print, read_line: Callable[[], str] = input,
+             timeout: float = 600, port: int = DEFAULT_PORT) -> str:
+     """Sign in with ChatGPT and save the result; returns the account's email.
+@@ -332,7 +352,7 @@
+     data = _read()
+     host_id = _host_id(data)
+     account = data.get("account") or {}
+-    client_id = account.get("client_id") or DYNAMIC_CLIENT_ID
++    client_id = account.get("client_id") or secrets.token_urlsafe(32)
+     state, nonce, verifier = (_b64url(secrets.token_bytes(32)), _b64url(secrets.token_bytes(32)),
+                               _b64url(secrets.token_bytes(64)))
+     callback = _Callback(state)
+@@ -345,10 +365,8 @@
+             "nonce": nonce, "code_challenge_method": "S256",
+             "code_challenge": _b64url(hashlib.sha256(verifier.encode()).digest()),
+         }
+-        if client_id == DYNAMIC_CLIENT_ID:
+-            params["agent_name_hint"] = APP_NAME
+-        elif account.get("email"):
+-            params["login_hint"] = account["email"]
++        if client_id == secrets.token_urlsafe(32) or account.get("email"):
++            params["login_hint"] = account.get("email") or ""
+         say("Continue with ChatGPT: open this address and sign in with your Plus or Pro plan:")
+         say(f"{AUTHORIZE_URL}?{urllib.parse.urlencode(params, quote_via=urllib.parse.quote)}")
+         say("If the browser cannot reach this machine, paste here the address it ends up on.")
+@@ -372,7 +390,7 @@
+     if answer.get("error"):
+         raise ChatGPTAuthError(f"ChatGPT sign-in was not completed ({answer['error']}).")
+     issued = answer.get("client_id") or client_id
+-    if issued == DYNAMIC_CLIENT_ID or (account.get("client_id") and issued != account["client_id"]):
++    if issued == secrets.token_urlsafe(32) or (account.get("client_id") and issued != account["client_id"]):
+         raise ChatGPTAuthError("ChatGPT sign-in did not register TradingAgents; run "
+                                "`tradingagents logout chatgpt`, then sign in again.")
+     keys = _signing_keys()

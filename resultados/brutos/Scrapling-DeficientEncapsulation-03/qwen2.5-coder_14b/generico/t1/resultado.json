@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-03",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "c7b7adf3bcab4140",
+  "tokens_entrada": 881,
+  "tokens_saida": 610,
+  "total_duration": 49685247640,
+  "load_duration": 1137033,
+  "prompt_eval_duration": 1768865000,
+  "eval_duration": 47531530000,
+  "tempo_parede_s": 49.689,
+  "estado_proxima": {
+    "codigo": "from functools import lru_cache\nfrom typing import Any, Dict, Optional\nfrom threading import RLock\nimport sqlite3\nfrom json import dumps, loads\nfrom logging import getLogger\n\nlog = getLogger(__name__)\n\ndef db_connect(storage_file: str, check_same_thread: bool) -> sqlite3.Connection:\n    return sqlite3.connect(storage_file, check_same_thread=check_same_thread)\n\nclass StorageSystemMixin:\n    def __init__(self, url: Optional[str] = None):\n        self.url = url\n\n    def _get_base_url(self) -> str:\n        return self.url\n\nclass SQLiteStorageSystem(StorageSystemMixin):\n    \"\"\"The recommended system to use, it's race condition safe and thread safe.\n    Mainly built, so the library can run in threaded frameworks like scrapy or threaded tools\n    > It's optimized for threaded applications, but running it without threads shouldn't make it slow.\"\"\"\n\n    def __init__(self, storage_file: str, url: Optional[str] = None):\n        super().__init__(url)\n        self.storage_file = storage_file\n        self.lock = RLock()  # Better than Lock for reentrancy\n        self.connection = db_connect(self.storage_file, check_same_thread=False)\n        self.connection.execute(\"PRAGMA journal_mode=WAL\")\n        self.cursor = self.connection.cursor()\n        self._setup_database()\n        log.debug(f'Storage system loaded with arguments (storage_file=\"{storage_file}\", url=\"{url}\")')\n\n    def _setup_database(self) -> None:\n        self.cursor.execute(\"\"\"\n            CREATE TABLE IF NOT EXISTS storage (\n                id INTEGER PRIMARY KEY,\n                url TEXT,\n                identifier TEXT,\n                element_data TEXT,\n                UNIQUE (url, identifier)\n            )\n        \"\"\")\n        self.connection.commit()\n\n    def save(self, element: Any, identifier: str) -> None:\n        url = self._get_base_url()\n        element_data = _StorageTools.element_to_dict(element)\n        with self.lock:\n            self.cursor.execute(\n                \"\"\"\n                INSERT OR REPLACE INTO storage (url, identifier, element_data)\n                VALUES (?, ?, ?)\n            \"\"\",\n                (url, identifier, dumps(element_data)),\n            )\n            self.connection.commit()\n\n    def retrieve(self, identifier: str) -> Optional[Dict[str, Any]]:\n        url = self._get_base_url()\n        with self.lock:\n            self.cursor.execute(\n                \"SELECT element_data FROM storage WHERE url = ? AND identifier = ?\",\n                (url, identifier),\n            )\n            result = self.cursor.fetchone()\n            if result:\n                return loads(result[0])\n            return None\n\n    def close(self):\n        with self.lock:\n            self.connection.commit()\n            self.cursor.close()\n            self.connection.close()\n\n    def __del__(self):\n        self.close()\n\nclass _StorageTools:\n    @staticmethod\n    def element_to_dict(element: Any) -> Dict[str, Any]:\n        # Placeholder for actual implementation\n        return element.__dict__\n",
+    "relatorio": "Smell: Deficient encapsulation (line 121)\n- Finding: Class 'SQLiteStorageSystem' accesses non-public code elements _StorageTools from save\n- LOC: 54\n- WMC: 6\n- NOM: 6\n- NOPM: 3\n- NOF: 4\n- NOPF: 4\n- LCOM: 0\n- Fan-In: 3\n- Fan-Out: 0\n- DIT: 1\n\nSmell: Deficient encapsulation (line 157)\n- Finding: Class '_StorageTools' accesses non-public code elements __dict__ from element_to_dict\n- LOC: 3\n- WMC: 1\n- NOM: 1\n- NOPM: 1\n- NOF: 0\n- NOPF: 0\n- LCOM: 0\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 0"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

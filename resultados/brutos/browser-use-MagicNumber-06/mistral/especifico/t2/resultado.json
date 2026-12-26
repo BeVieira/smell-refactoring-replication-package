@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-06",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b6e49f02c423898e",
+  "tokens_entrada": 875,
+  "tokens_saida": 685,
+  "total_duration": 13102873967,
+  "load_duration": 791725,
+  "prompt_eval_duration": 707896000,
+  "eval_duration": 12179782000,
+  "tempo_parede_s": 13.107,
+  "estado_proxima": {
+    "codigo": "from browser_harness import admin, daemon\n\nDEBUG_PORT = daemon.PORT\n\ndef get_debug_port() -> int:\n    return DEBUG_PORT\n\ndef require_debug_port() -> None:\n    if not admin._is_local_chrome_mode():\n        return\n    for base in daemon.PROFILES:\n        if daemon._devtools_port_live(base) and _left_over(base):\n            port = (base / 'DevToolsActivePort').read_text(errors='replace').split()[0]\n            raise RuntimeError(\n                f'remote-debugging-setup: {base / \"DevToolsActivePort\"} is left from an earlier browser session and '\n                f'another process now listens on its port {port}; browser-harness would attach to that process. Delete '\n                'that file (Chrome writes a new one when remote debugging starts), then run again.'\n            )\n    if live_debug_dirs():\n        return\n    if not has_display():\n        raise RuntimeError(\n            'remote-debugging-setup: no browser here has remote debugging on, and there is no display to turn it on in '\n            'Chrome. Set BU_CDP_URL to http://127.0.0.1:{DEBUG_PORT} of a Chrome started with --remote-debugging-port={DEBUG_PORT}, '\n            'or use a cloud browser (start_remote_daemon() in the CLI, Browser() in the library).'\n        )\n    if not daemon.supported_browser_running() and admin._launch_browser():\n        deadline = time.monotonic() + (daemon.TOGGLE_BOOT_GRACE if daemon.remote_debugging_toggle_profiles() else get_debug_port())\n        while time.monotonic() < deadline:\n            if live_debug_dirs():\n                return\n            time.sleep(0.3)\n    admin._open_chrome_inspect_once()\n    raise RuntimeError(\n        'remote-debugging-setup: none of your browsers has remote debugging on (no live DevToolsActivePort in '\n        f'{\", \".join(map(str, daemon.PROFILES))}). In Chrome, open chrome://inspect/#remote-debugging, tick \"Allow remote '\n        'debugging for this browser instance\", then run again and click Allow. Ports {DEBUG_PORT}/{DEBUG_PORT} are never guessed: '\n        'for a Chrome you started with --remote-debugging-port={DEBUG_PORT}, set BU_CDP_URL to http://127.0.0.1:{DEBUG_PORT} '\n        'or pass Browser(cdp_url=...).'\n    )\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

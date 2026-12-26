@@ -1,0 +1,82 @@
+--- a/packages/markitdown-mcp/src/markitdown_mcp/__main__.py
++++ b/packages/markitdown-mcp/src/markitdown_mcp/__main__.py
+@@ -80,27 +80,31 @@
+ 
+ 
+ # Main entry point
++from argparse import ArgumentParser, ArgumentTypeError
++from typing import Optional
++import sys
++from urllib.parse import urlparse
++
+ def main():
+-    import argparse
++    parser = ArgumentParser(description="Run a MarkItDown MCP server")
+ 
+-    parser = argparse.ArgumentParser(description="Run a MarkItDown MCP server")
+-
+-    parser.add_argument(
+-        "--http",
+-        action="store_true",
+-        help="Run the server with Streamable HTTP and SSE transport rather than STDIO (default: False)",
++    http_group = parser.add_mutually_exclusive_group(required=False)
++    http_group.add_argument(
++        "--http", action="store_true", help="Run the server with Streamable HTTP and SSE transport (default: False)"
+     )
+-    parser.add_argument(
++    http_group.add_argument(
+         "--sse",
+         action="store_true",
+         help="(Deprecated) An alias for --http (default: False)",
+     )
++
+     parser.add_argument(
+-        "--host", default=None, help="Host to bind to (default: 127.0.0.1)"
++        "--host", default="127.0.0.1", help="Host to bind to (default: 127.0.0.1)"
+     )
+     parser.add_argument(
+         "--port", type=int, default=None, help="Port to listen on (default: 3001)"
+     )
++
+     args = parser.parse_args()
+ 
+     use_http = args.http or args.sse
+@@ -112,8 +116,20 @@
+         sys.exit(1)
+ 
+     if use_http:
+-        host = args.host if args.host else "127.0.0.1"
+-        if args.host and args.host not in ("127.0.0.1", "localhost"):
++        host = validate_host(args.host)
++        starlette_app = create_starlette_app(mcp, host=host, debug=True)
++        uvicorn.run(
++            starlette_app,
++            host=host,
++            port=args.port if args.port else 3001,
++        )
++    else:
++        mcp.run()
++
++def validate_host(host: Optional[str]) -> str:
++    if host:
++        parsed_host = urlparse(host)
++        if parsed_host.netloc not in ("127.0.0.1", "localhost"):
+             print(
+                 "\n"
+                 "WARNING: The server is being bound to a non-localhost interface "
+@@ -125,14 +141,7 @@
+                 "Only proceed if you understand the security implications.\n",
+                 file=sys.stderr,
+             )
+-        starlette_app = create_starlette_app(mcp, host=host, debug=True)
+-        uvicorn.run(
+-            starlette_app,
+-            host=host,
+-            port=args.port if args.port else 3001,
+-        )
+-    else:
+-        mcp.run()
++    return host
+ 
+ 
+ if __name__ == "__main__":

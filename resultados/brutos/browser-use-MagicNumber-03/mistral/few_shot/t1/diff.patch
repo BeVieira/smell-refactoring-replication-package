@@ -1,0 +1,25 @@
+--- a/browser_use/agent/views.py
++++ b/browser_use/agent/views.py
+@@ -116,14 +116,14 @@
+ 	def __bool__(self) -> bool:  # without it, truth testing would call __len__
+ 		return True
+ 
+-	def __repr__(self) -> str:
+-		"""Without .messages: the transcript (screenshots included) made print(result) about 565 KB."""
+-		text = self.text if len(self.text) <= 500 else f'{self.text[:500]}... ({len(self.text)} chars)'
+-		return (
+-			f'AgentHistoryList(status={self.status!r}, success={self.success!r}, text={text!r}, steps={self.steps}, '
+-			f'duration_s={self.duration_s:.1f}, cost_usd={self.cost_usd!r}, usage={dict(self.usage)!r}, '
+-			f'error={self.error!r}, messages=<{len(self.messages)} messages>)'
+-		)
++	MAX_TEXT_LENGTH = 500
++
++	class AgentHistoryList:
++	    # ... (rest of the class remains the same)
++
++	    def __repr__(self) -> str:
++	        text = self.text if len(self.text) <= MAX_TEXT_LENGTH else f'{self.text[:MAX_TEXT_LENGTH]}... ({len(self.text)} chars)'
++	        # ... (rest of the __repr__ method remains the same)
+ 
+ 	def final_result(self) -> str | None:
+ 		"""The answer text, or None when the run did not complete."""

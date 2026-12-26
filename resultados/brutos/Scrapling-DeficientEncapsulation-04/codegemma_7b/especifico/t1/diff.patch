@@ -1,0 +1,26 @@
+--- a/scrapling/engines/_browsers/_base.py
++++ b/scrapling/engines/_browsers/_base.py
+@@ -527,9 +527,7 @@
+         if config.useragent:
+             self._context_options["user_agent"] = config.useragent
+         elif not config.useragent and config.headless:
+-            self._context_options["user_agent"] = (
+-                __default_chrome_useragent__ if config.real_chrome else __default_useragent__
+-            )
++            self._context_options["user_agent"] = self.__get_default_useragent(config)
+ 
+         if config.additional_args:
+             self._context_options.update(config.additional_args)
+@@ -553,6 +551,12 @@
+             self._browser_options["executable_path"] = config.executable_path
+         self._user_data_dir = config.user_data_dir
+ 
++    def __get_default_useragent(self, config: PlaywrightConfig | StealthConfig) -> str:
++        if config.real_chrome:
++            return __default_chrome_useragent__
++        else:
++            return __default_useragent__
++
+     def _build_context_with_proxy(self, proxy: Optional[ProxyType] = None) -> Dict[str, Any]:
+         """
+         Build context options with a specific proxy for rotation mode.

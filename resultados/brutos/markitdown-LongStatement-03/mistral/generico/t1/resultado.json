@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-03",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "ef7d3eacc78ffce1",
+  "tokens_entrada": 438,
+  "tokens_saida": 660,
+  "total_duration": 12729618730,
+  "load_duration": 1005675,
+  "prompt_eval_duration": 426749000,
+  "eval_duration": 12178554000,
+  "tempo_parede_s": 12.742,
+  "estado_proxima": {
+    "codigo": "    from typing import Optional, List, Type, TypeVar, Union\n    import traceback\n\n    class FailedConversionAttempt:\n        def __init__(self, converter: Type[Union[Exception, str]], exc_info: Optional[tuple] = None):\n            self.converter = converter\n            self.exc_info = exc_info\n\n    class ConversionError(Exception):\n        def __init__(self, message: str):\n            super().__init__(message)\n\n    class ConversionFailed(ConversionError):\n        def __init__(\n            self,\n            attempts: Optional[List[FailedConversionAttempt]] = None,\n            charset_warning: bool = False,\n        ):\n            message = \"File conversion failed.\"\n            if attempts is not None:\n                attempts_str = []\n                for attempt in attempts:\n                    attempts_str.append(f\" - {type(attempt.converter).__name__}\")\n                    if attempt.exc_info is not None:\n                        attempts_str.append(f\" threw {attempt.exc_info[0].__name__} with message: {attempt.exc_info[1]}\")\n                        if isinstance(attempt.exc_info[1], UnicodeDecodeError):\n                            if not charset_warning:\n                                attempts_str.append(\n                                    \"The charset may have been automatically guessed incorrectly. \"\n                                    \"If you didn't specify the charset, please retry with an explicitly defined one.\\n\"\n                                )\n                                charset_warning = True\n                message += \"\\n\" + \"\\n\".join(attempts_str)\n            self.message = message\n\n    class Converter:\n        def __init__(\n            self,\n            message: Optional[str] = None,\n            attempts: Optional[List[FailedConversionAttempt]] = None,\n        ):\n            self.attempts = attempts\n\n            if message is None:\n                if attempts is None:\n                    message = ConversionFailed().message\n                else:\n                    message = f\"{ConversionFailed(attempts).message}\"\n\n            super().__init__(message)\n\n            if attempts is not None:\n                for attempt in attempts:\n                    try:\n                        attempt.converter()\n                    except Exception as e:\n                        self.attempts.append(FailedConversionAttempt(attempt.converter, (type(e), e, traceback.format_exception(type(e), e, e.__traceback__))))\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

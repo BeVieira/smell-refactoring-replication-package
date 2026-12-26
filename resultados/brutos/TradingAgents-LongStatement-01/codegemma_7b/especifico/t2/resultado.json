@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-LongStatement-01",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b9c5246ed6311dc4",
+  "tokens_entrada": 483,
+  "tokens_saida": 231,
+  "total_duration": 6314833039,
+  "load_duration": 786959,
+  "prompt_eval_duration": 465456000,
+  "eval_duration": 5559928000,
+  "tempo_parede_s": 6.319,
+  "estado_proxima": {
+    "codigo": "def classify_message_type(message) -> tuple[str, str | None]:\n    \"\"\"Classify LangChain message into display type and extract content.\n\n    Returns:\n        (type, content) - type is one of: User, Agent, Data, Control\n                        - content is extracted string or None\n    \"\"\"\n    from langchain_core.messages import AIMessage, HumanMessage, ToolMessage\n\n    content = extract_content_string(getattr(message, 'content', None))\n\n    if isinstance(message, HumanMessage):\n        if content and content.strip() == \"Continue\":\n            return (\"Control\", content)\n        return (\"User\", content)\n\n    if isinstance(message, ToolMessage):\n        return (\"Data\", content)\n\n    if isinstance(message, AIMessage):\n        return (\"Agent\", content)\n\n    return _classify_unknown_message(message, content)\n\ndef _classify_unknown_message(message, content):\n    \"\"\"Classify unknown LangChain message type.\"\"\"\n    return (\"System\", content)\n",
+    "relatorio": "Smell: Long statement (line 541)\n- Finding: A line with 222 chars in classify_message_type exceeds the maximum length of 120 characters.\n- LOC: 13\n- CC: 2\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

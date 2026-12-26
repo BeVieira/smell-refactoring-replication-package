@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-10",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "114f941b914d7074",
+  "tokens_entrada": 1023,
+  "tokens_saida": 332,
+  "total_duration": 23916021618,
+  "load_duration": 765509,
+  "prompt_eval_duration": 1584038000,
+  "eval_duration": 22149505000,
+  "tempo_parede_s": 23.919,
+  "estado_proxima": {
+    "codigo": "def main(argv: list[str] | None = None) -> int:\n    args = _build_parser().parse_args(argv)\n    try:\n        expected = _to_browser_use_skill(_read_source(args.source))\n    except HarnessMismatch as exc:\n        print(exc, file=sys.stderr)\n        return 2\n    package_copy = DEFAULT_PACKAGE_OUTPUT_PATH\n    if not (ROOT / 'browser_use').is_dir():  # tests run against an installed wheel: check the copy it ships\n        package_copy = Path(str(importlib.resources.files('browser_use').joinpath('skills/browser-use/SKILL.md')))\n    output_paths = args.output or [DEFAULT_REPO_OUTPUT_PATH, package_copy]\n\n    if args.check:\n        stale = False\n        for output_path in output_paths:\n            actual = output_path.read_text(encoding='utf-8') if output_path.exists() else ''\n            if actual == expected:\n                continue\n            stale = True\n            diff = ''.join(\n                difflib.unified_diff(\n                    actual.splitlines(keepends=True),\n                    expected.splitlines(keepends=True),\n                    fromfile=str(output_path),\n                    tofile=f'{output_path} (expected)',\n                )\n            )\n            print(diff, file=sys.stderr)\n        return 1 if stale else 0\n\n    for output_path in output_paths:\n        output_path.parent.mkdir(parents=True, exist_ok=True)\n        output_path.write_text(expected, encoding='utf-8')\n        print(f'Synced {output_path} from {args.source or \"the pinned browser-harness\"}')\n    return 0\n",
+    "relatorio": "Smell: Magic number (line 87)\n- Finding: Magic number 2 used in main.\n- LOC: 33\n- CC: 7\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

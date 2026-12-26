@@ -1,0 +1,30 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-01",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "7eb84c21ed40f3b0",
+  "tokens_entrada": 2068,
+  "tokens_saida": 986,
+  "total_duration": 22361834611,
+  "load_duration": 1097709,
+  "prompt_eval_duration": 1627191000,
+  "eval_duration": 20368545000,
+  "tempo_parede_s": 22.368,
+  "estado_proxima": {
+    "codigo": "def create_welcome_panel():\n    return Panel(\n        \"[bold green]Welcome to TradingAgents CLI[/bold green]\\n\"\n        \"[dim]© [Tauric Research](https://github.com/TauricResearch)[/dim]\",\n        title=\"Welcome to TradingAgents\",\n        border_style=\"green\",\n        padding=(1, 2),\n        expand=True,\n    )\n\ndef create_progress_table():\n    progress_table = Table(\n        show_header=True,\n        header_style=\"bold magenta\",\n        show_footer=False,\n        box=box.SIMPLE_HEAD,\n        title=None,\n        padding=(0, 2),\n        expand=True,\n    )\n    progress_table.add_column(\"Team\", style=\"cyan\", justify=\"center\", width=20)\n    progress_table.add_column(\"Agent\", style=\"green\", justify=\"center\", width=20)\n    progress_table.add_column(\"Status\", style=\"yellow\", justify=\"center\", width=20)\n    return progress_table\n\ndef create_status_spinner(status):\n    status_colors = {\n        \"pending\": \"yellow\",\n        \"in_progress\": \"cyan\",\n        \"completed\": \"green\",\n        \"error\": \"red\",\n    }\n    spinner = Spinner(\n        \"dots\", text=\"[blue]in_progress[/blue]\", style=\"bold cyan\"\n    ) if status == \"in_progress\" else Text(f\"[{status_colors[status]}]{status}[/{status_colors[status]}]\")\n    return spinner\n\ndef create_progress_row(team, agents, status):\n    first_agent = agents[0]\n    spinner = create_status_spinner(status)\n    progress_table.add_row(team, first_agent, spinner)\n\n    for agent in agents[1:]:\n        spinner = create_status_spinner(status)\n        progress_table.add_row(\"\", agent, spinner)\n\ndef update_display(\n    layout,\n    spinner_text=None,\n    stats_handler=None,\n    start_time=None,\n    message_buffer=None,\n):\n    welcome_panel = create_welcome_panel()\n    layout[\"header\"].update(welcome_panel)\n\n    progress_table = create_progress_table()\n\n    all_teams = {\n        \"Analyst Team\": [\"Market Analyst\", \"Sentiment Analyst\", \"News Analyst\", \"Fundamentals Analyst\"],\n        \"Research Team\": [\"Bull Researcher\", \"Bear Researcher\", \"Research Manager\"],\n        \"Trading Team\": [\"Trader\"],\n        \"Risk Management\": [\"Aggressive Analyst\", \"Neutral Analyst\", \"Conservative Analyst\"],\n        \"Portfolio Management\": [\"Portfolio Manager\"],\n    }\n\n    teams = {}\n    for team, agents in all_teams.items():\n        active_agents = [a for a in agents if a in message_buffer.agent_status]\n        if active_agents:\n            teams[team] = active_agents\n\n    for team, agents in teams.items():\n        create_progress_row(team, agents, message_buffer.agent_status.get(first_agent, \"pending\"))\n\n    layout[\"progress\"].update(Panel(progress_table, title=\"Progress\", border_style=\"cyan\", padding=(1, 2)))\n\n    # ... (the rest of the code remains the same)\n",
+    "relatorio": ""
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-02",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "c204bdb3d776d241",
+  "tokens_entrada": 2051,
+  "tokens_saida": 822,
+  "total_duration": 28093027349,
+  "load_duration": 6782176565,
+  "prompt_eval_duration": 1593473000,
+  "eval_duration": 19707249000,
+  "tempo_parede_s": 28.1,
+  "estado_proxima": {
+    "codigo": "\tfrom typing import Any, Optional\n\n\tclass Agent:\n\t    def __init__(\n\t        self,\n\t        task: str,\n\t        llm: Any = None,\n\t        *,\n\t        browser: Optional[Browser] = None,\n\t        browser_session: Optional[Browser] = None,\n\t        tools: Optional[Tools] = None,\n\t        controller: Optional[Tools] = None,\n\t        output_model_schema: Any = None,\n\t        sensitive_data: Optional[dict[str, str | dict[str, str]]] = None,\n\t        extend_system_message: Optional[str] = None,\n\t        reasoning: Optional[str] = None,\n\t        mode: Optional[str] = None,\n\t        workspace: Optional[str] = None,\n\t        web_search: bool = False,\n\t        max_context_chars: Optional[int] = None,\n\t        highlight_actions: bool = True,\n\t        judge: bool = True,\n\t        judge_context: Optional[str] = None,\n\t        **kwargs: Any,\n\t    ):\n\t        # Use the new name for the judge argument\n\t        self.judge = kwargs.pop('use_judge', judge)\n\t        self.judge_context = kwargs.pop('ground_truth', judge_context)\n\n\t        # Remove the unused argument\n\t        kwargs.pop('use_vision', None)\n\n\t        # Log warnings for deprecated arguments\n\t        for name in [n for n in kwargs if n in IGNORED]:\n\t            logger.warning(f'Agent({name}=...) is ignored in browser-use 1.0.')\n\n\t        # Raise an error for unknown arguments\n\t        if kwargs:\n\t            raise _unsupported(kwargs, 'Agent')\n\n\t        # Perform validations and type checking\n\t        _check_task_arg(task)\n\t        if not isinstance(web_search, bool):\n\t            raise TypeError(f'web_search must be True or False, not {web_search!r}')\n\t        if not isinstance(highlight_actions, bool):\n\t            raise TypeError(f'highlight_actions must be True or False, not {highlight_actions!r}')\n\t        if not isinstance(self.judge, bool):\n\t            raise TypeError(f'judge must be True or False, not {self.judge!r}')\n\t        if self.judge_context is not None and not isinstance(self.judge_context, str):\n\t            raise TypeError(f'judge_context must be a str or None, not {type(self.judge_context).__name__}')\n\t        if max_context_chars is not None and (type(max_context_chars) is not int or max_context_chars < 1):\n\t            raise ValueError(f'max_context_chars must be a positive int or None, not {max_context_chars!r}')\n\n\t        # Initialize the agent with the given parameters\n\t        self.task, self.llm, self.browser, self.tools = task, as_chat_model(llm), browser or browser_session or Browser(), tools or controller\n\t        self._tasks = [task]\n\t        self.mode = check_mode(mode if mode is not None else 'ultrafast' if gateway_alias(self.llm) in ('bu-fast', 'bu-ultrafast') else 'default')\n\t        self.output_model_schema = output_model_schema or str\n\t        self.sensitive_data = dict(sensitive_data or {})\n\t        self.extend_system_message, self.reasoning = extend_system_message or '', reasoning\n\t        self.web_search, self.max_context_chars, self.highlight_actions = web_search, max_context_chars, highlight_actions\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-09",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "Empty catch block:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "86928b7fab278b68",
+  "tokens_entrada": 604,
+  "tokens_saida": 333,
+  "total_duration": 6507706345,
+  "load_duration": 721783,
+  "prompt_eval_duration": 568956000,
+  "eval_duration": 5834941000,
+  "tempo_parede_s": 6.51,
+  "estado_proxima": {
+    "codigo": "\tdef name_download(self, params: dict) -> None:\n\t    guid = str(params.get('guid') or '')\n\t    if not guid or os.environ.get('BU_REMOTE_BROWSER') == '1':\n\t        return\n\n\t    path = Path(params['filePath']) if params.get('filePath') else self.state.absolute().parent / 'downloads' / guid\n\n\t    if path.name != guid:\n\t        return\n\n\t    with self.lock:\n\t        name = self.names.get(guid)\n\t        if name is None:\n\t            try:\n\t                name = next((json.loads(line)['name'] for line in (self.state / 'downloads.jsonl').read_text(encoding='utf-8').splitlines() if json.loads(line).get('guid') == guid), None)\n\t            except (ValueError, AttributeError):\n\t                pass\n\n\t    if name:\n\t        path.rename(path.with_name(name))\n",
+    "relatorio": "Smell: Complex method (line 255)\n- Finding: Method 'name_download' has a cyclomatic complexity of 7, exceeding the max of 6.\n- LOC: 16\n- CC: 7\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

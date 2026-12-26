@@ -1,0 +1,50 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Complex method (line 109)
+- Finding: Method '_normalize_symbol' has a cyclomatic complexity of 8, exceeding the max of 6.
+- LOC: 19
+- CC: 8
+- PC: 1
+
+Code:
+```python
+def _normalize_crypto(symbol: str) -> str or None:
+    base, quote = symbol.split('/')
+    if base in _CRYPTO_BASES:
+        return f"{base}-{quote}"
+    return None
+
+def _normalize_symbol(raw: str) -> str:
+    if not isinstance(raw, str) or not raw.strip():
+        return raw
+
+    s = raw.strip().upper().rstrip("+")
+
+    if symbol := _normalize_crypto(s):
+        return symbol
+    elif s in _ALIASES:
+        canonical = _ALIASES[s]
+    elif len(s) == 6 and s[:3] in _FOREX_CURRENCIES and s[3:] in _FOREX_CURRENCIES:
+        canonical = f"{s}=X"
+    elif hk := _HK_CODE.match(s):
+        canonical = f"{int(hk.group(1)):04d}.HK"
+    elif sh := _SHANGHAI_SH.match(s):
+        canonical = f"{sh.group(1)}.SS"
+    else:
+        canonical = s
+
+    if canonical != raw.strip().upper():
+        logger.info("Resolved symbol %r to Yahoo symbol %r", raw, canonical)
+    return canonical
+
+def normalize_symbol(raw: str) -> str:
+    return _normalize_symbol(raw)
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

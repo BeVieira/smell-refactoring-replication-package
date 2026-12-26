@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-04",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "fe839861db4664e0",
+  "tokens_entrada": 732,
+  "tokens_saida": 549,
+  "total_duration": 32748560406,
+  "load_duration": 642950,
+  "prompt_eval_duration": 1110954000,
+  "eval_duration": 31480087000,
+  "tempo_parede_s": 32.752,
+  "estado_proxima": {
+    "codigo": "import typer\nfrom pathlib import Path\nfrom rich.console import Console\n\nconsole = Console()\n\ndef _yes(prompt):\n    return typer.prompt(prompt, default=\"Y\").strip().upper() in (\"Y\", \"YES\", \"\")\n\ndef _open_page(page):\n    import webbrowser\n    webbrowser.open(page.as_uri())\n\ndef _ask_save_path(default_path):\n    return Path(typer.prompt(\n        \"Save path (press Enter for default)\", default=str(default_path)\n    ).strip())\n\ndef _ask_save_html():\n    return _yes(\"Also save it as an HTML page?\")\n\ndef _save_report(graph, ticker, save_path, html):\n    try:\n        report_file = graph.save_reports(ticker, save_path, html=html)\n        console.print(f\"\\n[green]✓ Report saved to:[/green] {save_path.resolve()}\")\n        console.print(f\"  [dim]Complete report:[/dim] {report_file.name}\")\n        if html:\n            page = (save_path / \"complete_report.html\").resolve()\n            console.print(f\"  [dim]HTML report:[/dim] {page.name}\")\n            return page\n    except Exception as e:\n        console.print(f\"[red]Error saving report: {e}[/red]\")\n    return None\n\ndef _handle_save(final_state, graph, ticker, save=None, asked=True):\n    if save is None:\n        save = _yes(\"Save report?\")\n\n    if save:\n        save_path = graph.default_report_path(ticker)\n        if asked:\n            save_path = _ask_save_path(save_path)\n\n        html = _ask_save_html() if asked else True\n\n        page = _save_report(graph, ticker, save_path, html)\n        if asked and page:\n            _open_page(page)\n\n    return save\n\ndef _handle_show(final_state, show=None):\n    if show is None:\n        show = _yes(\"\\nDisplay full report on screen?\")\n\n    if show:\n        display_complete_report(final_state)\n\ndef _offer_reports(final_state, graph, ticker, save=None, show=None, html=None):\n    \"\"\"Save the report tree and show it; ``save``/``show``/``html`` answer the questions when given.\n\n    A saved report includes the HTML page unless ``html`` is False. Someone\n    answering the save question at the prompt is also asked about the page and\n    offered to open it; a run whose flags answer the save question asks neither.\n    \"\"\"\n    asked = save is None\n    save = _handle_save(final_state, graph, ticker, save, asked)\n\n    _handle_show(final_state, show)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

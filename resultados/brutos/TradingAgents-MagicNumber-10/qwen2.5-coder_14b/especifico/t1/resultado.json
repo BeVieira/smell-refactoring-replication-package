@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-10",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "2233d556b5492a69",
+  "tokens_entrada": 1290,
+  "tokens_saida": 1041,
+  "total_duration": 83099671322,
+  "load_duration": 745158,
+  "prompt_eval_duration": 2049853999,
+  "eval_duration": 80874157000,
+  "tempo_parede_s": 83.103,
+  "estado_proxima": {
+    "codigo": "def sign_in(say: Callable[[str], None] = print, read_line: Callable[[], str] = input,\n            timeout: float = 600, port: int = DEFAULT_PORT) -> str:\n    \"\"\"Sign in with ChatGPT and save the result; returns the account's email.\n\n    The address to open is printed. The browser comes back to 127.0.0.1; when this\n    machine is remote or in a container, paste the address the browser ends up on.\n    The pasted line is read in a thread that can outlive this call, so sign in as the\n    last prompt of a process (``tradingagents login chatgpt``).\"\"\"\n    data = _read()\n    host_id = _host_id(data)\n    account = data.get(\"account\") or {}\n    client_id = account.get(\"client_id\") or DYNAMIC_CLIENT_ID\n    state, nonce, verifier = (_b64url(secrets.token_bytes(32)), _b64url(secrets.token_bytes(32)),\n                              _b64url(secrets.token_bytes(64)))\n    callback = _Callback(state)\n    server = _listen(callback, port)\n    try:\n        redirect_uri = f\"http://127.0.0.1:{server.server_address[1]}{CALLBACK_PATH}\"\n        params = {\n            \"client_id\": client_id, \"ext_agent_host_id\": host_id, \"response_type\": \"code\",\n            \"redirect_uri\": redirect_uri, \"scope\": SCOPE, \"resource\": API_BASE, \"state\": state,\n            \"nonce\": nonce, \"code_challenge_method\": \"S256\",\n            \"code_challenge\": _b64url(hashlib.sha256(verifier.encode()).digest()),\n        }\n        if client_id == DYNAMIC_CLIENT_ID:\n            params[\"agent_name_hint\"] = APP_NAME\n        elif account.get(\"email\"):\n            params[\"login_hint\"] = account[\"email\"]\n        say(\"Continue with ChatGPT: open this address and sign in with your Plus or Pro plan:\")\n        say(f\"{AUTHORIZE_URL}?{urllib.parse.urlencode(params, quote_via=urllib.parse.quote)}\")\n        say(\"If the browser cannot reach this machine, paste here the address it ends up on.\")\n\n        def read_pasted():\n            try:\n                while not callback.received.is_set():\n                    if not callback.accept(read_line()) and not callback.received.is_set():\n                        say(\"That is not the address this sign-in ends on; paste the whole address.\")\n            except (EOFError, OSError):\n                return\n\n        threading.Thread(target=read_pasted, daemon=True).start()\n        if not callback.received.wait(timeout):\n            raise ChatGPTAuthError(\"Signing in with ChatGPT timed out; run `tradingagents login chatgpt` again.\")\n    finally:\n        server.shutdown()\n        server.server_close()\n\n    answer = callback.params\n    if answer.get(\"error\"):\n        raise ChatGPTAuthError(f\"ChatGPT sign-in was not completed ({answer['error']}).\")\n    issued = answer.get(\"client_id\") or client_id\n    if issued == DYNAMIC_CLIENT_ID or (account.get(\"client_id\") and issued != account[\"client_id\"]):\n        raise ChatGPTAuthError(\"ChatGPT sign-in did not register TradingAgents; run \"\n                               \"`tradingagents logout chatgpt`, then sign in again.\")\n    keys = _signing_keys()\n    body = _token_request({\"grant_type\": \"authorization_code\", \"client_id\": issued,\n                           \"code\": answer.get(\"code\", \"\"), \"code_verifier\": verifier,\n                           \"redirect_uri\": redirect_uri, \"resource\": API_BASE},\n                          \"sign you in to ChatGPT\", \"sign in again\")\n    claims = _validated_claims(body.get(\"id_token\") or \"\", issued, nonce, keys)\n    if account.get(\"subject\") and claims[\"sub\"] != account[\"subject\"]:\n        raise ChatGPTAuthError(f\"This machine is signed in as {account.get('email') or 'another account'}; \"\n                               \"run `tradingagents logout chatgpt` first.\")\n    if PLAN_SCOPE not in (body.get(\"scope\") or \"\").split():\n        raise ChatGPTAuthError(\"ChatGPT did not allow TradingAgents to use your plan; \"\n                               \"sign in again and approve plan usage.\")\n    AUTH_FILE.parent.mkdir(parents=True, exist_ok=True)\n    with locked(AUTH_FILE):\n        replaced = _read().get(\"tokens\")\n        _write({\n            \"host_id\": host_id,\n            \"account\": {\"client_id\": issued, \"email\": claims.get(\"email\"), \"subject\": claims[\"sub\"]},\n            \"tokens\": _token_record(body, time.time()),\n        })\n    if replaced:\n        _revoke(replaced, issued)\n    return claims.get(\"email\") or \"your ChatGPT account\"\n",
+    "relatorio": "Smell: Magic number (line 325)\n- Finding: Magic number 600 used in sign_in.\n- LOC: 69\n- CC: 22\n- PC: 4"
+  },
+  "dpy_modo": "arquivo_unico"
+}

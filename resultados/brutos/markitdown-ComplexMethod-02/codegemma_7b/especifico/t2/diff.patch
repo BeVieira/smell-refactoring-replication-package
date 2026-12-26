@@ -1,0 +1,116 @@
+--- a/packages/markitdown/src/markitdown/_markitdown.py
++++ b/packages/markitdown/src/markitdown/_markitdown.py
+@@ -545,44 +545,19 @@
+         response: requests.Response,
+         *,
+         stream_info: Optional[StreamInfo] = None,
+-        file_extension: Optional[str] = None,  # Deprecated -- use stream_info
+-        url: Optional[str] = None,  # Deprecated -- use stream_info
+         **kwargs: Any,
+     ) -> DocumentConverterResult:
+-        # If there is a content-type header, get the mimetype and charset (if present)
+-        mimetype: Optional[str] = None
+-        charset: Optional[str] = None
+-
+-        if "content-type" in response.headers:
+-            parts = response.headers["content-type"].split(";")
+-            mimetype = parts.pop(0).strip()
+-            for part in parts:
+-                if part.strip().startswith("charset="):
+-                    _charset = part.split("=")[1].strip()
+-                    if len(_charset) > 0:
+-                        charset = _charset
+-
+-        # If there is a content-disposition header, get the filename and possibly the extension
+-        filename: Optional[str] = None
+-        extension: Optional[str] = None
+-        if "content-disposition" in response.headers:
+-            filename = _get_content_disposition_filename(
+-                response.headers["content-disposition"]
+-            )
+-            if filename is not None:
+-                _, _extension = os.path.splitext(filename)
+-                if len(_extension) > 0:
+-                    extension = _extension
+-
+-        # If there is still no filename, try to read it from the url
++        # Extract mimetype and charset from content-type header
++        mimetype, charset = _extract_mimetype_charset(response.headers)
++
++        # Extract filename and extension from content-disposition header
++        filename, extension = _extract_filename_extension(response.headers)
++
++        # Extract filename and extension from url if not available from headers
+         if filename is None:
+-            parsed_url = urlparse(response.url)
+-            _, _extension = os.path.splitext(parsed_url.path)
+-            if len(_extension) > 0:  # Looks like this might be a file!
+-                filename = os.path.basename(parsed_url.path)
+-                extension = _extension
+-
+-        # Create an initial guess from all this information
++            filename, extension = _extract_filename_extension_from_url(response.url)
++
++        # Create initial guess based on extracted information
+         base_guess = StreamInfo(
+             mimetype=mimetype,
+             charset=charset,
+@@ -591,27 +566,45 @@
+             url=response.url,
+         )
+ 
+-        # Update with any additional info from the arguments
++        # Update guess with additional information from arguments
+         if stream_info is not None:
+             base_guess = base_guess.copy_and_update(stream_info)
+-        if file_extension is not None:
+-            # Deprecated -- use stream_info
+-            base_guess = base_guess.copy_and_update(extension=file_extension)
+-        if url is not None:
+-            # Deprecated -- use stream_info
+-            base_guess = base_guess.copy_and_update(url=url)
+-
+-        # Read into BytesIO
++
++        # Read response content into BytesIO
+         buffer = io.BytesIO()
+         for chunk in response.iter_content(chunk_size=65536):
+             buffer.write(chunk)
+         buffer.seek(0)
+ 
+-        # Convert
+-        guesses = self._get_stream_info_guesses(
+-            file_stream=buffer, base_guess=base_guess
+-        )
++        # Convert using stream information guesses
++        guesses = self._get_stream_info_guesses(file_stream=buffer, base_guess=base_guess)
+         return self._convert(file_stream=buffer, stream_info_guesses=guesses, **kwargs)
++
++    # Helper functions for extracting information from headers and url
++    def _extract_mimetype_charset(headers):
++        mimetype = None
++        charset = None
++        if "content-type" in headers:
++            parts = headers["content-type"].split(";")
++            mimetype = parts.pop(0).strip()
++            for part in parts:
++                if part.strip().startswith("charset="):
++                    charset = part.split("=")[1].strip()
++        return mimetype, charset
++
++    def _extract_filename_extension(headers):
++        filename = None
++        extension = None
++        if "content-disposition" in headers:
++            filename = _get_content_disposition_filename(headers["content-disposition"])
++            if filename is not None:
++                _, extension = os.path.splitext(filename)
++        return filename, extension
++
++    def _extract_filename_extension_from_url(url):
++        parsed_url = urlparse(url)
++        filename, extension = os.path.splitext(parsed_url.path)
++        return filename, extension
+ 
+     def _convert(
+         self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs

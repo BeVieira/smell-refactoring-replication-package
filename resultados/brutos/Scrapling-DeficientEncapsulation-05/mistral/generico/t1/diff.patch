@@ -1,0 +1,61 @@
+--- a/scrapling/engines/_browsers/_page.py
++++ b/scrapling/engines/_browsers/_page.py
+@@ -10,36 +10,38 @@
+ PageType = TypeVar("PageType", SyncPage, AsyncPage)
+ 
+ 
+-@dataclass
+-class PageInfo(Generic[PageType]):
+-    """Information about the page and its current state"""
++from typing import Generic, Optional, TypeVar, final
++from dataclasses import dataclass, field
++from urllib.parse import urlparse
+ 
+-    __slots__ = ("page", "state", "url")
++PageType = TypeVar("PageType")
++PageState = str
++
++@final
++@dataclass(slots=("page", "state", "url"))
++class PageInfo:
+     page: PageType
+-    state: PageState
+-    url: Optional[str]
++    state: PageState = "ready"
++    url: Optional[str] = None
+ 
+-    def mark_busy(self, url: str = ""):
+-        """Mark the page as busy"""
++    def mark_busy(self, url: Optional[str] = None) -> None:
++        if url:
++            self.url = url
+         self.state = "busy"
+-        self.url = url
+ 
+-    def mark_ready(self):
+-        """Mark the page as ready to be reused by the next request"""
++    def mark_ready(self) -> None:
+         self.state = "ready"
+-        self.url = ""
++        self.url = None
+ 
+-    def mark_error(self):
+-        """Mark the page as having an error"""
++    def mark_error(self) -> None:
+         self.state = "error"
+ 
+-    def __repr__(self):
+-        return f'Page(URL="{self.url!r}", state={self.state!r})'
++    def __repr__(self) -> str:
++        url = self.url or ""
++        parsed_url = urlparse(url)
++        return f'Page(URL="{parsed_url.scheme}://{parsed_url.netloc}", state={self.state!r})'
+ 
+-    def __eq__(self, other_page):
+-        """Comparing this page to another page object."""
+-        if other_page.__class__ is not self.__class__:
+-            return NotImplemented
++    def __eq__(self, other_page: "PageInfo[PageType]") -> bool:
+         return self.page == other_page.page
+ 
+ 

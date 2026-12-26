@@ -1,0 +1,274 @@
+[2026-12-18 23:57:02,168] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:57:03,092] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:57:03,159] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:57:03,159] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:57:03,221] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:57:03,452] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:57:03,509] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:57:03,534] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 23:57:03,666] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+..............127.0.0.1 - - [18/Dec/2026 23:57:15] "GET /html HTTP/1.1" 200 3741
+.......127.0.0.1 - - [18/Dec/2026 23:57:15] "GET /html HTTP/1.1" 200 3741
+................................................... [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+..............................................................FFF....... [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+.......F..F..FF......................................................... [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+..........................127.0.0.1 - - [18/Dec/2026 23:57:19] "PUT /put HTTP/1.1" 200 1172
+................127.0.0.1 - - [18/Dec/2026 23:57:19] "POST /post HTTP/1.1" 200 1171
+...127.0.0.1 - - [18/Dec/2026 23:57:19] "POST /post HTTP/1.1" 200 1171
+.............127.0.0.1 - - [18/Dec/2026 23:57:19] "POST /post HTTP/1.1" 200 1175
+..127.0.0.1 - - [18/Dec/2026 23:57:19] "POST /post HTTP/1.1" 200 1184
+..127.0.0.1 - - [18/Dec/2026 23:57:19] "POST /post HTTP/1.1" 200 1184
+.......... [ 44%]
+.....127.0.0.1 - - [18/Dec/2026 23:57:19] "POST /post HTTP/1.1" 200 1190
+....127.0.0.1 - - [18/Dec/2026 23:57:19] "POST /post HTTP/1.1" 200 1190
+............................................................... [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+.......................................F.F.............................. [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+____________________ TestCurlParser.test_curl_with_cookies _____________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.cli.test_shell_functionality.TestCurlParser object at 0x71ddccfa82c0>
+parser = <scrapling.core.shell.CurlParser object at 0x71ddccfa95e0>
+
+    def test_curl_with_cookies(self, parser):
+        """Test parsing curl with cookies"""
+        curl_cmd = '''curl https://example.com \
+            -H "Cookie: session=abc123; user=john" \
+            -b "extra=cookie"'''
+    
+        request = parser.parse(curl_cmd)
+    
+        assert request.cookies["session"] == "abc123"
+>       assert request.cookies["user"] == "john"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'user'
+
+cli/test_shell_functionality.py:69: KeyError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:57:18] DEBUG: Parsed cookies from -b argument: ['session', ' user', 'extra']
+------------------------------ Captured log call -------------------------------
+DEBUG    scrapling:shell.py:249 Parsed cookies from -b argument: ['session', ' user', 'extra']
+___ TestCurlParser.test_curl_with_cookie_values_containing_spaces_and_quotes ___
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.cli.test_shell_functionality.TestCurlParser object at 0x71ddccfa91c0>
+parser = <scrapling.core.shell.CurlParser object at 0x71ddcbf5b860>
+
+    def test_curl_with_cookie_values_containing_spaces_and_quotes(self, parser):
+        """Test that DevTools cookie values with spaces or quotes don't drop the other cookies"""
+        curl_cmd = """curl https://example.com \
+            -H 'Cookie: sid=abc123; prefs={"theme":"dark"}' \
+            -b 'last_search=red shoes; lang=en'"""
+    
+        request = parser.parse(curl_cmd)
+    
+>       assert request.cookies == {
+            "sid": "abc123",
+            "prefs": '{"theme":"dark"}',
+            "last_search": "red shoes",
+            "lang": "en",
+        }
+E       assert {' lang': 'en...id': 'abc123'} == {'lang': 'en'...id': 'abc123'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 2 more items:
+E         {' lang': 'en', ' prefs': '{"theme":"dark"}'}
+E         Right contains 2 more items:
+E         {'lang': 'en', 'prefs': '{"theme":"dark"}'}
+E         Use -v to get more diff
+
+cli/test_shell_functionality.py:80: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:57:18] DEBUG: Parsed cookies from -b argument: ['sid', ' prefs', 'last_search', ' lang']
+------------------------------ Captured log call -------------------------------
+DEBUG    scrapling:shell.py:249 Parsed cookies from -b argument: ['sid', ' prefs', 'last_search', ' lang']
+____________ TestCurlParser.test_curl_with_cookie_named_partitioned ____________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.cli.test_shell_functionality.TestCurlParser object at 0x71ddccfa9310>
+parser = <scrapling.core.shell.CurlParser object at 0x71ddcb6e2240>
+
+    def test_curl_with_cookie_named_partitioned(self, parser):
+        """Test that a request cookie named `partitioned` is kept, only the bare flag is skipped"""
+        curl_cmd = """curl https://example.com \
+            -H 'Cookie: partitioned=blue; sid=abc123' \
+            -b 'lang=en; Partitioned'"""
+    
+        request = parser.parse(curl_cmd)
+    
+>       assert request.cookies == {"partitioned": "blue", "sid": "abc123", "lang": "en"}
+E       AssertionError: assert {' sid': 'abc...oned': 'blue'} == {'lang': 'en'...id': 'abc123'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {' sid': 'abc123'}
+E         Right contains 1 more item:
+E         {'sid': 'abc123'}
+E         Use -v to get more diff
+
+cli/test_shell_functionality.py:95: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 23:57:18] DEBUG: Parsed cookies from -b argument: ['partitioned', ' sid', 'lang']
+------------------------------ Captured log call -------------------------------
+DEBUG    scrapling:shell.py:249 Parsed cookies from -b argument: ['partitioned', ' sid', 'lang']
+________________ TestCookieParser.test_multiple_cookies_parsing ________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x71ddccfb1ee0>
+
+    def test_multiple_cookies_parsing(self):
+        """Test parsing multiple cookies"""
+        cookie_string = "session_id=abc123; theme=dark; lang=en"
+        cookies = list(_CookieParser(cookie_string))
+        assert len(cookies) == 3
+        cookie_dict = dict(cookies)
+        assert cookie_dict["session_id"] == "abc123"
+>       assert cookie_dict["theme"] == "dark"
+               ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'theme'
+
+core/test_shell_core.py:28: KeyError
+_________________ TestCookieParser.test_cookie_with_attributes _________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x71ddccfb1c70>
+
+    def test_cookie_with_attributes(self):
+        """Test parsing cookies with attributes"""
+        cookie_string = "session_id=abc123; Path=/; HttpOnly; Secure"
+        cookies = list(_CookieParser(cookie_string))
+>       assert len(cookies) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([('session_id', 'abc123'), (' Path', '/')])
+
+core/test_shell_core.py:35: AssertionError
+___________ TestCookieParser.test_cookie_values_simplecookie_rejects ___________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x71ddccfb1ac0>
+
+    def test_cookie_values_simplecookie_rejects(self):
+        """Values with spaces or double quotes must not drop the cookies around them"""
+        cookie_string = 'sid=abc123; prefs={"theme":"dark"}; last_search=red shoes; lang=en'
+        cookies = dict(_CookieParser(cookie_string))
+>       assert cookies == {
+            "sid": "abc123",
+            "prefs": '{"theme":"dark"}',
+            "last_search": "red shoes",
+            "lang": "en",
+        }
+E       assert {' lang': 'en...id': 'abc123'} == {'lang': 'en'...id': 'abc123'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 3 more items:
+E         {' lang': 'en', ' last_search': 'red shoes', ' prefs': '{"theme":"dark"}'}
+E         Right contains 3 more items:
+E         {'lang': 'en', 'last_search': 'red shoes', 'prefs': '{"theme":"dark"}'}
+E         Use -v to get more diff
+
+core/test_shell_core.py:42: AssertionError
+__________ TestCookieParser.test_quoted_cookie_value_is_kept_as_sent ___________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x71ddccfb1940>
+
+    def test_quoted_cookie_value_is_kept_as_sent(self):
+        """A quoted value is sent back by browsers with its quotes"""
+        cookies = dict(_CookieParser('session-token="a+b/c=="; x=1'))
+>       assert cookies == {"session-token": '"a+b/c=="', "x": "1"}
+E       assert {' x': '1', '...: '"a+b/c=="'} == {'session-tok...="', 'x': '1'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {' x': '1'}
+E         Right contains 1 more item:
+E         {'x': '1'}
+E         Use -v to get more diff
+
+core/test_shell_core.py:52: AssertionError
+____________ TestCookieParser.test_cookie_named_partitioned_is_kept ____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x77778ec95670>
+
+    def test_cookie_named_partitioned_is_kept(self):
+        """`partitioned` is a valid cookie name, only the bare `Partitioned` flag is an attribute"""
+>       assert dict(_CookieParser("partitioned=blue; sid=abc123")) == {
+            "partitioned": "blue",
+            "sid": "abc123",
+        }
+E       AssertionError: assert {' sid': 'abc...oned': 'blue'} == {'partitioned...id': 'abc123'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {' sid': 'abc123'}
+E         Right contains 1 more item:
+E         {'sid': 'abc123'}
+E         Use -v to get more diff
+
+core/test_shell_core.py:56: AssertionError
+____________ TestCookieParser.test_bare_partitioned_flag_is_skipped ____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.core.test_shell_core.TestCookieParser object at 0x77778ec945c0>
+
+    def test_bare_partitioned_flag_is_skipped(self):
+        """A pasted `Set-Cookie` value with the `Partitioned` flag gives only the cookie itself"""
+>       assert dict(_CookieParser("sid=abc123; Path=/; Secure; HttpOnly; Partitioned")) == {
+            "sid": "abc123",
+        }
+E       AssertionError: assert {' Path': '/'...id': 'abc123'} == {'sid': 'abc123'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {' Path': '/'}
+E         Use -v to get more diff
+
+core/test_shell_core.py:63: AssertionError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-LongStatement-06/qwen2.5-coder_14b/especifico/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED cli/test_shell_functionality.py::TestCurlParser::test_curl_with_cookies
+FAILED cli/test_shell_functionality.py::TestCurlParser::test_curl_with_cookie_values_containing_spaces_and_quotes
+FAILED cli/test_shell_functionality.py::TestCurlParser::test_curl_with_cookie_named_partitioned
+FAILED core/test_shell_core.py::TestCookieParser::test_multiple_cookies_parsing
+FAILED core/test_shell_core.py::TestCookieParser::test_cookie_with_attributes
+FAILED core/test_shell_core.py::TestCookieParser::test_cookie_values_simplecookie_rejects
+FAILED core/test_shell_core.py::TestCookieParser::test_quoted_cookie_value_is_kept_as_sent
+FAILED core/test_shell_core.py::TestCookieParser::test_cookie_named_partitioned_is_kept
+FAILED core/test_shell_core.py::TestCookieParser::test_bare_partitioned_flag_is_skipped
+======================= 9 failed, 2238 passed in 22.03s ========================

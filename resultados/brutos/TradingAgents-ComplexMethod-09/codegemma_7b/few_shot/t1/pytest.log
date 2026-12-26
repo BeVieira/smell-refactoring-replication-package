@@ -1,0 +1,1107 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+.....................s.................................................. [ 10%]
+........................................................................ [ 15%]
+......................................uuu............................... [ 20%]
+........................................................................ [ 25%]
+..........uuuuuuuu...................................................... [ 29%]
+..F..F.......F.........F..uuu.uuuuuuuuuuuuuuu..uuuuuuuuu.uuuu..uuuuuuu.. [ 32%]
+uuuuuuuuuuuuuuuu...uuuuuuuuuuuuuuu.uuuuuuuuu.uuuuuuuuu....uu............ [ 33%]
+......................F................................................. [ 38%]
+.................................................F....F......F...F..F... [ 43%]
+..F....F.................................................F..F...F..F..F. [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+............................FFF.FFFF.................................... [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_the_plan_is_reached_with_the_sign_in_never_an_api_key __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+signed_in = None
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d59a1417bf0>
+
+    @pytest.mark.unit
+    def test_the_plan_is_reached_with_the_sign_in_never_an_api_key(signed_in, monkeypatch):
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-should-not-be-used")
+>       llm = _llm()
+              ^^^^^^
+
+tests/test_chatgpt_provider.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_provider.py:32: in _llm
+    return factory.create_llm_client("chatgpt", "gpt-5.5", **factory.build_llm_kwargs(config)).get_llm()
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'results_dir': '/tmp/tradingagents-tests-mhdmhlzy/logs', 'data_cache_dir': '/tmp/tradingagents-tests-mhdmhlzy/cache', 'memory_log_path': '/tmp/tradingagents-tests-mhdmhlzy/memory/trading_memory.md', 'memory_log_max_entries': None, ...}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+__ test_system_instructions_go_as_developer_and_refused_settings_are_dropped ___
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+value = ''
+
+    def _coerce_max_retries(value):
+        """Validate an ``llm_max_retries`` value to a non-negative int.
+    
+        Accepts an int or a numeric string (env vars arrive as strings). Rejects
+        booleans and negatives loudly so a misconfiguration fails at startup rather
+        than silently disabling retries.
+        """
+        if isinstance(value, bool):
+            raise ValueError(f"llm_max_retries must be an integer, not a boolean: {value!r}")
+        try:
+>           n = int(value)
+                ^^^^^^^^^^
+E           ValueError: invalid literal for int() with base 10: ''
+
+tradingagents/llm_clients/factory.py:69: ValueError
+
+The above exception was the direct cause of the following exception:
+
+signed_in = None
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7d59a2d91a90>
+
+    @pytest.mark.unit
+    def test_system_instructions_go_as_developer_and_refused_settings_are_dropped(signed_in, caplog):
+        with caplog.at_level(logging.WARNING):
+>           llm = _llm(temperature=0.3, max_tokens=500)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_chatgpt_provider.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_provider.py:32: in _llm
+    return factory.create_llm_client("chatgpt", "gpt-5.5", **factory.build_llm_kwargs(config)).get_llm()
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/llm_clients/factory.py:111: in build_llm_kwargs
+    kwargs["max_retries"] = _coerce_max_retries(_get_value("llm_max_retries") or "")
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = ''
+
+    def _coerce_max_retries(value):
+        """Validate an ``llm_max_retries`` value to a non-negative int.
+    
+        Accepts an int or a numeric string (env vars arrive as strings). Rejects
+        booleans and negatives loudly so a misconfiguration fails at startup rather
+        than silently disabling retries.
+        """
+        if isinstance(value, bool):
+            raise ValueError(f"llm_max_retries must be an integer, not a boolean: {value!r}")
+        try:
+            n = int(value)
+        except (TypeError, ValueError) as exc:
+>           raise ValueError(f"llm_max_retries must be an integer, got {value!r}") from exc
+E           ValueError: llm_max_retries must be an integer, got ''
+
+tradingagents/llm_clients/factory.py:71: ValueError
+____________ test_a_run_without_a_sign_in_stops_before_any_request _____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d59a133e7b0>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-170/popen-gw4/test_a_run_without_a_sign_in_s0')
+
+    @pytest.mark.unit
+    def test_a_run_without_a_sign_in_stops_before_any_request(monkeypatch, tmp_path):
+        monkeypatch.setattr(chatgpt_auth, "AUTH_FILE", tmp_path / "chatgpt-auth.json")
+        with pytest.raises(chatgpt_auth.ChatGPTAuthError, match="tradingagents login chatgpt"):
+>           _llm()
+
+tests/test_chatgpt_provider.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_provider.py:32: in _llm
+    return factory.create_llm_client("chatgpt", "gpt-5.5", **factory.build_llm_kwargs(config)).get_llm()
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'results_dir': '/tmp/tradingagents-tests-mhdmhlzy/logs', 'data_cache_dir': '/tmp/tradingagents-tests-mhdmhlzy/cache', 'memory_log_path': '/tmp/tradingagents-tests-mhdmhlzy/memory/trading_memory.md', 'memory_log_max_entries': None, ...}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+_______ test_a_chatgpt_tier_beside_an_openai_tier_keeps_each_credential ________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+signed_in = None
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d59a0e69d00>
+
+    @pytest.mark.unit
+    def test_a_chatgpt_tier_beside_an_openai_tier_keeps_each_credential(signed_in, monkeypatch):
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai")
+        config = {**default_config.DEFAULT_CONFIG, "llm_provider": "openai", "backend_url": "https://api.openai.com/v1",
+                  "quick_think_provider": "chatgpt", "quick_think_llm": "gpt-5.5", "deep_think_llm": "gpt-6-sol",
+                  "openai_reasoning_effort": "low"}
+>       quick = factory.create_tier_client(config, "quick").get_llm()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_chatgpt_provider.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/factory.py:134: in create_tier_client
+    kwargs = build_llm_kwargs({**config, "llm_provider": provider})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'results_dir': '/tmp/tradingagents-tests-mhdmhlzy/logs', 'data_cache_dir': '/tmp/tradingagents-tests-mhdmhlzy/cache', 'memory_log_path': '/tmp/tradingagents-tests-mhdmhlzy/memory/trading_memory.md', 'memory_log_max_entries': None, ...}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+_______ test_api_organization_and_project_do_not_travel_with_the_sign_in _______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+signed_in = None
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d59a0ee8b90>
+
+    @pytest.mark.unit
+    def test_api_organization_and_project_do_not_travel_with_the_sign_in(signed_in, monkeypatch):
+        monkeypatch.setenv("OPENAI_ORG_ID", "org-for-api-keys")
+        monkeypatch.setenv("OPENAI_PROJECT_ID", "proj-for-api-keys")
+>       llm = _llm()
+              ^^^^^^
+
+tests/test_chatgpt_provider.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_provider.py:32: in _llm
+    return factory.create_llm_client("chatgpt", "gpt-5.5", **factory.build_llm_kwargs(config)).get_llm()
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'results_dir': '/tmp/tradingagents-tests-mhdmhlzy/logs', 'data_cache_dir': '/tmp/tradingagents-tests-mhdmhlzy/cache', 'memory_log_path': '/tmp/tradingagents-tests-mhdmhlzy/memory/trading_memory.md', 'memory_log_max_entries': None, ...}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+________________________ test_not_forwarded_when_unset _________________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_not_forwarded_when_unset():
+>       kwargs = build_llm_kwargs({"llm_provider": "openai", "max_tokens": None})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_tokens.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'openai', 'max_tokens': None}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+_____________ test_forwarded_as_max_tokens_for_non_google[openai] ______________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+provider = 'openai'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("provider", ["openai", "anthropic", "deepseek", "openai_compatible"])
+    def test_forwarded_as_max_tokens_for_non_google(provider):
+>       kwargs = build_llm_kwargs({"llm_provider": provider, "max_tokens": 8192})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_tokens.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'openai', 'max_tokens': 8192}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+____________ test_forwarded_as_max_tokens_for_non_google[anthropic] ____________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+provider = 'anthropic'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("provider", ["openai", "anthropic", "deepseek", "openai_compatible"])
+    def test_forwarded_as_max_tokens_for_non_google(provider):
+>       kwargs = build_llm_kwargs({"llm_provider": provider, "max_tokens": 8192})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_tokens.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'anthropic', 'max_tokens': 8192}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+____________ test_forwarded_as_max_tokens_for_non_google[deepseek] _____________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+provider = 'deepseek'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("provider", ["openai", "anthropic", "deepseek", "openai_compatible"])
+    def test_forwarded_as_max_tokens_for_non_google(provider):
+>       kwargs = build_llm_kwargs({"llm_provider": provider, "max_tokens": 8192})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_tokens.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'deepseek', 'max_tokens': 8192}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+________ test_forwarded_as_max_tokens_for_non_google[openai_compatible] ________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+provider = 'openai_compatible'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("provider", ["openai", "anthropic", "deepseek", "openai_compatible"])
+    def test_forwarded_as_max_tokens_for_non_google(provider):
+>       kwargs = build_llm_kwargs({"llm_provider": provider, "max_tokens": 8192})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_tokens.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'openai_compatible', 'max_tokens': 8192}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+________________ test_forwarded_as_max_output_tokens_for_google ________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_forwarded_as_max_output_tokens_for_google():
+        # Gemini's kwarg name differs; forwarding plain max_tokens would be rejected.
+>       kwargs = build_llm_kwargs({"llm_provider": "google", "max_tokens": 8192})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_tokens.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'google', 'max_tokens': 8192}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+__________________________ test_env_string_is_coerced __________________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_env_string_is_coerced():
+>       kwargs = build_llm_kwargs({"llm_provider": "openai", "max_tokens": "4096"})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_tokens.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'openai', 'max_tokens': '4096'}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+________________________ test_not_forwarded_when_unset _________________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_not_forwarded_when_unset():
+>       kwargs = build_llm_kwargs({"llm_provider": "openai", "llm_max_retries": None})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_retries.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'openai', 'llm_max_retries': None}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+___________________ test_forwarded_across_providers[openai] ____________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+provider = 'openai'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("provider", ["openai", "anthropic", "google"])
+    def test_forwarded_across_providers(provider):
+>       kwargs = build_llm_kwargs({"llm_provider": provider, "llm_max_retries": 6})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_retries.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'openai', 'llm_max_retries': 6}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+__________________ test_forwarded_across_providers[anthropic] __________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+provider = 'anthropic'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("provider", ["openai", "anthropic", "google"])
+    def test_forwarded_across_providers(provider):
+>       kwargs = build_llm_kwargs({"llm_provider": provider, "llm_max_retries": 6})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_retries.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'anthropic', 'llm_max_retries': 6}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+___________________ test_forwarded_across_providers[google] ____________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+provider = 'google'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("provider", ["openai", "anthropic", "google"])
+    def test_forwarded_across_providers(provider):
+>       kwargs = build_llm_kwargs({"llm_provider": provider, "llm_max_retries": 6})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_retries.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'google', 'llm_max_retries': 6}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+_____________________ test_forwarded_env_string_is_coerced _____________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_forwarded_env_string_is_coerced():
+        # env vars arrive as strings; the consumer coerces (like temperature)
+>       kwargs = build_llm_kwargs({"llm_provider": "openai", "llm_max_retries": "4"})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_retries.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'openai', 'llm_max_retries': '4'}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+_____________ test_a_tier_without_its_own_provider_uses_the_run_s ______________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ca5f236f6b0>
+
+    @pytest.mark.unit
+    def test_a_tier_without_its_own_provider_uses_the_run_s(monkeypatch):
+        made = _captured(monkeypatch)
+    
+>       factory.create_tier_client(_config(), "deep")
+
+tests/test_tier_providers.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/factory.py:134: in create_tier_client
+    kwargs = build_llm_kwargs({**config, "llm_provider": provider})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'results_dir': '/tmp/tradingagents-tests-apl5oqrk/logs', 'data_cache_dir': '/tmp/tradingagents-tests-apl5oqrk/cache', 'memory_log_path': '/tmp/tradingagents-tests-apl5oqrk/memory/trading_memory.md', 'memory_log_max_entries': None, ...}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+_ test_a_tier_on_another_provider_gets_that_provider_s_settings_and_not_the_main_url _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ca5f25176b0>
+
+    @pytest.mark.unit
+    def test_a_tier_on_another_provider_gets_that_provider_s_settings_and_not_the_main_url(monkeypatch):
+        made = _captured(monkeypatch)
+    
+>       factory.create_tier_client(_config(deep_think_provider="google", deep_think_llm="gemini-3.8-flash"), "deep")
+
+tests/test_tier_providers.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/factory.py:134: in create_tier_client
+    kwargs = build_llm_kwargs({**config, "llm_provider": provider})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'results_dir': '/tmp/tradingagents-tests-apl5oqrk/logs', 'data_cache_dir': '/tmp/tradingagents-tests-apl5oqrk/cache', 'memory_log_path': '/tmp/tradingagents-tests-apl5oqrk/memory/trading_memory.md', 'memory_log_max_entries': None, ...}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+__________________ test_a_tier_url_is_used_for_that_tier_only __________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ca5f236f440>
+
+    @pytest.mark.unit
+    def test_a_tier_url_is_used_for_that_tier_only(monkeypatch):
+        made = _captured(monkeypatch)
+        config = _config(quick_think_provider="openai_compatible", quick_think_backend_url="http://localhost:8000/v1",
+                         quick_think_llm="local-model")
+    
+>       factory.create_tier_client(config, "quick")
+
+tests/test_tier_providers.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/factory.py:134: in create_tier_client
+    kwargs = build_llm_kwargs({**config, "llm_provider": provider})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'results_dir': '/tmp/tradingagents-tests-apl5oqrk/logs', 'data_cache_dir': '/tmp/tradingagents-tests-apl5oqrk/cache', 'memory_log_path': '/tmp/tradingagents-tests-apl5oqrk/memory/trading_memory.md', 'memory_log_max_entries': None, ...}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+___________ TestProviderKwargsTemperature.test_float_string_coerced ____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+value = ''
+
+    def _coerce_max_retries(value):
+        """Validate an ``llm_max_retries`` value to a non-negative int.
+    
+        Accepts an int or a numeric string (env vars arrive as strings). Rejects
+        booleans and negatives loudly so a misconfiguration fails at startup rather
+        than silently disabling retries.
+        """
+        if isinstance(value, bool):
+            raise ValueError(f"llm_max_retries must be an integer, not a boolean: {value!r}")
+        try:
+>           n = int(value)
+                ^^^^^^^^^^
+E           ValueError: invalid literal for int() with base 10: ''
+
+tradingagents/llm_clients/factory.py:69: ValueError
+
+The above exception was the direct cause of the following exception:
+
+self = <tests.test_temperature_config.TestProviderKwargsTemperature object at 0x7ebbc2a2d5b0>
+
+    def test_float_string_coerced(self):
+>       assert self._kwargs_for("0.3")["temperature"] == 0.3
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_temperature_config.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_temperature_config.py:64: in _kwargs_for
+    return build_llm_kwargs({"llm_provider": "openai", "temperature": temperature})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/llm_clients/factory.py:111: in build_llm_kwargs
+    kwargs["max_retries"] = _coerce_max_retries(_get_value("llm_max_retries") or "")
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = ''
+
+    def _coerce_max_retries(value):
+        """Validate an ``llm_max_retries`` value to a non-negative int.
+    
+        Accepts an int or a numeric string (env vars arrive as strings). Rejects
+        booleans and negatives loudly so a misconfiguration fails at startup rather
+        than silently disabling retries.
+        """
+        if isinstance(value, bool):
+            raise ValueError(f"llm_max_retries must be an integer, not a boolean: {value!r}")
+        try:
+            n = int(value)
+        except (TypeError, ValueError) as exc:
+>           raise ValueError(f"llm_max_retries must be an integer, got {value!r}") from exc
+E           ValueError: llm_max_retries must be an integer, got ''
+
+tradingagents/llm_clients/factory.py:71: ValueError
+_____________ TestProviderKwargsTemperature.test_float_passthrough _____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_temperature_config.TestProviderKwargsTemperature object at 0x7ebbc2a2da00>
+
+    def test_float_passthrough(self):
+>       assert self._kwargs_for(0.0)["temperature"] == 0.0
+               ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_temperature_config.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_temperature_config.py:64: in _kwargs_for
+    return build_llm_kwargs({"llm_provider": "openai", "temperature": temperature})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'openai', 'temperature': 0.0}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+_______________ TestProviderKwargsTemperature.test_none_omitted ________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_temperature_config.TestProviderKwargsTemperature object at 0x7ebbc2a2df40>
+
+    def test_none_omitted(self):
+>       assert "temperature" not in self._kwargs_for(None)
+                                    ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_temperature_config.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_temperature_config.py:64: in _kwargs_for
+    return build_llm_kwargs({"llm_provider": "openai", "temperature": temperature})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'openai', 'temperature': None}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+___________ TestProviderKwargsTemperature.test_empty_string_omitted ____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_temperature_config.TestProviderKwargsTemperature object at 0x7ebbc2a2e3f0>
+
+    def test_empty_string_omitted(self):
+>       assert "temperature" not in self._kwargs_for("")
+                                    ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_temperature_config.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_temperature_config.py:64: in _kwargs_for
+    return build_llm_kwargs({"llm_provider": "openai", "temperature": temperature})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'llm_provider': 'openai', 'temperature': ''}
+
+    def build_llm_kwargs(config: dict) -> dict[str, Any]:
+        """Keyword arguments for `create_llm_client` from a TradingAgents config."""
+    
+        def _get_value(key):
+            return config.get(key)
+    
+        provider = _get_value("llm_provider").lower()
+    
+        kwargs = {}
+        if provider == "google":
+            kwargs["thinking_level"] = _get_value("google_thinking_level")
+        elif provider in REASONING_EFFORT_PROVIDERS:
+            kwargs["reasoning_effort"] = _get_value("openai_reasoning_effort")
+        elif provider == "anthropic":
+            kwargs["effort"] = _get_value("anthropic_effort")
+    
+>       kwargs["temperature"] = float(_get_value("temperature") or "")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: ''
+
+tradingagents/llm_clients/factory.py:110: ValueError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_chatgpt_provider.py::test_the_plan_is_reached_with_the_sign_in_never_an_api_key
+FAILED tests/test_chatgpt_provider.py::test_system_instructions_go_as_developer_and_refused_settings_are_dropped
+FAILED tests/test_chatgpt_provider.py::test_a_run_without_a_sign_in_stops_before_any_request
+FAILED tests/test_chatgpt_provider.py::test_a_chatgpt_tier_beside_an_openai_tier_keeps_each_credential
+FAILED tests/test_chatgpt_provider.py::test_api_organization_and_project_do_not_travel_with_the_sign_in
+FAILED tests/test_llm_max_tokens.py::test_not_forwarded_when_unset - ValueErr...
+FAILED tests/test_llm_max_tokens.py::test_forwarded_as_max_tokens_for_non_google[openai]
+FAILED tests/test_llm_max_tokens.py::test_forwarded_as_max_tokens_for_non_google[anthropic]
+FAILED tests/test_llm_max_tokens.py::test_forwarded_as_max_tokens_for_non_google[deepseek]
+FAILED tests/test_llm_max_tokens.py::test_forwarded_as_max_tokens_for_non_google[openai_compatible]
+FAILED tests/test_llm_max_tokens.py::test_forwarded_as_max_output_tokens_for_google
+FAILED tests/test_llm_max_tokens.py::test_env_string_is_coerced - ValueError:...
+FAILED tests/test_llm_max_retries.py::test_not_forwarded_when_unset - ValueEr...
+FAILED tests/test_llm_max_retries.py::test_forwarded_across_providers[openai]
+FAILED tests/test_llm_max_retries.py::test_forwarded_across_providers[anthropic]
+FAILED tests/test_llm_max_retries.py::test_forwarded_across_providers[google]
+FAILED tests/test_llm_max_retries.py::test_forwarded_env_string_is_coerced - ...
+FAILED tests/test_tier_providers.py::test_a_tier_without_its_own_provider_uses_the_run_s
+FAILED tests/test_tier_providers.py::test_a_tier_on_another_provider_gets_that_provider_s_settings_and_not_the_main_url
+FAILED tests/test_tier_providers.py::test_a_tier_url_is_used_for_that_tier_only
+FAILED tests/test_temperature_config.py::TestProviderKwargsTemperature::test_float_string_coerced
+FAILED tests/test_temperature_config.py::TestProviderKwargsTemperature::test_float_passthrough
+FAILED tests/test_temperature_config.py::TestProviderKwargsTemperature::test_none_omitted
+FAILED tests/test_temperature_config.py::TestProviderKwargsTemperature::test_empty_string_omitted
+24 failed, 1388 passed, 1 skipped, 24 warnings, 100 subtests passed in 16.72s

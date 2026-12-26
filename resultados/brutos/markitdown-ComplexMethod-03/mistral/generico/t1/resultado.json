@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-03",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "82cc2b1184b27aad",
+  "tokens_entrada": 1270,
+  "tokens_saida": 1174,
+  "total_duration": 23643973015,
+  "load_duration": 748091,
+  "prompt_eval_duration": 999527000,
+  "eval_duration": 22508301000,
+  "tempo_parede_s": 23.656,
+  "estado_proxima": {
+    "codigo": "    from typing import List, Union, Dict, Any\n    import sys\n    import re\n\n    class FailedConversionAttempt:\n        def __init__(self, converter: Any, exc_info: tuple):\n            self.converter = converter\n            self.exc_info = exc_info\n\n    class FileConversionException(Exception):\n        def __init__(self, attempts: List[FailedConversionAttempt]):\n            self.attempts = attempts\n\n    class UnsupportedFormatException(Exception):\n        pass\n\n    class DocumentConverterResult:\n        def __init__(self, text_content: str = None):\n            self.text_content = text_content\n\n        def normalize(self):\n            self.text_content = \"\\n\".join([line.rstrip() for line in re.split(r\"\\r?\\n\", self.text_content)])\n            self.text_content = re.sub(r\"\\n{3,}\", \"\\n\\n\", self.text_content)\n\n    class ConverterRegistration:\n        def __init__(self, converter, priority: int):\n            self.converter = converter\n            self.priority = priority\n\n    class DocumentConverter:\n        def __init__(\n            self,\n            llm_client: Any = None,\n            llm_model: Any = None,\n            llm_prompt: str = None,\n            style_map: Dict[str, str] = None,\n            exiftool_path: str = None,\n        ):\n            self._llm_client = llm_client\n            self._llm_model = llm_model\n            self._llm_prompt = llm_prompt\n            self._style_map = style_map\n            self._exiftool_path = exiftool_path\n            self._converters = []\n\n        def register_converter(self, converter: Any, priority: int):\n            self._converters.append(ConverterRegistration(converter, priority))\n\n        def _convert(\n            self,\n            file_stream: BinaryIO,\n            stream_info_guesses: List[StreamInfo],\n            **kwargs,\n        ) -> DocumentConverterResult:\n            res = None\n            failed_attempts = []\n            sorted_registrations = sorted(self._converters, key=lambda x: x.priority)\n            cur_pos = file_stream.tell()\n\n            for stream_info in stream_info_guesses + [StreamInfo()]:\n                for converter_registration in sorted_registrations:\n                    converter = converter_registration.converter\n                    assert cur_pos == file_stream.tell(), \"File stream position should NOT change between guess iterations\"\n\n                    kwargs_copy = {k: v for k, v in kwargs.items()}\n\n                    if self._llm_client is not None:\n                        kwargs_copy[\"llm_client\"] = self._llm_client\n                    if self._llm_model is not None:\n                        kwargs_copy[\"llm_model\"] = self._llm_model\n                    if self._llm_prompt is not None:\n                        kwargs_copy[\"llm_prompt\"] = self._llm_prompt\n                    if self._style_map is not None:\n                        kwargs_copy[\"style_map\"] = self._style_map\n                    if self._exiftool_path is not None:\n                        kwargs_copy[\"exiftool_path\"] = self._exiftool_path\n\n                    kwargs_copy[\"_parent_converters\"] = self._converters\n\n                    if stream_info is not None:\n                        if stream_info.extension is not None:\n                            kwargs_copy[\"file_extension\"] = stream_info.extension\n                        if stream_info.url is not None:\n                            kwargs_copy[\"url\"] = stream_info.url\n\n                    accepts = False\n                    try:\n                        accepts = converter.accepts(file_stream, stream_info, **kwargs_copy)\n                    except NotImplementedError:\n                        pass\n\n                    assert cur_pos == file_stream.tell(), f\"{type(converter).__name__}.accept() should NOT change the file_stream position\"\n\n                    if accepts:\n                        try:\n                            res = converter.convert(file_stream, stream_info, **kwargs_copy)\n                            res.normalize()\n                            return res\n                        except Exception:\n                            failed_attempts.append(\n                                FailedConversionAttempt(converter, sys.exc_info())\n                            )\n\n            if len(failed_attempts) > 0:\n                raise FileConversionException(failed_attempts)\n\n            raise UnsupportedFormatException(\n                \"Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.\"\n            )\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

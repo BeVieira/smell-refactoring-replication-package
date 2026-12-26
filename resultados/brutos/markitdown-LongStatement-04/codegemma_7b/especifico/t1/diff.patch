@@ -1,0 +1,96 @@
+--- a/packages/markitdown/src/markitdown/_markitdown.py
++++ b/packages/markitdown/src/markitdown/_markitdown.py
+@@ -192,51 +192,22 @@
+         This method should only be called once, if built-ins were initially disabled.
+         """
+         if not self._builtins_enabled:
+-            # TODO: Move these into converter constructors
+             self._llm_client = kwargs.get("llm_client")
+             self._llm_model = kwargs.get("llm_model")
+             self._llm_prompt = kwargs.get("llm_prompt")
+             self._exiftool_path = kwargs.get("exiftool_path")
+             self._style_map = kwargs.get("style_map")
+ 
+-            if self._exiftool_path is None:
+-                self._exiftool_path = os.getenv("EXIFTOOL_PATH")
+-
+-            # Still none? Check well-known paths
+-            if self._exiftool_path is None:
+-                candidate = shutil.which("exiftool")
+-                if candidate:
+-                    candidate = os.path.abspath(candidate)
+-                    # normcase: Windows directories match in any letter case
+-                    candidate_dir = os.path.normcase(os.path.dirname(candidate))
+-                    if any(
+-                        os.path.normcase(d) == candidate_dir
+-                        for d in [
+-                            "/usr/bin",
+-                            "/usr/local/bin",
+-                            "/opt",
+-                            "/opt/bin",
+-                            "/opt/local/bin",
+-                            "/opt/homebrew/bin",
+-                            "C:\\Windows\\System32",
+-                            "C:\\Program Files",
+-                            "C:\\Program Files (x86)",
+-                        ]
+-                    ):
+-                        self._exiftool_path = candidate
+-
+-            # Register converters for successful browsing operations
+-            # Later registrations are tried first / take higher priority than earlier registrations
+-            # To this end, the most specific converters should appear below the most generic converters
+-            self.register_converter(
+-                PlainTextConverter(), priority=PRIORITY_GENERIC_FILE_FORMAT
+-            )
+-            self.register_converter(
+-                ZipConverter(markitdown=self), priority=PRIORITY_GENERIC_FILE_FORMAT
+-            )
+-            self.register_converter(
+-                HtmlConverter(), priority=PRIORITY_GENERIC_FILE_FORMAT
+-            )
++            self._register_converters()
++
++            self._builtins_enabled = True
++        else:
++            warn("Built-in converters are already enabled.", RuntimeWarning)
++
++        def _register_converters(self):
++            self.register_converter(PlainTextConverter(), priority=PRIORITY_GENERIC_FILE_FORMAT)
++            self.register_converter(ZipConverter(markitdown=self), priority=PRIORITY_GENERIC_FILE_FORMAT)
++            self.register_converter(HtmlConverter())
+             self.register_converter(RssConverter())
+             self.register_converter(WikipediaConverter())
+             self.register_converter(YouTubeConverter())
+@@ -253,7 +224,10 @@
+             self.register_converter(EpubConverter())
+             self.register_converter(CsvConverter())
+ 
+-            # Register Document Intelligence converter at the top of the stack if endpoint is provided
++            self._register_docintel_converter(kwargs)
++            self._register_content_understanding_converter(kwargs)
++
++        def _register_docintel_converter(self, kwargs):
+             docintel_endpoint = kwargs.get("docintel_endpoint")
+             if docintel_endpoint is not None:
+                 docintel_args: Dict[str, Any] = {}
+@@ -287,7 +261,7 @@
+                     DocumentIntelligenceConverter(**docintel_args),
+                 )
+ 
+-            # Register Content Understanding converter at the top of the stack if endpoint is provided
++        def _register_content_understanding_converter(self, kwargs):
+             cu_endpoint = kwargs.get("cu_endpoint")
+             if cu_endpoint is not None:
+                 cu_args: Dict[str, Any] = {}
+@@ -308,10 +282,6 @@
+                 self.register_converter(
+                     ContentUnderstandingConverter(**cu_args),
+                 )
+-
+-            self._builtins_enabled = True
+-        else:
+-            warn("Built-in converters are already enabled.", RuntimeWarning)
+ 
+     def enable_plugins(self, **kwargs) -> None:
+         """

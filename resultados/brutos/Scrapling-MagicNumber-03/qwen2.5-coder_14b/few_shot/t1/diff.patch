@@ -1,0 +1,21 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -793,6 +793,9 @@
+             page = await getattr(session, method.lower())(url, **request_kwargs)
+             return _translate_response(page, extraction_type, css_selector, main_content_only)
+ 
++    DEFAULT_TIMEOUT = 30000
++
++
+     async def browser_fetch_once(
+         self,
+         url: Annotated[str, Field(description="URL to fetch.")],
+@@ -834,7 +837,7 @@
+         ] = None,
+         timeout: Annotated[
+             int | float, Field(description="Navigation and page-operation timeout in milliseconds.")
+-        ] = 30000,
++        ] = DEFAULT_TIMEOUT,
+         disable_resources: Annotated[
+             bool,
+             Field(

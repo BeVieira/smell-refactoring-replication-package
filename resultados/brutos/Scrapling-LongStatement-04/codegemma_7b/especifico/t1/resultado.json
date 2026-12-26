@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b67ed151411f0c23",
+  "tokens_entrada": 643,
+  "tokens_saida": 366,
+  "total_duration": 9350098501,
+  "load_duration": 883025,
+  "prompt_eval_duration": 557249000,
+  "eval_duration": 8353243000,
+  "tempo_parede_s": 9.357,
+  "estado_proxima": {
+    "codigo": "    def re(\n        self,\n        regex: str | Pattern,\n        replace_entities: bool = True,\n        clean_match: bool = False,\n        case_sensitive: bool = True,\n        check_match: bool = False,\n    ) -> Union[\"TextHandlers\", bool]:\n        \"\"\"Apply the given regex to the current text and return a list of strings with the matches.\n\n        :param regex: Can be either a compiled regular expression or a string.\n        :param replace_entities: If enabled character entity references are replaced by their corresponding character\n        :param clean_match: If enabled, this will ignore all whitespaces and consecutive spaces while matching\n        :param case_sensitive: If disabled, function will set the regex to ignore the letters-case while compiling it\n        :param check_match: Used to quickly check if this regex matches or not without any operations on the results\n\n        \"\"\"\n        if isinstance(regex, str):\n            if case_sensitive:\n                regex = re_compile(regex, UNICODE)\n            else:\n                regex = re_compile(regex, flags=UNICODE | IGNORECASE)\n\n        input_text = self.clean() if clean_match else self\n        results = regex.findall(input_text)\n\n        if check_match:\n            return bool(results)\n\n        if all(_is_iterable(res) for res in results):\n            results = flatten(results)\n\n        if not replace_entities:\n            return TextHandlers([TextHandler(string) for string in results])\n\n        return TextHandlers([TextHandler(_replace_entities(s)) for s in results])\n",
+    "relatorio": "Smell: Long statement (line 156)\n- Finding: A line with 652 chars in re exceeds the maximum length of 120 characters.\n- LOC: 2\n- CC: 1\n- PC: 4"
+  },
+  "dpy_modo": "arquivo_unico"
+}

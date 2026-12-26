@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-05",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "SyntaxError: expected an indented block after function definition on line 11 (linha 14)",
+  "arquivo_valido": false,
+  "hash_prompt": "9a09228dd63400f0",
+  "tokens_entrada": 386,
+  "tokens_saida": 193,
+  "total_duration": 5021062703,
+  "load_duration": 896775,
+  "prompt_eval_duration": 419506000,
+  "eval_duration": 4123886000,
+  "tempo_parede_s": 5.024,
+  "estado_proxima": {
+    "codigo": "def _install_cleanup() -> None:\n\t\"\"\"atexit + SIGTERM + SIGHUP (terminal closed): never leave a billed browser or a running REPL worker behind.\n\tSignal handlers can only be set on the main thread: called on another one, they are set by the next call on the main\n\tthread (Browser() calls it too). Leaves a handler the app set alone.\"\"\"\n\tglobal _atexit_installed, _signals_installed\n\tif not _atexit_installed:\n\t\t_atexit_installed = True\n\t\tatexit.register(_stop_all)\n\tif _signals_installed or threading.current_thread() is not threading.main_thread():\n\t\treturn\n\t_signals_installed = True\n\tfor sig in (signal.SIGTERM, getattr(signal, 'SIGHUP', None)):  # no SIGHUP on Windows\n\t\tif sig is not None and signal.getsignal(sig) is signal.SIG_DFL:\n\t\t\tsignal.signal(sig, _on_signal)\n",
+    "relatorio": "SyntaxError: expected an indented block after function definition on line 11 (linha 14)",
+    "por_sintaxe": true
+  }
+}

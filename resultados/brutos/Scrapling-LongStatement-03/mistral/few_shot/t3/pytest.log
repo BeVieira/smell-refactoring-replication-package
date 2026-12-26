@@ -1,0 +1,1422 @@
+[2026-12-18 20:45:46,117] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:45:47,005] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:45:47,080] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:45:47,113] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:45:47,179] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:45:47,200] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:45:47,273] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:45:47,323] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 20:45:47,367] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+..............................................................F......... [ 25%]
+.................F...................................................... [ 28%]
+.....................F........................F......F.....F......F..... [ 32%]
+....F......F..................................F......................... [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+.......................................................................F [ 96%]
+........................F.FFFFFF........................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+__________ test_browser_observe_returns_paired_frame_data_without_url __________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+    @pytest.mark.asyncio
+    async def test_browser_observe_returns_paired_frame_data_without_url() -> None:
+        server, session, page = _server()
+    
+        async def start(**kwargs: Any) -> None:
+            assert session.page_pool.pages[0].state == "busy"
+            kwargs["on_frame"](_frame(0))
+            page.url = "https://observe.test/updated"
+    
+        page.screencast.start.side_effect = start
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_observe", {"session_id": "browser", "duration_ms": 100})
+>       assert not result.is_error and result.structured_content is None
+E       AssertionError: assert (not True)
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5...g tool browser_observe', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_browser_observe.py:97: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_observe' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 701, in browser_observe
+    await _stop_screencast(page)
+                           ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 703, in browser_observe
+    raise error from cleanup_error
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 697, in browser_observe
+    await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+          ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_observe
+_________ test_browser_observe_samples_across_window_and_limits_output _________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d6634eb2330>
+session_id = 'browser', duration_ms = 200, max_frames = 3
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+            await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+            await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+        except BaseException as error:
+            try:
+>               await _stop_screencast(page)
+                                       ^^^^
+E               NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:701: NameError
+
+The above exception was the direct cause of the following exception:
+
+    @pytest.mark.asyncio
+    async def test_browser_observe_samples_across_window_and_limits_output() -> None:
+        server, session, page = _server()
+        emitter: asyncio.Task[None] | None = None
+    
+        async def start(**kwargs: Any) -> None:
+            nonlocal emitter
+    
+            async def emit() -> None:
+                for index in range(12):
+                    kwargs["on_frame"](_frame(index))
+                    await asyncio.sleep(0.02)
+    
+            emitter = asyncio.create_task(emit())
+    
+        async def stop() -> None:
+            assert session.page_pool.pages[0].state == "busy"
+            assert emitter is not None
+            emitter.cancel()
+            with suppress(asyncio.CancelledError):
+                await emitter
+    
+        page.screencast.start.side_effect = start
+        page.screencast.stop.side_effect = stop
+>       result = await server.browser_observe("browser", duration_ms=200, max_frames=3)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+ai/test_browser_observe.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/core/ai/server.py:703: in browser_observe
+    raise error from cleanup_error
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d6634eb2330>
+session_id = 'browser', duration_ms = 200, max_frames = 3
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+>           await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+                  ^^^^
+E           NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:697: NameError
+___________ test_browser_observe_reports_no_frames_and_stops_capture ___________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+    @pytest.mark.asyncio
+    async def test_browser_observe_reports_no_frames_and_stops_capture() -> None:
+        server, session, page = _server()
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_observe", {"session_id": "browser", "duration_ms": 100})
+        assert result.is_error and isinstance(result.content[0], TextContent)
+>       assert "frame" in result.content[0].text.lower()
+E       AssertionError: assert 'frame' in 'error executing tool browser_observe'
+E        +  where 'error executing tool browser_observe' = <built-in method lower of str object at 0x7d66348db960>()
+E        +    where <built-in method lower of str object at 0x7d66348db960> = 'Error executing tool browser_observe'.lower
+E        +      where 'Error executing tool browser_observe' = TextContent(type='text', text='Error executing tool browser_observe', annotations=None, meta=None).text
+
+ai/test_browser_observe.py:163: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_observe' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 701, in browser_observe
+    await _stop_screencast(page)
+                           ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 703, in browser_observe
+    raise error from cleanup_error
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 697, in browser_observe
+    await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+          ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_observe
+_____ test_browser_observe_reports_browser_errors_and_releases_page[start] _____
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+operation = 'start'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("operation", ["start", "stop"])
+    async def test_browser_observe_reports_browser_errors_and_releases_page(operation: str) -> None:
+        server, session, page = _server()
+        getattr(page.screencast, operation).side_effect = PatchrightError("capture failed")
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_observe", {"session_id": "browser", "duration_ms": 100})
+        assert result.is_error and isinstance(result.content[0], TextContent)
+>       assert "capture failed" in result.content[0].text
+E       AssertionError: assert 'capture failed' in 'Error executing tool browser_observe'
+E        +  where 'Error executing tool browser_observe' = TextContent(type='text', text='Error executing tool browser_observe', annotations=None, meta=None).text
+
+ai/test_browser_observe.py:176: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_observe' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 701, in browser_observe
+    await _stop_screencast(page)
+                           ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 703, in browser_observe
+    raise error from cleanup_error
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 697, in browser_observe
+    await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+          ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_observe
+_____ test_browser_observe_reports_browser_errors_and_releases_page[stop] ______
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+operation = 'stop'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("operation", ["start", "stop"])
+    async def test_browser_observe_reports_browser_errors_and_releases_page(operation: str) -> None:
+        server, session, page = _server()
+        getattr(page.screencast, operation).side_effect = PatchrightError("capture failed")
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_observe", {"session_id": "browser", "duration_ms": 100})
+        assert result.is_error and isinstance(result.content[0], TextContent)
+>       assert "capture failed" in result.content[0].text
+E       AssertionError: assert 'capture failed' in 'Error executing tool browser_observe'
+E        +  where 'Error executing tool browser_observe' = TextContent(type='text', text='Error executing tool browser_observe', annotations=None, meta=None).text
+
+ai/test_browser_observe.py:176: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_observe' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 701, in browser_observe
+    await _stop_screencast(page)
+                           ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 703, in browser_observe
+    raise error from cleanup_error
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 697, in browser_observe
+    await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+          ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_observe
+_____ test_browser_observe_rejects_unavailable_sessions[missing-not found] _____
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+state = 'missing', message = 'not found'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "state, message",
+        [
+            ("missing", "not found"),
+            ("static", "'stealthy'"),
+            ("empty", "browser_fetch"),
+            ("busy", "busy"),
+            ("closed", "closed page"),
+        ],
+    )
+    async def test_browser_observe_rejects_unavailable_sessions(state: str, message: str) -> None:
+        server, session, page = _server("static" if state == "static" else "stealthy")
+        if state == "missing":
+            server._sessions.clear()
+        elif state == "empty":
+            session.page_pool.clear()
+        elif state == "busy":
+            session.page_pool.pages[0].mark_busy()
+        elif state == "closed":
+            page.is_closed.return_value = True
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_observe", {"session_id": "browser"})
+        assert result.is_error and isinstance(result.content[0], TextContent)
+>       assert message in result.content[0].text
+E       AssertionError: assert 'not found' in 'Error executing tool browser_observe'
+E        +  where 'Error executing tool browser_observe' = TextContent(type='text', text='Error executing tool browser_observe', annotations=None, meta=None).text
+
+ai/test_browser_observe.py:206: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_observe' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 701, in browser_observe
+    await _stop_screencast(page)
+                           ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 703, in browser_observe
+    raise error from cleanup_error
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 697, in browser_observe
+    await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+          ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_observe
+_____ test_browser_observe_rejects_unavailable_sessions[static-'stealthy'] _____
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+state = 'static', message = "'stealthy'"
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "state, message",
+        [
+            ("missing", "not found"),
+            ("static", "'stealthy'"),
+            ("empty", "browser_fetch"),
+            ("busy", "busy"),
+            ("closed", "closed page"),
+        ],
+    )
+    async def test_browser_observe_rejects_unavailable_sessions(state: str, message: str) -> None:
+        server, session, page = _server("static" if state == "static" else "stealthy")
+        if state == "missing":
+            server._sessions.clear()
+        elif state == "empty":
+            session.page_pool.clear()
+        elif state == "busy":
+            session.page_pool.pages[0].mark_busy()
+        elif state == "closed":
+            page.is_closed.return_value = True
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_observe", {"session_id": "browser"})
+        assert result.is_error and isinstance(result.content[0], TextContent)
+>       assert message in result.content[0].text
+E       assert "'stealthy'" in 'Error executing tool browser_observe'
+E        +  where 'Error executing tool browser_observe' = TextContent(type='text', text='Error executing tool browser_observe', annotations=None, meta=None).text
+
+ai/test_browser_observe.py:206: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_observe' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 701, in browser_observe
+    await _stop_screencast(page)
+                           ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 703, in browser_observe
+    raise error from cleanup_error
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 697, in browser_observe
+    await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+          ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_observe
+____ test_browser_observe_rejects_unavailable_sessions[empty-browser_fetch] ____
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+state = 'empty', message = 'browser_fetch'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "state, message",
+        [
+            ("missing", "not found"),
+            ("static", "'stealthy'"),
+            ("empty", "browser_fetch"),
+            ("busy", "busy"),
+            ("closed", "closed page"),
+        ],
+    )
+    async def test_browser_observe_rejects_unavailable_sessions(state: str, message: str) -> None:
+        server, session, page = _server("static" if state == "static" else "stealthy")
+        if state == "missing":
+            server._sessions.clear()
+        elif state == "empty":
+            session.page_pool.clear()
+        elif state == "busy":
+            session.page_pool.pages[0].mark_busy()
+        elif state == "closed":
+            page.is_closed.return_value = True
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_observe", {"session_id": "browser"})
+        assert result.is_error and isinstance(result.content[0], TextContent)
+>       assert message in result.content[0].text
+E       AssertionError: assert 'browser_fetch' in 'Error executing tool browser_observe'
+E        +  where 'Error executing tool browser_observe' = TextContent(type='text', text='Error executing tool browser_observe', annotations=None, meta=None).text
+
+ai/test_browser_observe.py:206: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_observe' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 701, in browser_observe
+    await _stop_screencast(page)
+                           ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 703, in browser_observe
+    raise error from cleanup_error
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 697, in browser_observe
+    await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+          ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_observe
+_________ test_browser_observe_rejects_unavailable_sessions[busy-busy] _________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+state = 'busy', message = 'busy'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "state, message",
+        [
+            ("missing", "not found"),
+            ("static", "'stealthy'"),
+            ("empty", "browser_fetch"),
+            ("busy", "busy"),
+            ("closed", "closed page"),
+        ],
+    )
+    async def test_browser_observe_rejects_unavailable_sessions(state: str, message: str) -> None:
+        server, session, page = _server("static" if state == "static" else "stealthy")
+        if state == "missing":
+            server._sessions.clear()
+        elif state == "empty":
+            session.page_pool.clear()
+        elif state == "busy":
+            session.page_pool.pages[0].mark_busy()
+        elif state == "closed":
+            page.is_closed.return_value = True
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_observe", {"session_id": "browser"})
+        assert result.is_error and isinstance(result.content[0], TextContent)
+>       assert message in result.content[0].text
+E       AssertionError: assert 'busy' in 'Error executing tool browser_observe'
+E        +  where 'Error executing tool browser_observe' = TextContent(type='text', text='Error executing tool browser_observe', annotations=None, meta=None).text
+
+ai/test_browser_observe.py:206: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_observe' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 701, in browser_observe
+    await _stop_screencast(page)
+                           ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 703, in browser_observe
+    raise error from cleanup_error
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 697, in browser_observe
+    await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+          ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_observe
+____ test_browser_observe_rejects_unavailable_sessions[closed-closed page] _____
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+state = 'closed', message = 'closed page'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "state, message",
+        [
+            ("missing", "not found"),
+            ("static", "'stealthy'"),
+            ("empty", "browser_fetch"),
+            ("busy", "busy"),
+            ("closed", "closed page"),
+        ],
+    )
+    async def test_browser_observe_rejects_unavailable_sessions(state: str, message: str) -> None:
+        server, session, page = _server("static" if state == "static" else "stealthy")
+        if state == "missing":
+            server._sessions.clear()
+        elif state == "empty":
+            session.page_pool.clear()
+        elif state == "busy":
+            session.page_pool.pages[0].mark_busy()
+        elif state == "closed":
+            page.is_closed.return_value = True
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_observe", {"session_id": "browser"})
+        assert result.is_error and isinstance(result.content[0], TextContent)
+>       assert message in result.content[0].text
+E       AssertionError: assert 'closed page' in 'Error executing tool browser_observe'
+E        +  where 'Error executing tool browser_observe' = TextContent(type='text', text='Error executing tool browser_observe', annotations=None, meta=None).text
+
+ai/test_browser_observe.py:206: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_observe' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 701, in browser_observe
+    await _stop_screencast(page)
+                           ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 703, in browser_observe
+    raise error from cleanup_error
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 697, in browser_observe
+    await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+          ^^^^
+NameError: name 'page' is not defined
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_observe
+___________ test_tool_discovery_keeps_parameter_help_in_input_fields ___________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+    @pytest.mark.asyncio
+    async def test_tool_discovery_keeps_parameter_help_in_input_fields() -> None:
+        async with Client(ScraplingMCPServer()._build_server("127.0.0.1", 8000)) as client:
+            tools = (await client.list_tools()).tools
+        assert tools
+        for tool in tools:
+>           assert tool.description and ":param" not in tool.description, tool.name
+E           AssertionError: browser_observe
+E           assert ('')
+E            +  where '' = Tool(name='browser_observe', title='Observe browser motion', description='', input_schema={'type': 'object', 'properti...tations(title=None, read_only_hint=True, destructive_hint=None, idempotent_hint=None, open_world_hint=True), meta=None).description
+
+ai/test_tool_descriptions.py:13: AssertionError
+__ test_browser_observe_cancellation_stops_before_releasing_page[False-task] ___
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d6634ff5dc0>
+session_id = 'browser', duration_ms = 5000, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+            await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+            await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+        except BaseException as error:
+            try:
+>               await _stop_screencast(page)
+                                       ^^^^
+E               NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:701: NameError
+
+The above exception was the direct cause of the following exception:
+
+cancel_mode = 'task', during_start = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("cancel_mode", ["task", "scope"])
+    @pytest.mark.parametrize("during_start", [False, True])
+    async def test_browser_observe_cancellation_stops_before_releasing_page(cancel_mode: str, during_start: bool) -> None:
+        server, session, page = _server()
+        entered = asyncio.Event()
+        stopping = asyncio.Event()
+        released = asyncio.Event()
+        scope = CancelScope()
+    
+        async def start(**kwargs: Any) -> None:
+            entered.set()
+            if during_start:
+                await asyncio.Event().wait()
+    
+        async def stop() -> None:
+            stopping.set()
+            await released.wait()
+    
+        async def observe() -> None:
+            with scope:
+                await server.browser_observe("browser", duration_ms=5000)
+    
+        page.screencast.start.side_effect = start
+        page.screencast.stop.side_effect = stop
+        task = asyncio.create_task(observe())
+        try:
+            await asyncio.wait_for(entered.wait(), 5)
+            assert session.page_pool.pages[0].state == "busy"
+            scope.cancel() if cancel_mode == "scope" else task.cancel()
+            await asyncio.wait_for(stopping.wait(), 5)
+            assert session.page_pool.pages[0].state == "busy" and not task.done()
+            with pytest.raises(RuntimeError, match="busy"):
+                await server.browser_actions("browser", [{"type": "press_key", "key": "Enter"}])
+            released.set()
+            if cancel_mode == "scope":
+                await asyncio.wait_for(task, 5)
+                assert scope.cancelled_caught
+            else:
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+        finally:
+            released.set()
+            if not task.done():
+                task.cancel()
+            with suppress(asyncio.CancelledError):
+>               await task
+
+ai/test_browser_observe.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ai/test_browser_observe.py:235: in observe
+    await server.browser_observe("browser", duration_ms=5000)
+../scrapling/core/ai/server.py:703: in browser_observe
+    raise error from cleanup_error
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d6634ff5dc0>
+session_id = 'browser', duration_ms = 5000, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+>           await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+                  ^^^^
+E           NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:697: NameError
+__ test_browser_observe_cancellation_stops_before_releasing_page[False-scope] __
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d6634c56120>
+session_id = 'browser', duration_ms = 5000, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+            await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+            await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+        except BaseException as error:
+            try:
+>               await _stop_screencast(page)
+                                       ^^^^
+E               NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:701: NameError
+
+The above exception was the direct cause of the following exception:
+
+cancel_mode = 'scope', during_start = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("cancel_mode", ["task", "scope"])
+    @pytest.mark.parametrize("during_start", [False, True])
+    async def test_browser_observe_cancellation_stops_before_releasing_page(cancel_mode: str, during_start: bool) -> None:
+        server, session, page = _server()
+        entered = asyncio.Event()
+        stopping = asyncio.Event()
+        released = asyncio.Event()
+        scope = CancelScope()
+    
+        async def start(**kwargs: Any) -> None:
+            entered.set()
+            if during_start:
+                await asyncio.Event().wait()
+    
+        async def stop() -> None:
+            stopping.set()
+            await released.wait()
+    
+        async def observe() -> None:
+            with scope:
+                await server.browser_observe("browser", duration_ms=5000)
+    
+        page.screencast.start.side_effect = start
+        page.screencast.stop.side_effect = stop
+        task = asyncio.create_task(observe())
+        try:
+            await asyncio.wait_for(entered.wait(), 5)
+            assert session.page_pool.pages[0].state == "busy"
+            scope.cancel() if cancel_mode == "scope" else task.cancel()
+            await asyncio.wait_for(stopping.wait(), 5)
+            assert session.page_pool.pages[0].state == "busy" and not task.done()
+            with pytest.raises(RuntimeError, match="busy"):
+                await server.browser_actions("browser", [{"type": "press_key", "key": "Enter"}])
+            released.set()
+            if cancel_mode == "scope":
+                await asyncio.wait_for(task, 5)
+                assert scope.cancelled_caught
+            else:
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+        finally:
+            released.set()
+            if not task.done():
+                task.cancel()
+            with suppress(asyncio.CancelledError):
+>               await task
+
+ai/test_browser_observe.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ai/test_browser_observe.py:235: in observe
+    await server.browser_observe("browser", duration_ms=5000)
+../scrapling/core/ai/server.py:703: in browser_observe
+    raise error from cleanup_error
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d6634c56120>
+session_id = 'browser', duration_ms = 5000, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+>           await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+                  ^^^^
+E           NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:697: NameError
+___ test_browser_observe_cancellation_stops_before_releasing_page[True-task] ___
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d6634c55400>
+session_id = 'browser', duration_ms = 5000, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+            await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+            await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+        except BaseException as error:
+            try:
+>               await _stop_screencast(page)
+                                       ^^^^
+E               NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:701: NameError
+
+The above exception was the direct cause of the following exception:
+
+cancel_mode = 'task', during_start = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("cancel_mode", ["task", "scope"])
+    @pytest.mark.parametrize("during_start", [False, True])
+    async def test_browser_observe_cancellation_stops_before_releasing_page(cancel_mode: str, during_start: bool) -> None:
+        server, session, page = _server()
+        entered = asyncio.Event()
+        stopping = asyncio.Event()
+        released = asyncio.Event()
+        scope = CancelScope()
+    
+        async def start(**kwargs: Any) -> None:
+            entered.set()
+            if during_start:
+                await asyncio.Event().wait()
+    
+        async def stop() -> None:
+            stopping.set()
+            await released.wait()
+    
+        async def observe() -> None:
+            with scope:
+                await server.browser_observe("browser", duration_ms=5000)
+    
+        page.screencast.start.side_effect = start
+        page.screencast.stop.side_effect = stop
+        task = asyncio.create_task(observe())
+        try:
+            await asyncio.wait_for(entered.wait(), 5)
+            assert session.page_pool.pages[0].state == "busy"
+            scope.cancel() if cancel_mode == "scope" else task.cancel()
+            await asyncio.wait_for(stopping.wait(), 5)
+            assert session.page_pool.pages[0].state == "busy" and not task.done()
+            with pytest.raises(RuntimeError, match="busy"):
+                await server.browser_actions("browser", [{"type": "press_key", "key": "Enter"}])
+            released.set()
+            if cancel_mode == "scope":
+                await asyncio.wait_for(task, 5)
+                assert scope.cancelled_caught
+            else:
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+        finally:
+            released.set()
+            if not task.done():
+                task.cancel()
+            with suppress(asyncio.CancelledError):
+>               await task
+
+ai/test_browser_observe.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ai/test_browser_observe.py:235: in observe
+    await server.browser_observe("browser", duration_ms=5000)
+../scrapling/core/ai/server.py:703: in browser_observe
+    raise error from cleanup_error
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d6634c55400>
+session_id = 'browser', duration_ms = 5000, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+>           await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+                  ^^^^
+E           NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:697: NameError
+__ test_browser_observe_cancellation_stops_before_releasing_page[True-scope] ___
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d6634ff5d90>
+session_id = 'browser', duration_ms = 5000, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+            await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+            await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+        except BaseException as error:
+            try:
+>               await _stop_screencast(page)
+                                       ^^^^
+E               NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:701: NameError
+
+The above exception was the direct cause of the following exception:
+
+cancel_mode = 'scope', during_start = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("cancel_mode", ["task", "scope"])
+    @pytest.mark.parametrize("during_start", [False, True])
+    async def test_browser_observe_cancellation_stops_before_releasing_page(cancel_mode: str, during_start: bool) -> None:
+        server, session, page = _server()
+        entered = asyncio.Event()
+        stopping = asyncio.Event()
+        released = asyncio.Event()
+        scope = CancelScope()
+    
+        async def start(**kwargs: Any) -> None:
+            entered.set()
+            if during_start:
+                await asyncio.Event().wait()
+    
+        async def stop() -> None:
+            stopping.set()
+            await released.wait()
+    
+        async def observe() -> None:
+            with scope:
+                await server.browser_observe("browser", duration_ms=5000)
+    
+        page.screencast.start.side_effect = start
+        page.screencast.stop.side_effect = stop
+        task = asyncio.create_task(observe())
+        try:
+            await asyncio.wait_for(entered.wait(), 5)
+            assert session.page_pool.pages[0].state == "busy"
+            scope.cancel() if cancel_mode == "scope" else task.cancel()
+            await asyncio.wait_for(stopping.wait(), 5)
+            assert session.page_pool.pages[0].state == "busy" and not task.done()
+            with pytest.raises(RuntimeError, match="busy"):
+                await server.browser_actions("browser", [{"type": "press_key", "key": "Enter"}])
+            released.set()
+            if cancel_mode == "scope":
+                await asyncio.wait_for(task, 5)
+                assert scope.cancelled_caught
+            else:
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+        finally:
+            released.set()
+            if not task.done():
+                task.cancel()
+            with suppress(asyncio.CancelledError):
+>               await task
+
+ai/test_browser_observe.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ai/test_browser_observe.py:235: in observe
+    await server.browser_observe("browser", duration_ms=5000)
+../scrapling/core/ai/server.py:703: in browser_observe
+    raise error from cleanup_error
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d6634ff5d90>
+session_id = 'browser', duration_ms = 5000, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+>           await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+                  ^^^^
+E           NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:697: NameError
+__ test_browser_observe_waits_for_stop_when_task_cancelled_during_cleanup[1] ___
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d66351ca360>
+session_id = 'browser', duration_ms = 100, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+            await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+            await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+        except BaseException as error:
+            try:
+>               await _stop_screencast(page)
+                                       ^^^^
+E               NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:701: NameError
+
+The above exception was the direct cause of the following exception:
+
+cancellations = 1
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("cancellations", [1, 2])
+    async def test_browser_observe_waits_for_stop_when_task_cancelled_during_cleanup(cancellations: int) -> None:
+        server, session, page = _server()
+        stopping = asyncio.Event()
+        released = asyncio.Event()
+    
+        async def start(**kwargs: Any) -> None:
+            kwargs["on_frame"](_frame(0))
+    
+        async def stop() -> None:
+            stopping.set()
+            await released.wait()
+    
+        page.screencast.start.side_effect = start
+        page.screencast.stop.side_effect = stop
+        task = asyncio.create_task(server.browser_observe("browser", duration_ms=100))
+        try:
+            await asyncio.wait_for(stopping.wait(), 5)
+            for _ in range(cancellations):
+                task.cancel()
+                await asyncio.sleep(0)
+                assert not task.done() and session.page_pool.pages[0].state == "busy"
+            released.set()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+        finally:
+            released.set()
+            if not task.done():
+                task.cancel()
+            with suppress(asyncio.CancelledError):
+>               await task
+
+ai/test_browser_observe.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/core/ai/server.py:703: in browser_observe
+    raise error from cleanup_error
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d66351ca360>
+session_id = 'browser', duration_ms = 100, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+>           await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+                  ^^^^
+E           NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:697: NameError
+__ test_browser_observe_waits_for_stop_when_task_cancelled_during_cleanup[2] ___
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d6634c8d2b0>
+session_id = 'browser', duration_ms = 100, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+            await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+            await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+        except BaseException as error:
+            try:
+>               await _stop_screencast(page)
+                                       ^^^^
+E               NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:701: NameError
+
+The above exception was the direct cause of the following exception:
+
+cancellations = 2
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("cancellations", [1, 2])
+    async def test_browser_observe_waits_for_stop_when_task_cancelled_during_cleanup(cancellations: int) -> None:
+        server, session, page = _server()
+        stopping = asyncio.Event()
+        released = asyncio.Event()
+    
+        async def start(**kwargs: Any) -> None:
+            kwargs["on_frame"](_frame(0))
+    
+        async def stop() -> None:
+            stopping.set()
+            await released.wait()
+    
+        page.screencast.start.side_effect = start
+        page.screencast.stop.side_effect = stop
+        task = asyncio.create_task(server.browser_observe("browser", duration_ms=100))
+        try:
+            await asyncio.wait_for(stopping.wait(), 5)
+            for _ in range(cancellations):
+                task.cancel()
+                await asyncio.sleep(0)
+                assert not task.done() and session.page_pool.pages[0].state == "busy"
+            released.set()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+        finally:
+            released.set()
+            if not task.done():
+                task.cancel()
+            with suppress(asyncio.CancelledError):
+>               await task
+
+ai/test_browser_observe.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/core/ai/server.py:703: in browser_observe
+    raise error from cleanup_error
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d6634c8d2b0>
+session_id = 'browser', duration_ms = 100, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+>           await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+                  ^^^^
+E           NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:697: NameError
+________ test_browser_observe_keeps_start_error_when_cleanup_also_fails ________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d66351cb410>
+session_id = 'browser', duration_ms = 100, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+            await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+            await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+        except BaseException as error:
+            try:
+>               await _stop_screencast(page)
+                                       ^^^^
+E               NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:701: NameError
+
+The above exception was the direct cause of the following exception:
+
+    @pytest.mark.asyncio
+    async def test_browser_observe_keeps_start_error_when_cleanup_also_fails() -> None:
+        server, session, page = _server()
+        start_error = PatchrightError("start failed")
+        stop_error = PatchrightError("stop failed")
+        page.screencast.start.side_effect = start_error
+        page.screencast.stop.side_effect = stop_error
+        with pytest.raises(PatchrightError) as error:
+>           await server.browser_observe("browser", duration_ms=100)
+
+ai/test_browser_observe.py:309: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/core/ai/server.py:703: in browser_observe
+    raise error from cleanup_error
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x7d66351cb410>
+session_id = 'browser', duration_ms = 100, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[TextContent | ImageContent]:
+        started = monotonic()
+        frames: Dict[int, Dict[str, Any]] = {}
+        try:
+>           await page.screencast.start(on_frame=_capture_frame, quality=60, size={"width": 800, "height": 800})
+                  ^^^^
+E           NameError: name 'page' is not defined
+
+../scrapling/core/ai/server.py:697: NameError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-LongStatement-03/mistral/few_shot/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED ai/test_browser_observe.py::test_browser_observe_returns_paired_frame_data_without_url
+FAILED ai/test_browser_observe.py::test_browser_observe_samples_across_window_and_limits_output
+FAILED ai/test_browser_observe.py::test_browser_observe_reports_no_frames_and_stops_capture
+FAILED ai/test_browser_observe.py::test_browser_observe_reports_browser_errors_and_releases_page[start]
+FAILED ai/test_browser_observe.py::test_browser_observe_reports_browser_errors_and_releases_page[stop]
+FAILED ai/test_browser_observe.py::test_browser_observe_rejects_unavailable_sessions[missing-not found]
+FAILED ai/test_browser_observe.py::test_browser_observe_rejects_unavailable_sessions[static-'stealthy']
+FAILED ai/test_browser_observe.py::test_browser_observe_rejects_unavailable_sessions[empty-browser_fetch]
+FAILED ai/test_browser_observe.py::test_browser_observe_rejects_unavailable_sessions[busy-busy]
+FAILED ai/test_browser_observe.py::test_browser_observe_rejects_unavailable_sessions[closed-closed page]
+FAILED ai/test_tool_descriptions.py::test_tool_discovery_keeps_parameter_help_in_input_fields
+FAILED ai/test_browser_observe.py::test_browser_observe_cancellation_stops_before_releasing_page[False-task]
+FAILED ai/test_browser_observe.py::test_browser_observe_cancellation_stops_before_releasing_page[False-scope]
+FAILED ai/test_browser_observe.py::test_browser_observe_cancellation_stops_before_releasing_page[True-task]
+FAILED ai/test_browser_observe.py::test_browser_observe_cancellation_stops_before_releasing_page[True-scope]
+FAILED ai/test_browser_observe.py::test_browser_observe_waits_for_stop_when_task_cancelled_during_cleanup[1]
+FAILED ai/test_browser_observe.py::test_browser_observe_waits_for_stop_when_task_cancelled_during_cleanup[2]
+FAILED ai/test_browser_observe.py::test_browser_observe_keeps_start_error_when_cleanup_also_fails
+======================= 18 failed, 2229 passed in 43.14s =======================

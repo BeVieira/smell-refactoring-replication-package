@@ -1,0 +1,81 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 180)
+- Finding: Magic number 4 used in _fix_zip_filename_casing.
+- LOC: 42
+- CC: 7
+- PC: 1
+
+Code:
+```python
+def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:
+    """
+    Fix ZIP files where local file header filenames differ in casing
+    from the central directory filenames.
+
+    Some document generators (e.g. certain Microsoft Word versions,
+    legal document systems) produce .docx/.pptx files where the central
+    directory records one casing (e.g. 'customXml/item2.xml') but
+    the local file headers record another (e.g. 'customXML/item2.xml').
+    Python's zipfile module raises BadZipFile when reading such files.
+
+    This function patches local file header filenames to match the
+    central directory, which is the authoritative source used by
+    zipfile.ZipFile.
+    """
+    input_docx.seek(0)
+    raw = bytearray(input_docx.read())
+
+    # Read the central directory to get authoritative filenames
+    try:
+        with zipfile.ZipFile(BytesIO(raw), "r") as zf:
+            cd_entries = {
+                zi.header_offset: (zi.orig_filename, zi.flag_bits)
+                for zi in zf.infolist()
+            }
+    except zipfile.BadZipFile:
+        # Can't even read central directory — return as-is, let it fail later
+        input_docx.seek(0)
+        return input_docx
+
+    patched = False
+    for offset, (cd_name, flag_bits) in cd_entries.items():
+        # Verify local file header signature
+        if offset + LOCAL_FILE_HEADER_SIGNATURE_OFFSET > len(raw) or raw[offset : offset + 4] != b"PK\x03\x04":
+            continue
+
+        local_fname_len = struct.unpack_from("<H", raw, offset + LOCAL_FILE_HEADER_FILENAME_LENGTH_OFFSET)[0]
+        if offset + LOCAL_FILE_HEADER_SIGNATURE_OFFSET + local_fname_len > len(raw):
+            continue
+
+        local_name = bytes(raw[offset + LOCAL_FILE_HEADER_SIGNATURE_OFFSET : offset + LOCAL_FILE_HEADER_SIGNATURE_OFFSET + local_fname_len])
+        # ZIP filenames are cp437 unless flag bit 11 marks them as UTF-8, which is
+        # how zipfile decoded orig_filename in the first place.
+        central_name = cd_name.encode("utf-8" if flag_bits & 0x800 else "cp437")
+
+        # Only patch if lengths match but content differs (casing mismatch)
+        if (
+            local_name != central_name
+            and len(local_name) == len(central_name)
+            and local_name.lower() == central_name.lower()
+        ):
+            raw[offset + LOCAL_FILE_HEADER_SIGNATURE_OFFSET : offset + LOCAL_FILE_HEADER_SIGNATURE_OFFSET + local_fname_len] = central_name
+            patched = True
+
+    if patched:
+        return BytesIO(bytes(raw))
+    input_docx.seek(0)
+    return input_docx
+
+# Constants to replace magic numbers
+LOCAL_FILE_HEADER_SIGNATURE_OFFSET = 30
+LOCAL_FILE_HEADER_FILENAME_LENGTH_OFFSET = 26
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

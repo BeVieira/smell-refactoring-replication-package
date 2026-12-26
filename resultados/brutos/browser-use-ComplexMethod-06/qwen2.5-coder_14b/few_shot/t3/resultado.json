@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-06",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "7443b4d4cbb552b8",
+  "tokens_entrada": 578,
+  "tokens_saida": 376,
+  "total_duration": 24291370440,
+  "load_duration": 1697940,
+  "prompt_eval_duration": 845076000,
+  "eval_duration": 23315808000,
+  "tempo_parede_s": 24.294,
+  "estado_proxima": {
+    "codigo": "\tasync def _start_locked(self, replace_gone_cloud: bool = False) -> dict[str, str]:\n\t    await self._stopped()\n\t    if self._env is None or not self.name:\n\t        env = await self._start()\n\t        await self._configure_environment(env)\n\t        self._env = env\n\t    elif self._local is not None and self._local.proc is not None and self._local.proc.poll() is not None:\n\t        await self._stop()\n\t        return await self._start_locked()\n\t    else:\n\t        await self._reattach_or_restart(replace_gone_cloud)\n\t    if self._local is not None and self._downloads_dir:\n\t        await asyncio.to_thread(self._send_downloads, self._downloads_dir)\n\t    return self._env\n\n\tasync def _reattach_or_restart(self, replace_gone_cloud: bool) -> None:\n\t    try:\n\t        await asyncio.to_thread(self._reattach)\n\t    except RuntimeError:\n\t        if not (replace_gone_cloud and self.use_cloud):\n\t            raise\n\t        logger.warning(f'The cloud browser {(self.id or \"\")[:8]} ended since the last run; starting a new one')\n\t        await self._stop()\n\t        await self._start_locked()\n\n\tasync def _configure_environment(self, env: dict[str, str]) -> None:\n\t    if self.domains:\n\t        if self._user_tabs is None and self._attached():\n\t            self._user_tabs = await asyncio.to_thread(self._disallowed_tabs)\n\t        env['BU_DOMAINS'] = self.domains.to_json()\n\t        if self._attached():\n\t            if self._tabs_file is None:\n\t                fd, self._tabs_file = tempfile.mkstemp(prefix='browser-use-tabs-')\n\t                os.close(fd)\n\t            env['BU_TABS_FILE'] = self._tabs_file\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

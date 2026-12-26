@@ -1,0 +1,87 @@
+--- a/packages/markitdown/src/markitdown/converters/_exiftool.py
++++ b/packages/markitdown/src/markitdown/converters/_exiftool.py
+@@ -7,16 +7,31 @@
+     return tuple(map(int, (version.split("."))))
+ 
+ 
+-def exiftool_metadata(
+-    file_stream: BinaryIO,
+-    *,
+-    exiftool_path: Union[str, None],
+-) -> Any:  # Need a better type for json data
+-    # Nothing to do
++import json
++import subprocess
++import sys
++import urllib.parse
++from typing import Any, Union
++from urllib.error import URLError
++from shutil import which
++
++def _parse_version(version_output: str) -> tuple[int, int]:
++    version_parts = version_output.split(" ")
++    major_version = int(version_parts[0].split(".")[0])
++    minor_version = int(version_parts[0].split(".")[1])
++    return major_version, minor_version
++
++def _get_min_exiftool_version() -> tuple[int, int]:
++    return (12, 24)
++
++def _get_exiftool_path() -> Union[str, None]:
++    exiftool_path = which("exiftool")
+     if not exiftool_path:
+-        return {}
++        print("ExifTool not found in PATH. Please install it or provide the path explicitly.")
++        sys.exit(1)
++    return exiftool_path
+ 
+-    # Verify exiftool version
++def _check_exiftool_version(exiftool_path: str, min_version: tuple[int, int]) -> None:
+     try:
+         version_output = subprocess.run(
+             [exiftool_path, "-ver"],
+@@ -25,18 +40,23 @@
+             check=True,
+         ).stdout.strip()
+         version = _parse_version(version_output)
+-        min_version = (12, 24)
+         if version < min_version:
+             raise RuntimeError(
+                 f"ExifTool version {version_output} is vulnerable to CVE-2021-22204. "
+-                "Please upgrade to version 12.24 or later."
++                "Please upgrade to version {min_version} or later."
+             )
+-    except OSError as e:
+-        raise RuntimeError(f"Failed to invoke exiftool at {exiftool_path}: {e}") from e
+-    except (subprocess.CalledProcessError, ValueError) as e:
++    except (OSError, subprocess.CalledProcessError, ValueError) as e:
+         raise RuntimeError("Failed to verify ExifTool version.") from e
+ 
+-    # Run exiftool
++def exiftool_metadata(
++    file_stream: BinaryIO,
++    *,
++    exiftool_path: Union[str, None] = None,
++) -> dict:
++    min_version = _get_min_exiftool_version()
++    exiftool_path = exiftool_path or _get_exiftool_path()
++    _check_exiftool_version(exiftool_path, min_version)
++
+     cur_pos = file_stream.tell()
+     try:
+         output = subprocess.run(
+@@ -47,11 +67,10 @@
+         ).stdout
+ 
+         return json.loads(
+-            output.decode(
+-                "utf-8"
+-            ),  # ExifTool always outputs UTF-8 encoded JSON, even if the input file is not UTF-8 encoded
++            output.decode("utf-8"),
++            object_hook=lambda d: [d] if d else None,
+         )[0]
+-    except OSError as e:
++    except (OSError, URLError) as e:
+         raise RuntimeError(f"Failed to invoke exiftool at {exiftool_path}: {e}") from e
+     finally:
+         file_stream.seek(cur_pos)

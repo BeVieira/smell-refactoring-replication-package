@@ -1,0 +1,60 @@
+```python
+from mimetypes import guess_type, guess_all_extensions
+
+class StreamInfo:
+    # ... (existing class definition)
+
+def _get_stream_info_guesses(self, file_stream: BinaryIO, base_guess: StreamInfo) -> List[StreamInfo]:
+    """
+    Refactored version of the original method.
+    """
+
+    def enhance_guess(guess: StreamInfo) -> StreamInfo:
+        if guess.mimetype is None and guess.extension is not None:
+            mimetype = guess_type("placeholder" + guess.extension, strict=False)[0]
+            if mimetype is not None:
+                guess = guess.copy_and_update(mimetype=mimetype)
+
+        if guess.mimetype is not None and guess.extension is None:
+            extension = guess_all_extensions(guess.mimetype, strict=False)[0]
+            if extension is not None:
+                guess = guess.copy_and_update(extension=extension)
+
+        return guess
+
+    guesses = []
+    enhanced_guess = enhance_guess(base_guess)
+
+    try:
+        result = self._magika.identify_stream(file_stream)
+        if result.status == "ok" and result.prediction.output.label != "unknown":
+            guessed_extension = "." + result.prediction.output.extensions[0] if result.prediction.output.extensions else None
+            charset = self._normalize_charset(charset_normalizer.from_bytes(_read_charset_sample(file_stream)).best().encoding) if result.prediction.output.is_text else None
+
+            if self._is_compatible(base_guess, result.prediction.output, charset):
+                guesses.append(StreamInfo(
+                    mimetype=base_guess.mimetype or result.prediction.output.mime_type,
+                    extension=base_guess.extension or guessed_extension,
+                    charset=base_guess.charset or charset,
+                    filename=base_guess.filename,
+                    local_path=base_guess.local_path,
+                    url=base_guess.url,
+                ))
+            else:
+                guesses.append(enhanced_guess)
+                guesses.append(StreamInfo(
+                    mimetype=result.prediction.output.mime_type,
+                    extension=guessed_extension,
+                    charset=charset,
+                    filename=base_guess.filename,
+                    local_path=base_guess.local_path,
+                    url=base_guess.url,
+                ))
+        else:
+            guesses.append(enhanced_guess)
+    finally:
+        file_stream.seek(0)
+
+    return guesses
+
+```

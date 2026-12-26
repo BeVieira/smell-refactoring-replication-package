@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-05",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "3945bc1daa3fd8e3",
+  "tokens_entrada": 754,
+  "tokens_saida": 475,
+  "total_duration": 12018675884,
+  "load_duration": 812625,
+  "prompt_eval_duration": 624092000,
+  "eval_duration": 10784685000,
+  "tempo_parede_s": 12.023,
+  "estado_proxima": {
+    "codigo": "    from urllib.parse import urlparse\n\n    class DocumentConverter:\n        def convert_uri(\n            self,\n            uri: str,\n            *,\n            stream_info: Optional[StreamInfo] = None,\n            file_extension: Optional[str] = None,  # Deprecated -- use stream_info\n            mock_url: Optional[str] = None,  # Mock the request as if it came from a different URL\n            **kwargs: Any,\n        ) -> DocumentConverterResult:\n            uri = uri.strip()\n            scheme = urlparse(uri).scheme.lower()\n\n            if scheme in (\"file\", \"data\", \"http\", \"https\"):\n                if scheme == \"file\":\n                    return self.convert_local(\n                        file_uri_to_path(uri),\n                        stream_info=stream_info,\n                        file_extension=file_extension,\n                        url=mock_url,\n                        **kwargs,\n                    )\n                elif scheme == \"data\":\n                    mimetype, attributes, data = parse_data_uri(uri)\n\n                    base_guess = StreamInfo(\n                        mimetype=mimetype,\n                        charset=attributes.get(\"charset\"),\n                    )\n                    if stream_info is not None:\n                        base_guess = base_guess.copy_and_update(stream_info)\n\n                    return self.convert_stream(\n                        io.BytesIO(data),\n                        stream_info=base_guess,\n                        file_extension=file_extension,\n                        url=mock_url,\n                        **kwargs,\n                    )\n                else:\n                    response = self._requests_session.get(uri, stream=True)\n                    response.raise_for_status()\n                    return self.convert_response(\n                        response,\n                        stream_info=stream_info,\n                        file_extension=file_extension,\n                        url=mock_url,\n                        **kwargs,\n                    )\n            else:\n                raise ValueError(\n                    f\"Unsupported URI scheme: {uri.split(':')[0]}. Supported schemes are: file:, data:, http:, https:\"\n                )\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

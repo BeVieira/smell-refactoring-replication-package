@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-LongStatement-06",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "be859223dbdea9d4",
+  "tokens_entrada": 581,
+  "tokens_saida": 358,
+  "total_duration": 22744135551,
+  "load_duration": 697858,
+  "prompt_eval_duration": 841414000,
+  "eval_duration": 21778186000,
+  "tempo_parede_s": 22.747,
+  "estado_proxima": {
+    "codigo": "def system_one(state, questions: dict) -> dict[str, dict]:\n    \"\"\"Ask ``questions`` about ``state``; return the answers keyed by question name.\n\n    Rate-limit and overload responses and dropped connections are retried with\n    backoff, honouring ``Retry-After``; any other failure raises\n    ``TypeSafeError`` at once.\n    \"\"\"\n    body = {\n        \"state\": state,\n        \"model\": os.environ.get(\"TYPESAFE_DEFAULT_MODEL\") or _DEFAULT_MODEL,\n        \"questions\": questions,\n    }\n    headers = {\"Authorization\": f\"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}\"}\n    backoff, retry_after = 1.0, None\n\n    def make_request():\n        return requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)\n\n    def should_retry(response):\n        return response.status_code in _RETRY_STATUSES\n\n    def handle_retry(attempt):\n        if attempt:\n            time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))\n            backoff *= 2\n\n    for attempt in range(_ATTEMPTS):\n        handle_retry(attempt)\n        try:\n            response = make_request()\n        except requests.RequestException as exc:\n            failure, retry_after = type(exc).__name__, None\n            if isinstance(exc, _TRANSIENT):\n                continue\n            break\n        if response.status_code == 200:\n            return _answers(response, questions)\n        failure, retry_after = f\"HTTP {response.status_code}\", _retry_after(response)\n        if not should_retry(response):\n            break\n    raise TypeSafeError(failure)\n",
+    "relatorio": "Smell: Long statement (line 69)\n- Finding: A line with 265 chars in system_one exceeds the maximum length of 120 characters.\n- LOC: 32\n- CC: 6\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

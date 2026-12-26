@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-04",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "Empty catch block:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "580f083e27a0adbd",
+  "tokens_entrada": 740,
+  "tokens_saida": 521,
+  "total_duration": 37251066166,
+  "load_duration": 1506358,
+  "prompt_eval_duration": 1340175000,
+  "eval_duration": 35318749000,
+  "tempo_parede_s": 37.255,
+  "estado_proxima": {
+    "codigo": "    import re\n    from typing import Union, Pattern, Iterable\n    from functools import reduce\n\n    class TextHandler:\n        def __init__(self, text: str):\n            self.text = text\n\n        def __repr__(self):\n            return f\"TextHandler({self.text})\"\n\n    class TextHandlers:\n        def __init__(self, handlers: Iterable[TextHandler]):\n            self.handlers = list(handlers)\n\n        def __repr__(self):\n            return f\"TextHandlers({self.handlers})\"\n\n    def _is_iterable(obj):\n        try:\n            iter(obj)\n            return True\n        except TypeError:\n            return False\n\n    def _replace_entities(text: str) -> str:\n        # Placeholder for entity replacement logic\n        return text\n\n    def _flatten(iterable: Iterable) -> list:\n        return reduce(lambda acc, x: acc + (x if _is_iterable(x) else [x]), iterable, [])\n\n    def _compile_regex(regex: str, case_sensitive: bool) -> Pattern:\n        flags = re.UNICODE\n        if not case_sensitive:\n            flags |= re.IGNORECASE\n        return re.compile(regex, flags=flags)\n\n    def re(\n        self,\n        regex: str | Pattern,\n        replace_entities: bool = True,\n        clean_match: bool = False,\n        case_sensitive: bool = True,\n        check_match: bool = False,\n    ) -> Union[\"TextHandlers\", bool]:\n        \"\"\"Apply the given regex to the current text and return a list of strings with the matches.\n\n        :param regex: Can be either a compiled regular expression or a string.\n        :param replace_entities: If enabled character entity references are replaced by their corresponding character\n        :param clean_match: If enabled, this will ignore all whitespaces and consecutive spaces while matching\n        :param case_sensitive: If disabled, function will set the regex to ignore the letters-case while compiling it\n        :param check_match: Used to quickly check if this regex matches or not without any operations on the results\n\n        \"\"\"\n        if isinstance(regex, str):\n            regex = _compile_regex(regex, case_sensitive)\n\n        input_text = self.clean() if clean_match else self\n        results = regex.findall(input_text)\n        if check_match:\n            return bool(results)\n\n        if all(_is_iterable(res) for res in results):\n            results = _flatten(results)\n\n        if not replace_entities:\n            return TextHandlers([TextHandler(string) for string in results])\n\n        return TextHandlers([TextHandler(_replace_entities(s)) for s in results])\n",
+    "relatorio": "Smell: Long statement (line 194)\n- Finding: A line with 652 chars in re exceeds the maximum length of 120 characters.\n- LOC: 2\n- CC: 1\n- PC: 4"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

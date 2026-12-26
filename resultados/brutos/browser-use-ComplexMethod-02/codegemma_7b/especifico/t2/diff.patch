@@ -1,0 +1,72 @@
+--- a/browser_use/agent/loop.py
++++ b/browser_use/agent/loop.py
+@@ -1208,45 +1208,42 @@
+ 
+ 
+ def usage_and_cost(messages: list[ModelMessage], model_ref: str) -> tuple[dict[str, int], float | None]:
+-	"""Tokens and USD cost of these messages. A gateway response's cost is what the gateway charged (browser_use.charge_usd);
+-	others are priced by genai-prices. Cost is None when any request has no known price, and for a gateway model
+-	('browser-use:...') when any response has no charge: never a retail estimate in place of the charge."""
++	"""Tokens and USD cost of these messages."""
++	total = calculate_usage(messages)
++	cost = calculate_cost(messages, model_ref)
++	return total, cost
++
++def calculate_usage(messages: list[ModelMessage]) -> dict[str, int]:
+ 	total = {'input': 0, 'output': 0, 'cache_read': 0, 'cache_write': 0, 'requests': 0}
+-	cost: float | None = 0.0
++	for m in messages:
++		if isinstance(m, ModelResponse):
++			total['input'] += m.usage.input_tokens
++			total['output'] += m.usage.output_tokens
++			total['cache_read'] += m.usage.cache_read_tokens
++			total['cache_write'] += m.usage.cache_write_tokens
++			total['requests'] += 1
++	return total
++
++def calculate_cost(messages: list[ModelMessage], model_ref: str) -> float | None:
+ 	provider = 'openai'
+-	if ':' in model_ref:  # 'anthropic:claude-...'; the eval passes a bare OpenAI name
++	if ':' in model_ref:
+ 		provider, model_ref = model_ref.split(':', 1)
+ 		provider = provider.removesuffix('-responses').removesuffix('-chat')
++	cost: float | None = 0.0
+ 	for m in messages:
+ 		if isinstance(m, ModelResponse):
+-			u = m.usage
+-			total['input'] += u.input_tokens
+-			total['output'] += u.output_tokens
+-			total['cache_read'] += u.cache_read_tokens
+-			total['cache_write'] += u.cache_write_tokens
+-			total['requests'] += 1
+-			if cost is None:
+-				continue
+-			if (charge := gateway_charge(m)) is not None:
++			charge = gateway_charge(m)
++			if charge is not None:
+ 				cost += charge
+ 				continue
+ 			if provider == 'browser-use':
+ 				cost = None
+ 				continue
+-			# Priced as the model that answered (m.model_name): an alias can be served by another model (requested
+-			# gemini-3.5-flash, served and billed as gemini-3.6-flash). The requested name only when the answer names no
+-			# model or a snapshot of the requested one (gpt-4.1 -> gpt-4.1-2025-04-14): another model's price is a guess.
+-			served = m.model_name
+-			names = [served] if served and not served.startswith(model_ref) else [served, model_ref]
+-			for name in dict.fromkeys(filter(None, names)):
+-				try:
+-					cost += float(calc_price(u, model_ref=name, provider_id=provider).total_price)  # cache writes too
+-					break
+-				except Exception:  # - unknown price: try the next name
+-					continue
+-			else:  # no known price: report tokens, not a made-up cost
++			try:
++				cost += float(calc_price(m.usage, model_ref=model_ref, provider_id=provider).total_price)
++			except Exception:
+ 				cost = None
+-	return total, cost
++	return cost
+ 
+ 
+ def last_text(messages: list[ModelMessage]) -> str:

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "6ac272e9dd91a2d4",
+  "tokens_entrada": 734,
+  "tokens_saida": 461,
+  "total_duration": 10731365980,
+  "load_duration": 897325,
+  "prompt_eval_duration": 609444000,
+  "eval_duration": 9735813000,
+  "tempo_parede_s": 10.735,
+  "estado_proxima": {
+    "codigo": "\tfrom time import sleep, time\n\n\tdef settle(self, cap_ms: float = 800, quiet_ms: float = 80, since: float = 0) -> dict:\n\t    \"\"\"Event-based wait, never a fixed sleep.\"\"\"\n\t    start = time()\n\t    cap, quiet = cap_ms, quiet_ms\n\n\t    def is_ready(probe):\n\t        return probe['ready'] != 'loading' and probe['idle'] >= quiet\n\n\t    def is_quiet(probe):\n\t        return is_ready(probe) and not net_busy()\n\n\t    def net_busy():\n\t        try:\n\t            self._pump()\n\t        except Exception:\n\t            pass\n\t        return inflight() > 0 or (time() - self.last_net.get(session, 0)) < quiet\n\n\t    def inflight():\n\t        if not session:\n\t            return 0\n\t        with self._lock:\n\t            return sum(time() - t < 1500 for t in self.inflight.get(session, {}).values())\n\n\t    def wait_for_quiet(probe):\n\t        while not is_quiet(probe):\n\t            sleep((max(20, quiet - probe['idle']) if probe else 40) / 1000)\n\t            probe = self._probe()\n\n\t    session = self._track_network()\n\t    limit, pending = cap, inflight()\n\n\t    while time() - start < limit:\n\t        probe = self._probe()\n\t        if is_ready(probe):\n\t            probe['idle'] = min(probe['idle'], time() - (since or start))\n\t            wait_for_quiet(probe)\n\t            return {'why': 'quiet', 'pending': pending, 'ms': time() - start, 'probe': probe}\n\n\t        if is_context_loss(probe):\n\t            return {'why': 'error', 'pending': pending, 'ms': time() - start}\n\n\t    return {'why': 'cap', 'pending': inflight(), 'ms': time() - start}\n",
+    "relatorio": "Smell: Magic number (line 410)\n- Finding: Magic number 800 used in settle.\n- LOC: 34\n- CC: 4\n- PC: 3\n\nSmell: Magic number (line 410)\n- Finding: Magic number 80 used in settle.\n- LOC: 34\n- CC: 4\n- PC: 3"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-04",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "7f1ca82d3cf3e5b3",
+  "tokens_entrada": 1295,
+  "tokens_saida": 1167,
+  "total_duration": 22699762403,
+  "load_duration": 781825,
+  "prompt_eval_duration": 980874000,
+  "eval_duration": 21444007000,
+  "tempo_parede_s": 22.705,
+  "estado_proxima": {
+    "codigo": "    from typing import List, Optional\n    import mimetypes\n    from io import BinaryIO\n\n    class StreamInfo:\n        def __init__(\n            self,\n            mimetype: Optional[str] = None,\n            extension: Optional[str] = None,\n            charset: Optional[str] = None,\n            filename: Optional[str] = None,\n            local_path: Optional[str] = None,\n            url: Optional[str] = None,\n        ):\n            self.mimetype = mimetype\n            self.extension = extension\n            self.charset = charset\n            self.filename = filename\n            self.local_path = local_path\n            self.url = url\n\n        def copy_and_update(self, **kwargs):\n            return StreamInfo(\n                mimetype=self.mimetype if \"mimetype\" not in kwargs else kwargs[\"mimetype\"],\n                extension=self.extension if \"extension\" not in kwargs else kwargs[\"extension\"],\n                charset=self.charset if \"charset\" not in kwargs else kwargs[\"charset\"],\n                filename=self.filename if \"filename\" not in kwargs else kwargs[\"filename\"],\n                local_path=self.local_path if \"local_path\" not in kwargs else kwargs[\"local_path\"],\n                url=self.url if \"url\" not in kwargs else kwargs[\"url\"],\n            )\n\n    def _get_stream_info_guesses(\n        self, file_stream: BinaryIO, base_guess: StreamInfo\n    ) -> List[StreamInfo]:\n        guesses = []\n\n        enhanced_guess = base_guess.copy_and_update()\n\n        if base_guess.mimetype is None and base_guess.extension is not None:\n            _, mimetype = mimetypes.guess_type(\"placeholder\" + base_guess.extension, strict=False)\n            if mimetype is not None:\n                enhanced_guess = enhanced_guess.copy_and_update(mimetype=mimetype)\n\n        if base_guess.mimetype is not None and base_guess.extension is None:\n            extensions = mimetypes.guess_all_extensions(base_guess.mimetype, strict=False)\n            if len(extensions) > 0:\n                enhanced_guess = enhanced_guess.copy_and_update(extension=extensions[0])\n\n        cur_pos = file_stream.tell()\n        try:\n            result = self._magika.identify_stream(file_stream)\n            if result.status == \"ok\" and result.prediction.output.label != \"unknown\":\n                result_mimetype = result.prediction.output.mime_type\n                result_extension = result.prediction.output.extensions[0] if len(\n                    result.prediction.output.extensions\n                ) > 0 else None\n                result_charset = None\n                if result.prediction.output.is_text:\n                    stream_page = _read_charset_sample(file_stream)\n                    result_charset = charset_normalizer.from_bytes(stream_page).best().encoding\n\n                compatible = True\n                if (\n                    base_guess.mimetype is not None\n                    and base_guess.mimetype != result_mimetype\n                ):\n                    compatible = False\n\n                if (\n                    base_guess.extension is not None\n                    and base_guess.extension.lstrip(\".\")\n                    not in result_extension\n                ):\n                    compatible = False\n\n                if (\n                    base_guess.charset is not None\n                    and self._normalize_charset(base_guess.charset) != self._normalize_charset(result_charset)\n                ):\n                    compatible = False\n\n                if compatible:\n                    guesses.append(\n                        StreamInfo(\n                            mimetype=result_mimetype,\n                            extension=result_extension,\n                            charset=result_charset,\n                            filename=base_guess.filename,\n                            local_path=base_guess.local_path,\n                            url=base_guess.url,\n                        )\n                    )\n                else:\n                    guesses.append(enhanced_guess)\n                    guesses.append(\n                        StreamInfo(\n                            mimetype=result_mimetype,\n                            extension=result_extension,\n                            charset=result_charset,\n                            filename=base_guess.filename,\n                            local_path=base_guess.local_path,\n                            url=base_guess.url,\n                        )\n                    )\n            else:\n                guesses.append(enhanced_guess)\n        finally:\n            file_stream.seek(cur_pos)\n\n        return guesses\n",
+    "relatorio": "Smell: Complex method (line 782)\n- Finding: Method '_get_stream_info_guesses' has a cyclomatic complexity of 17, exceeding the max of 6.\n- LOC: 72\n- CC: 17\n- PC: 2"
+  },
+  "dpy_modo": "projeto_fatiado"
+}

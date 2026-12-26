@@ -1,0 +1,19 @@
+def resolve_series_id(indicator: str) -> str:
+    """Map a friendly alias to a FRED series ID, or pass a raw ID through.
+
+    Raises ValueError when the input is neither a known alias nor a plausible
+    series ID.
+    """
+    key = indicator.strip().lower().replace(" ", "_").replace("-", "_")
+    if key in MACRO_SERIES:
+        return MACRO_SERIES[key]
+
+    candidate = indicator.strip().upper()
+    if not candidate or len(candidate) > 30 or any(c.isspace() for c in candidate):
+        raise ValueError(
+            f"'{indicator}' is not a known macro alias or a valid FRED series ID. "
+            f"Use an alias (e.g. 'cpi', 'unemployment', '10y_treasury') or a raw "
+            f"FRED series ID (e.g. 'CPIAUCSL')."
+        )
+
+    return candidate

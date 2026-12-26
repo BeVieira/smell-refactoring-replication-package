@@ -1,0 +1,223 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+...................s.................................................... [ 10%]
+........................................................................ [ 15%]
+.............................................................uuu........ [ 20%]
+........................................................................ [ 25%]
+...........................................uuuuuuuu..................... [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 45%]
+......uuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuu [ 45%]
+uuuuuuuuuuuuuuuuuuuuuuu...uu............................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+...............................F........................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+............................................F........................... [ 89%]
+......................F................................................. [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_a_full_run_reaches_a_logged_decision[free-text] _____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-184/popen-gw7/test_a_full_run_reaches_a_logg0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d2c83161520>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_insider_transactions', ...}
+structured = False
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("structured", [False, True], ids=["free-text", "structured"])
+    def test_a_full_run_reaches_a_logged_decision(tmp_path, monkeypatch, offline, structured):
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=structured))
+    
+        state, signal = graph.propagate("NVDA", TRADE_DATE)
+    
+        assert signal == state["final_rating"] == "Overweight"
+        for key in ("market_report", "sentiment_report", "news_report", "fundamentals_report",
+                    "investment_plan", "trader_investment_plan", "final_trade_decision"):
+            assert state[key].strip(), key
+        tool_methods = {"get_stock_data", "get_indicators", "get_news", "get_global_news",
+                        "get_macro_indicators", "get_prediction_markets", "get_fundamentals",
+                        "get_balance_sheet", "get_cashflow", "get_income_statement",
+                        "get_insider_transactions", "ohlcv"}
+>       assert offline == tool_methods
+E       AssertionError: assert {'get_balance...actions', ...} == {'get_balance...icators', ...}
+E         
+E         Extra items in the right set:
+E         'get_indicators'
+E         Use -v to get more diff
+
+tests/test_graph_end_to_end.py:146: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.structured:structured.py:51 Research Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Trader: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Portfolio Manager: provider does not support with_structured_output (); falling back to free-text generation
+WARNING  tradingagents.agents.structured:structured.py:51 Sentiment Analyst: provider does not support with_structured_output (); falling back to free-text generation
+____________ test_a_full_run_reaches_a_logged_decision[structured] _____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-184/popen-gw7/test_a_full_run_reaches_a_logg1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d2c8326e210>
+offline = {'get_balance_sheet', 'get_cashflow', 'get_fundamentals', 'get_global_news', 'get_income_statement', 'get_insider_transactions', ...}
+structured = True
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("structured", [False, True], ids=["free-text", "structured"])
+    def test_a_full_run_reaches_a_logged_decision(tmp_path, monkeypatch, offline, structured):
+        graph = _graph(tmp_path, monkeypatch, ScriptedModel(structured=structured))
+    
+        state, signal = graph.propagate("NVDA", TRADE_DATE)
+    
+        assert signal == state["final_rating"] == "Overweight"
+        for key in ("market_report", "sentiment_report", "news_report", "fundamentals_report",
+                    "investment_plan", "trader_investment_plan", "final_trade_decision"):
+            assert state[key].strip(), key
+        tool_methods = {"get_stock_data", "get_indicators", "get_news", "get_global_news",
+                        "get_macro_indicators", "get_prediction_markets", "get_fundamentals",
+                        "get_balance_sheet", "get_cashflow", "get_income_statement",
+                        "get_insider_transactions", "ohlcv"}
+>       assert offline == tool_methods
+E       AssertionError: assert {'get_balance...actions', ...} == {'get_balance...icators', ...}
+E         
+E         Extra items in the right set:
+E         'get_indicators'
+E         Use -v to get more diff
+
+tests/test_graph_end_to_end.py:146: AssertionError
+__ test_a_rate_limit_that_outlasts_the_retries_is_reported_as_one[indicators] __
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+yahoo = <_pytest.monkeypatch.MonkeyPatch object at 0x739450364230>
+tool = StructuredTool(name='get_indicators', description="Retrieve a single technical indicator for the instrument under anal..., args_schema=<class 'langchain_core.utils.pydantic.get_indicators'>, func=<function get_indicators at 0x73945693a200>)
+args = ('AAPL', 'rsi', '2026-09-18', 5)
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("tool, args", [
+        pytest.param(get_stock_data, ("AAPL", "2026-09-10", DAY), id="stock_data"),
+        pytest.param(get_indicators, ("AAPL", "rsi", DAY, 5), id="indicators"),
+        pytest.param(get_verified_market_snapshot, ("AAPL", DAY), id="snapshot"),
+        pytest.param(get_news, ("AAPL", "2026-09-10", DAY), id="news"),
+        pytest.param(get_global_news, (DAY, 7, 5), id="global_news"),
+        pytest.param(get_insider_transactions, ("AAPL",), id="insider"),
+    ])
+    def test_a_rate_limit_that_outlasts_the_retries_is_reported_as_one(yahoo, tool, args):
+        for name in ("history", "get_news"):
+            yahoo.setattr(yf.Ticker, name, _rate_limited)
+        yahoo.setattr(yf.Ticker, "insider_transactions", property(_rate_limited))
+        yahoo.setattr(yf, "Search", _rate_limited)
+    
+        # Dated today: a past run is not served insider trades at all.
+        out = tool.func(*args, trade_date=get_current_date())
+    
+>       assert out.startswith("DATA_UNAVAILABLE"), out
+E       AssertionError: Method 'technical_indicators' not found in any category
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7394503b53b0>('DATA_UNAVAILABLE')
+E        +    where <built-in method startswith of str object at 0x7394503b53b0> = "Method 'technical_indicators' not found in any category".startswith
+
+tests/test_yahoo_rate_limit.py:62: AssertionError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_graph_end_to_end.py::test_a_full_run_reaches_a_logged_decision[free-text]
+FAILED tests/test_graph_end_to_end.py::test_a_full_run_reaches_a_logged_decision[structured]
+FAILED tests/test_yahoo_rate_limit.py::test_a_rate_limit_that_outlasts_the_retries_is_reported_as_one[indicators]
+3 failed, 1409 passed, 1 skipped, 24 warnings, 100 subtests passed in 16.54s

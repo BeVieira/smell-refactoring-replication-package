@@ -1,0 +1,41 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -970,6 +970,16 @@
+             )
+         return _translate_response(page, extraction_type, css_selector, main_content_only)
+ 
++    from typing import Any, Dict, List, Mapping, Optional
++    from pydantic import Annotated, Field
++
++    class RequestConfig:
++        def __init__(self, **kwargs):
++            self.__dict__.update(kwargs)
++
++        def update(self, **kwargs):
++            self.__dict__.update(kwargs)
++
+     async def session_make_request(
+         self,
+         url: Annotated[str, Field(description="URL to fetch.")],
+@@ -1014,7 +1024,7 @@
+         """Make an HTTP request using the session's cookies, connections, impersonation, and proxy. Options apply to this request."""
+         entry = self._get_session(session_id, expected_type=["static"])
+ 
+-        request_kwargs: Dict[str, Any] = dict(
++        request_config = RequestConfig(
+             auth=_normalize_credentials(auth),
+             http3=http3,
+             verify=verify,
+@@ -1029,9 +1039,9 @@
+             stealthy_headers=stealthy_headers,
+         )
+         if method != "GET":
+-            request_kwargs.update(data=data, json=json)
+-
+-        page = await getattr(entry.session._client, method.lower())(url, **request_kwargs)
++            request_config.update(data=data, json=json)
++
++        page = await getattr(entry.session._client, method.lower())(url, **request_config.__dict__)
+         return _translate_response(page, extraction_type, css_selector, main_content_only)
+ 
+     @staticmethod

@@ -1,0 +1,31 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -894,6 +894,10 @@
+ 
+         return _translate_response(page, extraction_type, css_selector, main_content_only)
+ 
++    TIMEOUT = 30000
++    STEALTH_FETCH_KEYS = ["wait", "timeout", "google_search", "network_idle", "pierce_shadow", "load_dom", "disable_resources",
++                          "wait_selector", "wait_selector_state", "extra_headers", "blocked_domains", "solve_cloudflare"]
++
+     async def browser_fetch(
+         self,
+         url: Annotated[str, Field(description="URL to fetch.")],
+@@ -914,7 +918,7 @@
+         ] = 0,
+         timeout: Annotated[
+             int | float, Field(description="Navigation and page-operation timeout in milliseconds.")
+-        ] = 30000,
++        ] = TIMEOUT,
+         google_search: Annotated[
+             bool, Field(description="Set a Google referer, overriding any supplied referer.")
+         ] = True,
+@@ -962,7 +966,7 @@
+             solve_cloudflare=solve_cloudflare,
+         )
+         page = await entry.session.fetch(
+-            url, **{name: value for name, value in fetch_params.items() if name in _STEALTH_FETCH_KEYS}
++            url, **{name: value for name, value in fetch_params.items() if name in STEALTH_FETCH_KEYS}
+         )
+         if extraction_type == "snapshot":
+             return ResponseModel(

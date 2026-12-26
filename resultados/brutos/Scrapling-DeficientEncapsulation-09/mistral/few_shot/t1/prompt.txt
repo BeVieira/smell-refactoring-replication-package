@@ -1,0 +1,126 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Deficient encapsulation
+Smell description: The class accesses non-public elements (names starting with an underscore) that belong to other classes or modules, breaking encapsulation. It is usually fixed by exposing an appropriate public interface (public methods or properties) and using it instead of the non-public members.
+
+Metrics reported by the tool:
+- Finding: Class 'CSVFeedSpider' accesses non-public code elements _decompress from parse
+- LOC: 18
+- WMC: 5
+- NOM: 2
+- NOPM: 2
+- NOF: 0
+- NOPF: 0
+- LCOM: 0
+- Fan-In: 0
+- Fan-Out: 0
+- DIT: 1
+
+Here are examples of refactorings that eliminate this same kind of smell:
+
+### Example 1
+
+Input code:
+```python
+class ReportPrinter:
+    def __init__(self, ledger):
+        self.ledger = ledger
+
+    def print_summary(self):
+        for entry in self.ledger._entries:
+            print(entry._label, entry._amount)
+        print("total:", self.ledger._compute_total())
+```
+
+Refactored code:
+```python
+class ReportPrinter:
+    def __init__(self, ledger):
+        self.ledger = ledger
+
+    def print_summary(self):
+        for entry in self.ledger.entries():
+            print(entry.label, entry.amount)
+        print("total:", self.ledger.total())
+```
+
+### Example 2
+
+Input code:
+```python
+class CacheWarmer:
+    def __init__(self, cache, loader):
+        self.cache = cache
+        self.loader = loader
+
+    def warm(self, keys):
+        for key in keys:
+            if key not in self.cache._store:
+                self.cache._store[key] = self.loader._fetch(key)
+        self.cache._hits = 0
+```
+
+Refactored code:
+```python
+class CacheWarmer:
+    def __init__(self, cache, loader):
+        self.cache = cache
+        self.loader = loader
+
+    def warm(self, keys):
+        for key in keys:
+            if not self.cache.contains(key):
+                self.cache.put(key, self.loader.fetch(key))
+        self.cache.reset_stats()
+```
+
+Now refactor the following code.
+
+Code:
+```python
+class CSVFeedSpider(Spider):
+    """A Spider that iterates over the rows of a CSV feed.
+
+    Override `parse_row()` to process each row as a dictionary. Gzipped feeds are decompressed automatically.
+
+    :cvar delimiter: The character separating fields.
+    :cvar quotechar: The character enclosing fields that contain special characters.
+    :cvar headers: The column names. When left unset, the first row of the feed is used as the header.
+    """
+
+    delimiter: str = ","
+    quotechar: str = '"'
+    headers: Optional[List[str]] = None
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+            async for result in self.parse_row(response, dict(row)):
+                yield result
+
+    async def parse_row(
+        self, response: "Response", row: Dict[str, Any]
+    ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Override to process one feed row as a `{column: value}` dictionary."""
+        raise NotImplementedError(f"{self.__class__.__name__} must implement parse_row() method")
+        yield  # Make this a generator for type checkers
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

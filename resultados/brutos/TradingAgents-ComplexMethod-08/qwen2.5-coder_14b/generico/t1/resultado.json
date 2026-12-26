@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-08",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e88a73f6f777e30f",
+  "tokens_entrada": 670,
+  "tokens_saida": 824,
+  "total_duration": 60653969267,
+  "load_duration": 689792,
+  "prompt_eval_duration": 1080994000,
+  "eval_duration": 59400738000,
+  "tempo_parede_s": 60.657,
+  "estado_proxima": {
+    "codigo": "import re\n\ndef normalize_symbol(raw: str) -> str:\n    \"\"\"Map a user/broker symbol to its canonical Yahoo Finance symbol.\n\n    Resolution order (first match wins):\n      1. Explicit alias table (metals, energy, index CFDs).\n      2. Crypto rule: a known crypto base quoted in USD/USDT/USDC (dashed or\n         not) -> ``BASE-USD``.\n      3. Forex rule: six letters that are two ISO currency codes -> ``PAIR=X``.\n      4. HK rule: a numeric ``.HK`` code -> Yahoo's 4-digit padding\n         (``09992.HK`` -> ``9992.HK``, ``700.HK`` -> ``0700.HK``).\n      5. Shanghai rule: ``600519.SH`` -> ``600519.SS``.\n      6. Otherwise the upper-cased symbol is returned unchanged (plain\n         equities, ETFs, Yahoo-native symbols like ``GC=F`` or ``^GSPC``).\n\n    A trailing ``+`` (broker CFD marker, e.g. ``XAUUSD+``) is stripped before\n    matching. The function is purely syntactic — it performs no network\n    calls — so it is safe to apply on every request.\n    \"\"\"\n    if not isinstance(raw, str) or not raw.strip():\n        return raw\n\n    s = raw.strip().upper()\n    # Broker CFD/qualifier suffixes Yahoo never uses.\n    s = s.rstrip(\"+\")\n\n    crypto = _normalize_crypto(s)\n    if s in _ALIASES:\n        canonical = _ALIASES[s]\n    elif crypto is not None:\n        canonical = crypto\n    elif len(s) == 6 and s[:3] in _FOREX_CURRENCIES and s[3:] in _FOREX_CURRENCIES:\n        canonical = f\"{s}=X\"\n    elif hk := _HK_CODE.match(s):\n        canonical = f\"{int(hk.group(1)):04d}.HK\"\n    elif sh := _SHANGHAI_SH.match(s):\n        canonical = f\"{sh.group(1)}.SS\"\n    else:\n        canonical = s\n\n    if canonical != raw.strip().upper():\n        logger.info(\"Resolved symbol %r to Yahoo symbol %r\", raw, canonical)\n    return canonical\n\ndef _normalize_crypto(symbol: str) -> str:\n    # Placeholder for crypto normalization logic\n    # This should be implemented based on the actual crypto base and quote rules\n    return None\n\n# Example regex patterns for HK and Shanghai rules\n_HK_CODE = re.compile(r'^(\\d+)\\.HK$')\n_SHANGHAI_SH = re.compile(r'^(\\d+)\\.SH$')\n\n# Example aliases dictionary\n_ALIASES = {\n    # Example aliases\n    'GC=F': 'GC=F',\n    '^GSPC': '^GSPC'\n}\n\n# Example forex currencies set\n_FOREX_CURRENCIES = {\n    # Example forex currencies\n    'USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD', 'SEK', 'NOK', 'DKK', 'HUF', 'PLN', 'RON', 'BGN', 'TRY', 'ILS', 'ZAR', 'MXN', 'CLP', 'COP', 'PEN', 'ARS', 'VES', 'CRC', 'UYU', 'PYG', 'BOB', 'GTQ', 'PAB', 'SVC', 'HNL', 'NIO', 'CRC', 'DOP', 'ETB', 'MGA', 'MWK', 'MZN', 'NAD', 'NGN', 'RWF', 'ZMW', 'ZWL'\n}\n",
+    "relatorio": "Smell: Complex method (line 105)\n- Finding: Method 'normalize_symbol' has a cyclomatic complexity of 9, exceeding the max of 6.\n- LOC: 22\n- CC: 9\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

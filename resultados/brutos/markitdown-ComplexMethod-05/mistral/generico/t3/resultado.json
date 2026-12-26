@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-05",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Empty catch block:2;Long identifier:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b7deace96d75966b",
+  "tokens_entrada": 701,
+  "tokens_saida": 677,
+  "total_duration": 12692407932,
+  "load_duration": 759092,
+  "prompt_eval_duration": 580809000,
+  "eval_duration": 12004752000,
+  "tempo_parede_s": 12.696,
+  "estado_proxima": {
+    "codigo": "def _fix_zip_filename_casing(input_docx: BinaryIO) -> BinaryIO:\n    def _get_cd_entries(raw):\n        cd_entries = {}\n        try:\n            with zipfile.ZipFile(BytesIO(raw), \"r\") as zf:\n                cd_entries = {zi.header_offset: (zi.orig_filename, zi.flag_bits) for zi in zf.infolist()}\n        except zipfile.BadZipFile:\n            pass\n        return cd_entries\n\n    input_docx.seek(0)\n    raw = bytearray(input_docx.read())\n    cd_entries = _get_cd_entries(raw)\n\n    patched = False\n    for offset, (cd_name, flag_bits) in cd_entries.items():\n        if not _is_valid_offset(offset, len(raw), raw):\n            continue\n\n        local_fname_len = _get_local_fname_len(offset, raw)\n        if local_fname_len is None:\n            continue\n\n        local_name = _get_local_name(offset, local_fname_len, raw)\n        central_name = cd_name.encode(\"utf-8\" if flag_bits & 0x800 else \"cp437\")\n\n        if _are_names_equal_but_case_different(local_name, central_name):\n            _patch_name(offset, local_fname_len, central_name, raw)\n            patched = True\n\n    if patched:\n        return BytesIO(bytes(raw))\n    input_docx.seek(0)\n    return input_docx\n\ndef _is_valid_offset(offset, length, data):\n    return offset + 30 <= length and data[offset : offset + 4] == b\"PK\\x03\\x04\"\n\ndef _get_local_fname_len(offset, data):\n    try:\n        return struct.unpack_from(\"<H\", data, offset + 26)[0]\n    except struct.error:\n        return None\n\ndef _get_local_name(offset, length, data):\n        return bytes(data[offset + 30 : offset + 30 + length])\n\ndef _are_names_equal_but_case_different(local_name, central_name):\n        return len(local_name) == len(central_name) and local_name.lower() == central_name.lower()\n\ndef _patch_name(offset, length, new_name, data):\n    data[offset + 30 : offset + 30 + length] = new_name\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

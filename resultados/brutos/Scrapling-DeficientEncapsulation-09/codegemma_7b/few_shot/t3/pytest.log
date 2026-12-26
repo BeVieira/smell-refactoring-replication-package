@@ -1,0 +1,1236 @@
+[2026-12-18 22:07:08,057] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:07:08,799] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:07:08,850] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:07:08,918] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:07:09,027] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:07:09,035] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:07:09,077] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:07:09,129] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:07:09,189] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+.............................................................F...F.FF.F. [ 73%]
+.F.........F...........F.....F....F..............F...................... [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+...............................................................F........ [ 92%]
+F..............F......F.....F........F.........F.......F.......F........ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-True-\n] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7f430cf115b0>
+newline = '\n', explicit_headers = True, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>���%k�Sr�,*.��/.Q�14�RNM�...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:22]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:22] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-True-\r\n] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7f430cf11400>
+newline = '\r\n', explicit_headers = True, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>���%k�Sr�,*.��/.Q�14��RNM...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:22]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:22] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-True-\r] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7f430cf11010>
+newline = '\r', explicit_headers = True, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>���%k�Sr�,*.��/.Q�14�UNM�...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:22]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:22] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+________________ TestCSVFeedSpider.test_first_row_is_the_header ________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7f430cf11c70>
+
+    @pytest.mark.asyncio
+    async def test_first_row_is_the_header(self):
+>       rows = await _collect(_PriceSpider().parse(_make_response(CSV_BODY)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>title,price,urlFirst,10.5,ht...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:22]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:22] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+___________________ TestCSVFeedSpider.test_explicit_headers ____________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7f430cf11ee0>
+
+    @pytest.mark.asyncio
+    async def test_explicit_headers(self):
+        class S(_PriceSpider):
+            headers = ["name", "cost"]
+    
+>       rows = await _collect(S().parse(_make_response(CSV_NO_HEADER)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 'prices'>
+response = <data='<html><body>First,10.5Second,20</body></...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:22]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:22] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+____________ TestCSVFeedSpider.test_custom_delimiter_and_quotechar _____________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7f430cf12180>
+
+    @pytest.mark.asyncio
+    async def test_custom_delimiter_and_quotechar(self):
+        class S(_PriceSpider):
+            delimiter = ";"
+            quotechar = "'"
+    
+>       rows = await _collect(S().parse(_make_response(CSV_SEMICOLON)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 'prices'>
+response = <data='<html><body>title;price'First;Post';10.5...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:22]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:22] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_____________ TestCSVFeedSpider.test_gzipped_feed_is_decompressed ______________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7f430cf123f0>
+
+    @pytest.mark.asyncio
+    async def test_gzipped_feed_is_decompressed(self):
+>       rows = await _collect(_PriceSpider().parse(_make_response(gzip.compress(CSV_BODY))))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>���%k�+�,�I�)(�LN�)-��r�,...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:22]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:22] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_leading_byte_order_mark_stays_out_of_the_first_column _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7f430cf12b10>
+
+    @pytest.mark.asyncio
+    async def test_leading_byte_order_mark_stays_out_of_the_first_column(self):
+>       rows = await _collect(_PriceSpider().parse(_make_response(b"\xef\xbb\xbf" + CSV_BODY)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:276: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>title,price,urlFirst,10.5,ht...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:22]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:22] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+______________ TestCSVFeedSpider.test_non_utf8_bytes_do_not_crash ______________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7f430cf12f90>
+
+    @pytest.mark.asyncio
+    async def test_non_utf8_bytes_do_not_crash(self):
+        body = "title,price\nCafé,10\n".encode("latin-1")
+>       rows = await _collect(_PriceSpider().parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:286: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>title,priceCaf�,10</body></h...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:22]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:22] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+____________ TestCSVFeedSpider.test_parse_row_not_overridden_raises ____________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7f430cf13230>
+
+    @pytest.mark.asyncio
+    async def test_parse_row_not_overridden_raises(self):
+        class S(CSVFeedSpider):
+            name = "s"
+    
+        with pytest.raises(NotImplementedError, match="parse_row"):
+>           await _collect(S().parse(_make_response(CSV_BODY)))
+
+spiders/test_feed.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, response = <data='<html><body>title,price,urlFirst,10.5,ht...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:22]:(s) INFO: Spider initialized
+[2026-12-18 22:07:22] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_____ TestCSVFeedSpider.test_requests_yielded_from_parse_row_flow_through ______
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7f430cf134a0>
+
+    @pytest.mark.asyncio
+    async def test_requests_yielded_from_parse_row_flow_through(self):
+        class S(CSVFeedSpider):
+            name = "s"
+    
+            async def parse_row(self, response, row):
+                yield response.follow(row["url"], callback=self.parse_product)
+    
+            async def parse_product(self, response):
+                yield {"url": response.url}
+    
+>       results = await _collect(S().parse(_make_response(CSV_BODY, url="https://example.com/feed.csv")))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, response = <data='<html><body>title,price,urlFirst,10.5,ht...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:22]:(s) INFO: Spider initialized
+[2026-12-18 22:07:22] INFO: Fetched (200) <GET https://example.com/feed.csv> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.csv> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[False-False-\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7fefa09f12e0>
+newline = '\n', explicit_headers = False, compressed = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>title,price"FirstPost",10"Se...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:22]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:22] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[False-False-\r\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7fefa09f3c80>
+newline = '\r\n', explicit_headers = False, compressed = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>title,price"FirstPost",10"Se...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:23]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:23] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[False-False-\r] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7fefa09f3f80>
+newline = '\r', explicit_headers = False, compressed = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>title,price"FirstPost",10"Se...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:23]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:23] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[False-True-\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7fefa09f3b60>
+newline = '\n', explicit_headers = True, compressed = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>"FirstPost",10"SecondPost",2...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:23]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:23] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[False-True-\r\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7fefa09378f0>
+newline = '\r\n', explicit_headers = True, compressed = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>"FirstPost",10"SecondPost",2...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:23]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:23] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[False-True-\r] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7fefa0935220>
+newline = '\r', explicit_headers = True, compressed = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>"FirstPost",10"SecondPost",2...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:23]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:23] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-False-\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7fefa09368a0>
+newline = '\n', explicit_headers = False, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>���%k�+�,�I�)(�LN�Rr�,*.�...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:23]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:23] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-False-\r\n] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7fefa0936ab0>
+newline = '\r\n', explicit_headers = False, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>���%k�+�,�I�)(�LN��Rr�,*....'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:23]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:23] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_ TestCSVFeedSpider.test_record_newlines_preserve_quoted_line_breaks[True-False-\r] _
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestCSVFeedSpider object at 0x7fefa060d7f0>
+newline = '\r', explicit_headers = False, compressed = True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+    @pytest.mark.parametrize("explicit_headers", [False, True])
+    @pytest.mark.parametrize("compressed", [False, True])
+    async def test_record_newlines_preserve_quoted_line_breaks(
+        self, newline: str, explicit_headers: bool, compressed: bool
+    ) -> None:
+        """记录分隔符应兼容 CR，同时保留引号字段里的原始换行。"""
+        spider = _PriceSpider()
+        records = ['"First\rPost",10', '"Second\r\nPost",20']
+        if explicit_headers:
+            spider.headers = ["title", "price"]
+        else:
+            records.insert(0, "title,price")
+        body = (newline.join(records) + newline).encode()
+        if compressed:
+            body = gzip.compress(body)
+    
+>       rows = await _collect(spider.parse(_make_response(body)))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_PriceSpider 'prices'>
+response = <data='<html><body>���%k�+�,�I�)(�LN�Ur�,*.�...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Read the feed's rows and dispatch each one to `parse_row`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        # Spreadsheet exports often start with a BOM, which would otherwise end up in the first column name
+        text = body.decode(response.encoding or "utf-8", errors="replace").removeprefix("\N{BYTE ORDER MARK}")
+        reader = DictReader(
+            StringIO(text, newline=""), fieldnames=self.headers, delimiter=self.delimiter, quotechar=self.quotechar
+        )
+        for row in reader:
+>           async for result in self.process_row(row):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:135: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:07:23]:(prices) INFO: Spider initialized
+[2026-12-18 22:07:23] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:135: RuntimeWarning: coroutine 'CSVFeedSpider.process_row' was never awaited
+  async for result in self.process_row(row):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-DeficientEncapsulation-09/codegemma_7b/few_shot/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-True-\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-True-\r\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-True-\r]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_first_row_is_the_header
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_explicit_headers - TypeE...
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_custom_delimiter_and_quotechar
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_gzipped_feed_is_decompressed
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_leading_byte_order_mark_stays_out_of_the_first_column
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_non_utf8_bytes_do_not_crash
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_parse_row_not_overridden_raises
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_requests_yielded_from_parse_row_flow_through
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[False-False-\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[False-False-\r\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[False-False-\r]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[False-True-\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[False-True-\r\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[False-True-\r]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-False-\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-False-\r\n]
+FAILED spiders/test_feed.py::TestCSVFeedSpider::test_record_newlines_preserve_quoted_line_breaks[True-False-\r]
+======================= 20 failed, 2227 passed in 17.42s =======================

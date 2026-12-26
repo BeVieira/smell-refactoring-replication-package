@@ -1,0 +1,51 @@
+--- a/packages/markitdown/src/markitdown/converters/_doc_intel_converter.py
++++ b/packages/markitdown/src/markitdown/converters/_doc_intel_converter.py
+@@ -292,9 +292,19 @@
+     if not documents:
+         return ""
+ 
+-    document_fields: List[dict] = []
++    document_fields = _extract_document_fields(documents)
++    if not any(document_fields):
++        return ""
++
++    payload = _build_payload(document_fields, model_id)
++    body = _yaml_dump(payload)
++    return f"---\n{body}\n---\n\n"
++
++
++def _extract_document_fields(documents: Any) -> List[dict]:
++    document_fields = []
+     for doc in documents:
+-        extracted: dict = {}
++        extracted = {}
+         fields = getattr(doc, "fields", None) or {}
+         for name, field in fields.items():
+             value = _field_value(field)
+@@ -302,20 +312,18 @@
+                 continue
+             extracted[name] = value
+         document_fields.append(extracted)
+-
+-    if not any(document_fields):
+-        return ""
+-
+-    payload: dict = {}
++    return document_fields
++
++
++def _build_payload(document_fields: List[dict], model_id: Optional[str] = None) -> dict:
++    payload = {}
+     if model_id:
+         payload["modelId"] = model_id
+     if len(document_fields) == 1:
+         payload["fields"] = document_fields[0]
+     else:
+         payload["documents"] = [{"fields": fields} for fields in document_fields]
+-
+-    body = _yaml_dump(payload)
+-    return f"---\n{body}\n---\n\n"
++    return payload
+ 
+ 
+ class DocumentIntelligenceConverter(DocumentConverter):

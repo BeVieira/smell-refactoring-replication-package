@@ -1,0 +1,53 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 557)
+- Finding: A line with 229 chars in ask_glm_region exceeds the maximum length of 120 characters.
+- LOC: 22
+- CC: 2
+- PC: 0
+
+Smell: Long statement (line 566)
+- Finding: A line with 265 chars in ask_glm_region exceeds the maximum length of 120 characters.
+- LOC: 22
+- CC: 2
+- PC: 0
+
+Code:
+```python
+def ask_glm_region() -> tuple[str, str]:
+    """Ask which GLM platform (Z.AI international vs BigModel China) to use.
+
+    Zhipu serves the same GLM models under two brands with separate
+    accounts; keys aren't interchangeable. Returns (provider_key, backend_url).
+    """
+    choices = [
+        ("glm", "Z.AI — api.z.ai (international)"),
+        ("glm-cn", "BigModel — open.bigmodel.cn (China)"),
+    ]
+    selected_choice = questionary.select(
+        "Select GLM platform:",
+        choices=[questionary.Choice(c[1], value=c[0]) for c in choices],
+        style=questionary.Style([
+            ("selected", "fg:cyan noinherit"),
+            ("highlighted", "fg:cyan noinherit"),
+            ("pointer", "fg:cyan noinherit"),
+        ]),
+    ).ask()
+
+    if selected_choice == "glm":
+        provider_key = "ZHIPU_API_KEY"
+        backend_url = "api.z.ai"
+    else:
+        provider_key = "ZHIPU_CN_API_KEY"
+        backend_url = "open.bigmodel.cn"
+
+    return provider_key, backend_url
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

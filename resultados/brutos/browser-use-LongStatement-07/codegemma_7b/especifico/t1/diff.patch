@@ -1,0 +1,20 @@
+--- a/browser_use/browser/local.py
++++ b/browser_use/browser/local.py
+@@ -581,12 +581,15 @@
+ 
+ 		with connect(ws, open_timeout=3, close_timeout=1, max_size=None) as c:
+ 			c.send(json.dumps({'id': 1, 'method': 'Browser.close'}))
+-			with contextlib.suppress(Exception):  # Chrome may close the socket before it answers
+-				c.recv(timeout=3)
++			_wait_for_response(c)
+ 		return True
+ 	except Exception as e:  # - fall back to a signal
+ 		logger.debug('Browser.close over CDP failed: %s', e)
+ 		return False
++
++def _wait_for_response(c):
++	with contextlib.suppress(Exception):  # Chrome may close the socket before it answers
++		c.recv(timeout=3)
+ 
+ 
+ def _kill(proc: subprocess.Popen, ws: str | None = None) -> None:

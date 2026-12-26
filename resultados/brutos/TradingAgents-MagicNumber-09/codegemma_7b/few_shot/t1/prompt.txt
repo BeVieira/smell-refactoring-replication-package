@@ -1,0 +1,150 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Magic number
+Smell description: An unexplained numeric literal is used directly in the code. The value should be replaced by a named constant that explains its meaning.
+
+Metrics reported by the tool:
+- Finding: Magic number 2 used in __init__.
+- LOC: 36
+- CC: 4
+- PC: 4
+
+Here are examples of refactorings that eliminate this same kind of smell:
+
+### Example 1
+
+Input code:
+```python
+def shipping_cost(weight_kg, distance_km):
+    if weight_kg > 20:
+        return 15.0 + distance_km * 0.12
+    cost = 5.0 + distance_km * 0.08
+    if distance_km > 500:
+        cost *= 1.25
+    return cost
+```
+
+Refactored code:
+```python
+HEAVY_PARCEL_KG = 20
+HEAVY_BASE_FEE = 15.0
+HEAVY_RATE_PER_KM = 0.12
+STANDARD_BASE_FEE = 5.0
+STANDARD_RATE_PER_KM = 0.08
+LONG_DISTANCE_KM = 500
+LONG_DISTANCE_SURCHARGE = 1.25
+
+
+def shipping_cost(weight_kg, distance_km):
+    if weight_kg > HEAVY_PARCEL_KG:
+        return HEAVY_BASE_FEE + distance_km * HEAVY_RATE_PER_KM
+    cost = STANDARD_BASE_FEE + distance_km * STANDARD_RATE_PER_KM
+    if distance_km > LONG_DISTANCE_KM:
+        cost *= LONG_DISTANCE_SURCHARGE
+    return cost
+```
+
+### Example 2
+
+Input code:
+```python
+class Connection:
+    def read_chunk(self, sock):
+        data = sock.recv(4096)
+        if not data:
+            self.retries += 1
+            if self.retries > 3:
+                raise ConnectionError("peer closed the connection")
+        return data
+```
+
+Refactored code:
+```python
+RECV_BUFFER_SIZE = 4096
+MAX_EMPTY_READS = 3
+
+
+class Connection:
+    def read_chunk(self, sock):
+        data = sock.recv(RECV_BUFFER_SIZE)
+        if not data:
+            self.retries += 1
+            if self.retries > MAX_EMPTY_READS:
+                raise ConnectionError("peer closed the connection")
+        return data
+```
+
+Now refactor the following code.
+
+Code:
+```python
+    def __init__(
+        self,
+        selected_analysts=("market", "social", "news", "fundamentals"),
+        debug=False,
+        config: dict[str, Any] = None,
+        callbacks: list | None = None,
+    ):
+        """Initialize the trading agents graph and components.
+
+        Args:
+            selected_analysts: List of analyst types to include
+            debug: Whether to run in debug mode
+            config: Configuration dictionary. If None, uses default config
+            callbacks: Optional list of callback handlers (e.g., for tracking LLM/tool stats)
+        """
+        self.debug = debug
+        self.config = config or DEFAULT_CONFIG
+        self.callbacks = callbacks or []
+
+        set_config(self.config)
+
+        os.makedirs(self.config["data_cache_dir"], exist_ok=True)
+        os.makedirs(self.config["results_dir"], exist_ok=True)
+
+        extra = {"callbacks": self.callbacks} if self.callbacks else {}
+        self.deep_thinking_llm = create_tier_client(self.config, "deep", **extra).get_llm()
+        self.quick_thinking_llm = create_tier_client(self.config, "quick", **extra).get_llm()
+
+        self.memory_log = TradingMemoryLog(self.config)
+
+        self.conditional_logic = ConditionalLogic(
+            max_debate_rounds=self.config["max_debate_rounds"],
+            max_risk_discuss_rounds=self.config["max_risk_discuss_rounds"],
+        )
+        # An analyst takes two graph steps per tool round, plus its first turn
+        # and its wrap-up; a limit past the recursion limit would end the run
+        # there instead.
+        max_tool_rounds, max_recur_limit = self.config["max_tool_rounds"], self.config["max_recur_limit"]
+        if 2 * max_tool_rounds + 2 >= max_recur_limit:
+            raise ValueError(
+                f"max_tool_rounds={max_tool_rounds} needs max_recur_limit above {2 * max_tool_rounds + 2}"
+            )
+        self.graph_setup = GraphSetup(
+            self.quick_thinking_llm,
+            self.deep_thinking_llm,
+            self.conditional_logic,
+            max_tool_rounds,
+        )
+
+        self.propagator = Propagator(
+            max_recur_limit=max_recur_limit,
+        )
+        self.reflector = Reflector(self.quick_thinking_llm)
+
+        # Graph-shape-affecting run choices, kept for the checkpoint signature.
+        self.selected_analysts = tuple(selected_analysts)
+
+        # Set up the graph: keep the workflow for recompilation with a checkpointer.
+        self.workflow = self.graph_setup.setup_graph(selected_analysts, memory_node=self._memory_step)
+        self.graph = self.workflow.compile()
+        self._checkpointer_ctx = None
+        self._resuming = False
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

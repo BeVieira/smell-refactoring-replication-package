@@ -1,0 +1,434 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+.....................s.................................................. [ 10%]
+........................................................................ [ 15%]
+................................uuu..................................... [ 20%]
+........................................................................ [ 25%]
+.............uuuuuuuu................................................... [ 29%]
+...............................u.uuuuuuuuuuu.uuuuuuuuuu.uuuu.uuuuuu.uuuu [ 32%]
+u.uuuuu.uuuuuuuuuuu.uuuu.uuuuuuuu.uuuuu.uuuuuuuuuuuuuuuu.u....uu........ [ 33%]
+........................................................................ [ 38%]
+.....F.......................................F....F....F...F..F......... [ 43%]
+.....................F...F..F..F...F.................................... [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+............F........................................................... [ 84%]
+........................................................................ [ 89%]
+............................................F.FF........................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_system_instructions_go_as_developer_and_refused_settings_are_dropped ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+signed_in = None
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7d11932b0440>
+
+    @pytest.mark.unit
+    def test_system_instructions_go_as_developer_and_refused_settings_are_dropped(signed_in, caplog):
+        with caplog.at_level(logging.WARNING):
+            llm = _llm(temperature=0.3, max_tokens=500)
+        payload = llm._get_request_payload([SystemMessage("Be brief."), HumanMessage("Hi")])
+        assert [item["role"] for item in payload["input"]] == ["developer", "user"]
+        assert not {"temperature", "max_output_tokens"} & payload.keys()
+        assert payload["stream"] is True and payload["store"] is False
+>       assert "does not accept temperature" in caplog.text and "does not accept max_tokens" in caplog.text
+E       AssertionError: assert ('does not accept temperature' in 'WARNING  tradingagents.llm_clients.openai_client:openai_client.py:186 A ChatGPT plan does not accept temperature; it is not sent.\n' and 'does not accept max_tokens' in 'WARNING  tradingagents.llm_clients.openai_client:openai_client.py:186 A ChatGPT plan does not accept temperature; it is not sent.\n')
+E        +  where 'WARNING  tradingagents.llm_clients.openai_client:openai_client.py:186 A ChatGPT plan does not accept temperature; it is not sent.\n' = <_pytest.logging.LogCaptureFixture object at 0x7d11932b0440>.text
+E        +  and   'WARNING  tradingagents.llm_clients.openai_client:openai_client.py:186 A ChatGPT plan does not accept temperature; it is not sent.\n' = <_pytest.logging.LogCaptureFixture object at 0x7d11932b0440>.text
+
+tests/test_chatgpt_provider.py:55: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.llm_clients.openai_client:openai_client.py:186 A ChatGPT plan does not accept temperature; it is not sent.
+_____________ test_forwarded_as_max_tokens_for_non_google[openai] ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+provider = 'openai'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("provider", ["openai", "anthropic", "deepseek", "openai_compatible"])
+    def test_forwarded_as_max_tokens_for_non_google(provider):
+        kwargs = build_llm_kwargs({"llm_provider": provider, "max_tokens": 8192})
+>       assert kwargs["max_tokens"] == 8192
+               ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'max_tokens'
+
+tests/test_llm_max_tokens.py:60: KeyError
+____________ test_forwarded_as_max_tokens_for_non_google[deepseek] _____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+provider = 'deepseek'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("provider", ["openai", "anthropic", "deepseek", "openai_compatible"])
+    def test_forwarded_as_max_tokens_for_non_google(provider):
+        kwargs = build_llm_kwargs({"llm_provider": provider, "max_tokens": 8192})
+>       assert kwargs["max_tokens"] == 8192
+               ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'max_tokens'
+
+tests/test_llm_max_tokens.py:60: KeyError
+________ test_forwarded_as_max_tokens_for_non_google[openai_compatible] ________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+provider = 'openai_compatible'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("provider", ["openai", "anthropic", "deepseek", "openai_compatible"])
+    def test_forwarded_as_max_tokens_for_non_google(provider):
+        kwargs = build_llm_kwargs({"llm_provider": provider, "max_tokens": 8192})
+>       assert kwargs["max_tokens"] == 8192
+               ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'max_tokens'
+
+tests/test_llm_max_tokens.py:60: KeyError
+__________________________ test_env_string_is_coerced __________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_env_string_is_coerced():
+        kwargs = build_llm_kwargs({"llm_provider": "openai", "max_tokens": "4096"})
+>       assert kwargs["max_tokens"] == 4096
+               ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'max_tokens'
+
+tests/test_llm_max_tokens.py:75: KeyError
+_______________________ test_invalid_value_fails_loudly ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_invalid_value_fails_loudly():
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_llm_max_tokens.py:80: Failed
+________________________ test_not_forwarded_when_unset _________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_not_forwarded_when_unset():
+        kwargs = build_llm_kwargs({"llm_provider": "openai", "llm_max_retries": None})
+>       assert "max_retries" not in kwargs
+E       AssertionError: assert 'max_retries' not in {'temperature': None, 'max_retries': None, 'reasoning_effort': None}
+
+tests/test_llm_max_retries.py:50: AssertionError
+__________________ test_forwarded_across_providers[anthropic] __________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+value = None
+
+    def _coerce_max_tokens(value):
+        """Validate a ``max_tokens`` value to a positive int (env vars are strings)."""
+        if isinstance(value, bool):
+            raise ValueError(f"max_tokens must be an integer, not a boolean: {value!r}")
+        try:
+>           n = int(value)
+                ^^^^^^^^^^
+E           TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+
+tradingagents/llm_clients/factory.py:82: TypeError
+
+The above exception was the direct cause of the following exception:
+
+provider = 'anthropic'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("provider", ["openai", "anthropic", "google"])
+    def test_forwarded_across_providers(provider):
+>       kwargs = build_llm_kwargs({"llm_provider": provider, "llm_max_retries": 6})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_retries.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/factory.py:113: in build_llm_kwargs
+    return _get_llm_kwargs_part(config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/llm_clients/factory.py:108: in _get_llm_kwargs_part
+    kwargs["max_tokens"] = _coerce_max_tokens(config.get("max_tokens"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = None
+
+    def _coerce_max_tokens(value):
+        """Validate a ``max_tokens`` value to a positive int (env vars are strings)."""
+        if isinstance(value, bool):
+            raise ValueError(f"max_tokens must be an integer, not a boolean: {value!r}")
+        try:
+            n = int(value)
+        except (TypeError, ValueError) as exc:
+>           raise ValueError(f"max_tokens must be an integer, got {value!r}") from exc
+E           ValueError: max_tokens must be an integer, got None
+
+tradingagents/llm_clients/factory.py:84: ValueError
+___________________ test_forwarded_across_providers[google] ____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+value = None
+
+    def _coerce_max_tokens(value):
+        """Validate a ``max_tokens`` value to a positive int (env vars are strings)."""
+        if isinstance(value, bool):
+            raise ValueError(f"max_tokens must be an integer, not a boolean: {value!r}")
+        try:
+>           n = int(value)
+                ^^^^^^^^^^
+E           TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+
+tradingagents/llm_clients/factory.py:82: TypeError
+
+The above exception was the direct cause of the following exception:
+
+provider = 'google'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("provider", ["openai", "anthropic", "google"])
+    def test_forwarded_across_providers(provider):
+>       kwargs = build_llm_kwargs({"llm_provider": provider, "llm_max_retries": 6})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_llm_max_retries.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/factory.py:113: in build_llm_kwargs
+    return _get_llm_kwargs_part(config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/llm_clients/factory.py:103: in _get_llm_kwargs_part
+    kwargs["max_output_tokens"] = _coerce_max_tokens(config.get("max_tokens"))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = None
+
+    def _coerce_max_tokens(value):
+        """Validate a ``max_tokens`` value to a positive int (env vars are strings)."""
+        if isinstance(value, bool):
+            raise ValueError(f"max_tokens must be an integer, not a boolean: {value!r}")
+        try:
+            n = int(value)
+        except (TypeError, ValueError) as exc:
+>           raise ValueError(f"max_tokens must be an integer, got {value!r}") from exc
+E           ValueError: max_tokens must be an integer, got None
+
+tradingagents/llm_clients/factory.py:84: ValueError
+_____________________ test_forwarded_env_string_is_coerced _____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_forwarded_env_string_is_coerced():
+        # env vars arrive as strings; the consumer coerces (like temperature)
+        kwargs = build_llm_kwargs({"llm_provider": "openai", "llm_max_retries": "4"})
+>       assert kwargs["max_retries"] == 4
+E       AssertionError: assert '4' == 4
+
+tests/test_llm_max_retries.py:64: AssertionError
+____________________ test_invalid_config_value_fails_loudly ____________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_invalid_config_value_fails_loudly():
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_llm_max_retries.py:69: Failed
+_ test_a_tier_on_another_provider_gets_that_provider_s_settings_and_not_the_main_url _
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+value = None
+
+    def _coerce_max_tokens(value):
+        """Validate a ``max_tokens`` value to a positive int (env vars are strings)."""
+        if isinstance(value, bool):
+            raise ValueError(f"max_tokens must be an integer, not a boolean: {value!r}")
+        try:
+>           n = int(value)
+                ^^^^^^^^^^
+E           TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+
+tradingagents/llm_clients/factory.py:82: TypeError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x773d92a9cef0>
+
+    @pytest.mark.unit
+    def test_a_tier_on_another_provider_gets_that_provider_s_settings_and_not_the_main_url(monkeypatch):
+        made = _captured(monkeypatch)
+    
+>       factory.create_tier_client(_config(deep_think_provider="google", deep_think_llm="gemini-3.8-flash"), "deep")
+
+tests/test_tier_providers.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/factory.py:133: in create_tier_client
+    kwargs = build_llm_kwargs({**config, "llm_provider": provider})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/llm_clients/factory.py:113: in build_llm_kwargs
+    return _get_llm_kwargs_part(config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/llm_clients/factory.py:103: in _get_llm_kwargs_part
+    kwargs["max_output_tokens"] = _coerce_max_tokens(config.get("max_tokens"))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = None
+
+    def _coerce_max_tokens(value):
+        """Validate a ``max_tokens`` value to a positive int (env vars are strings)."""
+        if isinstance(value, bool):
+            raise ValueError(f"max_tokens must be an integer, not a boolean: {value!r}")
+        try:
+            n = int(value)
+        except (TypeError, ValueError) as exc:
+>           raise ValueError(f"max_tokens must be an integer, got {value!r}") from exc
+E           ValueError: max_tokens must be an integer, got None
+
+tradingagents/llm_clients/factory.py:84: ValueError
+___________ TestProviderKwargsTemperature.test_float_string_coerced ____________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_temperature_config.TestProviderKwargsTemperature object at 0x786847581610>
+
+    def test_float_string_coerced(self):
+>       assert self._kwargs_for("0.3")["temperature"] == 0.3
+E       AssertionError: assert '0.3' == 0.3
+
+tests/test_temperature_config.py:67: AssertionError
+_______________ TestProviderKwargsTemperature.test_none_omitted ________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_temperature_config.TestProviderKwargsTemperature object at 0x786847581f70>
+
+    def test_none_omitted(self):
+>       assert "temperature" not in self._kwargs_for(None)
+E       AssertionError: assert 'temperature' not in {'temperature': None, 'max_retries': None, 'reasoning_effort': None}
+E        +  where {'temperature': None, 'max_retries': None, 'reasoning_effort': None} = _kwargs_for(None)
+E        +    where _kwargs_for = <tests.test_temperature_config.TestProviderKwargsTemperature object at 0x786847581f70>._kwargs_for
+
+tests/test_temperature_config.py:73: AssertionError
+___________ TestProviderKwargsTemperature.test_empty_string_omitted ____________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+self = <tests.test_temperature_config.TestProviderKwargsTemperature object at 0x786847582450>
+
+    def test_empty_string_omitted(self):
+>       assert "temperature" not in self._kwargs_for("")
+E       AssertionError: assert 'temperature' not in {'temperature': '', 'max_retries': None, 'reasoning_effort': None}
+E        +  where {'temperature': '', 'max_retries': None, 'reasoning_effort': None} = _kwargs_for('')
+E        +    where _kwargs_for = <tests.test_temperature_config.TestProviderKwargsTemperature object at 0x786847582450>._kwargs_for
+
+tests/test_temperature_config.py:76: AssertionError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_chatgpt_provider.py::test_system_instructions_go_as_developer_and_refused_settings_are_dropped
+FAILED tests/test_llm_max_tokens.py::test_forwarded_as_max_tokens_for_non_google[openai]
+FAILED tests/test_llm_max_tokens.py::test_forwarded_as_max_tokens_for_non_google[deepseek]
+FAILED tests/test_llm_max_tokens.py::test_forwarded_as_max_tokens_for_non_google[openai_compatible]
+FAILED tests/test_llm_max_tokens.py::test_env_string_is_coerced - KeyError: '...
+FAILED tests/test_llm_max_tokens.py::test_invalid_value_fails_loudly - Failed...
+FAILED tests/test_llm_max_retries.py::test_not_forwarded_when_unset - Asserti...
+FAILED tests/test_llm_max_retries.py::test_forwarded_across_providers[anthropic]
+FAILED tests/test_llm_max_retries.py::test_forwarded_across_providers[google]
+FAILED tests/test_llm_max_retries.py::test_forwarded_env_string_is_coerced - ...
+FAILED tests/test_llm_max_retries.py::test_invalid_config_value_fails_loudly
+FAILED tests/test_tier_providers.py::test_a_tier_on_another_provider_gets_that_provider_s_settings_and_not_the_main_url
+FAILED tests/test_temperature_config.py::TestProviderKwargsTemperature::test_float_string_coerced
+FAILED tests/test_temperature_config.py::TestProviderKwargsTemperature::test_none_omitted
+FAILED tests/test_temperature_config.py::TestProviderKwargsTemperature::test_empty_string_omitted
+15 failed, 1397 passed, 1 skipped, 24 warnings, 100 subtests passed in 16.82s

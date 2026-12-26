@@ -1,0 +1,34 @@
+--- a/scrapling/engines/_browsers/_page.py
++++ b/scrapling/engines/_browsers/_page.py
+@@ -10,14 +10,20 @@
+ PageType = TypeVar("PageType", SyncPage, AsyncPage)
+ 
+ 
++from dataclasses import dataclass, field
++from typing import Generic, Optional, TypeVar
++
++PageType = TypeVar('PageType')
++PageState = Literal["busy", "ready", "error"]
++
+ @dataclass
+ class PageInfo(Generic[PageType]):
+     """Information about the page and its current state"""
+ 
+     __slots__ = ("page", "state", "url")
+     page: PageType
+-    state: PageState
+-    url: Optional[str]
++    state: PageState = field(default="ready")
++    url: Optional[str] = field(default="")
+ 
+     def mark_busy(self, url: str = ""):
+         """Mark the page as busy"""
+@@ -38,7 +44,7 @@
+ 
+     def __eq__(self, other_page):
+         """Comparing this page to another page object."""
+-        if other_page.__class__ is not self.__class__:
++        if not isinstance(other_page, self.__class__):
+             return NotImplemented
+         return self.page == other_page.page
+ 

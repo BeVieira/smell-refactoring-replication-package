@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "dfe8ba5993783c6f",
+  "tokens_entrada": 1423,
+  "tokens_saida": 1027,
+  "total_duration": 25543878439,
+  "load_duration": 892466,
+  "prompt_eval_duration": 1072601000,
+  "eval_duration": 23693778000,
+  "tempo_parede_s": 25.549,
+  "estado_proxima": {
+    "codigo": "class BaseSessionMixin:\n    _config: \"PlaywrightConfig | StealthConfig\"\n\n    @overload\n    def __validate_routine__(self, params: Dict, model: type[StealthConfig]) -> StealthConfig: ...\n\n    @overload\n    def __validate_routine__(self, params: Dict, model: type[PlaywrightConfig]) -> PlaywrightConfig: ...\n\n    def __validate_routine__(\n        self, params: Dict, model: type[PlaywrightConfig] | type[StealthConfig]\n    ) -> PlaywrightConfig | StealthConfig:\n        # Dark color scheme bypasses the 'prefersLightColor' check in creepjs\n        self._context_options: Dict[str, Any] = {\"color_scheme\": \"dark\", \"device_scale_factor\": 2}\n        self._browser_options: Dict[str, Any] = {\n            \"args\": DEFAULT_ARGS,\n            \"ignore_default_args\": HARMFUL_ARGS,\n        }\n        if \"__max_pages\" in params:\n            params[\"max_pages\"] = params.pop(\"__max_pages\")\n\n        config = validate(params, model=model)\n        self._headers_keys = (\n            {header.lower() for header in config.extra_headers.keys()} if config.extra_headers else set()\n        )\n\n        return config\n\n    def __generate_context_options__(self) -> None:\n        config: PlaywrightConfig | StealthConfig = self._config\n        self._context_options.update(\n            {\n                \"proxy\": config.proxy,\n                \"timezone_id\": config.timezone_id,\n                \"extra_http_headers\": config.extra_headers,\n            }\n        )\n        # The default useragent in the headful is always correct now in the current versions of Playwright\n        if config.useragent:\n            self._context_options[\"user_agent\"] = config.useragent\n        elif not config.useragent and config.headless:\n            self._context_options[\"user_agent\"] = self.__get_default_useragent__(config)\n\n        if config.additional_args:\n            self._context_options.update(config.additional_args)\n\n    def __generate_options__(self, extra_flags: Tuple | None = None) -> None:\n        self.__generate_context_options__()\n        config = self._config\n        flags = self._browser_options[\"args\"]\n        if config.extra_flags or extra_flags:\n            flags = list(set(tuple(flags) + tuple(extra_flags or ()) + tuple(config.extra_flags or ())))\n        if config.dns_over_https:\n            flags = list(flags) + [\"--dns-over-https-templates=https://cloudflare-dns.com/dns-query\"]\n        if config.locale:\n            base_lang = config.locale.split(\"-\")[0].lower()\n            accept_lang = f\"{config.locale},{base_lang}\" if base_lang != config.locale.lower() else config.locale\n            flags = list(flags) + [f\"--lang={config.locale}\", f\"--accept-lang={accept_lang}\"]\n        self._browser_options.update(\n            {\"args\": flags, \"headless\": config.headless, \"channel\": \"chrome\" if config.real_chrome else \"chromium\"}\n        )\n        if config.executable_path:\n            self._browser_options[\"executable_path\"] = config.executable_path\n        self._user_data_dir = config.user_data_dir\n\n    def _build_context_with_proxy(self, proxy: Optional[ProxyType] = None) -> Dict[str, Any]:\n        \"\"\"\n        Build context options with a specific proxy for rotation mode.\n\n        :param proxy: Proxy URL string or Playwright-style proxy dict to use for this context.\n        :return: Dictionary of context options for browser.new_context().\n        \"\"\"\n\n        context_options = self._context_options.copy()\n\n        # Override proxy if provided\n        if proxy:\n            context_options[\"proxy\"] = construct_proxy_dict(proxy)\n\n        return context_options\n\n    def __get_default_useragent__(self, config: PlaywrightConfig | StealthConfig) -> str:\n        if config.real_chrome:\n            return getattr(self, \"__default_chrome_useragent__\", __default_chrome_useragent__)\n        else:\n            return getattr(self, \"__default_useragent__\", __default_useragent__)\n",
+    "relatorio": "Smell: Deficient encapsulation (line 572)\n- Finding: Class 'BaseSessionMixin' accesses non-public code elements __default_chrome_useragent__ from __get_default_useragent__\n- LOC: 65\n- WMC: 20\n- NOM: 7\n- NOPM: 0\n- NOF: 2\n- NOPF: 0\n- LCOM: 0.29\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 0\n\nSmell: Deficient encapsulation (line 574)\n- Finding: Class 'BaseSessionMixin' accesses non-public code elements __default_useragent__ from __get_default_useragent__\n- LOC: 65\n- WMC: 20\n- NOM: 7\n- NOPM: 0\n- NOF: 2\n- NOPF: 0\n- LCOM: 0.29\n- Fan-In: 0\n- Fan-Out: 0\n- DIT: 0"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-01",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "falha_sintaxe",
+  "classificacao": "falha",
+  "n_ocorrencias_alvo_antes": "",
+  "n_ocorrencias_alvo_depois": "",
+  "novos_smells": "",
+  "assinatura_alterada": "",
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "SyntaxError: expected an indented block after function definition on line 4 (linha 14)",
+  "arquivo_valido": false,
+  "hash_prompt": "5f2cb1385aef0c5f",
+  "tokens_entrada": 638,
+  "tokens_saida": 257,
+  "total_duration": 5245659090,
+  "load_duration": 884700,
+  "prompt_eval_duration": 591548000,
+  "eval_duration": 4506079000,
+  "tempo_parede_s": 5.249,
+  "estado_proxima": {
+    "codigo": "    async def browser_network_requests(\n        self,\n        session_id: Annotated[str, Field(description=\"Browser session ID.\")],\n        url_pattern: Annotated[Optional[str], Field(description=\"Filter URLs by regular expression.\")] = None,\n        include_static: Annotated[bool, Field(description=\"Include successful non-API requests too.\")] = False,\n        after_id: Annotated[\n            int, Field(ge=0, description=\"Return requests with a higher ID; use next_cursor for more.\")\n        ] = 0,\n        limit: Annotated[int, Field(ge=1, le=200, description=\"Maximum requests to return.\")] = 50,\n    ) -> NetworkRequestsModel:\n        \"\"\"List completed requests across page changes, with IDs and pagination. Recording starts when the browser session opens and closing does not wait for running captures.\"\"\"\n        network = self._get_session(session_id, [\"stealthy\"]).session.network\n        records = network.search(\n            url_pattern=url_pattern, include_static=include_static, after_id=after_id, limit=limit + 1\n        )\n        shown = records[:limit]\n        return NetworkRequestsModel(\n            requests=[NetworkRequestInfo.model_validate(record, from_attributes=True) for record in shown],\n            next_cursor=shown[-1].meta[\"network_id\"] if shown else max(after_id, network.last_id),\n            has_more=len(records) > limit,\n            dropped_count=network.dropped_count,\n        )\n",
+    "relatorio": "SyntaxError: expected an indented block after function definition on line 4 (linha 14)",
+    "por_sintaxe": true
+  }
+}

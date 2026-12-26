@@ -1,0 +1,24 @@
+--- a/tradingagents/graph/trading_graph.py
++++ b/tradingagents/graph/trading_graph.py
+@@ -347,14 +347,13 @@
+             return settlement.settle_pending(company_name, self.memory_log, self.reflector, self.config)
+ 
+     def settle_all_pending(self, wait: bool = True) -> settlement.Settlement:
+-        """Settle every ticker's decisions whose holding window has now traded (#1445).
+-
+-        For a scheduler whose tickers rotate: a ticker it stops analysing would
+-        otherwise keep its decisions pending, and their lessons out of later runs.
+-        With ``wait=False`` a pass already running on the same log is not waited for.
+-        """
+-        with run_config(self.config):
+-            return settlement.settle_all_pending(self.memory_log, self.reflector, self.config, wait=wait)
++        local_config = self.config
++
++        def inner_settle_all_pending(log, reflector, config, wait):
++            return settlement.settle_all_pending(log, reflector, config, wait)
++
++        with run_config(local_config):
++            return inner_settle_all_pending(self.memory_log, self.reflector, self.config, wait)
+ 
+     def record_decision(self, company_name, trade_date, final_state):
+         """Record a finished run: its state log, and its decision in the memory log

@@ -1,0 +1,37 @@
+--- a/scrapling/core/shell.py
++++ b/scrapling/core/shell.py
+@@ -614,10 +614,24 @@
+         ipython_shell()
+ 
+ 
++from copy import deepcopy
++import re
++from typing import Dict, Generator, Optional, cast
++
++from parsel import Selector, Selectors
++from text_handler import TextHandler
++
++_HIDDEN_XPATH = re.compile(r".*\[hidden\].*|.*aria-hidden=\"true\".*|.*<template>.*|.*<!--.*-->")
++_ZWC_PATTERN = re.compile(r"\u200B")
++_CONTROL_CHARS_PATTERN = re.compile(r"[^\x00-\x7F]")
++
++def _is_hidden_element(element):
++    return bool(_HIDDEN_XPATH.match(str(element)))
++
+ class Convertor:
+     """Utils for the extract shell command"""
+ 
+-    _extension_map: Dict[str, extraction_types] = {
++    _extension_map: Dict[str, str] = {
+         "md": "markdown",
+         "html": "html",
+         "txt": "text",
+@@ -667,7 +681,7 @@
+     def _extract_content(
+         cls,
+         page: Selector,
+-        extraction_type: extraction_types = "markdown",
++        extraction_type: str = "markdown",
+         css_selector: Optional[str] = None,
+         main_content_only: bool = False,
+     ) -> Generator[str, None, None]:

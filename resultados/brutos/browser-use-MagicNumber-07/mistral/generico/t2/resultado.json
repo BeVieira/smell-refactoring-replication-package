@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-07",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "4ff36df7b74e7521",
+  "tokens_entrada": 865,
+  "tokens_saida": 655,
+  "total_duration": 12431099020,
+  "load_duration": 853142,
+  "prompt_eval_duration": 730392000,
+  "eval_duration": 11545981000,
+  "tempo_parede_s": 12.435,
+  "estado_proxima": {
+    "codigo": "from urllib.error import HTTPError, URLError, SSLError\nfrom ssl import SSLError, SSLContext\nimport ssl\nimport urllib.request\nfrom browser_harness.auth import AuthError, auth_base, auth_key_header\nfrom browser_use.auth import KEYS_URL\nfrom browser_use.utils import urlopen_keyed\n\nAPI_KEY_LENGTH = 4\n\ndef _API_KEY_VALIDATOR(key: str) -> bool:\n    return len(key) == API_KEY_LENGTH and all(c.isascii() and not c.isspace() and c.isprintable() for c in key)\n\ndef _read_api_key_stdin() -> str:\n    key = auth._read_manual_api_key()\n    if not _API_KEY_VALIDATOR(key):\n        raise AuthError(\n            f'the key has a space, line break, control or non-ASCII character inside it; copy it again from {KEYS_URL} and paste it whole'\n        )\n\n    request = urllib.request.Request(f'{auth_base()}/api/v4/browsers?pageSize=1', headers={auth_key_header: key})\n\n    try:\n        context = SSLContext(ssl.PROTOCOL_TLSv1_2)\n        context.check_hostname = False\n        context.verify_mode = ssl.CERT_NONE\n        opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=context))\n        urllib.request.install_opener(opener)\n        response = urlopen_keyed(request, 15)\n        response.close()\n    except (HTTPError, URLError, SSLError) as e:\n        if e.code == 401:\n            raise AuthError(\n                f'Browser Use Cloud rejected that key (HTTP 401); create one at {KEYS_URL} and paste it'\n            ) from None\n        reason = getattr(e, 'reason', e)\n        if isinstance(reason, ssl.SSLError):\n            why = getattr(reason, 'verify_message', None) or reason\n            raise AuthError(\n                f'could not check the key: the TLS connection to {auth_base()} failed ({why}); '\n                'the key was not stored. Behind a TLS-inspecting proxy, set SSL_CERT_FILE to its CA bundle and retry'\n            ) from None\n    return key\n",
+    "relatorio": "Smell: Magic number (line 369)\n- Finding: Magic number 401 used in _read_api_key_stdin.\n- LOC: 28\n- CC: 6\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

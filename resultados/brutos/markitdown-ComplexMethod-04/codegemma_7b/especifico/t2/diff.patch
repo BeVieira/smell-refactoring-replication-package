@@ -1,0 +1,34 @@
+--- a/packages/markitdown/src/markitdown/_markitdown.py
++++ b/packages/markitdown/src/markitdown/_markitdown.py
+@@ -759,16 +759,14 @@
+         # Enhance the base guess with information based on the extension or mimetype
+         enhanced_guess = base_guess.copy_and_update()
+ 
+-        # If there's an extension and no mimetype, try to guess the mimetype
+-        if base_guess.mimetype is None and base_guess.extension is not None:
++        # Try to guess the mimetype or extension based on the extension or mimetype
++        if base_guess.mimetype is None:
+             _m, _ = mimetypes.guess_type(
+                 "placeholder" + base_guess.extension, strict=False
+             )
+             if _m is not None:
+                 enhanced_guess = enhanced_guess.copy_and_update(mimetype=_m)
+-
+-        # If there's a mimetype and no extension, try to guess the extension
+-        if base_guess.mimetype is not None and base_guess.extension is None:
++        elif base_guess.extension is None:
+             _e = mimetypes.guess_all_extensions(base_guess.mimetype, strict=False)
+             if len(_e) > 0:
+                 enhanced_guess = enhanced_guess.copy_and_update(extension=_e[0])
+@@ -788,11 +786,6 @@
+ 
+                     if charset_result is not None:
+                         charset = self._normalize_charset(charset_result.encoding)
+-
+-                # Normalize the first extension listed
+-                guessed_extension = None
+-                if len(result.prediction.output.extensions) > 0:
+-                    guessed_extension = "." + result.prediction.output.extensions[0]
+ 
+                 # Determine if the guess is compatible with the base guess
+                 compatible = True

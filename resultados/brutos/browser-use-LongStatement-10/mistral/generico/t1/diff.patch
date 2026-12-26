@@ -1,0 +1,76 @@
+--- a/browser_use/utils.py
++++ b/browser_use/utils.py
+@@ -20,35 +20,44 @@
+ 		return None  # urllib then raises the 3xx as an HTTPError
+ 
+ 
+-def new_tls_context() -> ssl.SSLContext:
+-	"""The TLS context of every HTTPS request this package makes itself: it trusts what the OS trusts. Python's default
+-	context reads only the roots already in the Windows store, and a fresh Windows host fetches a missing root (the
+-	Starfield root behind api.browser-use.com) only when the OS verifier asks for it: urllib failed with
+-	CERTIFICATE_VERIFY_FAILED where Edge, curl.exe and the model calls (httpx2 uses truststore) worked. truststore verifies
+-	with the OS (Windows CryptoAPI, macOS Security, OpenSSL's system store on Linux); SSL_CERT_FILE and SSL_CERT_DIR are
+-	trusted too, as before. Without truststore: Python's default context plus certifi's roots."""
+-	try:
+-		import truststore
+-
+-		ctx = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+-	except Exception as e:  # - not installed, or this platform's verifier cannot load
+-		logger.debug('truststore unavailable (%s): default TLS context with certifi', e)
+-	else:
+-		cafile, capath = os.environ.get('SSL_CERT_FILE') or None, os.environ.get('SSL_CERT_DIR') or None
+-		if cafile or capath:  # a proxy's CA: extra roots, as the default context loaded them
+-			try:
+-				ctx.load_verify_locations(cafile, capath)
+-			except (OSError, ssl.SSLError) as e:
+-				logger.debug('SSL_CERT_FILE / SSL_CERT_DIR not loaded: %s', e)
+-		return ctx
+-	ctx = ssl.create_default_context()
+-	try:
+-		import certifi
+-
+-		ctx.load_verify_locations(certifi.where())
+-	except Exception as e:  # - certifi missing or unreadable: the default roots alone
+-		logger.debug('certifi unavailable: %s', e)
+-	return ctx
++from os import environ, path
++from ssl import create_default_context, PROTOCOL_TLS_CLIENT
++from truststore import SSLContext
++import certifi
++import logging
++
++def new_tls_context() -> SSLContext or ssl.SSLContext:
++    ctx = truststore_context() or default_context()
++    if ctx:
++        if custom_ca():
++            load_custom_ca(ctx)
++        return ctx
++
++def truststore_context() -> SSLContext or None:
++    try:
++        ctx = SSLContext(PROTOCOL_TLS_CLIENT)
++        return ctx if ctx else None
++    except Exception:
++        logging.debug('truststore unavailable: default TLS context with certifi')
++
++def default_context() -> ssl.SSLContext:
++    ctx = create_default_context()
++    try:
++        ctx.load_verify_locations(certifi.where())
++        return ctx
++    except Exception:
++        logging.debug('certifi unavailable')
++
++def custom_ca() -> bool:
++    return bool(environ.get('SSL_CERT_FILE')) or bool(environ.get('SSL_CERT_DIR'))
++
++def load_custom_ca(ctx: SSLContext) -> None:
++    cafile, capath = environ.get('SSL_CERT_FILE'), environ.get('SSL_CERT_DIR')
++    if cafile or capath:
++        try:
++            ctx.load_verify_locations(cafile, capath)
++        except (OSError, ssl.SSLError) as e:
++            logging.debug('SSL_CERT_FILE / SSL_CERT_DIR not loaded: %s', e)
+ 
+ 
+ _thread_tls = threading.local()

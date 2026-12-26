@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-MagicNumber-04",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "fdcce4a6bd00bfdf",
+  "tokens_entrada": 1187,
+  "tokens_saida": 882,
+  "total_duration": 16896688020,
+  "load_duration": 4801500,
+  "prompt_eval_duration": 762026000,
+  "eval_duration": 16028030000,
+  "tempo_parede_s": 16.903,
+  "estado_proxima": {
+    "codigo": "    async def browser_fetch(\n        self,\n        url: Annotated[str, Field(description=\"URL to fetch.\")],\n        session_id: Annotated[str, Field(description=\"Browser session ID.\")],\n        extraction_type: Annotated[\n            SessionExtractionType, Field(description=\"Content output format; snapshots include element bounding boxes.\")\n        ] = \"markdown\",\n        css_selector: Annotated[\n            Optional[str],\n            Field(description=\"Select after `main_content_only` filtering; snapshots require exactly one match.\"),\n        ] = None,\n        main_content_only: Annotated[\n            bool,\n            Field(description=\"Sanitize <body> before selection; False uses the full document. Ignored for snapshots.\"),\n        ] = True,\n        wait: Annotated[\n            int | float, Field(description=\"Extra milliseconds after the page is ready, before returning.\")\n        ] = 0,\n        timeout: Annotated[\n            int | float, Field(description=\"Navigation and page-operation timeout in milliseconds.\")\n        ] = 30000,\n        google_search: Annotated[\n            bool, Field(description=\"Set a Google referer, overriding any supplied referer.\")\n        ] = True,\n        network_idle: Annotated[\n            bool, Field(description=\"Try to wait for 500 ms without network activity; continue if the wait fails.\")\n        ] = False,\n        load_dom: Annotated[bool, Field(description=\"Wait for DOMContentLoaded.\")] = True,\n        disable_resources: Annotated[\n            bool,\n            Field(\n                description=\"Block font, image, media, beacon, object, imageset, texttrack, websocket, csp_report, and stylesheet requests.\"\n            ),\n        ] = False,\n        wait_selector: Annotated[\n            Optional[str], Field(description=\"Wait for the first CSS match; continue if the wait fails.\")\n        ] = None,\n        wait_selector_state: Annotated[\n            SelectorWaitStates, Field(description=\"Target state of `wait_selector`.\")\n        ] = \"attached\",\n        extra_headers: Annotated[Optional[Dict[str, str]], Field(description=\"Additional request headers.\")] = None,\n        blocked_domains: Annotated[\n            Optional[Set[str]], Field(description=\"Block requests to these domains and their subdomains.\")\n        ] = None,\n        solve_cloudflare: Annotated[\n            bool, Field(description=\"Attempt to solve Cloudflare Turnstile/interstitial challenges.\")\n        ] = False,\n        pierce_shadow: Annotated[\n            bool, Field(description=\"Include open Shadow DOM content; ignored for snapshots.\")\n        ] = False,\n    ):\n        entry = self._get_session(session_id, expected_type=[\"stealthy\"])\n        fetch_params = {\n            name: value\n            for name, value in locals().items()\n            if name in _STEALTH_FETCH_KEYS and value is not self and value is not entry\n        }\n        page = await entry.session.fetch(url, **fetch_params)\n        if extraction_type == \"snapshot\":\n            return ResponseModel(\n                status=page.status, content=[await self._browser_snapshot(session_id, css_selector)], url=page.url\n            )\n        return _translate_response(page, extraction_type, css_selector, main_content_only)\n",
+    "relatorio": "Smell: Magic number (line 917)\n- Finding: Magic number 30000 used in browser_fetch.\n- LOC: 13\n- CC: 2\n- PC: 17"
+  },
+  "dpy_modo": "arquivo_unico"
+}

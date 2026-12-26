@@ -1,0 +1,81 @@
+ ```python
+from typing import Any, Dict, Optional, Set
+from pydantic import Annotated, Field
+from dataclasses import asdict
+from collections.abc import Callable
+from enum import Enum
+
+class SelectorWaitStates(Enum):
+    attached = "attached"
+    visible = "visible"
+    clickable = "clickable"
+
+class ResponseModel:
+    def __init__(self, status: int, content: Any, url: str):
+        self.status = status
+        self.content = content
+        self.url = url
+
+class BrowserFetchParams:
+    def __init__(
+        self,
+        wait: float = 0,
+        timeout: float = 30000,
+        google_search: bool = True,
+        network_idle: bool = False,
+        load_dom: bool = True,
+        disable_resources: bool = False,
+        wait_selector: Optional[str] = None,
+        wait_selector_state: SelectorWaitStates = SelectorWaitStates.attached,
+        extra_headers: Optional[Dict[str, str]] = None,
+        blocked_domains: Optional[Set[str]] = None,
+        solve_cloudflare: bool = False,
+        pierce_shadow: bool = False,
+    ):
+        self.wait = wait
+        self.timeout = timeout
+        self.google_search = google_search
+        self.network_idle = network_idle
+        self.load_dom = load_dom
+        self.disable_resources = disable_resources
+        self.wait_selector = wait_selector
+        self.wait_selector_state = wait_selector_state
+        self.extra_headers = extra_headers
+        self.blocked_domains = blocked_domains
+        self.solve_cloudflare = solve_cloudflare
+        self.pierce_shadow = pierce_shadow
+
+class BrowserFetch:
+    def _get_session(self, session_id: str, expected_type: List[str]):
+        # Implementation of _get_session method
+
+    async def browser_fetch(
+        self,
+        url: Annotated[str, Field(description="URL to fetch.")],
+        session_id: Annotated[str, Field(description="Browser session ID.")],
+        extraction_type: Annotated[
+            SessionExtractionType, Field(description="Content output format; snapshots include element bounding boxes.")
+        ] = "markdown",
+        css_selector: Annotated[
+            Optional[str],
+            Field(description="Select after `main_content_only` filtering; snapshots require exactly one match."),
+        ] = None,
+        main_content_only: Annotated[
+            bool,
+            Field(description="Sanitize <body> before selection; False uses the full document. Ignored for snapshots."),
+        ] = True,
+        fetch_params_factory: Callable[[], BrowserFetchParams] = lambda: BrowserFetchParams(),
+    ) -> ResponseModel:
+        entry = self._get_session(session_id, expected_type=["stealthy"])
+        fetch_params = fetch_params_factory()
+        page = await entry.session.fetch(
+            url, **{name: value for name, value in asdict(fetch_params).items() if name in _STEALTH_FETCH_KEYS}
+        )
+        if extraction_type == "snapshot":
+            return ResponseModel(
+                status=page.status, content=[await self._browser_snapshot(session_id, css_selector)], url=page.url
+            )
+        return _translate_response(page, extraction_type, css_selector, main_content_only)
+```
+
+In this refactored code, I've created a `BrowserFetchParams` class to encapsulate the parameters of the `browser_fetch` function, and a `fetch_params_factory` parameter to provide a factory function for creating the `BrowserFetchParams` instance. This allows for easier parameter management and potential future customization of the parameters.

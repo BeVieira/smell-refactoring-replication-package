@@ -1,0 +1,123 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Magic number
+Smell description: An unexplained numeric literal is used directly in the code. The value should be replaced by a named constant that explains its meaning.
+
+Metrics reported by the tool:
+- Finding: Magic number 2 used in main.
+- LOC: 33
+- CC: 7
+- PC: 1
+
+Here are examples of refactorings that eliminate this same kind of smell:
+
+### Example 1
+
+Input code:
+```python
+def shipping_cost(weight_kg, distance_km):
+    if weight_kg > 20:
+        return 15.0 + distance_km * 0.12
+    cost = 5.0 + distance_km * 0.08
+    if distance_km > 500:
+        cost *= 1.25
+    return cost
+```
+
+Refactored code:
+```python
+HEAVY_PARCEL_KG = 20
+HEAVY_BASE_FEE = 15.0
+HEAVY_RATE_PER_KM = 0.12
+STANDARD_BASE_FEE = 5.0
+STANDARD_RATE_PER_KM = 0.08
+LONG_DISTANCE_KM = 500
+LONG_DISTANCE_SURCHARGE = 1.25
+
+
+def shipping_cost(weight_kg, distance_km):
+    if weight_kg > HEAVY_PARCEL_KG:
+        return HEAVY_BASE_FEE + distance_km * HEAVY_RATE_PER_KM
+    cost = STANDARD_BASE_FEE + distance_km * STANDARD_RATE_PER_KM
+    if distance_km > LONG_DISTANCE_KM:
+        cost *= LONG_DISTANCE_SURCHARGE
+    return cost
+```
+
+### Example 2
+
+Input code:
+```python
+class Connection:
+    def read_chunk(self, sock):
+        data = sock.recv(4096)
+        if not data:
+            self.retries += 1
+            if self.retries > 3:
+                raise ConnectionError("peer closed the connection")
+        return data
+```
+
+Refactored code:
+```python
+RECV_BUFFER_SIZE = 4096
+MAX_EMPTY_READS = 3
+
+
+class Connection:
+    def read_chunk(self, sock):
+        data = sock.recv(RECV_BUFFER_SIZE)
+        if not data:
+            self.retries += 1
+            if self.retries > MAX_EMPTY_READS:
+                raise ConnectionError("peer closed the connection")
+        return data
+```
+
+Now refactor the following code.
+
+Code:
+```python
+def main(argv: list[str] | None = None) -> int:
+	args = _build_parser().parse_args(argv)
+	try:
+		expected = _to_browser_use_skill(_read_source(args.source))
+	except HarnessMismatch as exc:
+		print(exc, file=sys.stderr)
+		return 2
+	package_copy = DEFAULT_PACKAGE_OUTPUT_PATH
+	if not (ROOT / 'browser_use').is_dir():  # tests run against an installed wheel: check the copy it ships
+		package_copy = Path(str(importlib.resources.files('browser_use').joinpath('skills/browser-use/SKILL.md')))
+	output_paths = args.output or [DEFAULT_REPO_OUTPUT_PATH, package_copy]
+
+	if args.check:
+		stale = False
+		for output_path in output_paths:
+			actual = output_path.read_text(encoding='utf-8') if output_path.exists() else ''
+			if actual == expected:
+				continue
+			stale = True
+			diff = ''.join(
+				difflib.unified_diff(
+					actual.splitlines(keepends=True),
+					expected.splitlines(keepends=True),
+					fromfile=str(output_path),
+					tofile=f'{output_path} (expected)',
+				)
+			)
+			print(diff, file=sys.stderr)
+		return 1 if stale else 0
+
+	for output_path in output_paths:
+		output_path.parent.mkdir(parents=True, exist_ok=True)
+		output_path.write_text(expected, encoding='utf-8')
+		print(f'Synced {output_path} from {args.source or "the pinned browser-harness"}')
+	return 0
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

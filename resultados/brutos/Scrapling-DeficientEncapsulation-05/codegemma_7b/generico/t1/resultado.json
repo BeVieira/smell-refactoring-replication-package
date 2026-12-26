@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-05",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "2698ef4e6335a7c8",
+  "tokens_entrada": 415,
+  "tokens_saida": 296,
+  "total_duration": 7609684306,
+  "load_duration": 747175,
+  "prompt_eval_duration": 401161000,
+  "eval_duration": 6463086000,
+  "tempo_parede_s": 7.613,
+  "estado_proxima": {
+    "codigo": "from dataclasses import dataclass\nfrom typing import Generic, Optional\n\nclass PageState:\n    BUSY = \"busy\"\n    READY = \"ready\"\n    ERROR = \"error\"\n\n@dataclass\nclass PageInfo(Generic[PageType]):\n    \"\"\"Information about the page and its current state\"\"\"\n\n    page: PageType\n    state: PageState = PageState.READY\n    url: Optional[str] = None\n\n    def mark_busy(self, url: str = \"\"):\n        \"\"\"Mark the page as busy\"\"\"\n        self.state = PageState.BUSY\n        self.url = url\n\n    def mark_ready(self):\n        \"\"\"Mark the page as ready to be reused by the next request\"\"\"\n        self.state = PageState.READY\n        self.url = None\n\n    def mark_error(self):\n        \"\"\"Mark the page as having an error\"\"\"\n        self.state = PageState.ERROR\n\n    def __repr__(self):\n        return f'Page(URL=\"{self.url!r}\", state={self.state!r})'\n\n    def __eq__(self, other_page):\n        \"\"\"Comparing this page to another page object.\"\"\"\n        if other_page.__class__ is not self.__class__:\n            return NotImplemented\n        return self.page == other_page.page\n",
+    "relatorio": "Smell: Deficient encapsulation (line 48)\n- Finding: Class 'PageInfo' accesses non-public code elements __class__ from __eq__\n- LOC: 16\n- WMC: 5\n- NOM: 5\n- NOPM: 3\n- NOF: 2\n- NOPF: 2\n- LCOM: 0.2\n- Fan-In: 1\n- Fan-Out: 0\n- DIT: 0"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

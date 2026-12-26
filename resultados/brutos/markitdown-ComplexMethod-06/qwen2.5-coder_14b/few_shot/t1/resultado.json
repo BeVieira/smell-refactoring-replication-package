@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-06",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "9ce882a9103d7372",
+  "tokens_entrada": 1275,
+  "tokens_saida": 463,
+  "total_duration": 61682828490,
+  "load_duration": 775890,
+  "prompt_eval_duration": 2214386000,
+  "eval_duration": 59242195000,
+  "tempo_parede_s": 61.687,
+  "estado_proxima": {
+    "codigo": "    def convert(\n        self,\n        file_stream: BinaryIO,\n        stream_info: StreamInfo,\n        **kwargs: Any,  # Options to pass to the converter\n    ) -> DocumentConverterResult:\n        md_content = self._add_metadata(file_stream, kwargs)\n        audio_format = self._determine_audio_format(stream_info)\n        language = kwargs.get(\"language\", \"en-US\")\n\n        if audio_format:\n            transcript = self._transcribe_audio(file_stream, audio_format, language)\n            if transcript:\n                md_content += \"\\n\\n### Audio Transcript:\\n\" + transcript\n\n        return DocumentConverterResult(markdown=md_content.strip())\n\n    def _add_metadata(self, file_stream: BinaryIO, kwargs: Any) -> str:\n        metadata = exiftool_metadata(\n            file_stream, exiftool_path=kwargs.get(\"exiftool_path\")\n        )\n        md_content = \"\"\n        if metadata:\n            for f in [\n                \"Title\",\n                \"Artist\",\n                \"Author\",\n                \"Band\",\n                \"Album\",\n                \"Genre\",\n                \"Track\",\n                \"DateTimeOriginal\",\n                \"CreateDate\",\n                \"NumChannels\",\n                \"SampleRate\",\n                \"AvgBytesPerSec\",\n                \"BitsPerSample\",\n            ]:\n                if f in metadata:\n                    md_content += f\"{f}: {metadata[f]}\\n\"\n        return md_content\n\n    def _determine_audio_format(self, stream_info: StreamInfo) -> Optional[str]:\n        if stream_info.extension == \".wav\" or stream_info.mimetype == \"audio/x-wav\":\n            return \"wav\"\n        elif stream_info.extension == \".mp3\" or stream_info.mimetype == \"audio/mpeg\":\n            return \"mp3\"\n        elif (\n            stream_info.extension in [\".mp4\", \".m4a\"]\n            or stream_info.mimetype == \"video/mp4\"\n        ):\n            return \"mp4\"\n        return None\n\n    def _transcribe_audio(\n        self, file_stream: BinaryIO, audio_format: str, language: str\n    ) -> Optional[str]:\n        try:\n            return transcribe_audio(\n                file_stream, audio_format=audio_format, language=language\n            )\n        except MissingDependencyException:\n            return None\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

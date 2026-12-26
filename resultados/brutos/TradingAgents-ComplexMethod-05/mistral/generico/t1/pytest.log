@@ -1,0 +1,370 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+..........s............................................................. [ 10%]
+........................................................................ [ 15%]
+...................................uu...u............................... [ 20%]
+........................................................................ [ 25%]
+.uuuuuuuu............................................................... [ 29%]
+........................................................................ [ 34%]
+................F..........F....................uuuuuuuuuu...uuuuuuuuuuu [ 38%]
+uuuuuuu.uuuu.uuuuu.uuuuuu.uuuuuuuuuuuuu.....uuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 39%]
+uuu.....uu.............................................................. [ 43%]
+F...............................F............................F.......... [ 48%]
+..F..................................................................... [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_a_tier_on_another_provider_needs_its_own_model ______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a16c17838f0>
+capsys = <_pytest.capture.CaptureFixture object at 0x7a16c18d4ad0>
+
+    @pytest.mark.unit
+    def test_a_tier_on_another_provider_needs_its_own_model(monkeypatch, capsys):
+        """Otherwise the CLI would take the main provider's model for it (#1440)."""
+        _selections_with_env(monkeypatch)
+        monkeypatch.setitem(selections.DEFAULT_CONFIG, "deep_think_provider", "anthropic")
+        monkeypatch.delenv("TRADINGAGENTS_DEEP_THINK_LLM", raising=False)
+    
+>       with pytest.raises(typer.Exit):
+E       Failed: DID NOT RAISE Exit
+
+tests/test_cli_headless.py:202: Failed
+----------------------------- Captured stdout call -----------------------------
+╭────────────────────────── Welcome to TradingAgents ──────────────────────────╮
+│                                                                              │
+│                                                                              │
+│    ______               ___             ___                    __            │
+│   /_  __/________ _____/ (_)___  ____ _/   | ____ ____  ____  / /______      │
+│    / / / ___/ __ `/ __  / / __ \/ __ `/ /| |/ __ `/ _ \/ __ \/ __/ ___/      │
+│   / / / /  / /_/ / /_/ / / / / / /_/ / ___ / /_/ /  __/ / / / /_(__  )       │
+│  /_/ /_/   \__,_/\__,_/_/_/ /_/\__, /_/  |_\__, /\___/_/ /_/\__/____/        │
+│                               /____/      /____/                             │
+│                                                                              │
+│  TradingAgents: Multi-Agents LLM Financial Trading Framework - CLI           │
+│                                                                              │
+│  Workflow Steps:                                                             │
+│  I. Analyst Team → II. Research Team → III. Trader → IV. Risk Management →   │
+│  V. Portfolio Management                                                     │
+│                                                                              │
+│  Built by [Tauric Research](https://github.com/TauricResearch)               │
+│                                                                              │
+╰──────────────── Multi-Agents LLM Financial Trading Framework ────────────────╯
+
+
+✓ Ticker from --ticker: NVDA
+✓ Analysis date from --date: 2026-09-23
+✓ Output language from environment: English
+Selected analysts: market, news
+✓ Research depth from environment: 1 debate / 1 risk rounds
+✓ LLM provider from environment: openai
+✓ Backend URL: https://api.openai.com/v1
+✓ Thinking agents from environment: quick=gpt-6-luna, deep=gpt-6-sol
+___________ test_each_tier_provider_s_key_is_checked_before_the_run ____________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a16c1783560>
+
+    @pytest.mark.unit
+    def test_each_tier_provider_s_key_is_checked_before_the_run(monkeypatch):
+        checked = _selections_with_env(monkeypatch)
+        monkeypatch.setitem(selections.DEFAULT_CONFIG, "deep_think_provider", "anthropic")
+        monkeypatch.setenv("TRADINGAGENTS_DEEP_THINK_LLM", "claude-opus-5-5")
+    
+        selections._prompt_selections({}, FLAGS)
+    
+>       assert checked == ["openai", "anthropic"]
+E       AssertionError: assert ['openai'] == ['openai', 'anthropic']
+E         
+E         Right contains one more item: 'anthropic'
+E         Use -v to get more diff
+
+tests/test_cli_headless.py:215: AssertionError
+----------------------------- Captured stdout call -----------------------------
+╭────────────────────────── Welcome to TradingAgents ──────────────────────────╮
+│                                                                              │
+│                                                                              │
+│    ______               ___             ___                    __            │
+│   /_  __/________ _____/ (_)___  ____ _/   | ____ ____  ____  / /______      │
+│    / / / ___/ __ `/ __  / / __ \/ __ `/ /| |/ __ `/ _ \/ __ \/ __/ ___/      │
+│   / / / /  / /_/ / /_/ / / / / / /_/ / ___ / /_/ /  __/ / / / /_(__  )       │
+│  /_/ /_/   \__,_/\__,_/_/_/ /_/\__, /_/  |_\__, /\___/_/ /_/\__/____/        │
+│                               /____/      /____/                             │
+│                                                                              │
+│  TradingAgents: Multi-Agents LLM Financial Trading Framework - CLI           │
+│                                                                              │
+│  Workflow Steps:                                                             │
+│  I. Analyst Team → II. Research Team → III. Trader → IV. Risk Management →   │
+│  V. Portfolio Management                                                     │
+│                                                                              │
+│  Built by [Tauric Research](https://github.com/TauricResearch)               │
+│                                                                              │
+╰──────────────── Multi-Agents LLM Financial Trading Framework ────────────────╯
+
+
+✓ Ticker from --ticker: NVDA
+✓ Analysis date from --date: 2026-09-23
+✓ Output language from environment: English
+Selected analysts: market, news
+✓ Research depth from environment: 1 debate / 1 risk rounds
+✓ LLM provider from environment: openai
+✓ Backend URL: https://api.openai.com/v1
+✓ Thinking agents from environment: quick=gpt-6-luna, deep=gpt-6-sol
+_______________ test_only_the_providers_the_tiers_use_need_a_key _______________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a16c1781ca0>
+
+    @pytest.mark.unit
+    def test_only_the_providers_the_tiers_use_need_a_key(monkeypatch):
+        """Both tiers on a local Ollama: the main provider's key is not needed."""
+        checked = _selections_with_env(monkeypatch)
+        for tier in ("quick", "deep"):
+            monkeypatch.setitem(selections.DEFAULT_CONFIG, f"{tier}_think_provider", "ollama")
+            monkeypatch.setenv(f"TRADINGAGENTS_{tier.upper()}_THINK_LLM", "llama3.1")
+    
+        selections._prompt_selections({}, FLAGS)
+    
+>       assert checked == ["ollama"]
+E       AssertionError: assert ['openai'] == ['ollama']
+E         
+E         At index 0 diff: 'openai' != 'ollama'
+E         Use -v to get more diff
+
+tests/test_cli_headless.py:348: AssertionError
+----------------------------- Captured stdout call -----------------------------
+╭────────────────────────── Welcome to TradingAgents ──────────────────────────╮
+│                                                                              │
+│                                                                              │
+│    ______               ___             ___                    __            │
+│   /_  __/________ _____/ (_)___  ____ _/   | ____ ____  ____  / /______      │
+│    / / / ___/ __ `/ __  / / __ \/ __ `/ /| |/ __ `/ _ \/ __ \/ __/ ___/      │
+│   / / / /  / /_/ / /_/ / / / / / /_/ / ___ / /_/ /  __/ / / / /_(__  )       │
+│  /_/ /_/   \__,_/\__,_/_/_/ /_/\__, /_/  |_\__, /\___/_/ /_/\__/____/        │
+│                               /____/      /____/                             │
+│                                                                              │
+│  TradingAgents: Multi-Agents LLM Financial Trading Framework - CLI           │
+│                                                                              │
+│  Workflow Steps:                                                             │
+│  I. Analyst Team → II. Research Team → III. Trader → IV. Risk Management →   │
+│  V. Portfolio Management                                                     │
+│                                                                              │
+│  Built by [Tauric Research](https://github.com/TauricResearch)               │
+│                                                                              │
+╰──────────────── Multi-Agents LLM Financial Trading Framework ────────────────╯
+
+
+✓ Ticker from --ticker: NVDA
+✓ Analysis date from --date: 2026-09-23
+✓ Output language from environment: English
+Selected analysts: market, news
+✓ Research depth from environment: 1 debate / 1 risk rounds
+✓ LLM provider from environment: openai
+✓ Backend URL: https://api.openai.com/v1
+✓ Thinking agents from environment: quick=gpt-6-luna, deep=gpt-6-sol
+_______________ test_each_tier_s_provider_is_signed_in_or_keyed ________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74ad97ec7bf0>
+
+    @pytest.mark.unit
+    def test_each_tier_s_provider_is_signed_in_or_keyed(monkeypatch):
+        monkeypatch.setitem(selections.DEFAULT_CONFIG, "quick_think_provider", "chatgpt")
+        monkeypatch.setitem(selections.DEFAULT_CONFIG, "deep_think_provider", None)
+        monkeypatch.setenv("TRADINGAGENTS_QUICK_THINK_LLM", "gpt-5.5")
+        signed, keyed = [], []
+        monkeypatch.setattr(selections, "ensure_signed_in", signed.append)
+        monkeypatch.setattr(selections, "ensure_api_key", keyed.append)
+        selections._check_tier_providers("openai")
+>       assert signed == ["chatgpt", "openai"] and keyed == ["chatgpt", "openai"]
+E       AssertionError: assert (['openai'] == ['chatgpt', 'openai']
+E         
+E         At index 0 diff: 'openai' != 'chatgpt'
+E         Right contains one more item: 'openai'
+E         Use -v to get more diff)
+
+tests/test_chatgpt_provider.py:156: AssertionError
+_ test_a_plan_pointed_at_another_endpoint_stops_before_the_run[chatgpt-None-None-http://localhost:8000/v1] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74ad97e1f680>
+capsys = <_pytest.capture.CaptureFixture object at 0x74ad98054bc0>
+main = 'chatgpt', tier_provider = None, tier_url = None
+backend_url = 'http://localhost:8000/v1'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("main, tier_provider, tier_url, backend_url", [
+        ("chatgpt", None, None, "http://localhost:8000/v1"),          # the run's own endpoint
+        ("openai", "chatgpt", "http://relay.example/v1", None),        # a chatgpt tier's endpoint
+    ])
+    def test_a_plan_pointed_at_another_endpoint_stops_before_the_run(monkeypatch, capsys, main, tier_provider,
+                                                                      tier_url, backend_url):
+        monkeypatch.setitem(selections.DEFAULT_CONFIG, "quick_think_provider", tier_provider)
+        monkeypatch.setitem(selections.DEFAULT_CONFIG, "quick_think_backend_url", tier_url)
+        monkeypatch.setitem(selections.DEFAULT_CONFIG, "deep_think_provider", None)
+        monkeypatch.setenv("TRADINGAGENTS_QUICK_THINK_LLM", "gpt-6-luna")
+        monkeypatch.setattr(selections, "ensure_signed_in", lambda p: pytest.fail("checked the sign-in first"))
+        with pytest.raises(typer.Exit):
+>           selections._check_tier_providers(main, backend_url)
+
+tests/test_chatgpt_provider.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/selections.py:103: in _check_tier_providers
+    ensure_signed_in(provider)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+p = 'chatgpt'
+
+>   monkeypatch.setattr(selections, "ensure_signed_in", lambda p: pytest.fail("checked the sign-in first"))
+                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: checked the sign-in first
+
+tests/test_chatgpt_provider.py:224: Failed
+_ test_a_plan_pointed_at_another_endpoint_stops_before_the_run[openai-chatgpt-http://relay.example/v1-None] _
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74ad97ec7ef0>
+capsys = <_pytest.capture.CaptureFixture object at 0x74ad98054500>
+main = 'openai', tier_provider = 'chatgpt', tier_url = 'http://relay.example/v1'
+backend_url = None
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("main, tier_provider, tier_url, backend_url", [
+        ("chatgpt", None, None, "http://localhost:8000/v1"),          # the run's own endpoint
+        ("openai", "chatgpt", "http://relay.example/v1", None),        # a chatgpt tier's endpoint
+    ])
+    def test_a_plan_pointed_at_another_endpoint_stops_before_the_run(monkeypatch, capsys, main, tier_provider,
+                                                                      tier_url, backend_url):
+        monkeypatch.setitem(selections.DEFAULT_CONFIG, "quick_think_provider", tier_provider)
+        monkeypatch.setitem(selections.DEFAULT_CONFIG, "quick_think_backend_url", tier_url)
+        monkeypatch.setitem(selections.DEFAULT_CONFIG, "deep_think_provider", None)
+        monkeypatch.setenv("TRADINGAGENTS_QUICK_THINK_LLM", "gpt-6-luna")
+        monkeypatch.setattr(selections, "ensure_signed_in", lambda p: pytest.fail("checked the sign-in first"))
+        with pytest.raises(typer.Exit):
+>           selections._check_tier_providers(main, backend_url)
+
+tests/test_chatgpt_provider.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cli/selections.py:103: in _check_tier_providers
+    ensure_signed_in(provider)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+p = 'openai'
+
+>   monkeypatch.setattr(selections, "ensure_signed_in", lambda p: pytest.fail("checked the sign-in first"))
+                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: checked the sign-in first
+
+tests/test_chatgpt_provider.py:224: Failed
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_cli_headless.py::test_a_tier_on_another_provider_needs_its_own_model
+FAILED tests/test_cli_headless.py::test_each_tier_provider_s_key_is_checked_before_the_run
+FAILED tests/test_cli_headless.py::test_only_the_providers_the_tiers_use_need_a_key
+FAILED tests/test_chatgpt_provider.py::test_each_tier_s_provider_is_signed_in_or_keyed
+FAILED tests/test_chatgpt_provider.py::test_a_plan_pointed_at_another_endpoint_stops_before_the_run[chatgpt-None-None-http://localhost:8000/v1]
+FAILED tests/test_chatgpt_provider.py::test_a_plan_pointed_at_another_endpoint_stops_before_the_run[openai-chatgpt-http://relay.example/v1-None]
+6 failed, 1406 passed, 1 skipped, 24 warnings, 100 subtests passed in 18.23s

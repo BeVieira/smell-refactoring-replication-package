@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-07",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e5dd81dfd668dc3a",
+  "tokens_entrada": 1527,
+  "tokens_saida": 344,
+  "total_duration": 9698024412,
+  "load_duration": 899525,
+  "prompt_eval_duration": 1057867999,
+  "eval_duration": 7886497000,
+  "tempo_parede_s": 9.703,
+  "estado_proxima": {
+    "codigo": "\tasync def _start(self) -> dict[str, str]:\n\t    require_harness_dirs()\n\t    from browser_harness import admin\n\n\t    if self.kind == 'chrome' and self.chrome_profile is None:\n\t        _check_runtime_dir()\n\t        await asyncio.to_thread(_check_one_chrome)\n\t        await self._handle_chrome_debugging()\n\t        return {'BU_SHARED_DAEMON': '1'}\n\n\t    if self.use_cloud:\n\t        await self._handle_cloud_browser()\n\n\t    _install_cleanup()\n\t    _name_daemon_files()\n\t    self.name = f'bu{uuid.uuid4().hex[:8]}'\n\t    _validate_browser_name()\n\n\t    _LIVE.add(self)\n\t    await self._start_browser()\n\n\t    if self.use_cloud and not self.captcha_solver:\n\t        await asyncio.to_thread(_daemon_cdp, self.name, 'BrowserUse.setCaptchaSolverEnabled', enabled=False)\n\n\t    if self.live_view is not False and self.live_url:\n\t        self._print_live_view_url()\n\n\t    env = {'BU_NAME': self.name, 'BU_OWN_BROWSER': '1', **({'BU_REMOTE_BROWSER': '1'} if self.use_cloud else {})}\n\n\t    if self.use_cloud and not self.captcha_solver:\n\t        env['BU_CAPTCHA_SOLVER'] = 'off'\n\n\t    return env\n",
+    "relatorio": "Smell: Complex method (line 873)\n- Finding: Method '_start' has a cyclomatic complexity of 9, exceeding the max of 6.\n- LOC: 24\n- CC: 9\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

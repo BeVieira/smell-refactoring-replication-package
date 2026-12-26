@@ -1,0 +1,38 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -715,6 +715,12 @@
+                 )
+             ]
+ 
++    DEFAULT_TIMEOUT = 30
++    DEFAULT_MAX_REDIRECTS = 30
++    DEFAULT_RETRIES = 3
++    DEFAULT_RETRY_DELAY = 1
++
++
+     @staticmethod
+     async def make_request(
+         url: Annotated[str, Field(description="URL to fetch.")],
+@@ -737,18 +743,18 @@
+         json: Annotated[Optional[Dict | List], Field(description="JSON body; ignored for GET.")] = None,
+         headers: Annotated[Optional[Mapping[str, Optional[str]]], Field(description="Request headers.")] = None,
+         cookies: Annotated[Optional[Dict[str, str]], Field(description="Request cookies.")] = None,
+-        timeout: Annotated[Optional[int | float], Field(description="Timeout in seconds.")] = 30,
++        timeout: Annotated[Optional[int | float], Field(description="Timeout in seconds.")] = DEFAULT_TIMEOUT,
+         follow_redirects: Annotated[
+             FollowRedirects,
+             Field(
+                 description='"safe" blocks redirects to private/internal IPs; True allows all; False disables redirects.'
+             ),
+         ] = "safe",
+-        max_redirects: Annotated[int, Field(description="Redirect limit; -1 means unlimited.")] = 30,
++        max_redirects: Annotated[int, Field(description="Redirect limit; -1 means unlimited.")] = DEFAULT_MAX_REDIRECTS,
+         retries: Annotated[
+             Optional[int], Field(description="Maximum attempts, including the first; None or values below 1 send once.")
+-        ] = 3,
+-        retry_delay: Annotated[Optional[int], Field(description="Seconds between retries.")] = 1,
++        ] = DEFAULT_RETRIES,
++        retry_delay: Annotated[Optional[int], Field(description="Seconds between retries.")] = DEFAULT_RETRY_DELAY,
+         proxy: Annotated[Optional[str], Field(description="Proxy URL, optionally including credentials.")] = None,
+         proxy_auth: Annotated[
+             Optional[Dict[str, str]], Field(description='Proxy basic auth: {"username": ..., "password": ...}.')

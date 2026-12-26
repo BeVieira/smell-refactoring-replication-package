@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-LongStatement-08",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "parcial",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "23008e6dcf860622",
+  "tokens_entrada": 561,
+  "tokens_saida": 547,
+  "total_duration": 10822756596,
+  "load_duration": 728200,
+  "prompt_eval_duration": 504404000,
+  "eval_duration": 10083298000,
+  "tempo_parede_s": 10.827,
+  "estado_proxima": {
+    "codigo": "from typing import Optional\nimport pandas as pd\nfrom datetime import datetime, timedelta\n\nclass StaleOHLCVError(Exception):\n    def __init__(self, symbol: str, canonical: Optional[str], message: str):\n        super().__init__(message)\n        self.symbol = symbol\n        self.canonical = canonical\n\ndef _assert_ohlcv_not_stale(\n    data: pd.DataFrame,\n    as_of_date: str,\n    symbol: str,\n    canonical: Optional[str] = None,\n    max_stale_days: int = MAX_OHLCV_STALE_DAYS,\n) -> None:\n    if not data or data.empty:\n        return\n\n    requested = pd.to_datetime(as_of_date, errors=\"coerce\")\n    if pd.isna(requested):\n        return\n\n    dates = _coerce_ohlcv_dates(data)\n    if dates.empty:\n        return\n\n    latest = dates.max()\n    stale_days = (requested - latest).days\n    if stale_days > max_stale_days:\n        raise StaleOHLCVError(symbol, canonical, _get_stale_error_message(requested, latest, stale_days))\n\ndef _get_stale_error_message(requested: datetime, latest: datetime, stale_days: int) -> str:\n    return f\"latest row is {latest.date()}, {stale_days} days before the \" \\\n           f\"requested {requested.date()} (stale) — refusing to use it\"\n\ndef _coerce_ohlcv_dates(data: pd.DataFrame) -> pd.Series:\n    return data.index.map(pd.to_datetime)\n",
+    "relatorio": "Smell: Long statement (line 143)\n- Finding: A line with 129 chars in _get_stale_error_message exceeds the maximum length of 120 characters.\n- LOC: 3\n- CC: 1\n- PC: 3"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

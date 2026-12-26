@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-09",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "0f9e011d6e629baa",
+  "tokens_entrada": 354,
+  "tokens_saida": 349,
+  "total_duration": 6470091991,
+  "load_duration": 703175,
+  "prompt_eval_duration": 374475000,
+  "eval_duration": 5932489000,
+  "tempo_parede_s": 6.472,
+  "estado_proxima": {
+    "codigo": "from urllib.parse import urlparse, urlunparse\nfrom re import split\n\ndef host(url: str) -> str | None:\n    parsed_url = urlparse(url)\n    if not parsed_url.netloc:\n        return None\n    return parsed_url.netloc\n\ndef page_url(url: str) -> str | None:\n    if not (url_scheme := url.lower().startswith(('http://', 'https://', 'ws://', 'wss://'))):\n        return None\n    parsed_url = urlparse(url)\n    host_ = host(url)\n    if not host_:\n        return None\n    path_ = parsed_url.path\n    path_parts = split(r'[?;]', path_, maxsplit=1)\n    if len(path_parts) > 1:\n        path_ = path_parts[0]\n    path_ = path_[::-1].partition(b'/')[0][::-1] + b'/'\n    if len(path_) > 4096:\n        path_ = path_[0:4096]\n    return urlunparse(('http', host_, path_, '', '', ''), fragments=None)\n",
+    "relatorio": "Smell: Magic number (line 127)\n- Finding: Magic number 4096 used in page_url.\n- LOC: 15\n- CC: 3\n- PC: 1\n\nSmell: Magic number (line 128)\n- Finding: Magic number 4096 used in page_url.\n- LOC: 15\n- CC: 3\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,50 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -679,14 +679,14 @@
+             frames: Dict[int, Dict[str, Any]] = {}
+             started = monotonic()
+ 
+-            def capture(frame: Dict[str, Any]) -> None:
++            async def capture(frame: Dict[str, Any]) -> None:
+                 elapsed = (monotonic() - started) * 1000
+                 if elapsed < duration_ms:
+                     frames[int(elapsed * max_frames / duration_ms)] = frame
+ 
+             try:
+                 await page.screencast.start(on_frame=capture, quality=60, size={"width": 800, "height": 800})
+-                await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
++                await asyncio.sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+             except BaseException as error:
+                 try:
+                     await _stop_screencast(page)
+@@ -696,10 +696,11 @@
+             await _stop_screencast(page)
+             if not frames:
+                 raise RuntimeError("No frames were captured. Try browser_screenshot or a longer observation window.")
+-            return [
+-                content
+-                for frame in frames.values()
+-                for content in (
++
++            # Refactored code starts here
++            contents = []
++            for frame in frames.values():
++                contents.append(
+                     TextContent(
+                         type="text",
+                         text=dumps(
+@@ -710,10 +711,11 @@
+                             },
+                             separators=(",", ":"),
+                         ),
+-                    ),
+-                    Image(data=frame["data"], format="jpeg").to_image_content(),
++                    )
+                 )
+-            ]
++                contents.append(Image(data=frame["data"], format="jpeg").to_image_content())
++
++            return contents
+ 
+     @staticmethod
+     async def make_request(

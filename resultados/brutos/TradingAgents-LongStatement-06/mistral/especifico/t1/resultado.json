@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-LongStatement-06",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b3f39326ab1212eb",
+  "tokens_entrada": 681,
+  "tokens_saida": 410,
+  "total_duration": 7095820108,
+  "load_duration": 833617,
+  "prompt_eval_duration": 575313000,
+  "eval_duration": 6459420000,
+  "tempo_parede_s": 7.1,
+  "estado_proxima": {
+    "codigo": "def _get_headers() -> dict:\n    return {\"Authorization\": f\"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}\"}\n\ndef _get_body(state, questions: dict) -> dict[str, dict]:\n    return {\n        \"state\": state,\n        \"model\": os.environ.get(\"TYPESAFE_DEFAULT_MODEL\") or _DEFAULT_MODEL,\n        \"questions\": questions,\n    }\n\ndef system_one(state, questions: dict) -> dict[str, dict]:\n    body = _get_body(state, questions)\n    headers = _get_headers()\n    backoff, retry_after = 1.0, None\n    for attempt in range(_ATTEMPTS):\n        if attempt:\n            time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))\n            backoff *= 2\n        try:\n            response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)\n        except requests.RequestException as exc:\n            failure, retry_after = type(exc).__name__, None\n            if isinstance(exc, _TRANSIENT):\n                continue\n            break\n        if response.status_code == 200:\n            return _answers(response, questions)\n        failure, retry_after = f\"HTTP {response.status_code}\", _retry_after(response)\n        if response.status_code not in _RETRY_STATUSES:\n            break\n    raise TypeSafeError(failure)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

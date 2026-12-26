@@ -1,0 +1,32 @@
+--- a/browser_use/ax.py
++++ b/browser_use/ax.py
+@@ -389,18 +389,17 @@
+ 	# --- page probes ---
+ 
+ 	def _evaluate(self, fn: str) -> Any:
+-		r = self.cdp(
+-			'Runtime.evaluate',
+-			expression=f'({fn})()',
+-			timeout=CDP_TIMEOUT_MS,
+-			awaitPromise=True,
+-			returnByValue=True,
+-			userGesture=True,
+-		)
+-		if r.get('exceptionDetails'):
+-			d = r['exceptionDetails']
+-			raise RuntimeError((d.get('exception') or {}).get('description') or d.get('text'))
+-		return (r.get('result') or {}).get('value')
++		try:
++			return self.cdp(
++				'Runtime.evaluate',
++				expression=f'({fn})()',
++				timeout=CDP_TIMEOUT_MS,
++				awaitPromise=True,
++				returnByValue=True,
++				userGesture=True,
++			)['result']['value']
++		except Exception as e:
++			raise RuntimeError(str(e))
+ 
+ 	def _probe(self) -> dict:
+ 		return self._evaluate(PROBE_JS)

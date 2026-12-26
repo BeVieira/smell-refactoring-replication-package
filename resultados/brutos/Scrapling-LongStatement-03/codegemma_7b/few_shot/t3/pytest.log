@@ -1,0 +1,378 @@
+[2026-12-18 22:10:33,492] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:10:34,274] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:10:34,318] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:10:34,356] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:10:34,408] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:10:34,466] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:10:34,541] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:10:34,599] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:10:34,655] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+............................................................F........... [ 22%]
+.....................................................F.................. [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+F....................................................................... [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+__________ test_browser_observe_returns_paired_frame_data_without_url __________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+    @pytest.mark.asyncio
+    async def test_browser_observe_returns_paired_frame_data_without_url() -> None:
+        server, session, page = _server()
+    
+        async def start(**kwargs: Any) -> None:
+            assert session.page_pool.pages[0].state == "busy"
+            kwargs["on_frame"](_frame(0))
+            page.url = "https://observe.test/updated"
+    
+        page.screencast.start.side_effect = start
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_observe", {"session_id": "browser", "duration_ms": 100})
+>       assert not result.is_error and result.structured_content is None
+E       assert (not True)
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5...lapsed' is not defined", annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_browser_observe.py:97: AssertionError
+_________ test_browser_observe_samples_across_window_and_limits_output _________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+    async def stop() -> None:
+        assert session.page_pool.pages[0].state == "busy"
+        assert emitter is not None
+        emitter.cancel()
+        with suppress(asyncio.CancelledError):
+>           await emitter
+
+ai/test_browser_observe.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ai/test_browser_observe.py:124: in emit
+    kwargs["on_frame"](_frame(index))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+frame = {'data': b'0', 'timestamp': 1800000000000.0, 'viewportHeight': 800, 'viewportWidth': 1200}
+
+    def capture(frame: Dict[str, Any]) -> None:
+>       frames[int(elapsed * max_frames / duration_ms)] = frame
+                   ^^^^^^^
+E       NameError: name 'elapsed' is not defined
+
+../scrapling/core/ai/server.py:680: NameError
+
+The above exception was the direct cause of the following exception:
+
+    @pytest.mark.asyncio
+    async def test_browser_observe_samples_across_window_and_limits_output() -> None:
+        server, session, page = _server()
+        emitter: asyncio.Task[None] | None = None
+    
+        async def start(**kwargs: Any) -> None:
+            nonlocal emitter
+    
+            async def emit() -> None:
+                for index in range(12):
+                    kwargs["on_frame"](_frame(index))
+                    await asyncio.sleep(0.02)
+    
+            emitter = asyncio.create_task(emit())
+    
+        async def stop() -> None:
+            assert session.page_pool.pages[0].state == "busy"
+            assert emitter is not None
+            emitter.cancel()
+            with suppress(asyncio.CancelledError):
+                await emitter
+    
+        page.screencast.start.side_effect = start
+        page.screencast.stop.side_effect = stop
+>       result = await server.browser_observe("browser", duration_ms=200, max_frames=3)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+ai/test_browser_observe.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x773063e42120>
+session_id = 'browser', duration_ms = 200, max_frames = 3
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[ImageContent | TextContent]:
+        """Inspect browser page motion through a short sequence of timestamped viewport images. The page keeps running during and after capture.
+        Use this tool when you get any challenge that require timed actions like games, appearing/disappearing CAPTCHAs, or interacting with any moving elements.
+        """
+    
+        def capture(frame: Dict[str, Any]) -> None:
+            frames[int(elapsed * max_frames / duration_ms)] = frame
+    
+        frames: Dict[int, Dict[str, Any]] = {}
+        started = monotonic()
+    
+        try:
+            with self._browser_page(session_id) as (_, page):
+                try:
+                    await page.screencast.start(on_frame=capture, quality=60, size={"width": 800, "height": 800})
+                    await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+                except BaseException as error:
+                    try:
+                        await _stop_screencast(page)
+                    except Exception as cleanup_error:
+                        raise error from cleanup_error
+                    raise
+                await _stop_screencast(page)
+                if not frames:
+                    raise RuntimeError("No frames were captured. Try browser_screenshot or a longer observation window.")
+                return [
+                    content
+                    for frame in frames.values()
+                    for content in (
+                        TextContent(
+                            type="text",
+                            text=dumps(
+                                {
+                                    "timestamp_ms": frame["timestamp"],
+                                    "viewport_width": frame["viewportWidth"],
+                                    "viewport_height": frame["viewportHeight"],
+                                },
+                                separators=(",", ":"),
+                            ),
+                        ),
+                        Image(data=frame["data"], format="jpeg").to_image_content(),
+                    )
+                ]
+        except Exception as error:
+>           raise RuntimeError(f"Error during browser observation: {error}") from error
+E           RuntimeError: Error during browser observation: name 'elapsed' is not defined
+
+../scrapling/core/ai/server.py:718: RuntimeError
+________ test_browser_observe_keeps_start_error_when_cleanup_also_fails ________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x77306338da90>
+session_id = 'browser', duration_ms = 100, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[ImageContent | TextContent]:
+        """Inspect browser page motion through a short sequence of timestamped viewport images. The page keeps running during and after capture.
+        Use this tool when you get any challenge that require timed actions like games, appearing/disappearing CAPTCHAs, or interacting with any moving elements.
+        """
+    
+        def capture(frame: Dict[str, Any]) -> None:
+            frames[int(elapsed * max_frames / duration_ms)] = frame
+    
+        frames: Dict[int, Dict[str, Any]] = {}
+        started = monotonic()
+    
+        try:
+            with self._browser_page(session_id) as (_, page):
+                try:
+                    await page.screencast.start(on_frame=capture, quality=60, size={"width": 800, "height": 800})
+                    await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+                except BaseException as error:
+                    try:
+>                       await _stop_screencast(page)
+
+../scrapling/core/ai/server.py:692: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/core/ai/server.py:227: in _stop_screencast
+    await shield(stopped)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <AsyncMock name='mock.screencast.stop' id='131049706812000'>, args = ()
+kwargs = {}, _call = call(), effect = Error('stop failed')
+
+    async def _execute_mock_call(self, /, *args, **kwargs):
+        # This is nearly just like super(), except for special handling
+        # of coroutines
+    
+        _call = _Call((args, kwargs), two=True)
+        self.await_count += 1
+        self.await_args = _call
+        self.await_args_list.append(_call)
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               patchright._impl._errors.Error: stop failed
+
+/usr/lib/python3.12/unittest/mock.py:2262: Error
+
+The above exception was the direct cause of the following exception:
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x77306338da90>
+session_id = 'browser', duration_ms = 100, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[ImageContent | TextContent]:
+        """Inspect browser page motion through a short sequence of timestamped viewport images. The page keeps running during and after capture.
+        Use this tool when you get any challenge that require timed actions like games, appearing/disappearing CAPTCHAs, or interacting with any moving elements.
+        """
+    
+        def capture(frame: Dict[str, Any]) -> None:
+            frames[int(elapsed * max_frames / duration_ms)] = frame
+    
+        frames: Dict[int, Dict[str, Any]] = {}
+        started = monotonic()
+    
+        try:
+            with self._browser_page(session_id) as (_, page):
+                try:
+                    await page.screencast.start(on_frame=capture, quality=60, size={"width": 800, "height": 800})
+                    await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+                except BaseException as error:
+                    try:
+                        await _stop_screencast(page)
+                    except Exception as cleanup_error:
+>                       raise error from cleanup_error
+
+../scrapling/core/ai/server.py:694: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../scrapling/core/ai/server.py:688: in browser_observe
+    await page.screencast.start(on_frame=capture, quality=60, size={"width": 800, "height": 800})
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <AsyncMock name='mock.screencast.start' id='131049706812480'>, args = ()
+kwargs = {'on_frame': <function ScraplingMCPServer.browser_observe.<locals>.capture at 0x7730639185e0>, 'quality': 60, 'size': {'height': 800, 'width': 800}}
+_call = call(on_frame=<function ScraplingMCPServer.browser_observe.<locals>.capture at 0x7730639185e0>, quality=60, size={'width': 800, 'height': 800})
+effect = Error('start failed')
+
+    async def _execute_mock_call(self, /, *args, **kwargs):
+        # This is nearly just like super(), except for special handling
+        # of coroutines
+    
+        _call = _Call((args, kwargs), two=True)
+        self.await_count += 1
+        self.await_args = _call
+        self.await_args_list.append(_call)
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               patchright._impl._errors.Error: start failed
+
+/usr/lib/python3.12/unittest/mock.py:2262: Error
+
+The above exception was the direct cause of the following exception:
+
+    @pytest.mark.asyncio
+    async def test_browser_observe_keeps_start_error_when_cleanup_also_fails() -> None:
+        server, session, page = _server()
+        start_error = PatchrightError("start failed")
+        stop_error = PatchrightError("stop failed")
+        page.screencast.start.side_effect = start_error
+        page.screencast.stop.side_effect = stop_error
+        with pytest.raises(PatchrightError) as error:
+>           await server.browser_observe("browser", duration_ms=100)
+
+ai/test_browser_observe.py:309: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x77306338da90>
+session_id = 'browser', duration_ms = 100, max_frames = 12
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[ImageContent | TextContent]:
+        """Inspect browser page motion through a short sequence of timestamped viewport images. The page keeps running during and after capture.
+        Use this tool when you get any challenge that require timed actions like games, appearing/disappearing CAPTCHAs, or interacting with any moving elements.
+        """
+    
+        def capture(frame: Dict[str, Any]) -> None:
+            frames[int(elapsed * max_frames / duration_ms)] = frame
+    
+        frames: Dict[int, Dict[str, Any]] = {}
+        started = monotonic()
+    
+        try:
+            with self._browser_page(session_id) as (_, page):
+                try:
+                    await page.screencast.start(on_frame=capture, quality=60, size={"width": 800, "height": 800})
+                    await sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+                except BaseException as error:
+                    try:
+                        await _stop_screencast(page)
+                    except Exception as cleanup_error:
+                        raise error from cleanup_error
+                    raise
+                await _stop_screencast(page)
+                if not frames:
+                    raise RuntimeError("No frames were captured. Try browser_screenshot or a longer observation window.")
+                return [
+                    content
+                    for frame in frames.values()
+                    for content in (
+                        TextContent(
+                            type="text",
+                            text=dumps(
+                                {
+                                    "timestamp_ms": frame["timestamp"],
+                                    "viewport_width": frame["viewportWidth"],
+                                    "viewport_height": frame["viewportHeight"],
+                                },
+                                separators=(",", ":"),
+                            ),
+                        ),
+                        Image(data=frame["data"], format="jpeg").to_image_content(),
+                    )
+                ]
+        except Exception as error:
+>           raise RuntimeError(f"Error during browser observation: {error}") from error
+E           RuntimeError: Error during browser observation: start failed
+
+../scrapling/core/ai/server.py:718: RuntimeError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-LongStatement-03/codegemma_7b/few_shot/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED ai/test_browser_observe.py::test_browser_observe_returns_paired_frame_data_without_url
+FAILED ai/test_browser_observe.py::test_browser_observe_samples_across_window_and_limits_output
+FAILED ai/test_browser_observe.py::test_browser_observe_keeps_start_error_when_cleanup_also_fails
+======================= 3 failed, 2244 passed in 17.67s ========================

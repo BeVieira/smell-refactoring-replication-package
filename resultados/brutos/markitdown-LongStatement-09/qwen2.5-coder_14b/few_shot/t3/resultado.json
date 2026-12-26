@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-LongStatement-09",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "5168944c180f56ca",
+  "tokens_entrada": 491,
+  "tokens_saida": 252,
+  "total_duration": 16857377637,
+  "load_duration": 863225,
+  "prompt_eval_duration": 446851000,
+  "eval_duration": 16256534000,
+  "tempo_parede_s": 16.86,
+  "estado_proxima": {
+    "codigo": "    def _get_image_info(self, shape):\n        \"\"\"Return (blob, content_type, filename) for a picture shape.\n\n        Handles SVG images that lack a rasterized fallback. In that case\n        ``shape.image`` raises ``ValueError(\"no embedded image\")`` because the\n        ``<a:blip>`` has no ``r:embed`` attribute (only an ``<asvg:svgBlip>``\n        extension). We fall back to resolving the SVG blip directly.\n        \"\"\"\n        try:\n            image = shape.image\n            return image.blob, image.content_type, image.filename\n        except Exception:\n            pass\n\n        # Fall back to an embedded SVG blip (image without a raster fallback)\n        part = self._find_svg_blip_part(shape)\n        if part is not None:\n            try:\n                filename = self._get_filename_from_part(part)\n                return part.blob, \"image/svg+xml\", filename\n            except Exception:\n                pass\n\n        return None, None, None\n\n    def _get_filename_from_part(self, part):\n        partname = getattr(part, \"partname\", \"\")\n        return os.path.basename(partname) if partname else None\n",
+    "relatorio": "Smell: Long statement (line 259)\n- Finding: A line with 375 chars in _get_image_info exceeds the maximum length of 120 characters.\n- LOC: 15\n- CC: 2\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

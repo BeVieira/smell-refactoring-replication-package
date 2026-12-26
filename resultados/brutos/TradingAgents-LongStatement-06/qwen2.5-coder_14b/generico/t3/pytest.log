@@ -1,0 +1,1089 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+........................................................................ [ 10%]
+..................................................s..................... [ 15%]
+........................................................................ [ 20%]
+..................................................uuu................... [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+..........uuuuuuuu............................................uuuuuuuuuu [ 44%]
+uuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu. [ 44%]
+uuuu..uuuu.uu........................................................... [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+.....................................................................F.. [ 64%]
+.........F......F......F........F............F..............F.........FF [ 69%]
+........F...............F....F............F........F....F..........F.... [ 74%]
+............F....F.........F............................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_the_endpoint_follows_the_sdk_environment[https://openrouter.ai/api/] ___
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://openrouter.ai/api/v1/systemone', {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72371e3e5400>
+base = 'https://openrouter.ai/api/'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("base", ["https://openrouter.ai/api", "https://openrouter.ai/api/"])
+    def test_the_endpoint_follows_the_sdk_environment(post, monkeypatch, base):
+        """TypeSafe's SDKs read TYPESAFE_BASE_URL and append /v1/systemone; OpenRouter
+        serves Jev at https://openrouter.ai/api with an OpenRouter key (#1416)."""
+        monkeypatch.setenv("TYPESAFE_BASE_URL", base)
+        post.queue.append(_ok())
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+>           answers, retry_after = _handle_response(response, questions)
+            ^^^^^^^^^^^^^^^^^^^^
+E           ValueError: not enough values to unpack (expected 2, got 1)
+
+tradingagents/agents/post_screen.py:127: ValueError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient0] ___
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent':...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+transient = <tests.test_post_screen._Response object at 0x72371e41fb90>
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+>           answers, retry_after = _handle_response(response, questions)
+            ^^^^^^^^^^^^^^^^^^^^
+E           ValueError: not enough values to unpack (expected 2, got 1)
+
+tradingagents/agents/post_screen.py:127: ValueError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient1] ___
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent':...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+transient = <tests.test_post_screen._Response object at 0x72371e41ed20>
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+            answers, retry_after = _handle_response(response, questions)
+            if answers:
+                return answers
+            if response.status_code not in _RETRY_STATUSES:
+                break
+>       raise TypeSafeError(failure)
+                            ^^^^^^^
+E       UnboundLocalError: cannot access local variable 'failure' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:132: UnboundLocalError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient2] ___
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent':...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+transient = ConnectionError()
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+>           answers, retry_after = _handle_response(response, questions)
+            ^^^^^^^^^^^^^^^^^^^^
+E           ValueError: not enough values to unpack (expected 2, got 1)
+
+tradingagents/agents/post_screen.py:127: ValueError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient3] ___
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent':...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+transient = Timeout()
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+>           answers, retry_after = _handle_response(response, questions)
+            ^^^^^^^^^^^^^^^^^^^^
+E           ValueError: not enough values to unpack (expected 2, got 1)
+
+tradingagents/agents/post_screen.py:127: ValueError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient4] ___
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent':...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+transient = ChunkedEncodingError()
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+            answers, retry_after = _handle_response(response, questions)
+            if answers:
+                return answers
+            if response.status_code not in _RETRY_STATUSES:
+                break
+>       raise TypeSafeError(failure)
+E       tradingagents.agents.post_screen.TypeSafeError: ChunkedEncodingError
+
+tradingagents/agents/post_screen.py:132: TypeSafeError
+___________________ test_a_retry_after_header_sets_the_wait ____________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent':...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+
+    @pytest.mark.unit
+    def test_a_retry_after_header_sets_the_wait(post):
+        post.queue.extend([_Response(429, headers={"retry-after": "7"}), _ok()])
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+>           answers, retry_after = _handle_response(response, questions)
+            ^^^^^^^^^^^^^^^^^^^^
+E           ValueError: not enough values to unpack (expected 2, got 1)
+
+tradingagents/agents/post_screen.py:127: ValueError
+______________________ test_a_long_retry_after_is_capped _______________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent':...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+
+    @pytest.mark.unit
+    def test_a_long_retry_after_is_capped(post):
+        post.queue.extend([_Response(529, headers={"retry-after": "600"}), _ok()])
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+            answers, retry_after = _handle_response(response, questions)
+            if answers:
+                return answers
+            if response.status_code not in _RETRY_STATUSES:
+                break
+>       raise TypeSafeError(failure)
+                            ^^^^^^^
+E       UnboundLocalError: cannot access local variable 'failure' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:132: UnboundLocalError
+_____ test_screen_drops_clear_off_topic_posts_and_counts_confident_stances _____
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+jev = {'long NVDA': <tests.test_post_screen._Response object at 0x795abf3ebd70>, 'NVDA puts': <tests.test_post_screen._Respo..._screen._Response object at 0x795abf1047a0>, 'NVDA?': <tests.test_post_screen._Response object at 0x795abf104560>, ...}
+
+    @pytest.mark.unit
+    def test_screen_drops_clear_off_topic_posts_and_counts_confident_stances(jev):
+        jev.update({
+            "long NVDA": _post_answers(0.95, "bullish"),
+            "NVDA puts": _post_answers(0.9, "bearish"),
+            "maybe NVDA": _post_answers(0.4, "neutral"),       # uncertain relevance: kept
+            "NVDA?": _post_answers(0.8, "bullish", 0.3),       # uncertain stance: unclear
+            "NVDA!": _post_answers(0.8, "sideways"),           # not an option: unclear
+            "$AAPL $MSFT $NVDA pump": _post_answers(0.1, "bullish"),
+        })
+    
+        keep, note = typesafe.jev_screen("NVDA")(list(jev))
+    
+>       assert keep == [True, True, True, True, True, False]
+E       assert [True, True, ...e, True, True] == [True, True, ..., True, False]
+E         
+E         At index 5 diff: True != False
+E         Use -v to get more diff
+
+tests/test_post_screen.py:225: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tradingagents.agents.post_screen:post_screen.py:197 Jev screening failed for NVIDIA Corporation (NVDA): malformed response
+___________________________ test_retries_are_bounded ___________________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent':...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+
+    @pytest.mark.unit
+    def test_retries_are_bounded(post):
+        post.queue.extend([_Response(529)] * 3)
+    
+        with pytest.raises(typesafe.TypeSafeError, match="HTTP 529"):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+            answers, retry_after = _handle_response(response, questions)
+            if answers:
+                return answers
+            if response.status_code not in _RETRY_STATUSES:
+                break
+>       raise TypeSafeError(failure)
+                            ^^^^^^^
+E       UnboundLocalError: cannot access local variable 'failure' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:132: UnboundLocalError
+_________________ test_other_failures_raise_without_retry[401] _________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent':...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+status = 401
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("status", [401, 422, 500])
+    def test_other_failures_raise_without_retry(post, status):
+        post.queue.append(_Response(status))
+    
+        with pytest.raises(typesafe.TypeSafeError, match=f"HTTP {status}"):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+            answers, retry_after = _handle_response(response, questions)
+            if answers:
+                return answers
+            if response.status_code not in _RETRY_STATUSES:
+                break
+>       raise TypeSafeError(failure)
+                            ^^^^^^^
+E       UnboundLocalError: cannot access local variable 'failure' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:132: UnboundLocalError
+_____________ test_one_failed_request_leaves_every_post_unscreened _____________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+jev = {'a': <tests.test_post_screen._Response object at 0x795abebc15b0>, 'b': <tests.test_post_screen._Response object at 0x795abebc3410>}
+
+    @pytest.mark.unit
+    def test_one_failed_request_leaves_every_post_unscreened(jev):
+        jev.update({"a": _post_answers(0.1), "b": _Response(401)})
+    
+>       keep, note = typesafe.jev_screen("NVDA")(["a", "b"])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:180: in screen
+    answers = _ask_each(instrument, posts)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:212: in _ask_each
+    answers[futures[future]] = future.result()
+                               ^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/usr/lib/python3.12/concurrent/futures/thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = {'instrument': 'NVIDIA Corporation (NVDA)', 'post': 'b'}
+questions = {'about': {'type': 'noul', 'instructions': 'Is `post` about `instrument`: the company, its stock, its products or its ...ives no view of their own on `instrument`'s stock: a question, news without opinion, or someone else's view quoted."}}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+            answers, retry_after = _handle_response(response, questions)
+            if answers:
+                return answers
+            if response.status_code not in _RETRY_STATUSES:
+                break
+>       raise TypeSafeError(failure)
+                            ^^^^^^^
+E       UnboundLocalError: cannot access local variable 'failure' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:132: UnboundLocalError
+_________________ test_other_failures_raise_without_retry[422] _________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent':...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+status = 422
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("status", [401, 422, 500])
+    def test_other_failures_raise_without_retry(post, status):
+        post.queue.append(_Response(status))
+    
+        with pytest.raises(typesafe.TypeSafeError, match=f"HTTP {status}"):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+            answers, retry_after = _handle_response(response, questions)
+            if answers:
+                return answers
+            if response.status_code not in _RETRY_STATUSES:
+                break
+>       raise TypeSafeError(failure)
+                            ^^^^^^^
+E       UnboundLocalError: cannot access local variable 'failure' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:132: UnboundLocalError
+_________________ test_other_failures_raise_without_retry[500] _________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent':...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+status = 500
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("status", [401, 422, 500])
+    def test_other_failures_raise_without_retry(post, status):
+        post.queue.append(_Response(status))
+    
+        with pytest.raises(typesafe.TypeSafeError, match=f"HTTP {status}"):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:121: in system_one
+    response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'https://api.typesafe.ai/v1/systemone'
+kwargs = {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10}
+
+    def fake_post(url, **kwargs):
+        calls.append((url, kwargs))
+>       item = queue.pop(0)
+               ^^^^^^^^^^^^
+E       IndexError: pop from empty list
+
+tests/test_post_screen.py:39: IndexError
+___________ test_the_first_failure_cancels_the_requests_not_yet_sent ___________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+jev = {'a': <tests.test_post_screen._Response object at 0x795abeede540>, 'p0': <tests.test_post_screen._Response object at 0...ost_screen._Response object at 0x795abeedf4a0>, 'p2': <tests.test_post_screen._Response object at 0x795abeedc2c0>, ...}
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': {'instrument': 'NVIDIA Corporation (NVDA)', 'post': 'a'},... without opinion, or someone else's view quoted."}}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x795abeeddf40>
+
+    @pytest.mark.unit
+    def test_the_first_failure_cancels_the_requests_not_yet_sent(jev, post, monkeypatch):
+        monkeypatch.setattr(typesafe, "_WORKERS", 1)
+        jev.update({"a": _Response(401), **{f"p{i}": _post_answers(0.9) for i in range(20)}})
+    
+>       typesafe.jev_screen("NVDA")(list(jev))
+
+tests/test_post_screen.py:256: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:180: in screen
+    answers = _ask_each(instrument, posts)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:212: in _ask_each
+    answers[futures[future]] = future.result()
+                               ^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/usr/lib/python3.12/concurrent/futures/thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = {'instrument': 'NVIDIA Corporation (NVDA)', 'post': 'a'}
+questions = {'about': {'type': 'noul', 'instructions': 'Is `post` about `instrument`: the company, its stock, its products or its ...ives no view of their own on `instrument`'s stock: a question, news without opinion, or someone else's view quoted."}}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+            answers, retry_after = _handle_response(response, questions)
+            if answers:
+                return answers
+            if response.status_code not in _RETRY_STATUSES:
+                break
+>       raise TypeSafeError(failure)
+                            ^^^^^^^
+E       UnboundLocalError: cannot access local variable 'failure' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:132: UnboundLocalError
+__________ test_sends_the_documented_request_and_returns_the_answers ___________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 'Help! My payouts have been failing.', 'model': 'default_...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+
+    @pytest.mark.unit
+    def test_sends_the_documented_request_and_returns_the_answers(post):
+        post.queue.append(_ok())
+    
+>       assert typesafe.system_one("Help! My payouts have been failing.", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 'Help! My payouts have been failing.'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+>           answers, retry_after = _handle_response(response, questions)
+            ^^^^^^^^^^^^^^^^^^^^
+E           ValueError: not enough values to unpack (expected 2, got 1)
+
+tradingagents/agents/post_screen.py:127: ValueError
+__________________ test_the_model_follows_the_sdk_environment __________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://api.typesafe.ai/v1/systemone', {'json': {'state': 's', 'model': 'jev-1.13.0', 'questions': {'is_urgent': {'...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ae0ef92ac90>
+
+    @pytest.mark.unit
+    def test_the_model_follows_the_sdk_environment(post, monkeypatch):
+        monkeypatch.setenv("TYPESAFE_DEFAULT_MODEL", "jev-1.13.0")
+        post.queue.append(_ok())
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+>           answers, retry_after = _handle_response(response, questions)
+            ^^^^^^^^^^^^^^^^^^^^
+E           ValueError: not enough values to unpack (expected 2, got 1)
+
+tradingagents/agents/post_screen.py:127: ValueError
+__________ test_a_failure_does_not_wait_for_requests_still_in_flight ___________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+jev = {'slow': <tests.test_post_screen.test_a_failure_does_not_wait_for_requests_still_in_flight.<locals>._Slow object at 0x795abeede6f0>, 'bad': <tests.test_post_screen._Response object at 0x795abeedf800>}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x795abf3a2660>
+
+    @pytest.mark.unit
+    def test_a_failure_does_not_wait_for_requests_still_in_flight(jev, monkeypatch):
+        import threading
+        import time
+    
+        release = threading.Event()
+    
+        class _Slow:
+            status_code = 200
+            headers = {}
+    
+            def json(self):
+                release.wait(5)
+                return _post_answers(0.9).json()
+    
+        jev.update({"slow": _Slow(), "bad": _Response(401)})
+        started = time.monotonic()
+>       keep, note = typesafe.jev_screen("NVDA")(["slow", "bad"])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:180: in screen
+    answers = _ask_each(instrument, posts)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:212: in _ask_each
+    answers[futures[future]] = future.result()
+                               ^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/usr/lib/python3.12/concurrent/futures/thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = {'instrument': 'NVIDIA Corporation (NVDA)', 'post': 'bad'}
+questions = {'about': {'type': 'noul', 'instructions': 'Is `post` about `instrument`: the company, its stock, its products or its ...ives no view of their own on `instrument`'s stock: a question, news without opinion, or someone else's view quoted."}}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+            answers, retry_after = _handle_response(response, questions)
+            if answers:
+                return answers
+            if response.status_code not in _RETRY_STATUSES:
+                break
+>       raise TypeSafeError(failure)
+                            ^^^^^^^
+E       UnboundLocalError: cannot access local variable 'failure' where it is not associated with a value
+
+tradingagents/agents/post_screen.py:132: UnboundLocalError
+___ test_the_endpoint_follows_the_sdk_environment[https://openrouter.ai/api] ___
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [('https://openrouter.ai/api/v1/systemone', {'json': {'state': 's', 'model': 'default_model', 'questions': {'is_urgent...noul', 'instructions': 'Does this convey urgency?'}}}, 'headers': {'Authorization': 'Bearer ts-test'}, 'timeout': 10})]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ae0efc9ad80>
+base = 'https://openrouter.ai/api'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("base", ["https://openrouter.ai/api", "https://openrouter.ai/api/"])
+    def test_the_endpoint_follows_the_sdk_environment(post, monkeypatch, base):
+        """TypeSafe's SDKs read TYPESAFE_BASE_URL and append /v1/systemone; OpenRouter
+        serves Jev at https://openrouter.ai/api with an OpenRouter key (#1416)."""
+        monkeypatch.setenv("TYPESAFE_BASE_URL", base)
+        post.queue.append(_ok())
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+state = 's'
+questions = {'is_urgent': {'type': 'noul', 'instructions': 'Does this convey urgency?'}}
+
+    def system_one(state, questions: dict) -> dict[str, dict]:
+        """Ask ``questions`` about ``state``; return the answers keyed by question name.
+    
+        Rate-limit and overload responses and dropped connections are retried with
+        backoff, honouring ``Retry-After``; any other failure raises
+        ``TypeSafeError`` at once.
+        """
+        body = _build_request_body(state, questions)
+        headers = _build_request_headers()
+        backoff, retry_after = 1.0, None
+        for attempt in range(_ATTEMPTS):
+            if attempt:
+                time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                backoff *= 2
+            try:
+                response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)
+            except requests.RequestException as exc:
+                failure, retry_after = type(exc).__name__, None
+                if isinstance(exc, _TRANSIENT):
+                    continue
+                break
+>           answers, retry_after = _handle_response(response, questions)
+            ^^^^^^^^^^^^^^^^^^^^
+E           ValueError: not enough values to unpack (expected 2, got 1)
+
+tradingagents/agents/post_screen.py:127: ValueError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_post_screen.py::test_the_endpoint_follows_the_sdk_environment[https://openrouter.ai/api/]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient0]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient1]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient2]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient3]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient4]
+FAILED tests/test_post_screen.py::test_a_retry_after_header_sets_the_wait - V...
+FAILED tests/test_post_screen.py::test_a_long_retry_after_is_capped - Unbound...
+FAILED tests/test_post_screen.py::test_screen_drops_clear_off_topic_posts_and_counts_confident_stances
+FAILED tests/test_post_screen.py::test_retries_are_bounded - UnboundLocalErro...
+FAILED tests/test_post_screen.py::test_other_failures_raise_without_retry[401]
+FAILED tests/test_post_screen.py::test_one_failed_request_leaves_every_post_unscreened
+FAILED tests/test_post_screen.py::test_other_failures_raise_without_retry[422]
+FAILED tests/test_post_screen.py::test_other_failures_raise_without_retry[500]
+FAILED tests/test_post_screen.py::test_the_first_failure_cancels_the_requests_not_yet_sent
+FAILED tests/test_post_screen.py::test_sends_the_documented_request_and_returns_the_answers
+FAILED tests/test_post_screen.py::test_the_model_follows_the_sdk_environment
+FAILED tests/test_post_screen.py::test_a_failure_does_not_wait_for_requests_still_in_flight
+FAILED tests/test_post_screen.py::test_the_endpoint_follows_the_sdk_environment[https://openrouter.ai/api]
+19 failed, 1393 passed, 1 skipped, 24 warnings, 100 subtests passed in 23.79s

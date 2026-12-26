@@ -1,0 +1,29 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Long statement
+Smell description: A statement (line) exceeds the recommended maximum length (120 characters), which hurts readability. It is usually fixed by splitting the expression into parts, introducing well-named local variables, or extracting pieces into helper functions.
+
+Metrics reported by the tool:
+- Finding: A line with 208 chars in _escape_table_cell exceeds the maximum length of 120 characters.
+- LOC: 4
+- CC: 1
+- PC: 1
+
+Code:
+```python
+def _escape_table_cell(value: str) -> str:
+    r"""Escape a CSV value so it is safe inside a Markdown table cell.
+
+    A pipe is a column separator, so it must be escaped.
+    Line breaks would end the row early, so they collapse to a single space.
+    """
+    value = _PIPE_ESCAPE_RE.sub(lambda m: m.group(1) * 2 + r"\|", value)
+    return value.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

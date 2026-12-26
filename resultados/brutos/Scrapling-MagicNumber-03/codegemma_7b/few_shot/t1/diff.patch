@@ -1,0 +1,27 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -793,6 +793,15 @@
+             page = await getattr(session, method.lower())(url, **request_kwargs)
+             return _translate_response(page, extraction_type, css_selector, main_content_only)
+ 
++    HEAVY_PARCEL_KG = 20
++    HEAVY_BASE_FEE = 15.0
++    HEAVY_RATE_PER_KM = 0.12
++    STANDARD_BASE_FEE = 5.0
++    STANDARD_RATE_PER_KM = 0.08
++    LONG_DISTANCE_KM = 500
++    LONG_DISTANCE_SURCHARGE = 1.25
++
++
+     async def browser_fetch_once(
+         self,
+         url: Annotated[str, Field(description="URL to fetch.")],
+@@ -834,7 +843,7 @@
+         ] = None,
+         timeout: Annotated[
+             int | float, Field(description="Navigation and page-operation timeout in milliseconds.")
+-        ] = 30000,
++        ] = HEAVY_BASE_FEE,
+         disable_resources: Annotated[
+             bool,
+             Field(

@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-01",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e61b106d06e9762a",
+  "tokens_entrada": 404,
+  "tokens_saida": 207,
+  "total_duration": 14225712883,
+  "load_duration": 807950,
+  "prompt_eval_duration": 711054000,
+  "eval_duration": 13359746000,
+  "tempo_parede_s": 14.228,
+  "estado_proxima": {
+    "codigo": "\tasync def before_model_request(self, ctx: RunContext[Session], request_context: ModelRequestContext):\n\t    s = ctx.deps\n\t    s.messages = ctx.messages\n\t    pruned_messages = _prune_images(ctx.messages)\n\t    if pruned_messages is not None:\n\t        ctx.messages[:] = pruned_messages\n\t        request_context.messages = pruned_messages.copy()\n\n\t    if not s.finalizing:\n\t        if ctx.run_step >= s.max_steps:\n\t            s.budget_hit = 'max_steps'\n\t        elif time.monotonic() - s.started >= s.delivery_at():\n\t            s.budget_hit = 'timeout'\n\n\t        if s.budget_hit:\n\t            s.finalizing = True\n\t            s.rec.delivery()\n\t            ctx.enqueue(DELIVER_NOW)\n\n\t    if s.finalizing:\n\t        settings = dict(request_context.model_settings or {})\n\t        settings['tool_choice'] = delivery_tool_choice(request_context.model, settings)\n\t        request_context.model_settings = cast(Any, settings)\n\n\t    return request_context\n",
+    "relatorio": "Smell: Complex method (line 423)\n- Finding: Method 'before_model_request' has a cyclomatic complexity of 8, exceeding the max of 6.\n- LOC: 22\n- CC: 8\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

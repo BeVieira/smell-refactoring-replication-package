@@ -1,0 +1,10 @@
+```python
+	async def prepare_model_request(self, ctx: RunContext[Session], request_context: ModelRequestContext):
+		"""The request's deadline, per attempt: a retry after the provider's Retry-After kept the deadline computed
+		before the sleep and ran past the delivery turn's start (status timeout, no answer)."""
+		settings: dict[str, Any] = dict(request_context.model_settings or {})
+		_deadlines(ctx.deps, settings, request_context.model, MODEL_TIMEOUT_S)
+
+		request_context.model_settings = cast(Any, settings)
+		return request_context
+```

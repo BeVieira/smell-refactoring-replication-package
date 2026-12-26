@@ -1,0 +1,51 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 29)
+- Finding: A line with 308 chars in create_bull_researcher exceeds the maximum length of 120 characters.
+- LOC: 30
+- CC: -1
+- PC: 1
+
+Code:
+```python
+    from dataclasses import dataclass
+
+    @dataclass
+    class InvestmentDebateState:
+        history: str = ""
+        bull_history: str = ""
+        bear_history: str = ""
+        current_response: str = ""
+        count: int = 0
+
+    def bull_node(state) -> dict:
+        investment_debate_state = state["investment_debate_state"]
+
+        prompt = generate_prompt(investment_debate_state)
+
+        response = llm.invoke(prompt)
+
+        argument = f"Bull Analyst: {response.content}"
+
+        new_investment_debate_state = InvestmentDebateState(
+            history=investment_debate_state.history + "\n" + argument,
+            bull_history=investment_debate_state.bull_history + "\n" + argument,
+            bear_history=investment_debate_state.bear_history,
+            current_response=argument,
+            count=investment_debate_state.count + 1,
+        )
+
+        return {"investment_debate_state": new_investment_debate_state}
+
+    def generate_prompt(investment_debate_state: InvestmentDebateState) -> str:
+        # ... (same logic as in the original code)
+        return prompt
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

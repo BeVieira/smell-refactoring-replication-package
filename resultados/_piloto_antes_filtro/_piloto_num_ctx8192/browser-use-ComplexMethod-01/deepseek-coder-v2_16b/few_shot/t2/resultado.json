@@ -1,0 +1,30 @@
+{
+  "case_id": "browser-use-ComplexMethod-01",
+  "modelo": "deepseek-coder-v2:16b",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "63fb193b3a9b4322a18e8c6b250ca2e70a5ff531e962dbf95ba089b2566f2fa5",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "18fac299d4069c30",
+  "tokens_entrada": 542,
+  "tokens_saida": 274,
+  "total_duration": 5278513169,
+  "load_duration": 854400,
+  "prompt_eval_duration": 437447000,
+  "eval_duration": 4547887000,
+  "tempo_parede_s": 5.282,
+  "estado_proxima": {
+    "codigo": "\tasync def before_model_request(self, ctx: RunContext[Session], request_context: ModelRequestContext):\n\t    s = ctx.deps\n\t    s.messages = ctx.messages\n\t    pruned = _prune_images(ctx.messages)\n\t    if pruned is not None:\n\t        ctx.messages[:] = pruned\n\t        request_context.messages = pruned.copy()\n\n\t    if not s.finalizing:\n\t        if ctx.run_step >= s.max_steps:\n\t            s.budget_hit = 'max_steps'\n\t        elif time.monotonic() - s.started >= s.delivery_at():\n\t            s.budget_hit = 'timeout'\n\t        if s.budget_hit:\n\t            s.finalizing = True\n\t            s.rec.delivery()\n\t            ctx.enqueue(DELIVER_NOW)\n\n\t    if s.finalizing:\n\t        settings: dict[str, Any] = dict(request_context.model_settings or {})\n\t        settings['tool_choice'] = delivery_tool_choice(request_context.model, settings)\n\t        request_context.model_settings = cast(Any, settings)\n\n\t    return request_context\n",
+    "relatorio": "Smell: Complex method (line 423)\n- Finding: Method 'before_model_request' has a cyclomatic complexity of 8, exceeding the max of 6.\n- LOC: 21\n- CC: 8\n- PC: 2"
+  }
+}

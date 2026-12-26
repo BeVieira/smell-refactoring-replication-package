@@ -1,0 +1,29 @@
+--- a/tradingagents/agents/tools.py
++++ b/tradingagents/agents/tools.py
+@@ -69,13 +69,12 @@
+     return "\n\n".join(results)
+ 
+ 
++MARKET_DATA_LOOK_BACK_DAYS = 30
++
+ @tool
+ def get_verified_market_snapshot(
+     symbol: Annotated[str, InjectedState("company_of_interest")],
+     curr_date: Annotated[str, "the current trading date, YYYY-mm-dd"],
+-    look_back_days: Annotated[
+-        int, "number of recent trading rows to include for sanity-checking"
+-    ] = 30,
+     trade_date: Annotated[str, InjectedState("trade_date")] = "",
+ ) -> str:
+     """Deterministic verification snapshot for exact market-data claims.
+@@ -85,9 +84,8 @@
+     price levels, Bollinger bands, RSI, MACD, moving averages, support /
+     resistance, or historical comparisons, and treat it as the source of truth.
+     """
+-    # An exception out of a tool would end the run.
+     try:
+-        return build_verified_market_snapshot(symbol, as_of(curr_date, trade_date), look_back_days)
++        return build_verified_market_snapshot(symbol, as_of(curr_date, trade_date), MARKET_DATA_LOOK_BACK_DAYS)
+     except VendorUnavailableError as exc:
+         return vendor_unavailable("get_verified_market_snapshot", exc)
+     except NoMarketDataError as exc:

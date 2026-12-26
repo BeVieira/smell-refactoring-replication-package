@@ -1,0 +1,529 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+..........................F............................................. [ 24%]
+........................................................................ [ 30%]
+................................................ss.......F..........F.F. [ 36%]
+.....s.........F........................................................ [ 42%]
+ssssss.ssssss..............F................................F...F...Fs.. [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+.................F...................................................... [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+.....................................................F.................. [ 91%]
+........................................................................ [ 97%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+_________ test_hook_errors_propagate_and_close_the_image_stream[True] __________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+via_dispatcher = True
+
+    @pytest.mark.parametrize("via_dispatcher", [False, True])
+    def test_hook_errors_propagate_and_close_the_image_stream(via_dispatcher: bool) -> None:
+        streams = []
+        error = RuntimeError("Image service failed")
+    
+        def render(stream, info, **kwargs):
+            streams.append(stream)
+            raise error
+    
+        converter = _ImageConverter(render)
+        if via_dispatcher:
+            markitdown = MarkItDown(enable_builtins=False)
+            markitdown.register_converter(converter, priority=-1)
+            with pytest.raises(FileConversionException) as caught:
+>               markitdown.convert_stream(_docx(), stream_info=_INFO)
+
+tests/test_docx.py:884: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7a6c1824c2c0>
+file_stream = <_io.BytesIO object at 0x7a6c1818ca40>
+stream_info_guesses = [StreamInfo(mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document', extension='.docx', charset=None, filename=None, local_path=None, url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                if converter.accepts(file_stream, stream_info, **kwargs):
+                    try:
+                        res = converter.convert(file_stream, stream_info, **kwargs)
+                    except Exception:
+                        pass
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+>       raise UnsupportedFormatException(
+            "Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported."
+        )
+E       markitdown._exceptions.UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.
+
+src/markitdown/_markitdown.py:649: UnsupportedFormatException
+_____________ test_image_caption_errors_propagate[True-metadata0] ______________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+metadata = {}, use_dispatcher = True
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b74ee06d160>
+
+    @pytest.mark.parametrize("metadata", [{}, {"Title": "Image title"}])
+    @pytest.mark.parametrize("use_dispatcher", [False, True])
+    def test_image_caption_errors_propagate(
+        metadata: dict[str, str],
+        use_dispatcher: bool,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setattr(
+            image_module, "exiftool_metadata", MagicMock(return_value=metadata)
+        )
+        error = RuntimeError("Caption request failed after client retries")
+        client = MagicMock()
+        client.chat.completions.create.side_effect = error
+    
+        if use_dispatcher:
+            md = MarkItDown(llm_client=client, llm_model="test-model")
+>           with pytest.raises(FileConversionException, match=str(error)) as conversion_exc:
+E           Failed: DID NOT RAISE FileConversionException
+
+tests/test_image.py:44: Failed
+_____________ test_image_caption_errors_propagate[True-metadata1] ______________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+metadata = {'Title': 'Image title'}, use_dispatcher = True
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b74edf36660>
+
+    @pytest.mark.parametrize("metadata", [{}, {"Title": "Image title"}])
+    @pytest.mark.parametrize("use_dispatcher", [False, True])
+    def test_image_caption_errors_propagate(
+        metadata: dict[str, str],
+        use_dispatcher: bool,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setattr(
+            image_module, "exiftool_metadata", MagicMock(return_value=metadata)
+        )
+        error = RuntimeError("Caption request failed after client retries")
+        client = MagicMock()
+        client.chat.completions.create.side_effect = error
+    
+        if use_dispatcher:
+            md = MarkItDown(llm_client=client, llm_model="test-model")
+>           with pytest.raises(FileConversionException, match=str(error)) as conversion_exc:
+E           Failed: DID NOT RAISE FileConversionException
+
+tests/test_image.py:44: Failed
+___________________ test_image_caption_error_allows_fallback ___________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_image_caption_error_allows_fallback() -> None:
+        client = MagicMock()
+        client.chat.completions.create.side_effect = RuntimeError("Caption request failed")
+        image = IMAGE_FILE.read_bytes()
+    
+        class FallbackImageConverter(ImageConverter):
+            def convert(
+                self,
+                file_stream: BinaryIO,
+                stream_info: StreamInfo,
+                **kwargs: Any,
+            ) -> DocumentConverterResult:
+                assert client.chat.completions.create.called
+                assert file_stream.read() == image
+                return DocumentConverterResult(markdown="Fallback image description")
+    
+        md = MarkItDown(llm_client=client, llm_model="test-model", exiftool_path="")
+        md.register_converter(FallbackImageConverter(), priority=10)
+        prefix = b"ignored prefix"
+        stream = io.BytesIO(prefix + image)
+        stream.seek(len(prefix))
+    
+        result = md.convert_stream(
+            stream, stream_info=StreamInfo(extension=".jpg", mimetype="image/jpeg")
+        )
+    
+>       assert result.markdown == "Fallback image description"
+E       AssertionError: assert '' == 'Fallback image description'
+E         
+E         - Fallback image description
+
+tests/test_image.py:98: AssertionError
+______________________________ test_docx_comments ______________________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_docx_comments() -> None:
+        # Test DOCX processing, with comments and setting style_map on init
+        markitdown_with_style_map = MarkItDown(style_map="comment-reference => ")
+        result = markitdown_with_style_map.convert(
+            os.path.join(TEST_FILES_DIR, "test_with_comment.docx")
+        )
+>       validate_strings(result, DOCX_COMMENT_TEST_STRINGS)
+
+tests/test_docx.py:1067: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = <markitdown._base_converter.DocumentConverterResult object at 0x7a6c17df3f50>
+expected_strings = ['314b0a30-5b04-470b-b9f7-eed2c2bec74a', '49e168b7-d2ae-407f-a055-2167576f39a1', '## d666f1f7-46cb-42bd-9a39-9a39cf2a509f', '# Abstract', '# Introduction', 'AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation', ...]
+exclude_strings = None
+
+    def validate_strings(result, expected_strings, exclude_strings=None):
+        """Validate presence or absence of specific strings."""
+        text_content = result.text_content.replace("\\", "")
+        for string in expected_strings:
+>           assert string in text_content
+E           AssertionError: assert 'This is a test comment. 12df-321a' in 'AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation\n\nQingyun Wu , Gagan Bansal , Jieyu Zhang, ...9e168b7-d2ae-407f-a055-2167576f39a1 | 15 | 16 | 17 |\n| 18 | 19 | 20 | 21 | 22 | 23 |\n| 24 | 25 | 26 | 27 | 28 | 29 |'
+
+tests/test_docx.py:1055: AssertionError
+___________ test_docx_caller_style_map_overrides_embedded_style_map ____________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-169/popen-gw4/test_docx_caller_style_map_ove0')
+
+    def test_docx_caller_style_map_overrides_embedded_style_map(tmp_path) -> None:
+        # ... and a caller-supplied style map still outranks the embedded one.
+        docx_file = _write_underlined_docx(
+            tmp_path / "embedded.docx", embedded_style_map="u => em"
+        )
+    
+        result = MarkItDown(style_map="u => strong").convert(docx_file)
+    
+>       assert "plain **underlined**" in result.markdown
+E       AssertionError: assert 'plain **underlined**' in 'plain *underlined*'
+E        +  where 'plain *underlined*' = <markitdown._base_converter.DocumentConverterResult object at 0x7a6c17fec260>.markdown
+
+tests/test_docx.py:1173: AssertionError
+__________________________ test_speech_transcription ___________________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+>           result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7b74edf1ea20>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3'>
+stream_info_guesses = [StreamInfo(mimetype='audio/mpeg', extension='.mp3', charset=None, filename='test.mp3', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                if converter.accepts(file_stream, stream_info, **kwargs):
+                    try:
+                        res = converter.convert(file_stream, stream_info, **kwargs)
+                    except Exception:
+                        pass
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+>       raise UnsupportedFormatException(
+            "Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported."
+        )
+E       markitdown._exceptions.UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.
+
+src/markitdown/_markitdown.py:649: UnsupportedFormatException
+_______________________________ test_exceptions ________________________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_exceptions() -> None:
+        # Check that an exception is raised when trying to convert an unsupported format
+        markitdown = MarkItDown()
+        with pytest.raises(UnsupportedFormatException):
+            markitdown.convert(os.path.join(TEST_FILES_DIR, "random.bin"))
+    
+        # Check that an exception is raised when trying to convert a file that is corrupted
+        with pytest.raises(FileConversionException) as exc_info:
+>           markitdown.convert(
+                os.path.join(TEST_FILES_DIR, "random.bin"), file_extension=".pptx"
+            )
+
+tests/test_module_misc.py:385: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7b74ee3ef320>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/random.bin'>
+stream_info_guesses = [StreamInfo(mimetype='application/vnd.openxmlformats-officedocument.presentationml.presentation', extension='.pptx', c....bin', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/random.bin', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                if converter.accepts(file_stream, stream_info, **kwargs):
+                    try:
+                        res = converter.convert(file_stream, stream_info, **kwargs)
+                    except Exception:
+                        pass
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+>       raise UnsupportedFormatException(
+            "Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported."
+        )
+E       markitdown._exceptions.UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.
+
+src/markitdown/_markitdown.py:649: UnsupportedFormatException
+________________________ test_markitdown_llm_parameters ________________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_markitdown_llm_parameters() -> None:
+        """Test that LLM parameters are correctly passed to the client."""
+        mock_client = MagicMock()
+        mock_response = MagicMock()
+        mock_response.choices = [
+            MagicMock(
+                message=MagicMock(
+                    content="Test caption with red circle and blue square 5bda1dd6"
+                )
+            )
+        ]
+        mock_client.chat.completions.create.return_value = mock_response
+    
+        test_prompt = "You are a professional test prompt."
+        markitdown = MarkItDown(
+            llm_client=mock_client, llm_model="gpt-4o", llm_prompt=test_prompt
+        )
+    
+        # Test image file
+        markitdown.convert(os.path.join(TEST_FILES_DIR, "test_llm.jpg"))
+    
+        # Verify the prompt was passed to the OpenAI API
+>       assert mock_client.chat.completions.create.called
+E       AssertionError: assert False
+E        +  where False = <MagicMock name='mock.chat.completions.create' id='135742044476512'>.called
+E        +    where <MagicMock name='mock.chat.completions.create' id='135742044476512'> = <MagicMock name='mock.chat.completions' id='135742044471856'>.create
+E        +      where <MagicMock name='mock.chat.completions' id='135742044471856'> = <MagicMock name='mock.chat' id='135742044356528'>.completions
+E        +        where <MagicMock name='mock.chat' id='135742044356528'> = <MagicMock id='135742143242768'>.chat
+
+tests/test_module_misc.py:414: AssertionError
+_____ test_hook_errors_propagate_close_stream_and_use_dispatcher_fallback ______
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_hook_errors_propagate_close_stream_and_use_dispatcher_fallback() -> None:
+        streams = []
+        error = RuntimeError("image renderer failed")
+    
+        def render(stream, info, **kwargs):
+            streams.append(stream)
+            raise error
+    
+        converter = _ImageConverter(render)
+        with pytest.raises(RuntimeError) as caught:
+            converter.convert(_presentation(), _INFO)
+        assert caught.value is error
+        without_fallback = MarkItDown(enable_builtins=False)
+        without_fallback.register_converter(converter)
+        with pytest.raises(FileConversionException) as aggregate:
+>           without_fallback.convert_stream(_presentation(), stream_info=_INFO)
+
+tests/test_pptx.py:683: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:460: in convert_stream
+    return self._convert(file_stream=stream, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7a6c0c776d50>
+file_stream = <_io.BytesIO object at 0x7a6c0c7e1670>
+stream_info_guesses = [StreamInfo(mimetype='application/vnd.openxmlformats-officedocument.presentationml.presentation', extension='.pptx', charset=None, filename=None, local_path=None, url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                if converter.accepts(file_stream, stream_info, **kwargs):
+                    try:
+                        res = converter.convert(file_stream, stream_info, **kwargs)
+                    except Exception:
+                        pass
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+>       raise UnsupportedFormatException(
+            "Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported."
+        )
+E       markitdown._exceptions.UnsupportedFormatException: Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.
+
+src/markitdown/_markitdown.py:649: UnsupportedFormatException
+________________ test_zip_does_not_forward_outer_file_metadata _________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_zip_does_not_forward_outer_file_metadata() -> None:
+        """The archive's own extension/url must not override a member's."""
+        markitdown = MarkItDown(enable_builtins=False)
+        recorder = _RecordingConverter()
+        markitdown.register_converter(recorder)
+        markitdown.register_converter(ZipConverter(markitdown=markitdown))
+    
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("hello.txt", "Hello world")
+        buf.seek(0)
+    
+        result = markitdown.convert_stream(
+            buf,
+            stream_info=StreamInfo(
+                mimetype="application/zip",
+                extension=".zip",
+                url="https://example.com/archive.zip",
+            ),
+        )
+    
+        assert "Hello world" in result.markdown
+        assert len(recorder.seen_kwargs) == 1
+        # The member sees its own extension, not the archive's
+>       assert recorder.seen_kwargs[0].get("file_extension") == ".txt"
+E       AssertionError: assert None == '.txt'
+E        +  where None = <built-in method get of dict object at 0x77c1c83c86c0>('file_extension')
+E        +    where <built-in method get of dict object at 0x77c1c83c86c0> = {}.get
+
+tests/test_zip.py:92: AssertionError
+=============================== warnings summary ===============================
+tests/test_module_misc.py::test_speech_transcription
+  /home/bernardo/tcc_work/venvs/markitdown/lib/python3.12/site-packages/pydub/utils.py:198: RuntimeWarning: Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work
+    warn("Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work", RuntimeWarning)
+
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_data_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_http_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_file_uri[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_docx.py::test_hook_errors_propagate_and_close_the_image_stream[True]
+FAILED tests/test_image.py::test_image_caption_errors_propagate[True-metadata0]
+FAILED tests/test_image.py::test_image_caption_errors_propagate[True-metadata1]
+FAILED tests/test_image.py::test_image_caption_error_allows_fallback - Assert...
+FAILED tests/test_docx.py::test_docx_comments - AssertionError: assert 'This ...
+FAILED tests/test_docx.py::test_docx_caller_style_map_overrides_embedded_style_map
+FAILED tests/test_module_misc.py::test_speech_transcription - markitdown._exc...
+FAILED tests/test_module_misc.py::test_exceptions - markitdown._exceptions.Un...
+FAILED tests/test_module_misc.py::test_markitdown_llm_parameters - AssertionE...
+FAILED tests/test_pptx.py::test_hook_errors_propagate_close_stream_and_use_dispatcher_fallback
+FAILED tests/test_zip.py::test_zip_does_not_forward_outer_file_metadata - Ass...
+11 failed, 1158 passed, 16 skipped, 9 warnings in 106.94s (0:01:46)

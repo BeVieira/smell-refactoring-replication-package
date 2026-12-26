@@ -1,0 +1,20 @@
+--- a/scrapling/engines/_browsers/_base.py
++++ b/scrapling/engines/_browsers/_base.py
+@@ -495,11 +495,15 @@
+     @overload
+     def __validate_routine__(self, params: Dict, model: type[PlaywrightConfig]) -> PlaywrightConfig: ...
+ 
++    DEFAULT_ARGS = []
++    HARMFUL_ARGS = []
++
++    DEVICE_SCALE_FACTOR = 2
++
+     def __validate_routine__(
+         self, params: Dict, model: type[PlaywrightConfig] | type[StealthConfig]
+     ) -> PlaywrightConfig | StealthConfig:
+-        # Dark color scheme bypasses the 'prefersLightColor' check in creepjs
+-        self._context_options: Dict[str, Any] = {"color_scheme": "dark", "device_scale_factor": 2}
++        self._context_options: Dict[str, Any] = {"color_scheme": "dark", "device_scale_factor": self.DEVICE_SCALE_FACTOR}
+         self._browser_options: Dict[str, Any] = {
+             "args": DEFAULT_ARGS,
+             "ignore_default_args": HARMFUL_ARGS,

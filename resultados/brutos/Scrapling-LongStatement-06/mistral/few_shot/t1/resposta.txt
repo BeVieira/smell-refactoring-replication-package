@@ -1,0 +1,26 @@
+ ```python
+def _CookieParser(cookie_string: str) -> Generator[Tuple[str, str], None, None]:
+    for pair in cookie_string.split(";"):
+        name, separator, value = pair.partition("=")
+        name = name.strip()
+        if not separator or not name:
+            continue
+        yield name, value.strip()
+
+        _handle_invalid_value(name, value)
+```
+
+Helper function:
+
+```python
+def _handle_invalid_value(name: str, value: str) -> None:
+    if name.lower() in _COOKIE_ATTRIBUTES:
+        return
+
+    for invalid_char in _INVALID_CHARS:
+        if invalid_char in value:
+            _COOKIE_PAIRS.append((name, value))
+            break
+```
+
+In this refactored code, the helper function `_handle_invalid_value` is introduced to handle the invalid values that browsers send. It checks for invalid characters and adds the cookie pair to a list `_COOKIE_PAIRS` if necessary.

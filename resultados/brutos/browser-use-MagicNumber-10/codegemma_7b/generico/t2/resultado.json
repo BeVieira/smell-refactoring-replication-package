@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-10",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "300155eff18db9ac",
+  "tokens_entrada": 629,
+  "tokens_saida": 414,
+  "total_duration": 9718810379,
+  "load_duration": 1219808,
+  "prompt_eval_duration": 459926000,
+  "eval_duration": 8853601000,
+  "tempo_parede_s": 9.722,
+  "estado_proxima": {
+    "codigo": "def main(argv: list[str] | None = None) -> int:\n\targs = _build_parser().parse_args(argv)\n\ttry:\n\t\texpected = _to_browser_use_skill(_read_source(args.source))\n\texcept HarnessMismatch as exc:\n\t\tprint(exc, file=sys.stderr)\n\t\treturn 2\n\n\tpackage_copy = DEFAULT_PACKAGE_OUTPUT_PATH\n\tif not (ROOT / 'browser_use').is_dir():\n\t\tpackage_copy = Path(str(importlib.resources.files('browser_use').joinpath('skills/browser-use/SKILL.md')))\n\n\tif args.check:\n\t\tstale = False\n\t\tfor output_path in args.output or [DEFAULT_REPO_OUTPUT_PATH, package_copy]:\n\t\t\tactual = output_path.read_text(encoding='utf-8') if output_path.exists() else ''\n\t\t\tif actual == expected:\n\t\t\t\tcontinue\n\t\t\tstale = True\n\t\t\tdiff = ''.join(\n\t\t\t\tdifflib.unified_diff(\n\t\t\t\t\tactual.splitlines(keepends=True),\n\t\t\t\t\texpected.splitlines(keepends=True),\n\t\t\t\t\tfromfile=str(output_path),\n\t\t\t\t\ttofile=f'{output_path} (expected)',\n\t\t\t\t)\n\t\t\t)\n\t\t\tprint(diff, file=sys.stderr)\n\t\treturn 1 if stale else 0\n\n\tfor output_path in args.output or [DEFAULT_REPO_OUTPUT_PATH, package_copy]:\n\t\toutput_path.parent.mkdir(parents=True, exist_ok=True)\n\t\toutput_path.write_text(expected, encoding='utf-8')\n\t\tprint(f'Synced {output_path} from {args.source or \"the pinned browser-harness\"}')\n\treturn 0\n",
+    "relatorio": "Smell: Magic number (line 87)\n- Finding: Magic number 2 used in main.\n- LOC: 32\n- CC: 8\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

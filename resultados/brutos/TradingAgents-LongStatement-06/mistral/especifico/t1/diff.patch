@@ -1,0 +1,30 @@
+--- a/tradingagents/agents/post_screen.py
++++ b/tradingagents/agents/post_screen.py
+@@ -65,19 +65,19 @@
+     """A System One request that did not produce answers."""
+ 
+ 
+-def system_one(state, questions: dict) -> dict[str, dict]:
+-    """Ask ``questions`` about ``state``; return the answers keyed by question name.
++def _get_headers() -> dict:
++    return {"Authorization": f"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}"}
+ 
+-    Rate-limit and overload responses and dropped connections are retried with
+-    backoff, honouring ``Retry-After``; any other failure raises
+-    ``TypeSafeError`` at once.
+-    """
+-    body = {
++def _get_body(state, questions: dict) -> dict[str, dict]:
++    return {
+         "state": state,
+         "model": os.environ.get("TYPESAFE_DEFAULT_MODEL") or _DEFAULT_MODEL,
+         "questions": questions,
+     }
+-    headers = {"Authorization": f"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}"}
++
++def system_one(state, questions: dict) -> dict[str, dict]:
++    body = _get_body(state, questions)
++    headers = _get_headers()
+     backoff, retry_after = 1.0, None
+     for attempt in range(_ATTEMPTS):
+         if attempt:

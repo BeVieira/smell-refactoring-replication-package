@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-LongStatement-06",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "6327deb7a7ac362e",
+  "tokens_entrada": 1158,
+  "tokens_saida": 352,
+  "total_duration": 6634419713,
+  "load_duration": 722792,
+  "prompt_eval_duration": 773025000,
+  "eval_duration": 5758853000,
+  "tempo_parede_s": 6.639,
+  "estado_proxima": {
+    "codigo": "def system_one(state, questions: dict) -> dict[str, dict]:\n    body = {\n        \"state\": state,\n        \"model\": os.environ.get(\"TYPESAFE_DEFAULT_MODEL\") or _DEFAULT_MODEL,\n        \"questions\": questions,\n    }\n    headers = {\"Authorization\": f\"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}\"}\n    backoff, retry_after = 1.0, None\n\n    def retry_after(response):\n        return response.headers.get(\"Retry-After\")\n\n    for attempt in range(_ATTEMPTS):\n        if attempt:\n            time.sleep(retry_after(response) if retry_after else backoff * random.uniform(0.8, 1.2))\n            backoff *= 2\n        try:\n            response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)\n        except requests.RequestException as exc:\n            failure, retry_after = type(exc).__name__, None\n            if isinstance(exc, _TRANSIENT):\n                continue\n            break\n        if response.status_code == 200:\n            return _answers(response, questions)\n        failure, retry_after = f\"HTTP {response.status_code}\", _retry_after(response)\n        if response.status_code not in _RETRY_STATUSES:\n            break\n    raise TypeSafeError(failure)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

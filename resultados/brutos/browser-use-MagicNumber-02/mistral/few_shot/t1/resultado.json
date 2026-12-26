@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-02",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "3de922db4947e7fd",
+  "tokens_entrada": 2007,
+  "tokens_saida": 1385,
+  "total_duration": 27216715502,
+  "load_duration": 864783,
+  "prompt_eval_duration": 1404333000,
+  "eval_duration": 25657174000,
+  "tempo_parede_s": 27.222,
+  "estado_proxima": {
+    "codigo": "\tMAX_STEPS_KEY = 'max_steps'\n\tTIMEOUT_KEY = 'timeout_s'\n\tCDP_URL_KEY = 'cdp_url'\n\tMODEL_API_OTHER_ANTHROPIC = 'anthropic'\n\tMODEL_API_OTHER_GOOGLE = 'google'\n\tMODEL_API_RESPONSES = 'responses'\n\tMODEL_API_OTHER = 'other'\n\tCOMPACTION_MODE_SERVER = 'server'\n\tCOMPACTION_MODE_CLIENT = 'client'\n\n\tdef _config(self, max_steps: int, timeout: float) -> dict[str, Any]:\n\t\tfrom browser_use.telemetry.stats import cdp_category, host, is_internal, provider_name\n\n\t\tschema = self.output_model_schema\n\t\tfields = getattr(schema, 'model_fields', None)\n\t\tsecrets = scoped_secrets(self.sensitive_data)\n\t\tbrowser = self.browser\n\t\tmode = browser.kind  # cloud | chromium | chrome | cdp\n\t\tkind = model_kind(self._model)\n\t\tsystem = str(getattr(self._model, 'system', '') or '')\n\t\twindow = getattr(self._model, 'context_window', None)\n\t\texe = Path(str(browser.executable_path)).name.lower() if browser.executable_path else None\n\t\treturn {\n\t\t\tMAX_STEPS_KEY: max_steps,\n\t\t\tTIMEOUT_KEY: timeout,\n\t\t\t'model': model_id(self._model_name),\n\t\t\t'model_provider': provider_name(self._provider),\n\t\t\t'reasoning': self.reasoning,\n\t\t\t'mode': self.mode,\n\t\t\tMODEL_API_KEY: model_api(kind),\n\t\t\t'compaction_mode': compaction_mode(kind),\n\t\t\t'context_window': context_window(window),\n\t\t\t'structured_output': schema is not str,\n\t\t\t'output_schema_fields': len(fields) if isinstance(fields, dict) else None,\n\t\t\t'custom_tools': sorted(t.name for t in self.tools.functions)[:50] if self.tools else [],\n\t\t\t'sensitive_data_count': len({n for n, _, _ in secrets}),\n\t\t\t'sensitive_data_domain_scoped': sum(d is not None for _, _, d in secrets),\n\t\t\t'extend_system_message': bool(self.extend_system_message),\n\t\t\t'custom_workspace': self._custom_workspace,\n\t\t\t'task_chars': len(self.task),\n\t\t\t'browser_mode': mode,\n\t\t\t'cdp_url': cdp_url(cdp_category(host(browser.cdp_url))) if mode == 'cdp' else None,\n\t\t\t'keep_alive': browser.keep_alive,\n\t\t\t'cloud_profile': bool(browser.use_cloud and browser.profile),\n\t\t\t'cloud_proxy_country': browser.proxy if browser.use_cloud else None,\n\t\t\t'cloud_timeout_min': browser.timeout if browser.use_cloud else None,\n\t\t\t'live_view': bool(browser.live_view),\n\t\t\t'domain_restrictions': bool(browser.domains),\n\t\t\t'is_internal': is_internal(),\n\t\t\t'web_search': self.web_search,\n\t\t\t'use_vision': self.use_vision,\n\t\t\t'highlight_actions': self.highlight_actions,\n\t\t\t'judge': self.judge,\n\t\t\t'judge_context': self.judge_context is not None,\n\t\t\t'max_context_chars_set': self.max_context_chars is not None,\n\t\t\t'captcha_solver': browser.captcha_solver if browser.use_cloud else None,\n\t\t\t'headless': browser.headless,\n\t\t\t'chrome_profile': bool(browser.chrome_profile),\n\t\t\t'user_data_dir': bool(browser.user_data_dir),\n\t\t\t'browser_exe': browser_exe(exe),\n\t\t\t'allowed_domains_n': len(browser.domains.allowed),\n\t\t\t'prohibited_domains_n': len(browser.domains.prohibited),\n\t\t\t'block_ip_addresses': bool(browser.domains.block_ips),\n\t\t\t'gateway': self._gateway is not None,\n\t\t}\n\n\tdef browser_exe(exe: str) -> str:\n\t\treturn 'edge' if 'edge' in exe else 'chromium' if 'chromium' in exe else 'chrome' if 'chrome' in exe else 'other'\n\n\tdef model_api(kind: str) -> str:\n\t\treturn MODEL_API_RESPONSES if kind == 'responses' else MODEL_API_OTHER\n\n\tdef compaction_mode(kind: str) -> str:\n\t\treturn COMPACTION_MODE_SERVER if kind == 'responses' else COMPACTION_MODE_CLIENT\n\n\tdef context_window(window: Any) -> Any:\n\t\treturn window if isinstance(window, int) and not isinstance(window, bool) else None\n\n\tdef cdp_url(category: str) -> str:\n\t\treturn category.url if category else None\n\n\tdef model_kind(model: Any) -> str:\n\t\tsystem = str(getattr(model, 'system', '') or '')\n\t\treturn 'other' if system == '' else system\n\n\tdef model_id(name: str) -> str:\n\t\treturn name.replace(' ', '_')\n",
+    "relatorio": "Smell: Magic number (line 740)\n- Finding: Magic number 50 used in _config.\n- LOC: 54\n- CC: 3\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

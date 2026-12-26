@@ -1,0 +1,1047 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+...........s............................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+............................uuu......................................... [ 25%]
+.....................uuuuuuuu........................................... [ 29%]
+........................................................................ [ 34%]
+F................................F..........................F........... [ 39%]
+..........................F........................uuuuuuuuuF..uuuuuuuuu [ 43%]
+uuuuu..uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu...uuuuuuuuuuuu....uuuuuuuuu.uuuuu [ 44%]
+uuuuuuu....uu...................................................FF...... [ 48%]
+................F...................F....................F.............. [ 54%]
+.......F............................F......................F............ [ 59%]
+...........F.........................F......................F........... [ 64%]
+.....F.....................F............................F............... [ 69%]
+.........F.................................F............................ [ 74%]
+.....F.....................................F......................F..... [ 79%]
+.....................F.......................F........................F. [ 84%]
+...............F.....................F.........................F........ [ 89%]
+..................F...........................F....................F.... [ 94%]
+............F........................................................... [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_a_genuine_id_token_is_accepted ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_a_genuine_id_token_is_accepted():
+>       assert auth._validated_claims(_id_token(nonce="n"), CLIENT, "n", _jwks()["keys"])["sub"] == SUBJECT
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_chatgpt_auth.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+id_token = 'eyJhbGciOiAiUlMyNTYiLCAia2lkIjogImsxIn0.eyJpc3MiOiAiaHR0cHM6Ly9hdXRoLm9wZW5haS5jb20iLCAiYXVkIjogIm9haWFwcF90ZXN0IiwgI...CwiZ2l5WoH3YDYQjQa0qYkMKrVejynHnMiOWooeLDX6eV0vpJm-sUm7tmRPkod0jvcToVMlVYF2R9N_ci4LdhdDdGl0yf2fe2t0rS_cIRlnuq3RW6K_osQ'
+client_id = 'oaiapp_test', nonce = 'n'
+keys = [{'kid': 'k1', 'kty': 'RSA', 'e': 'AQAB', 'n': 'l29ikKpOz_92bmCtRmdin7S7RlMYilokFFVE2t6Lc-hAsdW8hFF2pSOFN8vy9PFTK87ra5...44oJ3yE-6AVY40KqSxxKURVgcg0L_qT9sNa9aaO0uzxMecZ-2RiUpFpcOm7GtdeUI7q1QFTBoOhSTKIUMIui29i-HSMfcfp4gV7qd97M5Ulfva8TBmaw'}]
+
+    def _validated_claims(id_token: str, client_id: str, nonce: str, keys: Dict[str, str]) -> Dict[str, str]:
+>       token_header = _json.loads(id_token.split(".")[0])
+                       ^^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'loads'
+
+tradingagents/llm_clients/chatgpt_auth.py:386: AttributeError
+_________ test_an_id_token_for_another_sign_in_is_refused[<lambda>-n0] _________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+token = <function <lambda> at 0x763e5b197420>, nonce = 'n'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("token, nonce", [
+        (lambda: _id_token(nonce="other"), "n"),
+        (lambda: _id_token(aud="oaiapp_someone_else", nonce="n"), "n"),
+        (lambda: _id_token(iss="https://evil.example", nonce="n"), "n"),
+        (lambda: _id_token(exp=time.time() - 600, nonce="n"), "n"),
+    ])
+    def test_an_id_token_for_another_sign_in_is_refused(token, nonce):
+        with pytest.raises(auth.ChatGPTAuthError):
+>           auth._validated_claims(token(), CLIENT, nonce, _jwks()["keys"])
+
+tests/test_chatgpt_auth.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+id_token = 'eyJhbGciOiAiUlMyNTYiLCAia2lkIjogImsxIn0.eyJpc3MiOiAiaHR0cHM6Ly9hdXRoLm9wZW5haS5jb20iLCAiYXVkIjogIm9haWFwcF90ZXN0IiwgI...kvglZQQ-5Tma5IvuOgjiyhqOh-HdNB2vuBHC03ySGA8r8BOubYsc_fLLN3CNOMenONX9ZFWDZZ_qemjc6q-mQ3FPTvIPzb2sGV0fL2EHKbShYlYhjO8rIQ'
+client_id = 'oaiapp_test', nonce = 'n'
+keys = [{'kid': 'k1', 'kty': 'RSA', 'e': 'AQAB', 'n': 'l29ikKpOz_92bmCtRmdin7S7RlMYilokFFVE2t6Lc-hAsdW8hFF2pSOFN8vy9PFTK87ra5...44oJ3yE-6AVY40KqSxxKURVgcg0L_qT9sNa9aaO0uzxMecZ-2RiUpFpcOm7GtdeUI7q1QFTBoOhSTKIUMIui29i-HSMfcfp4gV7qd97M5Ulfva8TBmaw'}]
+
+    def _validated_claims(id_token: str, client_id: str, nonce: str, keys: Dict[str, str]) -> Dict[str, str]:
+>       token_header = _json.loads(id_token.split(".")[0])
+                       ^^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'loads'
+
+tradingagents/llm_clients/chatgpt_auth.py:386: AttributeError
+_________ test_an_id_token_for_another_sign_in_is_refused[<lambda>-n1] _________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+token = <function <lambda> at 0x763e5b1974c0>, nonce = 'n'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("token, nonce", [
+        (lambda: _id_token(nonce="other"), "n"),
+        (lambda: _id_token(aud="oaiapp_someone_else", nonce="n"), "n"),
+        (lambda: _id_token(iss="https://evil.example", nonce="n"), "n"),
+        (lambda: _id_token(exp=time.time() - 600, nonce="n"), "n"),
+    ])
+    def test_an_id_token_for_another_sign_in_is_refused(token, nonce):
+        with pytest.raises(auth.ChatGPTAuthError):
+>           auth._validated_claims(token(), CLIENT, nonce, _jwks()["keys"])
+
+tests/test_chatgpt_auth.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+id_token = 'eyJhbGciOiAiUlMyNTYiLCAia2lkIjogImsxIn0.eyJpc3MiOiAiaHR0cHM6Ly9hdXRoLm9wZW5haS5jb20iLCAiYXVkIjogIm9haWFwcF9zb21lb25lX...eefGi2rLTeWe4cwxxyb3T79ttqW9g1mbQydfTwmgnOuglG-Ym5BdMpBXG9nrXenH6iILIhUc48QOwZHi18SYlThuxv9-3UndZTbISGpFy-JJicjUYg0RJg'
+client_id = 'oaiapp_test', nonce = 'n'
+keys = [{'kid': 'k1', 'kty': 'RSA', 'e': 'AQAB', 'n': 'l29ikKpOz_92bmCtRmdin7S7RlMYilokFFVE2t6Lc-hAsdW8hFF2pSOFN8vy9PFTK87ra5...44oJ3yE-6AVY40KqSxxKURVgcg0L_qT9sNa9aaO0uzxMecZ-2RiUpFpcOm7GtdeUI7q1QFTBoOhSTKIUMIui29i-HSMfcfp4gV7qd97M5Ulfva8TBmaw'}]
+
+    def _validated_claims(id_token: str, client_id: str, nonce: str, keys: Dict[str, str]) -> Dict[str, str]:
+>       token_header = _json.loads(id_token.split(".")[0])
+                       ^^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'loads'
+
+tradingagents/llm_clients/chatgpt_auth.py:386: AttributeError
+_________ test_an_id_token_for_another_sign_in_is_refused[<lambda>-n2] _________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+token = <function <lambda> at 0x763e5b197560>, nonce = 'n'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("token, nonce", [
+        (lambda: _id_token(nonce="other"), "n"),
+        (lambda: _id_token(aud="oaiapp_someone_else", nonce="n"), "n"),
+        (lambda: _id_token(iss="https://evil.example", nonce="n"), "n"),
+        (lambda: _id_token(exp=time.time() - 600, nonce="n"), "n"),
+    ])
+    def test_an_id_token_for_another_sign_in_is_refused(token, nonce):
+        with pytest.raises(auth.ChatGPTAuthError):
+>           auth._validated_claims(token(), CLIENT, nonce, _jwks()["keys"])
+
+tests/test_chatgpt_auth.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+id_token = 'eyJhbGciOiAiUlMyNTYiLCAia2lkIjogImsxIn0.eyJpc3MiOiAiaHR0cHM6Ly9ldmlsLmV4YW1wbGUiLCAiYXVkIjogIm9haWFwcF90ZXN0IiwgInN1Y...SKja1scme2-ff0bCCItwvzXyrEFOxrugrr6gP1WgJtnjh0lDYMApYPp4bqapOK3C2kGeQRf7p2sc5VUg5IApsm7YuqJQc5yE7Oij4twS7uM8XfzM0ppP7A'
+client_id = 'oaiapp_test', nonce = 'n'
+keys = [{'kid': 'k1', 'kty': 'RSA', 'e': 'AQAB', 'n': 'l29ikKpOz_92bmCtRmdin7S7RlMYilokFFVE2t6Lc-hAsdW8hFF2pSOFN8vy9PFTK87ra5...44oJ3yE-6AVY40KqSxxKURVgcg0L_qT9sNa9aaO0uzxMecZ-2RiUpFpcOm7GtdeUI7q1QFTBoOhSTKIUMIui29i-HSMfcfp4gV7qd97M5Ulfva8TBmaw'}]
+
+    def _validated_claims(id_token: str, client_id: str, nonce: str, keys: Dict[str, str]) -> Dict[str, str]:
+>       token_header = _json.loads(id_token.split(".")[0])
+                       ^^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'loads'
+
+tradingagents/llm_clients/chatgpt_auth.py:386: AttributeError
+_________ test_an_id_token_for_another_sign_in_is_refused[<lambda>-n3] _________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+token = <function <lambda> at 0x763e5b197600>, nonce = 'n'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("token, nonce", [
+        (lambda: _id_token(nonce="other"), "n"),
+        (lambda: _id_token(aud="oaiapp_someone_else", nonce="n"), "n"),
+        (lambda: _id_token(iss="https://evil.example", nonce="n"), "n"),
+        (lambda: _id_token(exp=time.time() - 600, nonce="n"), "n"),
+    ])
+    def test_an_id_token_for_another_sign_in_is_refused(token, nonce):
+        with pytest.raises(auth.ChatGPTAuthError):
+>           auth._validated_claims(token(), CLIENT, nonce, _jwks()["keys"])
+
+tests/test_chatgpt_auth.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+id_token = 'eyJhbGciOiAiUlMyNTYiLCAia2lkIjogImsxIn0.eyJpc3MiOiAiaHR0cHM6Ly9hdXRoLm9wZW5haS5jb20iLCAiYXVkIjogIm9haWFwcF90ZXN0IiwgI...0eKTXeWJBs1xCC7Fx3W3uQytuVU_fAFGaRqy-1lUatp6eKJHcrxuZVEYK1iRwQoWLNdweVEFcVf3JOQBCb5ZLUQKlN4Ytrktt6TY5xcTd329sT-iaACJqA'
+client_id = 'oaiapp_test', nonce = 'n'
+keys = [{'kid': 'k1', 'kty': 'RSA', 'e': 'AQAB', 'n': 'l29ikKpOz_92bmCtRmdin7S7RlMYilokFFVE2t6Lc-hAsdW8hFF2pSOFN8vy9PFTK87ra5...44oJ3yE-6AVY40KqSxxKURVgcg0L_qT9sNa9aaO0uzxMecZ-2RiUpFpcOm7GtdeUI7q1QFTBoOhSTKIUMIui29i-HSMfcfp4gV7qd97M5Ulfva8TBmaw'}]
+
+    def _validated_claims(id_token: str, client_id: str, nonce: str, keys: Dict[str, str]) -> Dict[str, str]:
+>       token_header = _json.loads(id_token.split(".")[0])
+                       ^^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'loads'
+
+tradingagents/llm_clients/chatgpt_auth.py:386: AttributeError
+______________ test_an_id_token_signed_by_another_key_is_refused _______________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+    @pytest.mark.unit
+    def test_an_id_token_signed_by_another_key_is_refused():
+        stranger = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        with pytest.raises(auth.ChatGPTAuthError, match="do not verify"):
+>           auth._validated_claims(_id_token(key=stranger, nonce="n"), CLIENT, "n", _jwks()["keys"])
+
+tests/test_chatgpt_auth.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+id_token = 'eyJhbGciOiAiUlMyNTYiLCAia2lkIjogImsxIn0.eyJpc3MiOiAiaHR0cHM6Ly9hdXRoLm9wZW5haS5jb20iLCAiYXVkIjogIm9haWFwcF90ZXN0IiwgI...LDIc9DcCASlBnNfZLcqC8CXuHeY-WW8z95PVIkM2S90VCCDmW66CSGwqfZeYL8zMjXp_-aqAvyjNAjq7lZ8x8uYFekjTmW9S-SA-CMFgDtywcofAZLpfGg'
+client_id = 'oaiapp_test', nonce = 'n'
+keys = [{'kid': 'k1', 'kty': 'RSA', 'e': 'AQAB', 'n': 'l29ikKpOz_92bmCtRmdin7S7RlMYilokFFVE2t6Lc-hAsdW8hFF2pSOFN8vy9PFTK87ra5...44oJ3yE-6AVY40KqSxxKURVgcg0L_qT9sNa9aaO0uzxMecZ-2RiUpFpcOm7GtdeUI7q1QFTBoOhSTKIUMIui29i-HSMfcfp4gV7qd97M5Ulfva8TBmaw'}]
+
+    def _validated_claims(id_token: str, client_id: str, nonce: str, keys: Dict[str, str]) -> Dict[str, str]:
+>       token_header = _json.loads(id_token.split(".")[0])
+                       ^^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'loads'
+
+tradingagents/llm_clients/chatgpt_auth.py:386: AttributeError
+____________ test_a_run_without_a_sign_in_stops_before_any_request _____________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73d10cb13140>
+tmp_path = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw1/test_a_run_without_a_sign_in_s0')
+
+    @pytest.mark.unit
+    def test_a_run_without_a_sign_in_stops_before_any_request(monkeypatch, tmp_path):
+        monkeypatch.setattr(chatgpt_auth, "AUTH_FILE", tmp_path / "chatgpt-auth.json")
+        with pytest.raises(chatgpt_auth.ChatGPTAuthError, match="tradingagents login chatgpt"):
+>           _llm()
+
+tests/test_chatgpt_provider.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_provider.py:32: in _llm
+    return factory.create_llm_client("chatgpt", "gpt-5.5", **factory.build_llm_kwargs(config)).get_llm()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/llm_clients/openai_client.py:378: in get_llm
+    llm_kwargs["api_key"] = spec.credential()
+                            ^^^^^^^^^^^^^^^^^
+tradingagents/llm_clients/openai_client.py:208: in _chatgpt_credential
+    return credential()
+           ^^^^^^^^^^^^
+tradingagents/llm_clients/chatgpt_auth.py:249: in credential
+    if not _read().get("tokens"):
+           ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _read() -> Dict[str, str]:
+>       return _json.load(open(AUTH_FILE, "r"))
+               ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'load'
+
+tradingagents/llm_clients/chatgpt_auth.py:359: AttributeError
+_________________ test_nobody_signed_in_is_told_how_to_sign_in _________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_nobody_signed_in_is_told_0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e56fd7530>
+
+    @pytest.mark.unit
+    def test_nobody_signed_in_is_told_how_to_sign_in(home, openai):
+        with pytest.raises(auth.ChatGPTAuthError, match="tradingagents login chatgpt"):
+>           auth.credential()
+
+tests/test_chatgpt_auth.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/chatgpt_auth.py:249: in credential
+    if not _read().get("tokens"):
+           ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _read() -> Dict[str, str]:
+>       return _json.load(open(AUTH_FILE, "r"))
+               ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'load'
+
+tradingagents/llm_clients/chatgpt_auth.py:359: AttributeError
+_______________ test_a_fresh_token_is_used_without_asking_openai _______________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_a_fresh_token_is_used_wit0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e56f9e8d0>
+
+    @pytest.mark.unit
+    def test_a_fresh_token_is_used_without_asking_openai(home, openai):
+>       _signed_in(expires_at=time.time() + 3000)
+
+tests/test_chatgpt_auth.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797613488.5097506, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+______ test_a_token_near_expiry_is_renewed_with_the_stored_refresh_token _______
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_a_token_near_expiry_is_re0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e56f9f620>
+
+    @pytest.mark.unit
+    def test_a_token_near_expiry_is_renewed_with_the_stored_refresh_token(home, openai):
+>       _signed_in(expires_at=time.time() + 60)
+
+tests/test_chatgpt_auth.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610548.526931, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+__ test_renewal_waits_for_the_time_openai_allows_while_the_token_still_works ___
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_renewal_waits_for_the_tim0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e56fd6e40>
+
+    @pytest.mark.unit
+    def test_renewal_waits_for_the_time_openai_allows_while_the_token_still_works(home, openai):
+        now = time.time()
+>       _signed_in(expires_at=now + 200, earliest=now + 100)
+
+tests/test_chatgpt_auth.py:176: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 't...access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610688.545483, 'earliest_refresh_at': 1797610588.545483}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+____ test_concurrent_runs_renew_once_and_never_replay_a_used_refresh_token _____
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_concurrent_runs_renew_onc0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e56f9e570>
+
+    @pytest.mark.unit
+    def test_concurrent_runs_renew_once_and_never_replay_a_used_refresh_token(home, openai):
+>       _signed_in(expires_at=time.time() + 60)
+
+tests/test_chatgpt_auth.py:183: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610548.5616927, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+_______ test_a_refused_renewal_asks_to_sign_in_again_and_keeps_the_file ________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_a_refused_renewal_asks_to0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e56f9c8f0>
+
+    @pytest.mark.unit
+    def test_a_refused_renewal_asks_to_sign_in_again_and_keeps_the_file(home, openai):
+>       _signed_in(expires_at=time.time() + 60)
+
+tests/test_chatgpt_auth.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610548.5794296, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+________________ test_a_renewal_for_another_account_is_refused _________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_a_renewal_for_another_acc0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e56f9c740>
+
+    @pytest.mark.unit
+    def test_a_renewal_for_another_account_is_refused(home, openai):
+>       _signed_in(expires_at=time.time() + 60)
+
+tests/test_chatgpt_auth.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610548.5955355, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+_______ test_signing_in_by_pasting_the_redirect_saves_a_private_sign_in ________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_signing_in_by_pasting_the0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e56f9eb70>
+
+    @pytest.mark.unit
+    def test_signing_in_by_pasting_the_redirect_saves_a_private_sign_in(home, openai):
+        printed = []
+    
+        def token(data):
+            assert data["grant_type"] == "authorization_code" and data["client_id"] == CLIENT
+            assert data["code"] == "c1" and data["code_verifier"]
+            return {"access_token": "a1", "refresh_token": "r1", "expires_in": 3600,
+                    "id_token": _id_token(nonce=_nonce_of(printed)), "scope": auth.SCOPE}
+    
+        openai.token_body = token
+>       email = auth.sign_in(say=printed.append, read_line=_paster(printed), timeout=10, port=0)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_chatgpt_auth.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/chatgpt_auth.py:425: in sign_in
+    data = _read()
+           ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _read() -> Dict[str, str]:
+>       return _json.load(open(AUTH_FILE, "r"))
+               ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'load'
+
+tradingagents/llm_clients/chatgpt_auth.py:359: AttributeError
+____________ test_an_answer_for_another_sign_in_attempt_is_ignored _____________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_an_answer_for_another_sig0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e57172db0>
+
+    @pytest.mark.unit
+    def test_an_answer_for_another_sign_in_attempt_is_ignored(home, openai):
+        printed = []
+        with pytest.raises(auth.ChatGPTAuthError, match="timed out"):
+>           auth.sign_in(say=printed.append, read_line=_paster(printed, lambda q: {**q, "state": "forged"}),
+                         timeout=1, port=0)
+
+tests/test_chatgpt_auth.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/chatgpt_auth.py:425: in sign_in
+    data = _read()
+           ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _read() -> Dict[str, str]:
+>       return _json.load(open(AUTH_FILE, "r"))
+               ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'load'
+
+tradingagents/llm_clients/chatgpt_auth.py:359: AttributeError
+_____ test_the_browser_answer_reaches_the_loopback_and_strays_are_ignored ______
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_the_browser_answer_reache0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e56f9ffe0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x763e56f9db80>
+
+    @pytest.mark.unit
+    def test_the_browser_answer_reaches_the_loopback_and_strays_are_ignored(home, openai, monkeypatch):
+        refused_connect, refused_lookup = socket.socket.connect, socket.getaddrinfo
+        monkeypatch.setattr(socket.socket, "connect", lambda sock, address: (
+            _CONNECT if address[0] == "127.0.0.1" else refused_connect)(sock, address))
+        monkeypatch.setattr(socket, "getaddrinfo", lambda host, *a, **k: (
+            _GETADDRINFO if host == "127.0.0.1" else refused_lookup)(host, *a, **k))
+        printed = []
+        openai.token_body = lambda data: {"access_token": "a1", "refresh_token": "r1", "expires_in": 3600,
+                                          "id_token": _id_token(nonce=_nonce_of(printed)), "scope": auth.SCOPE}
+    
+        def browser():
+            while not any(line.startswith(auth.AUTHORIZE_URL) for line in printed):
+                time.sleep(0.01)
+            asked = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(printed[1]).query))
+            results.append(_status(f"{asked['redirect_uri']}?error=access_denied"))
+            results.append(_status(f"{asked['redirect_uri']}?code=c1&state={asked['state']}&client_id={CLIENT}"))
+    
+        results = []
+        threading.Thread(target=browser, daemon=True).start()
+>       email = auth.sign_in(say=printed.append, read_line=threading.Event().wait, timeout=10, port=0)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_chatgpt_auth.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/chatgpt_auth.py:425: in sign_in
+    data = _read()
+           ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _read() -> Dict[str, str]:
+>       return _json.load(open(AUTH_FILE, "r"))
+               ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'load'
+
+tradingagents/llm_clients/chatgpt_auth.py:359: AttributeError
+_________________ test_a_sign_in_without_plan_usage_is_refused _________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_a_sign_in_without_plan_us0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e57171f70>
+
+    @pytest.mark.unit
+    def test_a_sign_in_without_plan_usage_is_refused(home, openai):
+        printed = []
+        openai.token_body = lambda data: {"access_token": "a1", "refresh_token": "r1", "expires_in": 3600,
+                                          "id_token": _id_token(nonce=_nonce_of(printed)),
+                                          "scope": "openid email offline_access"}
+        with pytest.raises(auth.ChatGPTAuthError, match="approve plan usage"):
+>           auth.sign_in(say=printed.append, read_line=_paster(printed), timeout=10, port=0)
+
+tests/test_chatgpt_auth.py:305: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/chatgpt_auth.py:425: in sign_in
+    data = _read()
+           ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _read() -> Dict[str, str]:
+>       return _json.load(open(AUTH_FILE, "r"))
+               ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'load'
+
+tradingagents/llm_clients/chatgpt_auth.py:359: AttributeError
+_______ test_signing_out_revokes_the_sign_in_and_keeps_only_the_host_id ________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_signing_out_revokes_the_s0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e56f9fbf0>
+
+    @pytest.mark.unit
+    def test_signing_out_revokes_the_sign_in_and_keeps_only_the_host_id(home, openai):
+>       _signed_in(expires_at=time.time() + 3000)
+
+tests/test_chatgpt_auth.py:311: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797613488.6780128, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+____ test_unreachable_keys_stop_a_renewal_before_the_refresh_token_is_spent ____
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_unreachable_keys_stop_a_r0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e57171eb0>
+
+    @pytest.mark.unit
+    def test_unreachable_keys_stop_a_renewal_before_the_refresh_token_is_spent(home, openai):
+>       _signed_in(expires_at=time.time() - 1)
+
+tests/test_chatgpt_auth.py:322: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610487.6954591, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+________ test_a_temporary_failure_keeps_a_token_that_still_works[keys] _________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_a_temporary_failure_keeps0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e57173ef0>
+failure = 'keys'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("failure", ["keys", "network", 429, 503])
+    def test_a_temporary_failure_keeps_a_token_that_still_works(home, openai, failure):
+>       _signed_in(expires_at=time.time() + 60)
+
+tests/test_chatgpt_auth.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610548.7123933, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+_______ test_a_temporary_failure_keeps_a_token_that_still_works[network] _______
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_a_temporary_failure_keeps1')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e57172960>
+failure = 'network'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("failure", ["keys", "network", 429, 503])
+    def test_a_temporary_failure_keeps_a_token_that_still_works(home, openai, failure):
+>       _signed_in(expires_at=time.time() + 60)
+
+tests/test_chatgpt_auth.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610548.7284606, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+_________ test_a_temporary_failure_keeps_a_token_that_still_works[429] _________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_a_temporary_failure_keeps2')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e571735f0>
+failure = 429
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("failure", ["keys", "network", 429, 503])
+    def test_a_temporary_failure_keeps_a_token_that_still_works(home, openai, failure):
+>       _signed_in(expires_at=time.time() + 60)
+
+tests/test_chatgpt_auth.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610548.745392, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+_________ test_a_temporary_failure_keeps_a_token_that_still_works[503] _________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_a_temporary_failure_keeps3')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e56f9f350>
+failure = 503
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("failure", ["keys", "network", 429, 503])
+    def test_a_temporary_failure_keeps_a_token_that_still_works(home, openai, failure):
+>       _signed_in(expires_at=time.time() + 60)
+
+tests/test_chatgpt_auth.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610548.7632167, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+_ test_a_temporary_failure_after_expiry_says_to_try_again_not_to_sign_in[network] _
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_a_temporary_failure_after0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e57173ec0>
+failure = 'network'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("failure", ["network", 408, 503])
+    def test_a_temporary_failure_after_expiry_says_to_try_again_not_to_sign_in(home, openai, failure):
+>       _signed_in(expires_at=time.time() - 1)
+
+tests/test_chatgpt_auth.py:350: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610487.778574, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+_ test_a_temporary_failure_after_expiry_says_to_try_again_not_to_sign_in[408] __
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_a_temporary_failure_after1')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e57172630>
+failure = 408
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("failure", ["network", 408, 503])
+    def test_a_temporary_failure_after_expiry_says_to_try_again_not_to_sign_in(home, openai, failure):
+>       _signed_in(expires_at=time.time() - 1)
+
+tests/test_chatgpt_auth.py:350: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610487.7932916, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+_ test_a_temporary_failure_after_expiry_says_to_try_again_not_to_sign_in[503] __
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_a_temporary_failure_after2')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e57168860>
+failure = 503
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("failure", ["network", 408, 503])
+    def test_a_temporary_failure_after_expiry_says_to_try_again_not_to_sign_in(home, openai, failure):
+>       _signed_in(expires_at=time.time() - 1)
+
+tests/test_chatgpt_auth.py:350: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610487.8086388, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+______________ test_signing_in_again_revokes_the_replaced_sign_in ______________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_signing_in_again_revokes_0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e57169280>
+
+    @pytest.mark.unit
+    def test_signing_in_again_revokes_the_replaced_sign_in(home, openai):
+>       _signed_in(expires_at=time.time() + 3000, refresh_token="old")
+
+tests/test_chatgpt_auth.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'old', 'expires_at': 1797613488.8253472, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+____________ test_another_account_cannot_replace_the_signed_in_one _____________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_another_account_cannot_re0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e57170350>
+
+    @pytest.mark.unit
+    def test_another_account_cannot_replace_the_signed_in_one(home, openai):
+>       _signed_in(expires_at=time.time() + 3000)
+
+tests/test_chatgpt_auth.py:373: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797613488.8420517, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+____ test_signing_out_while_openai_is_unreachable_still_forgets_the_sign_in ____
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_signing_out_while_openai_0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e5716b920>
+
+    @pytest.mark.unit
+    def test_signing_out_while_openai_is_unreachable_still_forgets_the_sign_in(home, openai):
+>       _signed_in(expires_at=time.time() + 3000)
+
+tests/test_chatgpt_auth.py:385: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797613488.8583195, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+__ test_after_a_temporary_failure_renewal_waits_a_minute_before_trying_again ___
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_after_a_temporary_failure0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e57169ee0>
+
+    @pytest.mark.unit
+    def test_after_a_temporary_failure_renewal_waits_a_minute_before_trying_again(home, openai):
+>       _signed_in(expires_at=time.time() + 200)
+
+tests/test_chatgpt_auth.py:393: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610688.875423, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+_____ test_after_expiry_a_failed_renewal_is_not_retried_within_the_minute ______
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_after_expiry_a_failed_ren0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e57168110>
+
+    @pytest.mark.unit
+    def test_after_expiry_a_failed_renewal_is_not_retried_within_the_minute(home, openai):
+>       _signed_in(expires_at=time.time() - 1)
+
+tests/test_chatgpt_auth.py:405: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610487.8932323, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+_______ test_an_unreadable_renewal_answer_keeps_a_token_that_still_works _______
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_an_unreadable_renewal_ans0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e5716b410>
+
+    @pytest.mark.unit
+    def test_an_unreadable_renewal_answer_keeps_a_token_that_still_works(home, openai):
+>       _signed_in(expires_at=time.time() + 60)
+
+tests/test_chatgpt_auth.py:415: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_chatgpt_auth.py:105: in _signed_in
+    auth._write({"host_id": "urn:uuid:h", "account": {"client_id": CLIENT, "email": "a@example.com",
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'host_id': 'urn:uuid:h', 'account': {'client_id': 'oaiapp_test', 'email': 'a@example.com', 'subject': 'user-123'}, 'tokens': {'access_token': 'a1', 'refresh_token': 'r1', 'expires_at': 1797610548.9108424, 'earliest_refresh_at': None}}
+
+    def _write(data: Dict[str, str]) -> None:
+>       _json.dump(data, open(AUTH_FILE, "w"), indent=2)
+        ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'dump'
+
+tradingagents/llm_clients/chatgpt_auth.py:362: AttributeError
+______ test_a_network_failure_while_signing_in_is_reported_not_raised_raw ______
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+home = PosixPath('/tmp/pytest-of-bernardo/pytest-50/popen-gw3/test_a_network_failure_while_s0')
+openai = <tests.test_chatgpt_auth.FakeOpenAI object at 0x763e57124da0>
+
+    @pytest.mark.unit
+    def test_a_network_failure_while_signing_in_is_reported_not_raised_raw(home, openai):
+        printed = []
+        openai.post_error = auth.requests.ConnectionError("reset")
+        with pytest.raises(auth.ChatGPTUnreachable, match="sign you in to ChatGPT.*try again"):
+>           auth.sign_in(say=printed.append, read_line=_paster(printed), timeout=10, port=0)
+
+tests/test_chatgpt_auth.py:426: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/llm_clients/chatgpt_auth.py:425: in sign_in
+    data = _read()
+           ^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _read() -> Dict[str, str]:
+>       return _json.load(open(AUTH_FILE, "r"))
+               ^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'load'
+
+tradingagents/llm_clients/chatgpt_auth.py:359: AttributeError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_chatgpt_auth.py::test_a_genuine_id_token_is_accepted - Attr...
+FAILED tests/test_chatgpt_auth.py::test_an_id_token_for_another_sign_in_is_refused[<lambda>-n0]
+FAILED tests/test_chatgpt_auth.py::test_an_id_token_for_another_sign_in_is_refused[<lambda>-n1]
+FAILED tests/test_chatgpt_auth.py::test_an_id_token_for_another_sign_in_is_refused[<lambda>-n2]
+FAILED tests/test_chatgpt_auth.py::test_an_id_token_for_another_sign_in_is_refused[<lambda>-n3]
+FAILED tests/test_chatgpt_auth.py::test_an_id_token_signed_by_another_key_is_refused
+FAILED tests/test_chatgpt_provider.py::test_a_run_without_a_sign_in_stops_before_any_request
+FAILED tests/test_chatgpt_auth.py::test_nobody_signed_in_is_told_how_to_sign_in
+FAILED tests/test_chatgpt_auth.py::test_a_fresh_token_is_used_without_asking_openai
+FAILED tests/test_chatgpt_auth.py::test_a_token_near_expiry_is_renewed_with_the_stored_refresh_token
+FAILED tests/test_chatgpt_auth.py::test_renewal_waits_for_the_time_openai_allows_while_the_token_still_works
+FAILED tests/test_chatgpt_auth.py::test_concurrent_runs_renew_once_and_never_replay_a_used_refresh_token
+FAILED tests/test_chatgpt_auth.py::test_a_refused_renewal_asks_to_sign_in_again_and_keeps_the_file
+FAILED tests/test_chatgpt_auth.py::test_a_renewal_for_another_account_is_refused
+FAILED tests/test_chatgpt_auth.py::test_signing_in_by_pasting_the_redirect_saves_a_private_sign_in
+FAILED tests/test_chatgpt_auth.py::test_an_answer_for_another_sign_in_attempt_is_ignored
+FAILED tests/test_chatgpt_auth.py::test_the_browser_answer_reaches_the_loopback_and_strays_are_ignored
+FAILED tests/test_chatgpt_auth.py::test_a_sign_in_without_plan_usage_is_refused
+FAILED tests/test_chatgpt_auth.py::test_signing_out_revokes_the_sign_in_and_keeps_only_the_host_id
+FAILED tests/test_chatgpt_auth.py::test_unreachable_keys_stop_a_renewal_before_the_refresh_token_is_spent
+FAILED tests/test_chatgpt_auth.py::test_a_temporary_failure_keeps_a_token_that_still_works[keys]
+FAILED tests/test_chatgpt_auth.py::test_a_temporary_failure_keeps_a_token_that_still_works[network]
+FAILED tests/test_chatgpt_auth.py::test_a_temporary_failure_keeps_a_token_that_still_works[429]
+FAILED tests/test_chatgpt_auth.py::test_a_temporary_failure_keeps_a_token_that_still_works[503]
+FAILED tests/test_chatgpt_auth.py::test_a_temporary_failure_after_expiry_says_to_try_again_not_to_sign_in[network]
+FAILED tests/test_chatgpt_auth.py::test_a_temporary_failure_after_expiry_says_to_try_again_not_to_sign_in[408]
+FAILED tests/test_chatgpt_auth.py::test_a_temporary_failure_after_expiry_says_to_try_again_not_to_sign_in[503]
+FAILED tests/test_chatgpt_auth.py::test_signing_in_again_revokes_the_replaced_sign_in
+FAILED tests/test_chatgpt_auth.py::test_another_account_cannot_replace_the_signed_in_one
+FAILED tests/test_chatgpt_auth.py::test_signing_out_while_openai_is_unreachable_still_forgets_the_sign_in
+FAILED tests/test_chatgpt_auth.py::test_after_a_temporary_failure_renewal_waits_a_minute_before_trying_again
+FAILED tests/test_chatgpt_auth.py::test_after_expiry_a_failed_renewal_is_not_retried_within_the_minute
+FAILED tests/test_chatgpt_auth.py::test_an_unreadable_renewal_answer_keeps_a_token_that_still_works
+FAILED tests/test_chatgpt_auth.py::test_a_network_failure_while_signing_in_is_reported_not_raised_raw
+34 failed, 1378 passed, 1 skipped, 24 warnings, 100 subtests passed in 16.56s

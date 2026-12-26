@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f8e9f7715d0f606d",
+  "tokens_entrada": 1851,
+  "tokens_saida": 745,
+  "total_duration": 19100365613,
+  "load_duration": 1321100,
+  "prompt_eval_duration": 1386494000,
+  "eval_duration": 17328594000,
+  "tempo_parede_s": 19.106,
+  "estado_proxima": {
+    "codigo": "\tdef _build(self) -> None:\n\t\tmodel, settings = resolve_model(self.llm)  # raises here, before any browser: missing key or extra\n\t\tself._model = model\n\t\tself._model_name = getattr(model, 'model_name', str(model))\n\t\tsystem = getattr(model, 'system', None)  # 'anthropic', 'google-gla', ...: prices are looked up per provider\n\t\tbase_url = str(getattr(model, 'base_url', '') or '')\n\t\tif system == 'openai' and base_url and urlparse(base_url).hostname != 'api.openai.com':\n\t\t\t# ChatOpenAI(base_url=...) to DeepSeek, OpenRouter, xAI: the price is the provider's at that URL, not OpenAI's\n\t\t\twith contextlib.suppress(Exception):  # a backend genai-prices does not know: no price, cost_usd None\n\t\t\t\tsystem = calc_price(RequestUsage(), model_ref=self._model_name, provider_api_url=base_url).provider.id\n\t\tself._model_ref = f'{system}:{self._model_name}' if system and ':' not in self._model_name else self._model_name\n\t\tself._gateway = gateway_llm(model)  # any form: ChatBrowserUse, ChatOpenAI(base_url=gateway), pydantic_model()\n\t\tif self._gateway:  # cost is only what the gateway charged (charge_usd), never a retail estimate\n\t\t\tself._model_ref = f'browser-use:{self._model_name}'\n\t\tself._provider = getattr(self.llm, 'provider', None) or getattr(model, 'system', '')\n\t\tself._search = self._web_search()\n\t\tif self.reasoning is not None and not reasoning_supported(model):\n\t\t\tlogger.warning(\n\t\t\t\tf'reasoning={self.reasoning!r} is ignored: {self._model_name} gets no reasoning setting. For an '\n\t\t\t\t'OpenAI-compatible server pass ChatOpenAI(..., reasoning_effort=...) instead.'\n\t\t\t)\n\t\tself._agent = build_agent(\n\t\t\tmodel,\n\t\t\toutput_type=self.output_model_schema,\n\t\t\treasoning_effort=self.reasoning,\n\t\t\tinstructions='\\n'.join(\n\t\t\t\tfilter(\n\t\t\t\t\tNone,\n\t\t\t\t\t[\n\t\t\t\t\t\tf'{CLOUD_PROMPT} {CAPTCHA_PROMPT if self.browser.captcha_solver else NO_CAPTCHA_PROMPT}'\n\t\t\t\t\t\tif self.browser.use_cloud\n\t\t\t\t\t\telse LOCAL_PROMPT\n\t\t\t\t\t\tif self._launched()\n\t\t\t\t\t\telse '',\n\t\t\t\t\t\tSEARCH_PROMPT if self._search else '',  # off: the default prompt stays byte-identical\n\t\t\t\t\t\tself.browser.domains.prompt(\n\t\t\t\t\t\t\tbrowser_blocks=not self.browser._attached()\n\t\t\t\t\t\t),  # '' without restrictions: the default prompt stays byte-identical\n\t\t\t\t\t\tredact(self.extend_system_message, self.sensitive_data),\n\t\t\t\t\t],\n\t\t\t\t)\n\t\t\t),\n\t\t\tmax_context_chars=self.max_context_chars,\n\t\t\tmode=self.mode,\n\t\t\ttools=self.tools.functions if self.tools else (),\n\t\t\tmodel_settings=settings,\n\t\t)\n",
+    "relatorio": "Smell: Complex method (line 378)\n- Finding: Method '_build' has a cyclomatic complexity of 9, exceeding the max of 6.\n- LOC: 47\n- CC: 9\n- PC: 0"
+  },
+  "dpy_modo": "arquivo_unico"
+}

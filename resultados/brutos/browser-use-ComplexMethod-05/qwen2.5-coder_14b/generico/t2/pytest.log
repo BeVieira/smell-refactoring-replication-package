@@ -1,0 +1,82 @@
+bringing up nodes...
+bringing up nodes...
+
+.......................................................F................ [  7%]
+.F...................................................................... [ 15%]
+.....F............................................................F..... [ 22%]
+.......................................................................s [ 30%]
+s....................................................................... [ 38%]
+...............................................F........................ [ 45%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 84%]
+.......................................................................s [ 91%]
+........................................................................ [ 99%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+__________________ test_sighup_stops_live_browsers_then_exits __________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1563: in test_sighup_stops_live_browsers_then_exits
+    assert r.stdout.strip() == 'stopped' and r.returncode == -1, (r.returncode, r.stdout, r.stderr[-2000:])
+E   AssertionError: (0, '', '')
+E   assert ('' == 'stopped'
+E     
+E     - stopped)
+______________ test_failed_stop_keeps_the_browser_owned_for_retry ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:589: in test_failed_stop_keeps_the_browser_owned_for_retry
+    assert stops(cloud) == ['/browsers/b1'] and not browser_mod._LIVE
+E   AssertionError: assert ([] == ['/browsers/b1']
+E     
+E     Right contains one more item: '/browsers/b1'
+E     Use -v to get more diff)
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.browser.browser] Browser Use cloud browser b1 (us proxy, billed until it stops). Browser('chromium') runs a local one.
+Live view: https://live.example.test/x
+WARNING  [browser_use.browser.browser] Could not stop cloud browser b1 (it stays registered for retry): HTTP 502
+_______________ test_sigterm_during_exit_cleanup_never_deadlocks _______________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:1080: in test_sigterm_during_exit_cleanup_never_deadlocks
+    assert not t.is_alive() and browser.stopped and not browser_mod._LIVE
+E   assert (not False and False)
+E    +  where False = is_alive()
+E    +    where is_alive = <Thread(Thread-6 (_stop_all), stopped daemon 130762206598848)>.is_alive
+E    +  and   False = <browser_use.browser.browser.Browser object at 0x76ed75bd8bf0>.stopped
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.browser.browser] Browser Use cloud browser b1 (us proxy, billed until it stops). Browser('chromium') runs a local one.
+Live view: https://live.example.test/x
+___________________ test_atexit_cleanup_stops_live_browsers ____________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_browser.py:480: in test_atexit_cleanup_stops_live_browsers
+    assert stops(cloud) == ['/browsers/b1']
+E   AssertionError: assert [] == ['/browsers/b1']
+E     
+E     Right contains one more item: '/browsers/b1'
+E     Use -v to get more diff
+----------------------------- Captured stderr call -----------------------------
+INFO     [browser_use.browser.browser] Browser Use cloud browser b1 (us proxy, billed until it stops). Browser('chromium') runs a local one.
+Live view: https://live.example.test/x
+________________ test_process_exit_cleanup_stops_local_browsers ________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/browser-use/bin/python
+tests/ci/test_local_browser.py:206: in test_process_exit_cleanup_stops_local_browsers
+    assert not alive(int((tmp_path / 'pid').read_text())) and not browser_mod._LIVE
+E   AssertionError: assert (not True)
+E    +  where True = alive(279653)
+E    +    where 279653 = int('279653')
+E    +      where '279653' = read_text()
+E    +        where read_text = (PosixPath('/tmp/pytest-of-bernardo/pytest-147/popen-gw1/test_process_exit_cleanup_stop0') / 'pid').read_text
+=============================== warnings summary ===============================
+tests/ci/test_llm.py::test_a_streamed_compaction_item_goes_back_as_response_completed_carries_it
+  /home/bernardo/tcc_work/venvs/browser-use/lib/python3.12/site-packages/pydantic_ai/models/openai.py:7135: UserWarning: Handling of this event type is not yet implemented. Please report on our GitHub: ResponseCompactionCompactingEvent(item_id='cmp_2', output_index=0, sequence_number=2, type='response.compaction.compacting')
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/ci/test_browser.py::test_sighup_stops_live_browsers_then_exits
+FAILED tests/ci/test_browser.py::test_failed_stop_keeps_the_browser_owned_for_retry
+FAILED tests/ci/test_browser.py::test_sigterm_during_exit_cleanup_never_deadlocks
+FAILED tests/ci/test_browser.py::test_atexit_cleanup_stops_live_browsers - As...
+FAILED tests/ci/test_local_browser.py::test_process_exit_cleanup_stops_local_browsers
+5 failed, 932 passed, 3 skipped, 1 warning in 75.21s (0:01:15)

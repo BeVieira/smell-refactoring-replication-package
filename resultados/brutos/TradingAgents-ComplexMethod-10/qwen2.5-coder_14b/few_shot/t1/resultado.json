@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-10",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "a4306fea210dfd8a",
+  "tokens_entrada": 1324,
+  "tokens_saida": 609,
+  "total_duration": 53498125730,
+  "load_duration": 750292,
+  "prompt_eval_duration": 2224043000,
+  "eval_duration": 51114963000,
+  "tempo_parede_s": 53.502,
+  "estado_proxima": {
+    "codigo": "def _header(ticker: str, final_state: dict, settings: dict | None) -> str:\n    \"\"\"The report's title and what produced it: analysis date, version, models, analysts, vendors.\"\"\"\n    lines = [f\"# Trading Analysis Report: {ticker}\", \"\"]\n    _add_analysis_date(lines, final_state)\n    _add_rating(lines, final_state)\n    _add_generated_time(lines)\n    if settings:\n        _add_settings(lines, settings)\n    _add_memory_note(lines, final_state)\n    return \"\\n\".join(lines) + \"\\n\\n\"\n\ndef _add_analysis_date(lines, final_state):\n    if final_state.get(\"trade_date\"):\n        lines.append(f\"- Analysis date: {final_state['trade_date']}\")\n\ndef _add_rating(lines, final_state):\n    if final_state.get(\"final_trade_decision\"):\n        lines.append(f\"- Rating: {run_rating(final_state)}\")\n\ndef _add_generated_time(lines):\n    lines.append(f\"- Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\")\n\ndef _add_settings(lines, settings):\n    s = settings.get\n    deep_provider = s(\"deep_think_provider\") or s(\"llm_provider\", \"?\")\n    quick_provider = s(\"quick_think_provider\") or s(\"llm_provider\", \"?\")\n    models = _format_models(deep_provider, quick_provider, s)\n    lines.append(f\"- TradingAgents {s('version', '?')}: {models}\")\n    lines.append(_format_analysts(s))\n    _add_vendors(lines, settings)\n\ndef _format_models(deep_provider, quick_provider, s):\n    if deep_provider == quick_provider:\n        return f\"{deep_provider}, deep {s('deep_think_llm', '?')}, quick {s('quick_think_llm', '?')}\"\n    else:\n        return (f\"deep {deep_provider} {s('deep_think_llm', '?')}, \"\n                f\"quick {quick_provider} {s('quick_think_llm', '?')}\")\n\ndef _format_analysts(s):\n    return (f\"- Analysts: {', '.join(analyst_names(s('analysts')))}; \"\n            f\"research debate rounds {s('max_debate_rounds', '?')}, \"\n            f\"risk debate rounds {s('max_risk_discuss_rounds', '?')}\")\n\ndef _add_vendors(lines, settings):\n    s = settings.get\n    vendors = {**(s(\"data_vendors\") or {}), **(s(\"tool_vendors\") or {})}\n    if vendors:\n        lines.append(\"- Data vendors: \" + \", \".join(f\"{k} {v}\" for k, v in vendors.items()))\n\ndef _add_memory_note(lines, final_state):\n    if final_state.get(\"memory_note\"):\n        lines.append(f\"- Memory log: {final_state['memory_note']}\")\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-08",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "9c84568786d37458",
+  "tokens_entrada": 1329,
+  "tokens_saida": 679,
+  "total_duration": 13498498080,
+  "load_duration": 698130,
+  "prompt_eval_duration": 977957000,
+  "eval_duration": 12223707000,
+  "tempo_parede_s": 13.503,
+  "estado_proxima": {
+    "codigo": "class XMLFeedSpider:\n    itertag = \"item\"\n    namespaces = ()\n\n    def _get_namespaces(self):\n        return self.namespaces\n\n    def _get_itertag(self):\n        return self.itertag\n\n    async def parse(self, response):\n        content_type = response.headers.get(\"content-type\") if response.headers else None\n        try:\n            body = await self._decompress(response.body, content_type)\n        except OSError as e:\n            self.logger.warning(f\"Failed to decompress feed: {e}\")\n            return\n\n        try:\n            root = etree.fromstring(body)\n        except etree.XMLSyntaxError as e:\n            self.logger.warning(f\"Failed to parse XML feed from {response.url}: {e}\")\n            return\n\n        uri, name = self._get_itertag_namespace()\n        for node in self._iter_nodes(root, uri, name):\n            async for result in self.parse_node(response, node):\n                yield result\n\n    async def _decompress(self, data, content_type):\n        if content_type and content_type.startswith(\"gzip\"):\n            import gzip\n            return gzip.decompress(data)\n        return data\n\n    def _get_itertag_namespace(self):\n        prefix, _, name = self._get_itertag().rpartition(\":\")\n        if not prefix:\n            return None, name\n        uri = next((ns for ns in self._get_namespaces() if ns[0] == prefix), None)\n        return uri, name\n\n    def _iter_nodes(self, root, uri, name):\n        for el in root.iter():\n            if isinstance(el.tag, str):\n                qname = etree.QName(el.tag)\n                if qname.localname == name and (uri is None or qname.namespace == uri):\n                    yield self._strip_namespaces(el)\n\n    @staticmethod\n    def _strip_namespaces(node):\n        node = deepcopy(node)\n        for el in node.iter():\n            if isinstance(el.tag, str):\n                el.tag = etree.QName(el.tag).localname\n            for key in list(el.attrib):\n                if isinstance(key, str) and key.startswith(\"{\"):\n                    el.attrib[etree.QName(key).localname] = el.attrib.pop(key)\n        etree.cleanup_namespaces(node)\n        return node\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

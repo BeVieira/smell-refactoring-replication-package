@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "665accaf2f9dd9f3",
+  "tokens_entrada": 1095,
+  "tokens_saida": 313,
+  "total_duration": 7406999713,
+  "load_duration": 802083,
+  "prompt_eval_duration": 771051000,
+  "eval_duration": 6145688000,
+  "tempo_parede_s": 7.411,
+  "estado_proxima": {
+    "codigo": "OUTPUTSIZE_COMPACT_DAYS = 100\n\ndef get_stock(\n    symbol: str,\n    start_date: str,\n    end_date: str\n) -> str:\n    \"\"\"\n    Returns raw daily OHLCV values, adjusted close values, and historical split/dividend events\n    filtered to the specified date range.\n\n    Args:\n        symbol: The name of the equity. For example: symbol=IBM\n        start_date: Start date in yyyy-mm-dd format\n        end_date: End date in yyyy-mm-dd format\n\n    Returns:\n        CSV string containing the daily adjusted time series data filtered to the date range.\n    \"\"\"\n    start_dt = datetime.strptime(start_date, \"%Y-%m-%d\")\n    today = datetime.now()\n\n    days_from_today_to_start = (today - start_dt).days\n    outputsize = \"compact\" if days_from_today_to_start < OUTPUTSIZE_COMPACT_DAYS else \"full\"\n\n    params = {\n        \"symbol\": symbol,\n        \"outputsize\": outputsize,\n        \"datatype\": \"csv\",\n    }\n\n    response = _make_api_request(\"TIME_SERIES_DAILY_ADJUSTED\", params)\n\n    return _filter_csv_by_date_range(response, start_date, end_date)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

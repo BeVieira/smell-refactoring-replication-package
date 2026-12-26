@@ -1,0 +1,85 @@
+# Configuracao unica do experimento. Uma copia vai para resultados/ambiente.json.
+# Caminhos relativos sao resolvidos a partir da pasta deste arquivo.
+
+projetos_dir: ../projetos          # pasta com os 4 projetos originais (nunca modificados)
+trabalho_dir: ~/tcc_work           # copias de trabalho, venvs e fatias do DPy (fora das pastas originais)
+resultados_dir: resultados
+
+semente: 42                        # sorteio dos casos e options.seed do Ollama
+k_tentativas: 3
+max_casos_por_tipo: 10
+n_tipos_por_projeto: 3
+
+# deepseek-coder-v2:16b EXCLUIDO apos o piloto (ver JUSTIFICATIVA_exclusao_deepseek.md)
+modelos: ["mistral", "codegemma:7b", "qwen2.5-coder:14b"]
+estrategias: ["generico", "especifico", "few_shot"]
+
+ollama:
+  url: http://localhost:11434
+  temperatura: 0
+  num_ctx: 16384
+  num_predict: 4096                # limite de saida (evita geracao infinita); resposta_truncada e registrada
+  keep_alive: 30m
+  timeout_s: 600                   # por chamada
+  limiar_contexto_truncado: 0.95   # contexto_truncado: prompt_eval_count >= limiar*ctx_efetivo, ou ~ctx_efetivo/2+3 (o Ollama corta o prompt pela metade)
+
+selecao:
+  max_linhas_unidade: 150          # unidades maiores nao sao elegiveis (cabem no contexto e na saida do modelo)
+
+dpy:
+  verificacao_arquivo_unico: true  # validado (validacao_dpy_arquivo.csv: 61 arquivos, identico): so casos de implementacao sem classes novas
+  # DPy.exe (Windows) chamado pelo WSL: a licenca academica esta registrada no Windows; o binario Linux nao
+  # consegue registrar a licenca no WSL. Variavel de ambiente DPY_PATH tem prioridade.
+  caminho: /mnt/c/Users/Bernardo/tcc_dpy/DPy.exe
+  espelho_dir: /mnt/c/Users/Bernardo/tcc_dpy/espelho   # espelho do projeto original (acessivel ao Windows)
+  modo: fatiado   # trial por fatias < 10 mil linhas (licenca completa indisponivel: erro 406; ver DECISOES_otimizacao.md)
+  max_linhas_fatia: 8000
+  timeout_s: 900
+
+testes:
+  timeout_s: 3600                  # teto absoluto por execucao da suite
+  timeout_fator: 5                 # timeout efetivo = max(timeout_min_s, fator x duracao da suite na linha de base), limitado pelo teto
+  timeout_min_s: 150
+  # (suite que estoura o timeout => comportamento_preservado = False; ver DECISOES_otimizacao.md)  # por execucao da suite (a suite roda em paralelo com pytest-xdist: "-n 8" em testes_cmd)
+  sem_rede: false                  # ver README
+
+projetos:
+  markitdown:
+    commit: ed17895
+    pasta: markitdown
+    # diretorio (relativo ao projeto) onde instalar e rodar os testes
+    instalar_dir: packages/markitdown
+    instalar:
+      - ["uv", "pip", "install", "--python", "{py}", "-e", ".[all]", "pytest", "openai", "pyyaml", "pytest-cov"]
+    testes_dir: packages/markitdown
+    testes_cmd: ["{py}", "-m", "pytest", "-n", "8"]
+    cov_args: ["--cov=."]
+  TradingAgents:
+    commit: 9fa1196
+    pasta: TradingAgents
+    instalar_dir: .
+    instalar:
+      - ["uv", "pip", "install", "--python", "{py}", "-e", ".[dev]", "pytest-cov"]
+    testes_dir: .
+    testes_cmd: ["{py}", "-m", "pytest", "-n", "8"]
+    cov_args: ["--cov=."]
+  browser-use:
+    commit: ccbdb80
+    pasta: browser-use
+    instalar_dir: .
+    uv_project_env: true           # uv sync usa UV_PROJECT_ENVIRONMENT=<venv>
+    instalar:
+      - ["uv", "sync", "--locked", "--dev", "--all-extras"]
+      - ["uv", "pip", "install", "--python", "{py}", "pytest-cov"]
+    testes_dir: .
+    testes_cmd: ["{py}", "-m", "pytest", "tests", "-m", "not chrome", "-n", "8"]
+    cov_args: ["--cov=."]
+  Scrapling:
+    commit: 2998c9e
+    pasta: Scrapling
+    instalar_dir: .
+    instalar:
+      - ["uv", "pip", "install", "--python", "{py}", "-e", ".[ai,shell]", "-r", "tests/requirements.txt", "playwright==1.62.0", "patchright==1.62.1"]
+    testes_dir: tests
+    testes_cmd: ["{py}", "-m", "pytest", "-m", "not browser", "-p", "no:randomly", "-n", "8"]
+    cov_args: ["--cov=scrapling"]

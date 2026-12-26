@@ -1,0 +1,20 @@
+ Here's a refactored version of the `described` function that addresses the complexity issue:
+
+```python
+def _get_root_cause(e: BaseException) -> BaseException:
+    seen = set()
+    root = e
+    while root is not None and id(root) not in seen:
+        seen.add(id(root))
+        root = root.__cause__ or root.__context__
+    return root
+
+def described(e: BaseException) -> str:
+    text = f'{type(e).__name__}: {e}'
+    root = _get_root_cause(e)
+    if root is not None and str(root) and str(root) not in text:
+        text += f' ({type(root).__name__}: {root})'
+    return text
+```
+
+In this refactored version, I've created a helper function `_get_root_cause` that handles the recursive traversal of exceptions. This reduces the complexity of the `described` function, making it more readable and maintainable.

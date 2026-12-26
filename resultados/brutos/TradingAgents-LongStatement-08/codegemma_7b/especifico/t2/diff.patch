@@ -1,0 +1,31 @@
+--- a/tradingagents/dataflows/vendors/yahoo/ohlcv.py
++++ b/tradingagents/dataflows/vendors/yahoo/ohlcv.py
+@@ -134,11 +134,28 @@
+         return
+     latest = dates.max().normalize()
+     stale_days = (requested - latest).days
++
+     if stale_days > max_stale_days:
+         raise NoMarketDataError(
+             symbol,
+             canonical,
+             f"latest row is {latest.date()}, {stale_days} days before the "
++            f"requested {requested.date()} (stale) — refusing to use it",
++        )
++
++    if latest > requested:
++        raise NoMarketDataError(
++            symbol,
++            canonical,
++            f"latest row is {latest.date()}, {stale_days} days after the "
++            f"requested {requested.date()} (stale) — refusing to use it",
++        )
++
++    if latest > requested:
++        raise NoMarketDataError(
++            symbol,
++            canonical,
++            f"latest row is {latest.date()}, {stale_days} days after the "
+             f"requested {requested.date()} (stale) — refusing to use it",
+         )
+ 

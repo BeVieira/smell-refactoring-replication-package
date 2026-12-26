@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-04",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "Empty catch block:1",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "a4f63752b2ff81d0",
+  "tokens_entrada": 492,
+  "tokens_saida": 327,
+  "total_duration": 30979388439,
+  "load_duration": 722791,
+  "prompt_eval_duration": 784918000,
+  "eval_duration": 30008369000,
+  "tempo_parede_s": 30.983,
+  "estado_proxima": {
+    "codigo": "@tool\ndef get_indicators(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    indicator: Annotated[str, \"technical indicator to get the analysis and report of\"],\n    curr_date: Annotated[str, \"The current trading date you are trading on, YYYY-mm-dd\"],\n    look_back_days: Annotated[int, \"how many days to look back\"] = 30,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"\n    Retrieve a single technical indicator for the instrument under analysis.\n    Uses the configured technical_indicators vendor.\n    Args:\n        indicator (str): A single technical indicator name, e.g. 'rsi', 'macd'. Call this tool once per indicator.\n        curr_date (str): The current trading date you are trading on, YYYY-mm-dd\n        look_back_days (int): How many days to look back, default is 30\n    Returns:\n        str: A formatted dataframe containing the technical indicators for the instrument and indicator.\n    \"\"\"\n    curr_date = as_of(curr_date, trade_date)\n    indicators = [i.strip().lower() for i in indicator.split(\",\") if i.strip()]\n\n    def fetch_indicator(ind: str) -> str:\n        try:\n            return route_to_vendor(\"get_indicators\", symbol, ind, curr_date, look_back_days)\n        except ValueError as e:\n            return str(e)\n\n    results = [fetch_indicator(ind) for ind in indicators]\n    return \"\\n\\n\".join(results)\n",
+    "relatorio": "Smell: Magic number (line 46)\n- Finding: Magic number 30 used in get_indicators.\n- LOC: 12\n- CC: 0\n- PC: 5"
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,346 @@
+[2026-12-18 21:47:02,919] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:47:03,651] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:47:03,733] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:47:03,769] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:47:03,817] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:47:03,888] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:47:03,932] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:47:03,977] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 21:47:04,027] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+..................................................F..........F.......... [ 25%]
+...........................................F............................ [ 28%]
+.............................................................F.......... [ 32%]
+..............................................F......................... [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+__________ test_browser_observe_returns_paired_frame_data_without_url __________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+    @pytest.mark.asyncio
+    async def test_browser_observe_returns_paired_frame_data_without_url() -> None:
+        server, session, page = _server()
+    
+        async def start(**kwargs: Any) -> None:
+            assert session.page_pool.pages[0].state == "busy"
+            kwargs["on_frame"](_frame(0))
+            page.url = "https://observe.test/updated"
+    
+        page.screencast.start.side_effect = start
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_observe", {"session_id": "browser", "duration_ms": 100})
+>       assert not result.is_error and result.structured_content is None
+E       AssertionError: assert (not True)
+E        +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'Scrapling', 'title': 'Scrapling', 'version': '0.5...g tool browser_observe', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+
+ai/test_browser_observe.py:97: AssertionError
+----------------------------- Captured stderr call -----------------------------
+/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_browser_observe.py:91: RuntimeWarning: coroutine 'ScraplingMCPServer.browser_observe.<locals>.capture' was never awaited
+  kwargs["on_frame"](_frame(0))
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_observe' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 689, in browser_observe
+    await asyncio.sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+          ^^^^^^^
+NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_observe
+_________ test_browser_observe_samples_across_window_and_limits_output _________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+    @pytest.mark.asyncio
+    async def test_browser_observe_samples_across_window_and_limits_output() -> None:
+        server, session, page = _server()
+        emitter: asyncio.Task[None] | None = None
+    
+        async def start(**kwargs: Any) -> None:
+            nonlocal emitter
+    
+            async def emit() -> None:
+                for index in range(12):
+                    kwargs["on_frame"](_frame(index))
+                    await asyncio.sleep(0.02)
+    
+            emitter = asyncio.create_task(emit())
+    
+        async def stop() -> None:
+            assert session.page_pool.pages[0].state == "busy"
+            assert emitter is not None
+            emitter.cancel()
+            with suppress(asyncio.CancelledError):
+                await emitter
+    
+        page.screencast.start.side_effect = start
+        page.screencast.stop.side_effect = stop
+>       result = await server.browser_observe("browser", duration_ms=200, max_frames=3)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+ai/test_browser_observe.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <scrapling.core.ai.server.ScraplingMCPServer object at 0x793a61d2f620>
+session_id = 'browser', duration_ms = 200, max_frames = 3
+
+    async def browser_observe(
+        self,
+        session_id: Annotated[str, Field(description="Browser session ID")],
+        duration_ms: Annotated[int, Field(ge=100, le=5000, description="Observation window in milliseconds.")] = 1500,
+        max_frames: Annotated[int, Field(ge=2, le=20, description="Maximum number of sampled frames.")] = 12,
+    ) -> List[ImageContent | TextContent]:
+        """Inspect browser page motion through a short sequence of timestamped viewport images. The page keeps running during and after capture.
+        Use this tool when you get any challenge that require timed actions like games, appearing/disappearing CAPTCHAs, or interacting with any moving elements.
+        """
+        with self._browser_page(session_id) as (_, page):
+            frames: Dict[int, Dict[str, Any]] = {}
+            started = monotonic()
+    
+            async def capture(frame: Dict[str, Any]) -> None:
+                elapsed = (monotonic() - started) * 1000
+                if elapsed < duration_ms:
+                    frames[int(elapsed * max_frames / duration_ms)] = frame
+    
+            try:
+                await page.screencast.start(on_frame=capture, quality=60, size={"width": 800, "height": 800})
+>               await asyncio.sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+                      ^^^^^^^
+E               NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'
+
+../scrapling/core/ai/server.py:689: NameError
+----------------------------- Captured stderr call -----------------------------
+/home/bernardo/tcc_work/proj/Scrapling/tests/ai/test_browser_observe.py:124: RuntimeWarning: coroutine 'ScraplingMCPServer.browser_observe.<locals>.capture' was never awaited
+  kwargs["on_frame"](_frame(index))
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+___________ test_browser_observe_reports_no_frames_and_stops_capture ___________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+    @pytest.mark.asyncio
+    async def test_browser_observe_reports_no_frames_and_stops_capture() -> None:
+        server, session, page = _server()
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_observe", {"session_id": "browser", "duration_ms": 100})
+        assert result.is_error and isinstance(result.content[0], TextContent)
+>       assert "frame" in result.content[0].text.lower()
+E       AssertionError: assert 'frame' in 'error executing tool browser_observe'
+E        +  where 'error executing tool browser_observe' = <built-in method lower of str object at 0x793a619673c0>()
+E        +    where <built-in method lower of str object at 0x793a619673c0> = 'Error executing tool browser_observe'.lower
+E        +      where 'Error executing tool browser_observe' = TextContent(type='text', text='Error executing tool browser_observe', annotations=None, meta=None).text
+
+ai/test_browser_observe.py:163: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_observe' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 689, in browser_observe
+    await asyncio.sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+          ^^^^^^^
+NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_observe
+_____ test_browser_observe_reports_browser_errors_and_releases_page[stop] ______
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+operation = 'stop'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("operation", ["start", "stop"])
+    async def test_browser_observe_reports_browser_errors_and_releases_page(operation: str) -> None:
+        server, session, page = _server()
+        getattr(page.screencast, operation).side_effect = PatchrightError("capture failed")
+        async with Client(server._build_server("127.0.0.1", 8000)) as client:
+            result = await client.call_tool("browser_observe", {"session_id": "browser", "duration_ms": 100})
+        assert result.is_error and isinstance(result.content[0], TextContent)
+>       assert "capture failed" in result.content[0].text
+E       AssertionError: assert 'capture failed' in 'Error executing tool browser_observe'
+E        +  where 'Error executing tool browser_observe' = TextContent(type='text', text='Error executing tool browser_observe', annotations=None, meta=None).text
+
+ai/test_browser_observe.py:176: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    mcp.server.mcpserver.server:server.py:455 Tool 'browser_observe' raised an unexpected exception
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 692, in browser_observe
+    await _stop_screencast(page)
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 227, in _stop_screencast
+    await shield(stopped)
+  File "/usr/lib/python3.12/unittest/mock.py", line 2262, in _execute_mock_call
+    raise effect
+patchright._impl._errors.Error: capture failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 163, in call_fn
+    return await fn(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 212, in wrapped
+    return await tool(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 694, in browser_observe
+    raise error from cleanup_error
+  File "/home/bernardo/tcc_work/proj/Scrapling/scrapling/core/ai/server.py", line 689, in browser_observe
+    await asyncio.sleep(max(0, duration_ms / 1000 - (monotonic() - started)))
+          ^^^^^^^
+NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bernardo/tcc_work/venvs/Scrapling/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool browser_observe
+__ test_browser_observe_cancellation_stops_before_releasing_page[False-scope] __
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+cancel_mode = 'scope', during_start = False
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("cancel_mode", ["task", "scope"])
+    @pytest.mark.parametrize("during_start", [False, True])
+    async def test_browser_observe_cancellation_stops_before_releasing_page(cancel_mode: str, during_start: bool) -> None:
+        server, session, page = _server()
+        entered = asyncio.Event()
+        stopping = asyncio.Event()
+        released = asyncio.Event()
+        scope = CancelScope()
+    
+        async def start(**kwargs: Any) -> None:
+            entered.set()
+            if during_start:
+                await asyncio.Event().wait()
+    
+        async def stop() -> None:
+            stopping.set()
+            await released.wait()
+    
+        async def observe() -> None:
+            with scope:
+                await server.browser_observe("browser", duration_ms=5000)
+    
+        page.screencast.start.side_effect = start
+        page.screencast.stop.side_effect = stop
+        task = asyncio.create_task(observe())
+        try:
+            await asyncio.wait_for(entered.wait(), 5)
+            assert session.page_pool.pages[0].state == "busy"
+            scope.cancel() if cancel_mode == "scope" else task.cancel()
+            await asyncio.wait_for(stopping.wait(), 5)
+            assert session.page_pool.pages[0].state == "busy" and not task.done()
+            with pytest.raises(RuntimeError, match="busy"):
+                await server.browser_actions("browser", [{"type": "press_key", "key": "Enter"}])
+            released.set()
+            if cancel_mode == "scope":
+                await asyncio.wait_for(task, 5)
+                assert scope.cancelled_caught
+            else:
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+        finally:
+            released.set()
+            if not task.done():
+                task.cancel()
+            with suppress(asyncio.CancelledError):
+>               await task
+E               NameError: name 'asyncio' is not defined. Did you forget to import 'asyncio'
+
+ai/test_browser_observe.py:260: NameError
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-LongStatement-03/codegemma_7b/especifico/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED ai/test_browser_observe.py::test_browser_observe_returns_paired_frame_data_without_url
+FAILED ai/test_browser_observe.py::test_browser_observe_samples_across_window_and_limits_output
+FAILED ai/test_browser_observe.py::test_browser_observe_reports_no_frames_and_stops_capture
+FAILED ai/test_browser_observe.py::test_browser_observe_reports_browser_errors_and_releases_page[stop]
+FAILED ai/test_browser_observe.py::test_browser_observe_cancellation_stops_before_releasing_page[False-scope]
+======================= 5 failed, 2242 passed in 16.68s ========================

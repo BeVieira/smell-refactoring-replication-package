@@ -1,0 +1,14 @@
+--- a/browser_use/agent/service.py
++++ b/browser_use/agent/service.py
+@@ -645,9 +645,8 @@
+ 			return self._runner.run(self.run(max_steps=max_steps, timeout=timeout))
+ 		finally:
+ 			self._sync = False
+-			if self._repl is None:
+-				self._runner.close()
+-				self._runner = None
++			asyncio.run_coroutine_threadsafe(self._runner.close(), self._runner.loop)
++			self._runner = None
+ 
+ 	def _launched(self) -> bool:
+ 		"""A local Chrome the Browser launches, whose downloads land in workspace/downloads (Browser('chrome') saves to

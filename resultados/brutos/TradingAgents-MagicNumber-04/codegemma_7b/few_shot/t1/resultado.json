@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-04",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "8af1e9fb7132fb08",
+  "tokens_entrada": 1151,
+  "tokens_saida": 413,
+  "total_duration": 9214421796,
+  "load_duration": 736908,
+  "prompt_eval_duration": 858126000,
+  "eval_duration": 8056964000,
+  "tempo_parede_s": 9.218,
+  "estado_proxima": {
+    "codigo": "TECHNICAL_INDICATORS_VENDOR = \"technical_indicators\"\n\n@tool\ndef get_indicators(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    indicator: Annotated[str, \"technical indicator to get the analysis and report of\"],\n    curr_date: Annotated[str, \"The current trading date you are trading on, YYYY-mm-dd\"],\n    look_back_days: Annotated[int, \"how many days to look back\"] = 30,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"\n    Retrieve a single technical indicator for the instrument under analysis.\n    Uses the configured technical_indicators vendor.\n    Args:\n        indicator (str): A single technical indicator name, e.g. 'rsi', 'macd'. Call this tool once per indicator.\n        curr_date (str): The current trading date you are trading on, YYYY-mm-dd\n        look_back_days (int): How many days to look back, default is 30\n    Returns:\n        str: A formatted dataframe containing the technical indicators for the instrument and indicator.\n    \"\"\"\n    # LLMs sometimes pass multiple indicators as a comma-separated string;\n    # split and process each individually.\n    curr_date = as_of(curr_date, trade_date)\n    indicators = [i.strip().lower() for i in indicator.split(\",\") if i.strip()]\n    results = []\n    for ind in indicators:\n        try:\n            results.append(route_to_vendor(TECHNICAL_INDICATORS_VENDOR, symbol, ind, curr_date, look_back_days))\n        except ValueError as e:\n            results.append(str(e))\n    return \"\\n\\n\".join(results)\n",
+    "relatorio": "Smell: Magic number (line 48)\n- Finding: Magic number 30 used in get_indicators.\n- LOC: 12\n- CC: 3\n- PC: 5"
+  },
+  "dpy_modo": "arquivo_unico"
+}

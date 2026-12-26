@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-01",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "eebc94bdb433bc12",
+  "tokens_entrada": 483,
+  "tokens_saida": 235,
+  "total_duration": 5689369620,
+  "load_duration": 890816,
+  "prompt_eval_duration": 466689000,
+  "eval_duration": 5082130000,
+  "tempo_parede_s": 5.697,
+  "estado_proxima": {
+    "codigo": "SAMPLE_SIZE = 65536\n\ndef _read_charset_sample(file_stream: BinaryIO) -> bytes:\n    \"\"\"Read a 64 KiB sample, completing a trailing split UTF-8 character.\"\"\"\n    sample = file_stream.read(SAMPLE_SIZE)\n    if len(sample) < SAMPLE_SIZE:\n        return sample\n\n    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"strict\")\n    try:\n        decoder.decode(sample, final=False)\n        if not decoder.getstate()[0]:\n            return sample\n\n        suffix = b\"\"\n        for _ in range(3):\n            chunk = file_stream.read(1)\n            if not chunk:\n                break\n            suffix += chunk\n            decoder.decode(chunk, final=False)\n            if not decoder.getstate()[0]:\n                return sample + suffix\n    except UnicodeDecodeError:\n        # Leave invalid UTF-8 unchanged for the existing charset detector.\n        pass\n\n    return sample\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,49 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 396)
+- Finding: A line with 159 chars in _evaluate exceeds the maximum length of 120 characters.
+- LOC: 22
+- CC: 5
+- PC: 1
+
+Code:
+```python
+	class RuntimeError(Exception):
+	    def __init__(self, message: str):
+	        super().__init__(message)
+
+	def _evaluate(self, fn: str) -> Any:
+	    result = self.cdp('Runtime.evaluate',
+	                       {
+	                           'expression': f'({fn})()',
+	                           'timeout': CDP_TIMEOUT_MS,
+	                           'awaitPromise': True,
+	                           'returnByValue': True,
+	                           'userGesture': True
+	                       })
+
+	    exception_details = result.get('exceptionDetails')
+	    if exception_details:
+	        exception_description = exception_details.get('exception')['description'] or exception_details['text']
+	        raise RuntimeError(exception_description)
+
+	    result_value = result.get('result').get('value')
+	    if not isinstance(result_value, dict):
+	        return result_value
+
+	    exception_value = result_value.get('exception')
+	    if exception_value:
+	        exception_description = exception_value.get('description') or exception_value['text']
+	        raise RuntimeError(exception_description)
+
+	    value = result_value.get('value')
+	    return value
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

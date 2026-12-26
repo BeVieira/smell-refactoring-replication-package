@@ -1,0 +1,24 @@
+--- a/scripts/sync_browser_harness_skill.py
++++ b/scripts/sync_browser_harness_skill.py
+@@ -78,6 +78,9 @@
+ 	return parser
+ 
+ 
++DEFAULT_PACKAGE_OUTPUT_PATH = Path(str(importlib.resources.files('browser_use').joinpath('skills/browser-use/SKILL.md')))
++DEFAULT_REPO_OUTPUT_PATH = Path('repo_output.txt')
++
+ def main(argv: list[str] | None = None) -> int:
+ 	args = _build_parser().parse_args(argv)
+ 	try:
+@@ -85,10 +88,7 @@
+ 	except HarnessMismatch as exc:
+ 		print(exc, file=sys.stderr)
+ 		return 2
+-	package_copy = DEFAULT_PACKAGE_OUTPUT_PATH
+-	if not (ROOT / 'browser_use').is_dir():  # tests run against an installed wheel: check the copy it ships
+-		package_copy = Path(str(importlib.resources.files('browser_use').joinpath('skills/browser-use/SKILL.md')))
+-	output_paths = args.output or [DEFAULT_REPO_OUTPUT_PATH, package_copy]
++	output_paths = args.output or [DEFAULT_REPO_OUTPUT_PATH, DEFAULT_PACKAGE_OUTPUT_PATH]
+ 
+ 	if args.check:
+ 		stale = False

@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-03",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "parcial",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f43ab08397710d81",
+  "tokens_entrada": 756,
+  "tokens_saida": 411,
+  "total_duration": 8776507033,
+  "load_duration": 647167,
+  "prompt_eval_duration": 220568000,
+  "eval_duration": 7982646000,
+  "tempo_parede_s": 8.78,
+  "estado_proxima": {
+    "codigo": "_DEFAULT_MODEL = \"gpt-3.5-turbo\"\n_ATTEMPTS = 3\n_TIMEOUT = 30\n_TRANSIENT = (requests.ConnectionError, requests.Timeout)\n_RETRY_STATUSES = (429, 500, 502, 503, 504)\n\ndef system_one(state, questions: dict) -> dict[str, dict]:\n    \"\"\"Ask ``questions`` about ``state``; return the answers keyed by question name.\n\n    Rate-limit and overload responses and dropped connections are retried with\n    backoff, honouring ``Retry-After``; any other failure raises\n    ``TypeSafeError`` at once.\n    \"\"\"\n    body = {\n        \"state\": state,\n        \"model\": os.environ.get(\"TYPESAFE_DEFAULT_MODEL\") or _DEFAULT_MODEL,\n        \"questions\": questions,\n    }\n    headers = {\"Authorization\": f\"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}\"}\n    for attempt in range(_ATTEMPTS):\n        try:\n            response = requests.post(_url(), json=body, headers=headers, timeout=_TIMEOUT)\n        except requests.RequestException as exc:\n            if isinstance(exc, _TRANSIENT):\n                continue\n            raise TypeSafeError(f\"HTTP {response.status_code}\")\n        if response.status_code == 200:\n            return _answers(response, questions)\n        retry_after = _retry_after(response)\n        if response.status_code not in _RETRY_STATUSES:\n            raise TypeSafeError(f\"HTTP {response.status_code}\")\n        time.sleep(retry_after if retry_after is not None else 1.0)\n",
+    "relatorio": "Smell: Magic number (line 94)\n- Finding: Magic number 200 used in system_one.\n- LOC: 21\n- CC: 7\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

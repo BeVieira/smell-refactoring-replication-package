@@ -1,0 +1,51 @@
+--- a/browser_use/agent/service.py
++++ b/browser_use/agent/service.py
+@@ -626,28 +626,26 @@
+ 		usage = {'input': 0, 'output': 0, 'cache_read': 0, 'cache_write': 0, 'requests': 0}
+ 		return AgentHistoryList('error', '', None, 0, time.monotonic() - started, usage, 0.0, None, error, [], None)
+ 
+-	def run_sync(self, max_steps: int = 100, timeout: float = 1700, **kwargs: Any) -> AgentHistoryList:
+-		"""run() without async. One event loop serves every run_sync() while the REPL lives (Browser(keep_alive=True)),
+-		because the REPL worker's pipes belong to the loop that started it; close_sync() ends it."""
+-		if kwargs:
+-			raise _unsupported(kwargs, 'Agent.run_sync')
+-		try:
+-			asyncio.get_running_loop()
+-		except RuntimeError:
+-			pass  # no loop running here: run_sync() is the right call
+-		else:
+-			raise RuntimeError(
+-				'run_sync() cannot run inside a running event loop (async code, Jupyter): use `await agent.run()` there.'
+-			)
+-		self._runner = self._runner or asyncio.Runner()
+-		self._sync = True
+-		try:
+-			return self._runner.run(self.run(max_steps=max_steps, timeout=timeout))
+-		finally:
+-			self._sync = False
+-			if self._repl is None:
+-				self._runner.close()
+-				self._runner = None
++	import asyncio
++
++	class Agent:
++	    async def run_sync(self, max_steps: int = 100, timeout: float = 1700, **kwargs: Any) -> AgentHistoryList:
++	        if kwargs:
++	            raise _unsupported(kwargs, 'Agent.run_sync')
++	        try:
++	            asyncio.get_running_loop()
++	        except RuntimeError:
++	            pass  # no loop running here: run_sync() is the right call
++	        else:
++	            raise RuntimeError(
++	                'run_sync() cannot run inside a running event loop (async code, Jupyter): use `await agent.run()` there.'
++	            )
++	        runner = asyncio.Runner()
++	        try:
++	            return await runner.run(self.run(max_steps=max_steps, timeout=timeout))
++	        finally:
++	            if self._repl is None:
++	                runner.close()
+ 
+ 	def _launched(self) -> bool:
+ 		"""A local Chrome the Browser launches, whose downloads land in workspace/downloads (Browser('chrome') saves to

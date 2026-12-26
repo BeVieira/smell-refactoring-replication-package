@@ -1,0 +1,54 @@
+--- a/packages/markitdown/src/markitdown/converters/_exiftool.py
++++ b/packages/markitdown/src/markitdown/converters/_exiftool.py
+@@ -7,16 +7,21 @@
+     return tuple(map(int, (version.split("."))))
+ 
+ 
++import json
++import subprocess
++from typing import Any, BinaryIO, Union
++
++def _parse_version(version_str: str) -> tuple:
++    return tuple(map(int, version_str.split('.')))
++
+ def exiftool_metadata(
+     file_stream: BinaryIO,
+     *,
+     exiftool_path: Union[str, None],
+-) -> Any:  # Need a better type for json data
+-    # Nothing to do
++) -> Any:
+     if not exiftool_path:
+         return {}
+ 
+-    # Verify exiftool version
+     try:
+         version_output = subprocess.run(
+             [exiftool_path, "-ver"],
+@@ -31,12 +36,9 @@
+                 f"ExifTool version {version_output} is vulnerable to CVE-2021-22204. "
+                 "Please upgrade to version 12.24 or later."
+             )
+-    except OSError as e:
+-        raise RuntimeError(f"Failed to invoke exiftool at {exiftool_path}: {e}") from e
+-    except (subprocess.CalledProcessError, ValueError) as e:
++    except (OSError, subprocess.CalledProcessError, ValueError) as e:
+         raise RuntimeError("Failed to verify ExifTool version.") from e
+ 
+-    # Run exiftool
+     cur_pos = file_stream.tell()
+     try:
+         output = subprocess.run(
+@@ -46,11 +48,7 @@
+             text=False,
+         ).stdout
+ 
+-        return json.loads(
+-            output.decode(
+-                "utf-8"
+-            ),  # ExifTool always outputs UTF-8 encoded JSON, even if the input file is not UTF-8 encoded
+-        )[0]
++        return json.loads(output.decode("utf-8"))[0]
+     except OSError as e:
+         raise RuntimeError(f"Failed to invoke exiftool at {exiftool_path}: {e}") from e
+     finally:

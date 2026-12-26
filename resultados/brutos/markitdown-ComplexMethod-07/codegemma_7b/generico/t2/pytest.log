@@ -1,0 +1,1731 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+................F...F..F..F.F.FFFF......F.....F.....................s... [ 24%]
+...F....F..F.................F.....F.F....F.F.F.........F........s.F.... [ 30%]
+..............................F......................................... [ 36%]
+.........ssssss.......F..........F...F..F...F...F.ssssssss.F.....F....F. [ 42%]
+......F....FF.FFF............................F.......................... [ 48%]
+F......................................................................F [ 54%]
+................F................................................F...... [ 60%]
+...................F.................................................... [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+............................................F...............F........... [ 91%]
+................................................................F.F..... [ 97%]
+............F..............FFFFFF                                        [100%]
+=================================== FAILURES ===================================
+_________ test_csv_quoted_line_break_stays_inside_its_cell[cell-LF-LF] _________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x744699cdc9e0>
+newline = '\n', cell_newline = '\n'
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize(
+        "cell_newline", ["\n", "\r\n", "\r"], ids=["cell-LF", "cell-CRLF", "cell-CR"]
+    )
+    def test_csv_quoted_line_break_stays_inside_its_cell(
+        converter: MarkItDown, newline: str, cell_newline: str
+    ) -> None:
+        content = newline.join(
+            ["name,notes", f'Alice,"first{cell_newline}second"', "Bob,plain"]
+        )
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == (
+            "| name | notes |\n"
+            "| --- | --- |\n"
+            "| Alice | first second |\n"
+            "| Bob | plain |"
+        )
+E       assert 'name,notes\n...d"\nBob,plain' == '| name | not...Bob | plain |'
+E         
+E         - | name | notes |
+E         - | --- | --- |
+E         - | Alice | first second |
+E         - | Bob | plain |
+E         + name,notes
+E         + Alice,"first
+E         + second"
+E         + Bob,plain
+
+tests/test_csv.py:50: AssertionError
+________ test_csv_quoted_line_break_stays_inside_its_cell[cell-LF-CRLF] ________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x744699cdc9e0>
+newline = '\r\n', cell_newline = '\n'
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize(
+        "cell_newline", ["\n", "\r\n", "\r"], ids=["cell-LF", "cell-CRLF", "cell-CR"]
+    )
+    def test_csv_quoted_line_break_stays_inside_its_cell(
+        converter: MarkItDown, newline: str, cell_newline: str
+    ) -> None:
+        content = newline.join(
+            ["name,notes", f'Alice,"first{cell_newline}second"', "Bob,plain"]
+        )
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == (
+            "| name | notes |\n"
+            "| --- | --- |\n"
+            "| Alice | first second |\n"
+            "| Bob | plain |"
+        )
+E       assert 'name,notes\n...d"\nBob,plain' == '| name | not...Bob | plain |'
+E         
+E         - | name | notes |
+E         - | --- | --- |
+E         - | Alice | first second |
+E         - | Bob | plain |
+E         + name,notes
+E         + Alice,"first
+E         + second"
+E         + Bob,plain
+
+tests/test_csv.py:50: AssertionError
+_________ test_csv_quoted_line_break_stays_inside_its_cell[cell-LF-CR] _________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x744699cdc9e0>
+newline = '\r', cell_newline = '\n'
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize(
+        "cell_newline", ["\n", "\r\n", "\r"], ids=["cell-LF", "cell-CRLF", "cell-CR"]
+    )
+    def test_csv_quoted_line_break_stays_inside_its_cell(
+        converter: MarkItDown, newline: str, cell_newline: str
+    ) -> None:
+        content = newline.join(
+            ["name,notes", f'Alice,"first{cell_newline}second"', "Bob,plain"]
+        )
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == (
+            "| name | notes |\n"
+            "| --- | --- |\n"
+            "| Alice | first second |\n"
+            "| Bob | plain |"
+        )
+E       assert 'name,notes\r...d"\rBob,plain' == '| name | not...Bob | plain |'
+E         
+E         - | name | notes |
+E         - | --- | --- |
+E         - | Alice | first second |
+E         - | Bob | plain |
+E         + name,notes
+E         + Alice,"first
+E         + second"
+E         + Bob,plain
+
+tests/test_csv.py:50: AssertionError
+________ test_csv_quoted_line_break_stays_inside_its_cell[cell-CRLF-LF] ________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x744699cdc9e0>
+newline = '\n', cell_newline = '\r\n'
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize(
+        "cell_newline", ["\n", "\r\n", "\r"], ids=["cell-LF", "cell-CRLF", "cell-CR"]
+    )
+    def test_csv_quoted_line_break_stays_inside_its_cell(
+        converter: MarkItDown, newline: str, cell_newline: str
+    ) -> None:
+        content = newline.join(
+            ["name,notes", f'Alice,"first{cell_newline}second"', "Bob,plain"]
+        )
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == (
+            "| name | notes |\n"
+            "| --- | --- |\n"
+            "| Alice | first second |\n"
+            "| Bob | plain |"
+        )
+E       assert 'name,notes\n...d"\nBob,plain' == '| name | not...Bob | plain |'
+E         
+E         - | name | notes |
+E         - | --- | --- |
+E         - | Alice | first second |
+E         - | Bob | plain |
+E         + name,notes
+E         + Alice,"first
+E         + second"
+E         + Bob,plain
+
+tests/test_csv.py:50: AssertionError
+_______ test_csv_quoted_line_break_stays_inside_its_cell[cell-CRLF-CRLF] _______
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x744699cdc9e0>
+newline = '\r\n', cell_newline = '\r\n'
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize(
+        "cell_newline", ["\n", "\r\n", "\r"], ids=["cell-LF", "cell-CRLF", "cell-CR"]
+    )
+    def test_csv_quoted_line_break_stays_inside_its_cell(
+        converter: MarkItDown, newline: str, cell_newline: str
+    ) -> None:
+        content = newline.join(
+            ["name,notes", f'Alice,"first{cell_newline}second"', "Bob,plain"]
+        )
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == (
+            "| name | notes |\n"
+            "| --- | --- |\n"
+            "| Alice | first second |\n"
+            "| Bob | plain |"
+        )
+E       assert 'name,notes\n...d"\nBob,plain' == '| name | not...Bob | plain |'
+E         
+E         - | name | notes |
+E         - | --- | --- |
+E         - | Alice | first second |
+E         - | Bob | plain |
+E         + name,notes
+E         + Alice,"first
+E         + second"
+E         + Bob,plain
+
+tests/test_csv.py:50: AssertionError
+________ test_csv_quoted_line_break_stays_inside_its_cell[cell-CRLF-CR] ________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x744699cdc9e0>
+newline = '\r', cell_newline = '\r\n'
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize(
+        "cell_newline", ["\n", "\r\n", "\r"], ids=["cell-LF", "cell-CRLF", "cell-CR"]
+    )
+    def test_csv_quoted_line_break_stays_inside_its_cell(
+        converter: MarkItDown, newline: str, cell_newline: str
+    ) -> None:
+        content = newline.join(
+            ["name,notes", f'Alice,"first{cell_newline}second"', "Bob,plain"]
+        )
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == (
+            "| name | notes |\n"
+            "| --- | --- |\n"
+            "| Alice | first second |\n"
+            "| Bob | plain |"
+        )
+E       assert 'name,notes\r...d"\rBob,plain' == '| name | not...Bob | plain |'
+E         
+E         - | name | notes |
+E         - | --- | --- |
+E         - | Alice | first second |
+E         - | Bob | plain |
+E         + name,notes
+E         + Alice,"first
+E         + second"
+E         + Bob,plain
+
+tests/test_csv.py:50: AssertionError
+_________ test_csv_quoted_line_break_stays_inside_its_cell[cell-CR-LF] _________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x744699cdc9e0>
+newline = '\n', cell_newline = '\r'
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize(
+        "cell_newline", ["\n", "\r\n", "\r"], ids=["cell-LF", "cell-CRLF", "cell-CR"]
+    )
+    def test_csv_quoted_line_break_stays_inside_its_cell(
+        converter: MarkItDown, newline: str, cell_newline: str
+    ) -> None:
+        content = newline.join(
+            ["name,notes", f'Alice,"first{cell_newline}second"', "Bob,plain"]
+        )
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == (
+            "| name | notes |\n"
+            "| --- | --- |\n"
+            "| Alice | first second |\n"
+            "| Bob | plain |"
+        )
+E       assert 'name,notes\n...d"\nBob,plain' == '| name | not...Bob | plain |'
+E         
+E         - | name | notes |
+E         - | --- | --- |
+E         - | Alice | first second |
+E         - | Bob | plain |
+E         + name,notes
+E         + Alice,"first
+E         + second"
+E         + Bob,plain
+
+tests/test_csv.py:50: AssertionError
+________ test_csv_quoted_line_break_stays_inside_its_cell[cell-CR-CRLF] ________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x744699cdc9e0>
+newline = '\r\n', cell_newline = '\r'
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize(
+        "cell_newline", ["\n", "\r\n", "\r"], ids=["cell-LF", "cell-CRLF", "cell-CR"]
+    )
+    def test_csv_quoted_line_break_stays_inside_its_cell(
+        converter: MarkItDown, newline: str, cell_newline: str
+    ) -> None:
+        content = newline.join(
+            ["name,notes", f'Alice,"first{cell_newline}second"', "Bob,plain"]
+        )
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == (
+            "| name | notes |\n"
+            "| --- | --- |\n"
+            "| Alice | first second |\n"
+            "| Bob | plain |"
+        )
+E       assert 'name,notes\n...d"\nBob,plain' == '| name | not...Bob | plain |'
+E         
+E         - | name | notes |
+E         - | --- | --- |
+E         - | Alice | first second |
+E         - | Bob | plain |
+E         + name,notes
+E         + Alice,"first
+E         + second"
+E         + Bob,plain
+
+tests/test_csv.py:50: AssertionError
+_________ test_csv_quoted_line_break_stays_inside_its_cell[cell-CR-CR] _________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x744699cdc9e0>
+newline = '\r', cell_newline = '\r'
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize(
+        "cell_newline", ["\n", "\r\n", "\r"], ids=["cell-LF", "cell-CRLF", "cell-CR"]
+    )
+    def test_csv_quoted_line_break_stays_inside_its_cell(
+        converter: MarkItDown, newline: str, cell_newline: str
+    ) -> None:
+        content = newline.join(
+            ["name,notes", f'Alice,"first{cell_newline}second"', "Bob,plain"]
+        )
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == (
+            "| name | notes |\n"
+            "| --- | --- |\n"
+            "| Alice | first second |\n"
+            "| Bob | plain |"
+        )
+E       assert 'name,notes\r...d"\rBob,plain' == '| name | not...Bob | plain |'
+E         
+E         - | name | notes |
+E         - | --- | --- |
+E         - | Alice | first second |
+E         - | Bob | plain |
+E         + name,notes
+E         + Alice,"first
+E         + second"
+E         + Bob,plain
+
+tests/test_csv.py:50: AssertionError
+______________________ test_csv_long_blank_runs[leading] _______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+position = 'leading'
+
+    @pytest.mark.parametrize("position", ["leading", "after_header", "trailing", "all"])
+    def test_csv_long_blank_runs(position: str) -> None:
+        blank = b"\n" * 100_000
+        header = b"name,value\n"
+        # An internal blank row and a wider data row must survive trimming.
+        data = b"Alice,1\n\nBob,2,extra\n"
+        content = {
+            "leading": blank + header + data,
+            "after_header": header + blank + data,
+            "trailing": header + data + blank,
+            "all": blank,
+        }[position]
+    
+        result = MarkItDown(enable_plugins=False).convert_stream(
+            io.BytesIO(content),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+        expected = (
+            "| name | value |  |\n"
+            "| --- | --- | --- |\n"
+            "| Alice | 1 |  |\n"
+            "|  |  |  |\n"
+            "| Bob | 2 | extra |"
+        )
+>       assert result.markdown == ("" if position == "all" else expected)
+E       AssertionError: assert '\n\nname,val...Bob,2,extra\n' == '| name | val...| 2 | extra |'
+E         
+E         - | name | value |  |
+E         - | --- | --- | --- |
+E         - | Alice | 1 |  |
+E         - |  |  |  |
+E         - | Bob | 2 | extra |
+E         + ...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_csv.py:86: AssertionError
+____________________ test_csv_long_blank_runs[after_header] ____________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+position = 'after_header'
+
+    @pytest.mark.parametrize("position", ["leading", "after_header", "trailing", "all"])
+    def test_csv_long_blank_runs(position: str) -> None:
+        blank = b"\n" * 100_000
+        header = b"name,value\n"
+        # An internal blank row and a wider data row must survive trimming.
+        data = b"Alice,1\n\nBob,2,extra\n"
+        content = {
+            "leading": blank + header + data,
+            "after_header": header + blank + data,
+            "trailing": header + data + blank,
+            "all": blank,
+        }[position]
+    
+        result = MarkItDown(enable_plugins=False).convert_stream(
+            io.BytesIO(content),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+        expected = (
+            "| name | value |  |\n"
+            "| --- | --- | --- |\n"
+            "| Alice | 1 |  |\n"
+            "|  |  |  |\n"
+            "| Bob | 2 | extra |"
+        )
+>       assert result.markdown == ("" if position == "all" else expected)
+E       AssertionError: assert 'name,value\n...Bob,2,extra\n' == '| name | val...| 2 | extra |'
+E         
+E         - | name | value |  |
+E         - | --- | --- | --- |
+E         - | Alice | 1 |  |
+E         - |  |  |  |
+E         - | Bob | 2 | extra |
+E         + name,value...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_csv.py:86: AssertionError
+______________________ test_csv_long_blank_runs[trailing] ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+position = 'trailing'
+
+    @pytest.mark.parametrize("position", ["leading", "after_header", "trailing", "all"])
+    def test_csv_long_blank_runs(position: str) -> None:
+        blank = b"\n" * 100_000
+        header = b"name,value\n"
+        # An internal blank row and a wider data row must survive trimming.
+        data = b"Alice,1\n\nBob,2,extra\n"
+        content = {
+            "leading": blank + header + data,
+            "after_header": header + blank + data,
+            "trailing": header + data + blank,
+            "all": blank,
+        }[position]
+    
+        result = MarkItDown(enable_plugins=False).convert_stream(
+            io.BytesIO(content),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+        expected = (
+            "| name | value |  |\n"
+            "| --- | --- | --- |\n"
+            "| Alice | 1 |  |\n"
+            "|  |  |  |\n"
+            "| Bob | 2 | extra |"
+        )
+>       assert result.markdown == ("" if position == "all" else expected)
+E       AssertionError: assert 'name,value\n...b,2,extra\n\n' == '| name | val...| 2 | extra |'
+E         
+E         - | name | value |  |
+E         - | --- | --- | --- |
+E         - | Alice | 1 |  |
+E         - |  |  |  |
+E         - | Bob | 2 | extra |
+E         + name,value...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_csv.py:86: AssertionError
+________________________ test_csv_long_blank_runs[all] _________________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+position = 'all'
+
+    @pytest.mark.parametrize("position", ["leading", "after_header", "trailing", "all"])
+    def test_csv_long_blank_runs(position: str) -> None:
+        blank = b"\n" * 100_000
+        header = b"name,value\n"
+        # An internal blank row and a wider data row must survive trimming.
+        data = b"Alice,1\n\nBob,2,extra\n"
+        content = {
+            "leading": blank + header + data,
+            "after_header": header + blank + data,
+            "trailing": header + data + blank,
+            "all": blank,
+        }[position]
+    
+        result = MarkItDown(enable_plugins=False).convert_stream(
+            io.BytesIO(content),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+        expected = (
+            "| name | value |  |\n"
+            "| --- | --- | --- |\n"
+            "| Alice | 1 |  |\n"
+            "|  |  |  |\n"
+            "| Bob | 2 | extra |"
+        )
+>       assert result.markdown == ("" if position == "all" else expected)
+E       AssertionError: assert '\n\n' == ''
+E         
+E         Strings contain only whitespace, escaping them using repr()
+E         - ''
+E         + '\n\n'
+
+tests/test_csv.py:86: AssertionError
+________________ test_csv_utf8_bom_is_stripped_from_the_header _________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_utf8_bom_is_stripped_from_the_header() -> None:
+        result = _convert_csv(b"\xef\xbb\xbfname,age\nAlice,30\n")
+    
+>       assert "\ufeff" not in result
+E       AssertionError: assert '\ufeff' not in '\ufeffname,age\nAlice,30\n'
+E         
+E         '\ufeff' is contained here:
+E           ﻿name,age
+E         ? +
+E           Alice,30
+
+tests/test_csv.py:108: AssertionError
+_____________ test_csv_utf8_bom_is_stripped_when_charset_is_known ______________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_utf8_bom_is_stripped_when_charset_is_known() -> None:
+        result = _convert_csv(b"\xef\xbb\xbfname,age\nAlice,30\n", charset="utf-8")
+    
+>       assert "\ufeff" not in result
+E       AssertionError: assert '\ufeff' not in '\ufeffname,age\nAlice,30\n'
+E         
+E         '\ufeff' is contained here:
+E           ﻿name,age
+E         ? +
+E           Alice,30
+
+tests/test_csv.py:116: AssertionError
+____________ test_csv_leading_blank_line_does_not_destroy_the_table ____________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_leading_blank_line_does_not_destroy_the_table() -> None:
+        result = _convert_csv(b"\nname,age\nAlice,30\n")
+    
+>       assert result == "| name | age |\n| --- | --- |\n| Alice | 30 |"
+E       AssertionError: assert '\nname,age\nAlice,30\n' == '| name | age... Alice | 30 |'
+E         
+E         - | name | age |
+E         - | --- | --- |
+E         - | Alice | 30 |
+E         + 
+E         + name,age
+E         + Alice,30
+
+tests/test_csv.py:123: AssertionError
+__________________ test_csv_trailing_blank_lines_are_skipped ___________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_trailing_blank_lines_are_skipped() -> None:
+        result = _convert_csv(b"name,age\nAlice,30\n\n\n")
+    
+>       assert result == "| name | age |\n| --- | --- |\n| Alice | 30 |"
+E       AssertionError: assert 'name,age\nAlice,30\n\n' == '| name | age... Alice | 30 |'
+E         
+E         - | name | age |
+E         - | --- | --- |
+E         - | Alice | 30 |
+E         + name,age
+E         + Alice,30
+E         +
+
+tests/test_csv.py:129: AssertionError
+__________________ test_csv_blank_lines_between_rows_are_kept __________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_blank_lines_between_rows_are_kept() -> None:
+        result = _convert_csv(b"name,age\n\nAlice,30\n\nBob,40\n")
+    
+>       assert (
+            result == "| name | age |\n| --- | --- |\n| Alice | 30 |\n|  |  |\n| Bob | 40 |"
+        )
+E       AssertionError: assert 'name,age\n\n...0\n\nBob,40\n' == '| name | age...n| Bob | 40 |'
+E         
+E         - | name | age |
+E         - | --- | --- |
+E         - | Alice | 30 |
+E         - |  |  |
+E         - | Bob | 40 |
+E         + name,age...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_csv.py:135: AssertionError
+_______________ test_csv_all_blank_input_returns_empty_markdown ________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_all_blank_input_returns_empty_markdown() -> None:
+        result = _convert_csv(b"\n\n\n")
+    
+>       assert result == ""
+E       AssertionError: assert '\n\n' == ''
+E         
+E         Strings contain only whitespace, escaping them using repr()
+E         - ''
+E         + '\n\n'
+
+tests/test_csv.py:143: AssertionError
+_______ test_convert_response_uses_rfc5987_content_disposition_filename ________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_convert_response_uses_rfc5987_content_disposition_filename() -> None:
+        markitdown = MarkItDown()
+        result = markitdown.convert_response(
+            _response("attachment; filename*=UTF-8''data.csv")
+        )
+    
+>       assert result.markdown == "\n".join(
+            [
+                "| name | value |",
+                "| --- | --- |",
+                "| alpha | beta |",
+            ]
+        )
+E       AssertionError: assert 'name,value\nalpha,beta\n' == '| name | val...lpha | beta |'
+E         
+E         + name,value
+E         + alpha,beta
+E         - | name | value |
+E         - | --- | --- |
+E         - | alpha | beta |
+
+tests/test_module_misc.py:291: AssertionError
+_________________ test_csv_table_matches_widest_row[preamble] __________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+data = b'banner\nname,age,city\nAlice,30,Seattle\n'
+expected = '| banner |  |  |\n| --- | --- | --- |\n| name | age | city |\n| Alice | 30 | Seattle |'
+
+    @pytest.mark.parametrize(
+        "data,expected",
+        [
+            (
+                b"banner\nname,age,city\nAlice,30,Seattle\n",
+                "| banner |  |  |\n| --- | --- | --- |\n"
+                "| name | age | city |\n| Alice | 30 | Seattle |",
+            ),
+            (
+                b"name,age\nAlice\n\nBob,40,Seattle\nCarol,25\n",
+                "| name | age |  |\n| --- | --- | --- |\n"
+                "| Alice |  |  |\n|  |  |  |\n"
+                "| Bob | 40 | Seattle |\n| Carol | 25 |  |",
+            ),
+            (
+                b"name\nAlice,,\n",
+                "| name |  |  |\n| --- | --- | --- |\n| Alice |  |  |",
+            ),
+            (
+                b"name,age,city\nAlice,30\nBob\n",
+                "| name | age | city |\n| --- | --- | --- |\n"
+                "| Alice | 30 |  |\n| Bob |  |  |",
+            ),
+        ],
+        ids=["preamble", "widest-row-late", "trailing-empty-fields", "widest-header"],
+    )
+    def test_csv_table_matches_widest_row(data: bytes, expected: str) -> None:
+>       assert _convert_csv(data) == expected
+E       AssertionError: assert 'banner\nname...,30,Seattle\n' == '| banner |  ...0 | Seattle |'
+E         
+E         + banner
+E         + name,age,city
+E         + Alice,30,Seattle
+E         - | banner |  |  |
+E         - | --- | --- | --- |
+E         - | name | age | city |
+E         - | Alice | 30 | Seattle |
+
+tests/test_csv.py:173: AssertionError
+_____ test_convert_response_prefers_extended_content_disposition_filename ______
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_convert_response_prefers_extended_content_disposition_filename() -> None:
+        markitdown = MarkItDown()
+        result = markitdown.convert_response(
+            _response("attachment; filename=fallback.txt; filename*=UTF-8''data.csv")
+        )
+    
+>       assert result.markdown == "\n".join(
+            [
+                "| name | value |",
+                "| --- | --- |",
+                "| alpha | beta |",
+            ]
+        )
+E       AssertionError: assert 'name,value\nalpha,beta\n' == '| name | val...lpha | beta |'
+E         
+E         + name,value
+E         + alpha,beta
+E         - | name | value |
+E         - | --- | --- |
+E         - | alpha | beta |
+
+tests/test_module_misc.py:306: AssertionError
+______________ test_csv_table_matches_widest_row[widest-row-late] ______________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+data = b'name,age\nAlice\n\nBob,40,Seattle\nCarol,25\n'
+expected = '| name | age |  |\n| --- | --- | --- |\n| Alice |  |  |\n|  |  |  |\n| Bob | 40 | Seattle |\n| Carol | 25 |  |'
+
+    @pytest.mark.parametrize(
+        "data,expected",
+        [
+            (
+                b"banner\nname,age,city\nAlice,30,Seattle\n",
+                "| banner |  |  |\n| --- | --- | --- |\n"
+                "| name | age | city |\n| Alice | 30 | Seattle |",
+            ),
+            (
+                b"name,age\nAlice\n\nBob,40,Seattle\nCarol,25\n",
+                "| name | age |  |\n| --- | --- | --- |\n"
+                "| Alice |  |  |\n|  |  |  |\n"
+                "| Bob | 40 | Seattle |\n| Carol | 25 |  |",
+            ),
+            (
+                b"name\nAlice,,\n",
+                "| name |  |  |\n| --- | --- | --- |\n| Alice |  |  |",
+            ),
+            (
+                b"name,age,city\nAlice,30\nBob\n",
+                "| name | age | city |\n| --- | --- | --- |\n"
+                "| Alice | 30 |  |\n| Bob |  |  |",
+            ),
+        ],
+        ids=["preamble", "widest-row-late", "trailing-empty-fields", "widest-header"],
+    )
+    def test_csv_table_matches_widest_row(data: bytes, expected: str) -> None:
+>       assert _convert_csv(data) == expected
+E       AssertionError: assert 'name,age\nAl...e\nCarol,25\n' == '| name | age...rol | 25 |  |'
+E         
+E         + name,age
+E         + Alice
+E         + 
+E         + Bob,40,Seattle
+E         + Carol,25
+E         - | name | age |  |...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_csv.py:173: AssertionError
+___________ test_csv_table_matches_widest_row[trailing-empty-fields] ___________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+data = b'name\nAlice,,\n'
+expected = '| name |  |  |\n| --- | --- | --- |\n| Alice |  |  |'
+
+    @pytest.mark.parametrize(
+        "data,expected",
+        [
+            (
+                b"banner\nname,age,city\nAlice,30,Seattle\n",
+                "| banner |  |  |\n| --- | --- | --- |\n"
+                "| name | age | city |\n| Alice | 30 | Seattle |",
+            ),
+            (
+                b"name,age\nAlice\n\nBob,40,Seattle\nCarol,25\n",
+                "| name | age |  |\n| --- | --- | --- |\n"
+                "| Alice |  |  |\n|  |  |  |\n"
+                "| Bob | 40 | Seattle |\n| Carol | 25 |  |",
+            ),
+            (
+                b"name\nAlice,,\n",
+                "| name |  |  |\n| --- | --- | --- |\n| Alice |  |  |",
+            ),
+            (
+                b"name,age,city\nAlice,30\nBob\n",
+                "| name | age | city |\n| --- | --- | --- |\n"
+                "| Alice | 30 |  |\n| Bob |  |  |",
+            ),
+        ],
+        ids=["preamble", "widest-row-late", "trailing-empty-fields", "widest-header"],
+    )
+    def test_csv_table_matches_widest_row(data: bytes, expected: str) -> None:
+>       assert _convert_csv(data) == expected
+E       AssertionError: assert 'name\nAlice,,\n' == '| name |  | ...Alice |  |  |'
+E         
+E         + name
+E         + Alice,,
+E         - | name |  |  |
+E         - | --- | --- | --- |
+E         - | Alice |  |  |
+
+tests/test_csv.py:173: AssertionError
+_______________ test_csv_table_matches_widest_row[widest-header] _______________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+data = b'name,age,city\nAlice,30\nBob\n'
+expected = '| name | age | city |\n| --- | --- | --- |\n| Alice | 30 |  |\n| Bob |  |  |'
+
+    @pytest.mark.parametrize(
+        "data,expected",
+        [
+            (
+                b"banner\nname,age,city\nAlice,30,Seattle\n",
+                "| banner |  |  |\n| --- | --- | --- |\n"
+                "| name | age | city |\n| Alice | 30 | Seattle |",
+            ),
+            (
+                b"name,age\nAlice\n\nBob,40,Seattle\nCarol,25\n",
+                "| name | age |  |\n| --- | --- | --- |\n"
+                "| Alice |  |  |\n|  |  |  |\n"
+                "| Bob | 40 | Seattle |\n| Carol | 25 |  |",
+            ),
+            (
+                b"name\nAlice,,\n",
+                "| name |  |  |\n| --- | --- | --- |\n| Alice |  |  |",
+            ),
+            (
+                b"name,age,city\nAlice,30\nBob\n",
+                "| name | age | city |\n| --- | --- | --- |\n"
+                "| Alice | 30 |  |\n| Bob |  |  |",
+            ),
+        ],
+        ids=["preamble", "widest-row-late", "trailing-empty-fields", "widest-header"],
+    )
+    def test_csv_table_matches_widest_row(data: bytes, expected: str) -> None:
+>       assert _convert_csv(data) == expected
+E       AssertionError: assert 'name,age,cit...ice,30\nBob\n' == '| name | age...| Bob |  |  |'
+E         
+E         + name,age,city
+E         + Alice,30
+E         + Bob
+E         - | name | age | city |
+E         - | --- | --- | --- |
+E         - | Alice | 30 |  |
+E         - | Bob |  |  |
+
+tests/test_csv.py:173: AssertionError
+_______________________ test_csv_pipe_in_cell_is_escaped _______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_pipe_in_cell_is_escaped() -> None:
+        result = _convert_csv(b'name,description\nWidget,"cheap | fast"\n')
+    
+        # The pipe must be escaped rather than emitted raw, or it splits the row.
+>       assert "| Widget | cheap \\| fast |" in result
+E       assert '| Widget | cheap \\| fast |' in 'name,description\nWidget,"cheap | fast"\n'
+
+tests/test_csv.py:180: AssertionError
+_____________ test_csv_pipe_preceded_by_backslash_is_still_escaped _____________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_pipe_preceded_by_backslash_is_still_escaped() -> None:
+        # `left\|right` must not become `left\\|right`: the doubled backslash is a
+        # literal backslash, which would leave the pipe acting as a delimiter and
+        # let a renderer drop `right`. The run of backslashes is doubled instead,
+        # so the escaping `\|` survives.
+        result = _convert_csv(b'name,description\nWidget,"left\\|right"\n')
+    
+>       assert r"| Widget | left\\\|right |" in result
+E       assert '| Widget | left\\\\\\|right |' in 'name,description\nWidget,"left\\|right"\n'
+
+tests/test_csv.py:190: AssertionError
+__________ test_csv_pipe_preceded_by_two_backslashes_is_still_escaped __________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_pipe_preceded_by_two_backslashes_is_still_escaped() -> None:
+        # An even-length run is just as dangerous once the naive `\|` is appended,
+        # so check a longer run as well.
+        result = _convert_csv(b'name,description\nWidget,"left\\\\|right"\n')
+    
+>       assert r"| Widget | left\\\\\|right |" in result
+E       assert '| Widget | left\\\\\\\\\\|right |' in 'name,description\nWidget,"left\\\\|right"\n'
+
+tests/test_csv.py:198: AssertionError
+____________ test_csv_newline_in_quoted_cell_does_not_split_the_row ____________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_newline_in_quoted_cell_does_not_split_the_row() -> None:
+        result = _convert_csv(b'name,notes\nWidget,"line one\nline two"\n')
+    
+        # The table must stay on one line per record; the embedded break collapses
+        # to a space.
+        assert len(result.splitlines()) == 3
+>       assert "| Widget | line one line two |" in result
+E       assert '| Widget | line one line two |' in 'name,notes\nWidget,"line one\nline two"\n'
+
+tests/test_csv.py:207: AssertionError
+_________ test_csv_carriage_returns_in_quoted_cell_collapse_to_spaces __________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_carriage_returns_in_quoted_cell_collapse_to_spaces() -> None:
+        result = _convert_csv(b'name,notes\nWidget,"line one\r\nline two\rline three"\n')
+    
+>       assert len(result.splitlines()) == 3
+E       assert 4 == 3
+E        +  where 4 = len(['name,notes', 'Widget,"line one', 'line two', 'line three"'])
+E        +    where ['name,notes', 'Widget,"line one', 'line two', 'line three"'] = <built-in method splitlines of str object at 0x7446980855f0>()
+E        +      where <built-in method splitlines of str object at 0x7446980855f0> = 'name,notes\nWidget,"line one\nline two\rline three"\n'.splitlines
+
+tests/test_csv.py:213: AssertionError
+______________________ test_csv_pipe_in_header_is_escaped ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_pipe_in_header_is_escaped() -> None:
+        result = _convert_csv(b'"a | b",c\n1,2\n')
+    
+>       assert "| a \\| b | c |" in result
+E       assert '| a \\| b | c |' in '"a | b",c\n1,2\n'
+
+tests/test_csv.py:220: AssertionError
+_____________________ test_csv_plain_values_are_unchanged ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_plain_values_are_unchanged() -> None:
+        # Guards against over-escaping ordinary content.
+        result = _convert_csv(b"name,description\nWidget,cheap and fast\n")
+    
+>       assert "| Widget | cheap and fast |" in result
+E       AssertionError: assert '| Widget | cheap and fast |' in 'name,description\nWidget,cheap and fast\n'
+
+tests/test_csv.py:227: AssertionError
+_______________________ test_ordinary_text_is_unchanged ________________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_ordinary_text_is_unchanged() -> None:
+        """The fallback only runs when detection fails; everything else is as it was."""
+        markitdown = MarkItDown()
+    
+        text = markitdown.convert_stream(
+            io.BytesIO(b"hello, world\n"), file_extension=".txt"
+        )
+        assert text.markdown == "hello, world\n"
+    
+        table = markitdown.convert_stream(io.BytesIO(b"a,b\n1,2\n"), file_extension=".csv")
+>       assert table.markdown == "| a | b |\n| --- | --- |\n| 1 | 2 |"
+E       AssertionError: assert 'a,b\n1,2\n' == '| a | b |\n|... |\n| 1 | 2 |'
+E         
+E         + a,b
+E         + 1,2
+E         - | a | b |
+E         - | --- | --- |
+E         - | 1 | 2 |
+
+tests/test_module_misc.py:932: AssertionError
+_________________ test_text_containing_the_word_none_survives __________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_text_containing_the_word_none_survives() -> None:
+        """The bug was a whole document reading "None", not the word appearing in
+        one."""
+        markitdown = MarkItDown()
+        result = markitdown.convert_stream(
+            io.BytesIO(b"value,note\nNone,missing\n"), file_extension=".csv"
+        )
+>       assert result.markdown == "| value | note |\n| --- | --- |\n| None | missing |"
+E       AssertionError: assert 'value,note\nNone,missing\n' == '| value | no...e | missing |'
+E         
+E         + value,note
+E         + None,missing
+E         - | value | note |
+E         - | --- | --- |
+E         - | None | missing |
+
+tests/test_module_misc.py:942: AssertionError
+_______________ test_csv_backslash_without_a_pipe_is_left_alone ________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    def test_csv_backslash_without_a_pipe_is_left_alone() -> None:
+        # Only backslashes that guard a pipe are doubled; a Windows path stays
+        # readable.
+        result = _convert_csv(b"name,path\nWidget,C:\\temp\\file.txt\n")
+    
+>       assert r"| Widget | C:\temp\file.txt |" in result
+E       AssertionError: assert '| Widget | C:\\temp\\file.txt |' in 'name,path\nWidget,C:\\temp\\file.txt\n'
+
+tests/test_csv.py:236: AssertionError
+_______________________ test_csv_long_backslash_runs[-] ________________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+suffix = '', escaped_suffix = ''
+
+    @pytest.mark.parametrize(
+        "suffix,escaped_suffix",
+        [("", ""), ("|", r"\|"), ("x|", r"x\|")],
+    )
+    def test_csv_long_backslash_runs(suffix: str, escaped_suffix: str) -> None:
+        backslashes = "\\" * 65_536
+        value = backslashes + suffix
+        expected = backslashes * (2 if suffix == "|" else 1) + escaped_suffix
+    
+        result = _convert_csv(f"{value}\n{value}\n".encode("utf-8"), charset="utf-8")
+    
+>       assert result == f"| {expected} |\n| --- |\n| {expected} |"
+E       AssertionError: assert '\\\\\\\\\\\\...\\\\\\\\\\\\n' == '| \\\\\\\\\\...\\\\\\\\\\\ |'
+E         
+E         - | \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_csv.py:250: AssertionError
+__________________________ test_speech_transcription ___________________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run remotely run speech transcription tests",
+    )
+    def test_speech_transcription() -> None:
+        markitdown = MarkItDown()
+    
+        # Test WAV files, MP3 and M4A files
+        for file_name in ["test.wav", "test.mp3", "test.m4a"]:
+>           result = markitdown.convert(os.path.join(TEST_FILES_DIR, file_name))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_module_misc.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/markitdown/_markitdown.py:363: in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/markitdown/_markitdown.py:417: in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <markitdown._markitdown.MarkItDown object at 0x7544f88bfd40>
+file_stream = <_io.BufferedReader name='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3'>
+stream_info_guesses = [StreamInfo(mimetype='audio/mpeg', extension='.mp3', charset=None, filename='test.mp3', local_path='/home/bernardo/tcc_work/proj/markitdown/packages/markitdown/tests/test_files/test.mp3', url=None)]
+kwargs = {}
+
+    def _convert(
+        self, *, file_stream: BinaryIO, stream_info_guesses: List[StreamInfo], **kwargs
+    ) -> DocumentConverterResult:
+        res: Union[None, DocumentConverterResult] = None
+    
+        # Keep track of which converters throw exceptions
+        failed_attempts: List[FailedConversionAttempt] = []
+    
+        # Create a copy of the page_converters list, sorted by priority.
+        # We do this with each call to _convert because the priority of converters may change between calls.
+        # The sort is guaranteed to be stable, so converters with the same priority will remain in the same order.
+        sorted_registrations = sorted(self._converters, key=lambda x: x.priority)
+    
+        # Remember the initial stream position so that we can return to it
+        cur_pos = file_stream.tell()
+    
+        for stream_info in stream_info_guesses + [StreamInfo()]:
+            for converter_registration in sorted_registrations:
+                converter = converter_registration.converter
+                # Sanity check -- make sure the cur_pos is still the same
+                assert (
+                    cur_pos == file_stream.tell()
+                ), "File stream position should NOT change between guess iterations"
+    
+                _kwargs = {k: v for k, v in kwargs.items()}
+    
+                # Copy any additional global options
+                if "llm_client" not in _kwargs and self._llm_client is not None:
+                    _kwargs["llm_client"] = self._llm_client
+    
+                if "llm_model" not in _kwargs and self._llm_model is not None:
+                    _kwargs["llm_model"] = self._llm_model
+    
+                if "llm_prompt" not in _kwargs and self._llm_prompt is not None:
+                    _kwargs["llm_prompt"] = self._llm_prompt
+    
+                if "style_map" not in _kwargs and self._style_map is not None:
+                    _kwargs["style_map"] = self._style_map
+    
+                if "exiftool_path" not in _kwargs and self._exiftool_path is not None:
+                    _kwargs["exiftool_path"] = self._exiftool_path
+    
+                # Add the list of converters for nested processing
+                _kwargs["_parent_converters"] = self._converters
+    
+                # Add legacy kwargs
+                if stream_info is not None:
+                    if stream_info.extension is not None:
+                        _kwargs["file_extension"] = stream_info.extension
+    
+                    if stream_info.url is not None:
+                        _kwargs["url"] = stream_info.url
+    
+                # Check if the converter will accept the file, and if so, try to convert it
+                _accepts = False
+                try:
+                    _accepts = converter.accepts(file_stream, stream_info, **_kwargs)
+                except NotImplementedError:
+                    pass
+    
+                # accept() should not have changed the file stream position
+                assert (
+                    cur_pos == file_stream.tell()
+                ), f"{type(converter).__name__}.accept() should NOT change the file_stream position"
+    
+                # Attempt the conversion
+                if _accepts:
+                    try:
+                        res = converter.convert(file_stream, stream_info, **_kwargs)
+                    except Exception:
+                        failed_attempts.append(
+                            FailedConversionAttempt(
+                                converter=converter, exc_info=sys.exc_info()
+                            )
+                        )
+                    finally:
+                        file_stream.seek(cur_pos)
+    
+                if res is not None:
+                    # Normalize the content
+                    res.text_content = "\n".join(
+                        [line.rstrip() for line in re.split(r"\r?\n", res.text_content)]
+                    )
+                    res.text_content = re.sub(r"\n{3,}", "\n\n", res.text_content)
+                    return res
+    
+        # If we got this far without success, report any exceptions
+        if len(failed_attempts) > 0:
+>           raise FileConversionException(attempts=failed_attempts)
+E           markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+E            - AudioConverter threw FileNotFoundError with message: [Errno 2] No such file or directory: 'ffprobe'
+
+src/markitdown/_markitdown.py:704: FileConversionException
+_____________________ test_csv_long_backslash_runs[|-\\|] ______________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+suffix = '|', escaped_suffix = '\\|'
+
+    @pytest.mark.parametrize(
+        "suffix,escaped_suffix",
+        [("", ""), ("|", r"\|"), ("x|", r"x\|")],
+    )
+    def test_csv_long_backslash_runs(suffix: str, escaped_suffix: str) -> None:
+        backslashes = "\\" * 65_536
+        value = backslashes + suffix
+        expected = backslashes * (2 if suffix == "|" else 1) + escaped_suffix
+    
+        result = _convert_csv(f"{value}\n{value}\n".encode("utf-8"), charset="utf-8")
+    
+>       assert result == f"| {expected} |\n| --- |\n| {expected} |"
+E       AssertionError: assert '\\\\\\\\\\\\...\\\\\\\\\\|\n' == '| \\\\\\\\\\...\\\\\\\\\\| |'
+E         
+E         - | \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_csv.py:250: AssertionError
+____________________ test_csv_long_backslash_runs[x|-x\\|] _____________________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+suffix = 'x|', escaped_suffix = 'x\\|'
+
+    @pytest.mark.parametrize(
+        "suffix,escaped_suffix",
+        [("", ""), ("|", r"\|"), ("x|", r"x\|")],
+    )
+    def test_csv_long_backslash_runs(suffix: str, escaped_suffix: str) -> None:
+        backslashes = "\\" * 65_536
+        value = backslashes + suffix
+        expected = backslashes * (2 if suffix == "|" else 1) + escaped_suffix
+    
+        result = _convert_csv(f"{value}\n{value}\n".encode("utf-8"), charset="utf-8")
+    
+>       assert result == f"| {expected} |\n| --- |\n| {expected} |"
+E       AssertionError: assert '\\\\\\\\\\\\...\\\\\\\\\x|\n' == '| \\\\\\\\\\...\\\\\\\x\\| |'
+E         
+E         - | \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_csv.py:250: AssertionError
+________________ test_convert_stream_with_hints[test_vector16] _________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_with_hints(test_vector):
+        """Test the conversion of a stream with full stream info."""
+        markitdown = MarkItDown()
+    
+        stream_info = StreamInfo(
+            extension=os.path.splitext(test_vector.filename)[1],
+            mimetype=test_vector.mimetype,
+            charset=test_vector.charset,
+        )
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            result = markitdown.convert(
+                stream, stream_info=stream_info, url=test_vector.url
+            )
+            for string in test_vector.must_include:
+>               assert string in result.markdown
+E               AssertionError: assert '| 名前 | 年齢 | 住所 |' in '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n'
+E                +  where '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n' = <markitdown._base_converter.DocumentConverterResult object at 0x7544f48bab40>.markdown
+
+tests/test_module_vectors.py:87: AssertionError
+_______________ test_convert_stream_without_hints[test_vector16] _______________
+[gw3] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_stream_without_hints(test_vector):
+        """Test the conversion of a stream with no stream info."""
+        markitdown = MarkItDown()
+    
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            result = markitdown.convert(stream, url=test_vector.url)
+            for string in test_vector.must_include:
+>               assert string in result.markdown
+E               AssertionError: assert '| 名前 | 年齢 | 住所 |' in '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n'
+E                +  where '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n' = <markitdown._base_converter.DocumentConverterResult object at 0x744684403b60>.markdown
+
+tests/test_module_vectors.py:100: AssertionError
+______________________ test_convert_local[test_vector16] _______________________
+[gw4] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_local(test_vector):
+        """Test the conversion of a local file."""
+        markitdown = MarkItDown()
+    
+        result = markitdown.convert(
+            os.path.join(TEST_FILES_DIR, test_vector.filename), url=test_vector.url
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '| 名前 | 年齢 | 住所 |' in '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n'
+E            +  where '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n' = <markitdown._base_converter.DocumentConverterResult object at 0x7b6dd0234290>.markdown
+
+tests/test_module_vectors.py:66: AssertionError
+_____________________ test_convert_file_uri[test_vector16] _____________________
+[gw7] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_file_uri(test_vector):
+        """Test the conversion of a file:// URI."""
+        markitdown = MarkItDown()
+    
+        result = markitdown.convert(
+            Path(os.path.join(TEST_FILES_DIR, test_vector.filename)).as_uri(),
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '| 名前 | 年齢 | 住所 |' in '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n'
+E            +  where '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n' = <markitdown._base_converter.DocumentConverterResult object at 0x709aea6220f0>.markdown
+
+tests/test_module_vectors.py:136: AssertionError
+_____________________ test_convert_data_uri[test_vector16] _____________________
+[gw6] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_data_uri(test_vector):
+        """Test the conversion of a data URI."""
+        markitdown = MarkItDown()
+    
+        data = ""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            data = base64.b64encode(stream.read()).decode("utf-8")
+        mimetype = test_vector.mimetype
+        data_uri = f"data:{mimetype};base64,{data}"
+    
+        result = markitdown.convert(
+            data_uri,
+            url=test_vector.url,
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '| 名前 | 年齢 | 住所 |' in '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n'
+E            +  where '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n' = <markitdown._base_converter.DocumentConverterResult object at 0x76f4201232f0>.markdown
+
+tests/test_module_vectors.py:157: AssertionError
+______________ test_input_from_stdin_without_hints[test_vector13] ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-118/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_input_from_stdin_without_hints(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI reads from stdin correctly."""
+    
+        test_input = b""
+        with open(os.path.join(TEST_FILES_DIR, test_vector.filename), "rb") as stream:
+            test_input = stream.read()
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+            ],
+            input=test_input,
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+        assert (
+            result.returncode == 0
+        ), f"CLI exited with error: {result.stderr.decode('utf-8')}"
+        for test_string in test_vector.must_include:
+>           assert test_string in stdout
+E           AssertionError: assert '| 名前 | 年齢 | 住所 |' in '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n\n'
+
+tests/test_cli_vectors.py:123: AssertionError
+_____________________ test_convert_http_uri[test_vector16] _____________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", GENERAL_TEST_VECTORS)
+    def test_convert_http_uri(test_vector):
+        """Test the conversion of an HTTP:// or HTTPS:// URI."""
+        markitdown = MarkItDown()
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+    
+        result = markitdown.convert(
+            TEST_FILES_URL + "/" + test_vector.filename,
+            url=test_vector.url,  # Mock where this file would be found
+        )
+        for string in test_vector.must_include:
+>           assert string in result.markdown
+E           AssertionError: assert '| 名前 | 年齢 | 住所 |' in '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n'
+E            +  where '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n' = <markitdown._base_converter.DocumentConverterResult object at 0x7544f03934d0>.markdown
+
+tests/test_module_vectors.py:121: AssertionError
+_____________________ test_output_to_stdout[test_vector13] _____________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-118/popen-gw0/pytest_tmp0')
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_stdout(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to stdout correctly."""
+    
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+        assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+        for test_string in test_vector.must_include:
+>           assert test_string in result.stdout
+E           AssertionError: assert '| 名前 | 年齢 | 住所 |' in '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n\n'
+E            +  where '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n\n' = CompletedProcess(args=['/home/bernardo/tcc_work/venvs/markitdown/bin/python', '-m', 'markitdown', '/home/bernardo/tcc_...ests/test_files/test_mskanji.csv'], returncode=0, stdout='名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n\n', stderr='').stdout
+
+tests/test_cli_vectors.py:61: AssertionError
+______________________ test_output_to_file[test_vector13] ______________________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-118/popen-gw1/pytest_tmp0')
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_output_to_file(shared_tmp_dir, test_vector) -> None:
+        """Test that the CLI outputs to a file correctly."""
+    
+        output_file = os.path.join(shared_tmp_dir, test_vector.filename + ".output")
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                "-o",
+                output_file,
+                os.path.join(TEST_FILES_DIR, test_vector.filename),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    
+        assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+        assert os.path.exists(output_file), f"Output file not created: {output_file}"
+    
+        with open(output_file, "r", encoding="utf-8") as f:
+            output_data = f.read()
+            for test_string in test_vector.must_include:
+>               assert test_string in output_data
+E               AssertionError: assert '| 名前 | 年齢 | 住所 |' in '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n'
+
+tests/test_cli_vectors.py:90: AssertionError
+_______________________ test_convert_url[test_vector13] ________________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+shared_tmp_dir = PosixPath('/tmp/pytest-of-bernardo/pytest-118/popen-gw2/pytest_tmp0')
+test_vector = FileTestVector(filename='test_mskanji.csv', mimetype='text/csv', charset='cp932', url=None, must_include=['| 名前 | 年齢 | 住所 |', '| --- | --- | --- |', '| 佐藤太郎 | 30 | 東京 |', '| 三木英子 | 25 | 大阪 |', '| 髙橋淳 | 35 | 名古屋 |'], must_not_include=[])
+
+    @pytest.mark.skipif(
+        skip_remote,
+        reason="do not run tests that query external urls",
+    )
+    @pytest.mark.parametrize("test_vector", CLI_TEST_VECTORS)
+    def test_convert_url(shared_tmp_dir, test_vector):
+        """Test the conversion of a stream with no stream info."""
+        # Note: tmp_dir is not used here, but is needed to match the signature
+    
+        time.sleep(1)  # Ensure we don't hit rate limits
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "markitdown",
+                TEST_FILES_URL + "/" + test_vector.filename,
+            ],
+            capture_output=True,
+            text=False,
+        )
+    
+        # Binary capture preserves Windows CRLF; match text-mode capture semantics.
+        stdout = result.stdout.decode(locale.getpreferredencoding()).replace("\r\n", "\n")
+        assert result.returncode == 0, f"CLI exited with error: {result.stderr}"
+        for test_string in test_vector.must_include:
+>           assert test_string in stdout
+E           AssertionError: assert '| 名前 | 年齢 | 住所 |' in '名前,年齢,住所\n佐藤太郎,30,東京\n三木英子,25,大阪\n髙橋淳,35,名古屋\n\n'
+
+tests/test_cli_vectors.py:153: AssertionError
+_____________ test_csv_record_separators_produce_a_table[False-LF] _____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x7a4cda5dbd70>
+newline = '\n', final_newline = False
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize("final_newline", [False, True])
+    def test_csv_record_separators_produce_a_table(
+        converter: MarkItDown, newline: str, final_newline: bool
+    ) -> None:
+        content = newline.join(["name,age", "Alice,30"])
+        if final_newline:
+            content += newline
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == "| name | age |\n| --- | --- |\n| Alice | 30 |"
+E       AssertionError: assert 'name,age\nAlice,30' == '| name | age... Alice | 30 |'
+E         
+E         + name,age
+E         + Alice,30
+E         - | name | age |
+E         - | --- | --- |
+E         - | Alice | 30 |
+
+tests/test_csv.py:31: AssertionError
+____________ test_csv_record_separators_produce_a_table[False-CRLF] ____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x7a4cda5dbd70>
+newline = '\r\n', final_newline = False
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize("final_newline", [False, True])
+    def test_csv_record_separators_produce_a_table(
+        converter: MarkItDown, newline: str, final_newline: bool
+    ) -> None:
+        content = newline.join(["name,age", "Alice,30"])
+        if final_newline:
+            content += newline
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == "| name | age |\n| --- | --- |\n| Alice | 30 |"
+E       AssertionError: assert 'name,age\nAlice,30' == '| name | age... Alice | 30 |'
+E         
+E         + name,age
+E         + Alice,30
+E         - | name | age |
+E         - | --- | --- |
+E         - | Alice | 30 |
+
+tests/test_csv.py:31: AssertionError
+_____________ test_csv_record_separators_produce_a_table[False-CR] _____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x7a4cda5dbd70>
+newline = '\r', final_newline = False
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize("final_newline", [False, True])
+    def test_csv_record_separators_produce_a_table(
+        converter: MarkItDown, newline: str, final_newline: bool
+    ) -> None:
+        content = newline.join(["name,age", "Alice,30"])
+        if final_newline:
+            content += newline
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == "| name | age |\n| --- | --- |\n| Alice | 30 |"
+E       AssertionError: assert 'name,age\rAlice,30' == '| name | age... Alice | 30 |'
+E         
+E         + name,age
+E         + Alice,30
+E         - | name | age |
+E         - | --- | --- |
+E         - | Alice | 30 |
+
+tests/test_csv.py:31: AssertionError
+_____________ test_csv_record_separators_produce_a_table[True-LF] ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x7a4cda5dbd70>
+newline = '\n', final_newline = True
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize("final_newline", [False, True])
+    def test_csv_record_separators_produce_a_table(
+        converter: MarkItDown, newline: str, final_newline: bool
+    ) -> None:
+        content = newline.join(["name,age", "Alice,30"])
+        if final_newline:
+            content += newline
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == "| name | age |\n| --- | --- |\n| Alice | 30 |"
+E       AssertionError: assert 'name,age\nAlice,30\n' == '| name | age... Alice | 30 |'
+E         
+E         + name,age
+E         + Alice,30
+E         - | name | age |
+E         - | --- | --- |
+E         - | Alice | 30 |
+
+tests/test_csv.py:31: AssertionError
+____________ test_csv_record_separators_produce_a_table[True-CRLF] _____________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x7a4cda5dbd70>
+newline = '\r\n', final_newline = True
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize("final_newline", [False, True])
+    def test_csv_record_separators_produce_a_table(
+        converter: MarkItDown, newline: str, final_newline: bool
+    ) -> None:
+        content = newline.join(["name,age", "Alice,30"])
+        if final_newline:
+            content += newline
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == "| name | age |\n| --- | --- |\n| Alice | 30 |"
+E       AssertionError: assert 'name,age\nAlice,30\n' == '| name | age... Alice | 30 |'
+E         
+E         + name,age
+E         + Alice,30
+E         - | name | age |
+E         - | --- | --- |
+E         - | Alice | 30 |
+
+tests/test_csv.py:31: AssertionError
+_____________ test_csv_record_separators_produce_a_table[True-CR] ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/markitdown/bin/python
+
+converter = <markitdown._markitdown.MarkItDown object at 0x7a4cda5dbd70>
+newline = '\r', final_newline = True
+
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"], ids=["LF", "CRLF", "CR"])
+    @pytest.mark.parametrize("final_newline", [False, True])
+    def test_csv_record_separators_produce_a_table(
+        converter: MarkItDown, newline: str, final_newline: bool
+    ) -> None:
+        content = newline.join(["name,age", "Alice,30"])
+        if final_newline:
+            content += newline
+    
+        result = converter.convert_stream(
+            io.BytesIO(content.encode("utf-8")),
+            stream_info=StreamInfo(extension=".csv", charset="utf-8"),
+        )
+    
+>       assert result.markdown == "| name | age |\n| --- | --- |\n| Alice | 30 |"
+E       AssertionError: assert 'name,age\rAlice,30' == '| name | age... Alice | 30 |'
+E         
+E         + name,age
+E         + Alice,30
+E         - | name | age |
+E         - | --- | --- |
+E         - | Alice | 30 |
+
+tests/test_csv.py:31: AssertionError
+=============================== warnings summary ===============================
+tests/test_module_misc.py::test_speech_transcription
+  /home/bernardo/tcc_work/venvs/markitdown/lib/python3.12/site-packages/pydub/utils.py:198: RuntimeWarning: Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work
+    warn("Couldn't find ffprobe or avprobe - defaulting to ffprobe, but may not work", RuntimeWarning)
+
+tests/test_module_vectors.py::test_convert_local[test_vector2]
+tests/test_module_vectors.py::test_convert_file_uri[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector2]
+tests/test_module_vectors.py::test_convert_http_uri[test_vector2]
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_xlsx.py::test_missing_dependencies_and_legacy_xls_stay_separate
+tests/test_module_vectors.py::test_convert_data_uri[test_vector2]
+  /home/bernardo/tcc_work/proj/markitdown/packages/markitdown/src/markitdown/converters/_xlsx_converter.py:240: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.
+    sheets = pd.read_excel(file_stream, sheet_name=None, engine="xlrd")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_csv.py::test_csv_quoted_line_break_stays_inside_its_cell[cell-LF-LF]
+FAILED tests/test_csv.py::test_csv_quoted_line_break_stays_inside_its_cell[cell-LF-CRLF]
+FAILED tests/test_csv.py::test_csv_quoted_line_break_stays_inside_its_cell[cell-LF-CR]
+FAILED tests/test_csv.py::test_csv_quoted_line_break_stays_inside_its_cell[cell-CRLF-LF]
+FAILED tests/test_csv.py::test_csv_quoted_line_break_stays_inside_its_cell[cell-CRLF-CRLF]
+FAILED tests/test_csv.py::test_csv_quoted_line_break_stays_inside_its_cell[cell-CRLF-CR]
+FAILED tests/test_csv.py::test_csv_quoted_line_break_stays_inside_its_cell[cell-CR-LF]
+FAILED tests/test_csv.py::test_csv_quoted_line_break_stays_inside_its_cell[cell-CR-CRLF]
+FAILED tests/test_csv.py::test_csv_quoted_line_break_stays_inside_its_cell[cell-CR-CR]
+FAILED tests/test_csv.py::test_csv_long_blank_runs[leading] - AssertionError:...
+FAILED tests/test_csv.py::test_csv_long_blank_runs[after_header] - AssertionE...
+FAILED tests/test_csv.py::test_csv_long_blank_runs[trailing] - AssertionError...
+FAILED tests/test_csv.py::test_csv_long_blank_runs[all] - AssertionError: ass...
+FAILED tests/test_csv.py::test_csv_utf8_bom_is_stripped_from_the_header - Ass...
+FAILED tests/test_csv.py::test_csv_utf8_bom_is_stripped_when_charset_is_known
+FAILED tests/test_csv.py::test_csv_leading_blank_line_does_not_destroy_the_table
+FAILED tests/test_csv.py::test_csv_trailing_blank_lines_are_skipped - Asserti...
+FAILED tests/test_csv.py::test_csv_blank_lines_between_rows_are_kept - Assert...
+FAILED tests/test_csv.py::test_csv_all_blank_input_returns_empty_markdown - A...
+FAILED tests/test_module_misc.py::test_convert_response_uses_rfc5987_content_disposition_filename
+FAILED tests/test_csv.py::test_csv_table_matches_widest_row[preamble] - Asser...
+FAILED tests/test_module_misc.py::test_convert_response_prefers_extended_content_disposition_filename
+FAILED tests/test_csv.py::test_csv_table_matches_widest_row[widest-row-late]
+FAILED tests/test_csv.py::test_csv_table_matches_widest_row[trailing-empty-fields]
+FAILED tests/test_csv.py::test_csv_table_matches_widest_row[widest-header] - ...
+FAILED tests/test_csv.py::test_csv_pipe_in_cell_is_escaped - assert '| Widget...
+FAILED tests/test_csv.py::test_csv_pipe_preceded_by_backslash_is_still_escaped
+FAILED tests/test_csv.py::test_csv_pipe_preceded_by_two_backslashes_is_still_escaped
+FAILED tests/test_csv.py::test_csv_newline_in_quoted_cell_does_not_split_the_row
+FAILED tests/test_csv.py::test_csv_carriage_returns_in_quoted_cell_collapse_to_spaces
+FAILED tests/test_csv.py::test_csv_pipe_in_header_is_escaped - assert '| a \\...
+FAILED tests/test_csv.py::test_csv_plain_values_are_unchanged - AssertionErro...
+FAILED tests/test_module_misc.py::test_ordinary_text_is_unchanged - Assertion...
+FAILED tests/test_module_misc.py::test_text_containing_the_word_none_survives
+FAILED tests/test_csv.py::test_csv_backslash_without_a_pipe_is_left_alone - A...
+FAILED tests/test_csv.py::test_csv_long_backslash_runs[-] - AssertionError: a...
+FAILED tests/test_module_misc.py::test_speech_transcription - markitdown._exc...
+FAILED tests/test_csv.py::test_csv_long_backslash_runs[|-\\|] - AssertionErro...
+FAILED tests/test_csv.py::test_csv_long_backslash_runs[x|-x\\|] - AssertionEr...
+FAILED tests/test_module_vectors.py::test_convert_stream_with_hints[test_vector16]
+FAILED tests/test_module_vectors.py::test_convert_stream_without_hints[test_vector16]
+FAILED tests/test_module_vectors.py::test_convert_local[test_vector16] - Asse...
+FAILED tests/test_module_vectors.py::test_convert_file_uri[test_vector16] - A...
+FAILED tests/test_module_vectors.py::test_convert_data_uri[test_vector16] - A...
+FAILED tests/test_cli_vectors.py::test_input_from_stdin_without_hints[test_vector13]
+FAILED tests/test_module_vectors.py::test_convert_http_uri[test_vector16] - A...
+FAILED tests/test_cli_vectors.py::test_output_to_stdout[test_vector13] - Asse...
+FAILED tests/test_cli_vectors.py::test_output_to_file[test_vector13] - Assert...
+FAILED tests/test_cli_vectors.py::test_convert_url[test_vector13] - Assertion...
+FAILED tests/test_csv.py::test_csv_record_separators_produce_a_table[False-LF]
+FAILED tests/test_csv.py::test_csv_record_separators_produce_a_table[False-CRLF]
+FAILED tests/test_csv.py::test_csv_record_separators_produce_a_table[False-CR]
+FAILED tests/test_csv.py::test_csv_record_separators_produce_a_table[True-LF]
+FAILED tests/test_csv.py::test_csv_record_separators_produce_a_table[True-CRLF]
+FAILED tests/test_csv.py::test_csv_record_separators_produce_a_table[True-CR]
+55 failed, 1114 passed, 16 skipped, 9 warnings in 106.44s (0:01:46)

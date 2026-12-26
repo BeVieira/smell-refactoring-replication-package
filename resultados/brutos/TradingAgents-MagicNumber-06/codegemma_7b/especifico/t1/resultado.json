@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "990109a4663e2a96",
+  "tokens_entrada": 589,
+  "tokens_saida": 340,
+  "total_duration": 8048846590,
+  "load_duration": 813908,
+  "prompt_eval_duration": 475406000,
+  "eval_duration": 7219315000,
+  "tempo_parede_s": 8.052,
+  "estado_proxima": {
+    "codigo": "def get_stock(\n    symbol: str,\n    start_date: str,\n    end_date: str\n) -> str:\n    \"\"\"\n    Returns raw daily OHLCV values, adjusted close values, and historical split/dividend events\n    filtered to the specified date range.\n\n    Args:\n        symbol: The name of the equity. For example: symbol=IBM\n        start_date: Start date in yyyy-mm-dd format\n        end_date: End date in yyyy-mm-dd format\n\n    Returns:\n        CSV string containing the daily adjusted time series data filtered to the date range.\n    \"\"\"\n    start_dt = datetime.strptime(start_date, \"%Y-%m-%d\")\n    today = datetime.now()\n\n    # Define magic number as constant\n    MAX_DAYS_AGO = 100\n\n    # Choose outputsize based on whether the requested range is within the latest MAX_DAYS_AGO days\n    days_from_today_to_start = (today - start_dt).days\n    outputsize = \"compact\" if days_from_today_to_start < MAX_DAYS_AGO else \"full\"\n\n    params = {\n        \"symbol\": symbol,\n        \"outputsize\": outputsize,\n        \"datatype\": \"csv\",\n    }\n\n    response = _make_api_request(\"TIME_SERIES_DAILY_ADJUSTED\", params)\n\n    return _filter_csv_by_date_range(response, start_date, end_date)\n",
+    "relatorio": "Smell: Magic number (line 30)\n- Finding: Magic number 100 used in get_stock.\n- LOC: 15\n- CC: 1\n- PC: 3"
+  },
+  "dpy_modo": "arquivo_unico"
+}

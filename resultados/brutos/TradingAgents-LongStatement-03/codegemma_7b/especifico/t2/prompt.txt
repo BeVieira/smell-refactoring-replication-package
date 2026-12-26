@@ -1,0 +1,62 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 557)
+- Finding: A line with 229 chars in ask_glm_region exceeds the maximum length of 120 characters.
+- LOC: 19
+- CC: 1
+- PC: 0
+
+Smell: Long statement (line 563)
+- Finding: A line with 136 chars in ask_glm_region exceeds the maximum length of 120 characters.
+- LOC: 19
+- CC: 1
+- PC: 0
+
+Smell: Long statement (line 567)
+- Finding: A line with 159 chars in ask_glm_region exceeds the maximum length of 120 characters.
+- LOC: 19
+- CC: 1
+- PC: 0
+
+Smell: Long statement (line 572)
+- Finding: A line with 228 chars in ask_glm_region exceeds the maximum length of 120 characters.
+- LOC: 19
+- CC: 1
+- PC: 0
+
+Code:
+```python
+def ask_glm_region() -> tuple[str, str]:
+    """Ask which GLM platform (Z.AI international vs BigModel China) to use.
+
+    Zhipu serves the same GLM models under two brands with separate
+    accounts; keys aren't interchangeable. Returns (provider_key, backend_url).
+    """
+
+    zai_choice = questionary.Choice(
+        "Z.AI — api.z.ai (international, uses ZHIPU_API_KEY)",
+        value=("glm", "https://api.z.ai/api/paas/v4/"),
+    )
+    bigmodel_choice = questionary.Choice(
+        "BigModel — open.bigmodel.cn (China, uses ZHIPU_CN_API_KEY)",
+        value=("glm-cn", "https://open.bigmodel.cn/api/paas/v4/"),
+    )
+
+    return questionary.select(
+        "Select GLM platform:",
+        choices=[zai_choice, bigmodel_choice],
+        style=questionary.Style([
+            ("selected", "fg:cyan noinherit"),
+            ("highlighted", "fg:cyan noinherit"),
+            ("pointer", "fg:cyan noinherit"),
+        ]),
+    ).ask()
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

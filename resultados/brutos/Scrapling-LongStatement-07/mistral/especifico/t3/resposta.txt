@@ -1,0 +1,18 @@
+ ```python
+async def _load_state_helper(path: str | Path) -> None:
+    """Helper function to load state from a Playwright-compatible JSON file."""
+    if not self._is_alive or self.context is None:
+        raise RuntimeError("Session state requires a started browser session without proxy rotation")
+
+    await self.context.storage_state.restore(path, from_disk=True, merge_storage_state=False)
+
+async def load_state(self, path: str | Path) -> None:
+    """Replace cookies, local storage and IndexedDB from a Playwright-compatible JSON file.
+
+    Requires a started session without proxy rotation. Fetch or reload pages to use the restored login.
+    """
+    await _load_state_helper(path)
+    await self.context.page.reload()
+```
+
+In this refactoring, I separated the call to `restore` from the `storage_state` object and moved it into a separate helper function, `_load_state_helper`, to reduce the line length of the original function. This helps to address the long statement issue reported by the static analysis tool.

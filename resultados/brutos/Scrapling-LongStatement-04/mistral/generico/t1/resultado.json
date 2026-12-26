@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-04",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Empty catch block:1",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f514ef4a41d3db4d",
+  "tokens_entrada": 535,
+  "tokens_saida": 552,
+  "total_duration": 10001170620,
+  "load_duration": 665460,
+  "prompt_eval_duration": 444741000,
+  "eval_duration": 9399922000,
+  "tempo_parede_s": 10.004,
+  "estado_proxima": {
+    "codigo": "    from typing import Union, Iterable, List\n    import re\n    from itertools import chain\n    from textwrap import wrap\n\n    class TextHandler:\n        def __init__(self, text: str):\n            self.text = text\n\n        def __iter__(self):\n            yield from wrap(self.text, width=1)\n\n    def _is_iterable(item):\n        try:\n            iter(item)\n            return True\n        except TypeError:\n            return False\n\n    def _replace_entities(text: str) -> str:\n        # Replace character entity references by their corresponding character\n        entities = {\n            '&amp;': '&',\n            '&lt;': '<',\n            '&gt;': '>',\n            '&quot;': '\"',\n            '&apos;': \"'\"\n        }\n        return text.translate(str.maketrans(''.join(entities.keys()), ''.join(entities.values())))\n\n    def re(\n        self,\n        regex: Union[str, re.Pattern],\n        replace_entities: bool = True,\n        clean_match: bool = False,\n        case_sensitive: bool = True,\n        check_match: bool = False,\n    ) -> Union[\"TextHandlers\", bool]:\n        regex = re.compile(regex, re.UNICODE if case_sensitive else re.UNICODE | re.IGNORECASE)\n        input_text = self.clean() if clean_match else self\n        results = regex.findall(input_text)\n\n        if check_match:\n            return bool(results)\n\n        if all(_is_iterable(res) for res in results):\n            results = list(chain.from_iterable(results))\n\n        if not replace_entities:\n            return TextHandlers(results)\n\n        return TextHandlers([TextHandler(_replace_entities(s)) for s in results])\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

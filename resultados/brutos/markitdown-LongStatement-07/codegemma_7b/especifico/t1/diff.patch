@@ -1,0 +1,16 @@
+--- a/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
++++ b/packages/markitdown/src/markitdown/converter_utils/docx/pre_process.py
+@@ -136,6 +136,13 @@
+     Returns:
+         bytes: The processed content with OMML elements replaced by their LaTeX equivalents, encoded as bytes.
+     """
++
++    def _replace_equations(tag):
++        # Extract equation content and convert to LaTeX
++        equation_content = tag.text
++        latex_equation = convert_to_latex(equation_content)
++        tag.string = latex_equation
++
+     soup = BeautifulSoup(content.decode(), features="xml")
+     for tag in soup.find_all("oMathPara"):
+         _replace_equations(tag)

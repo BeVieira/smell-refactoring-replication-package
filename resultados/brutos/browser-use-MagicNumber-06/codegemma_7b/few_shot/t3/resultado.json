@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "84d46fbfe9fd58b6",
+  "tokens_entrada": 948,
+  "tokens_saida": 711,
+  "total_duration": 17123467320,
+  "load_duration": 770550,
+  "prompt_eval_duration": 708486000,
+  "eval_duration": 15859140000,
+  "tempo_parede_s": 17.128,
+  "estado_proxima": {
+    "codigo": "DEBUG_PORT_FILE = 'DevToolsActivePort'\nTOGGLE_BOOT_GRACE = 3\nPROFILES = daemon.PROFILES\n\ndef require_debug_port() -> None:\n\t\"\"\"Before a browser-harness daemon discovers your Chrome: one of your browsers must have remote debugging on. With\n\tnone, browser-harness 0.1.13 attached to whatever answered on 127.0.0.1:9222 / 9223, which any local user or\n\tprocess can open (another user's Chrome, a fake one): the agent then typed your secrets into their browser.\n\tA Chrome that is closed is launched as browser-harness does; else chrome://inspect opens and this raises.\"\"\"\n\tfrom browser_harness import admin, daemon\n\n\tif not admin._is_local_chrome_mode():\n\t\treturn\n\tfor base in daemon.PROFILES:\n\t\tif daemon._devtools_port_live(base) and _left_over(base):\n\t\t\tport = (base / DEBUG_PORT_FILE).read_text(errors='replace').split()[0]\n\t\t\traise RuntimeError(\n\t\t\t\tf'remote-debugging-setup: {base / DEBUG_PORT_FILE} is left from an earlier browser session and '\n\t\t\t\tf'another process now listens on its port {port}; browser-harness would attach to that process. Delete '\n\t\t\t\t'that file (Chrome writes a new one when remote debugging starts), then run again.'\n\t\t\t)\n\tif live_debug_dirs():\n\t\treturn\n\tif not has_display():  # a server or container: no Chrome window to turn remote debugging on in\n\t\traise RuntimeError(\n\t\t\t'remote-debugging-setup: no browser here has remote debugging on, and there is no display to turn it on in '\n\t\t\t'Chrome. Set BU_CDP_URL to http://127.0.0.1:PORT of a Chrome started with --remote-debugging-port=PORT, or '\n\t\t\t'use a cloud browser (start_remote_daemon() in the CLI, Browser() in the library).'\n\t\t)\n\tif not daemon.supported_browser_running():\n\t\tif daemon.remote_debugging_toggle_profiles():\n\t\t\tdeadline = time.monotonic() + TOGGLE_BOOT_GRACE\n\t\t\twhile time.monotonic() < deadline:\n\t\t\t\tif live_debug_dirs():\n\t\t\t\t\treturn\n\t\t\t\ttime.sleep(0.3)\n\t\telse:\n\t\t\tadmin._open_chrome_inspect_once()\n\traise RuntimeError(\n\t\t'remote-debugging-setup: none of your browsers has remote debugging on (no live DevToolsActivePort in '\n\t\tf'{\", \".join(map(str, daemon.PROFILES))}). In Chrome, open chrome://inspect/#remote-debugging, tick \"Allow remote '\n\t\t'debugging for this browser instance\", then run again and click Allow. Ports 9222/9223 are never guessed: for '\n\t\t'a Chrome you started with --remote-debugging-port=PORT, set BU_CDP_URL to http://127.0.0.1:PORT or pass '\n\t\t'Browser(cdp_url=...).'\n\t)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

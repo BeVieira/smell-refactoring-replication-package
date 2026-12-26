@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-06",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "3e26b9bfafc0a517",
+  "tokens_entrada": 635,
+  "tokens_saida": 285,
+  "total_duration": 6737977369,
+  "load_duration": 813084,
+  "prompt_eval_duration": 494597000,
+  "eval_duration": 5972048000,
+  "tempo_parede_s": 6.741,
+  "estado_proxima": {
+    "codigo": "\tasync def _start_locked(self, replace_gone_cloud: bool = False) -> dict[str, str]:\n\t\t\"\"\"start() under self._lock. replace_gone_cloud: a kept-alive cloud browser that ended between runs (cloud_timeout,\n\t\ta stop from the dashboard) is replaced by a new one, as a dead local Chrome is; mid-run (reattach) it raises.\"\"\"\n\t\tawait self._stopped()\n\t\tif self._env is None or not self.name:  # Browser('chrome'): ensuring the shared daemon is idempotent\n\t\t\tenv = await self._start()\n\t\t\tself._env = env\n\t\telse:\n\t\t\ttry:\n\t\t\t\tawait self._reattach()\n\t\t\texcept RuntimeError:\n\t\t\t\tif not (replace_gone_cloud and self.use_cloud):\n\t\t\t\t\traise\n\t\t\t\tawait self._stop()  # every later start() raised until the caller ran browser.stop()\n\t\t\t\tself._env = await self._start()  # Refactored: new start() call\n\t\tif self._local is not None and self._downloads_dir:  # Chrome forgets it when the connection that set it closes\n\t\t\tawait asyncio.to_thread(self._send_downloads, self._downloads_dir)\n\t\treturn self._env\n",
+    "relatorio": "Smell: Complex method (line 701)\n- Finding: Method '_start_locked' has a cyclomatic complexity of 8, exceeding the max of 6.\n- LOC: 16\n- CC: 8\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

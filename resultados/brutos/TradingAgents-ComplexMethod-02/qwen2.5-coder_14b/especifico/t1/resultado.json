@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-02",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "41d097bb4c7620a6",
+  "tokens_entrada": 616,
+  "tokens_saida": 364,
+  "total_duration": 36087302803,
+  "load_duration": 676592,
+  "prompt_eval_duration": 1070373000,
+  "eval_duration": 34728240000,
+  "tempo_parede_s": 36.09,
+  "estado_proxima": {
+    "codigo": "def ensure_signed_in(provider: str) -> None:\n    \"\"\"Make sure a plan provider's sign-in works before the run, offering to sign in now.\n\n    Signing in runs as its own process (``tradingagents login chatgpt``), so its\n    read of a pasted address ends with it and never takes a later answer.\"\"\"\n    if provider.lower() not in SIGNED_IN_PROVIDERS:\n        return\n    from tradingagents.llm_clients import chatgpt_auth  # the one signed-in provider\n\n    try:\n        access_token()\n    except chatgpt_auth.ChatGPTUnreachable as exc:\n        handle_unreachable_error(exc)\n    except chatgpt_auth.ChatGPTAuthError as exc:\n        handle_auth_error(exc)\n\n    console.print(f\"[green]✓ Using your ChatGPT plan:[/green] {escape(chatgpt_auth.signed_in_as() or '')}\")\n\ndef access_token():\n    chatgpt_auth.access_token()\n\ndef handle_unreachable_error(exc):\n    console.print(f\"[red]{escape(str(exc))}[/red]\")\n    raise typer.Exit(code=1) from None\n\ndef handle_auth_error(exc):\n    if not sys.stdin.isatty():\n        console.print(f\"[red]{escape(str(exc))}[/red]\")\n        raise typer.Exit(code=1) from None\n    console.print(f\"\\n[yellow]{escape(str(exc))}[/yellow]\")\n    # -P keeps a cli/ package in the working directory from shadowing ours.\n    login = [sys.executable, \"-P\", \"-m\", \"cli.main\", \"login\", \"chatgpt\"]\n    if subprocess.run(login).returncode != 0:\n        raise typer.Exit(code=1) from None\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

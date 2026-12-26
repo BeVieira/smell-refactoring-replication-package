@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-03",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "5fe25af8672b7ea1",
+  "tokens_entrada": 1577,
+  "tokens_saida": 422,
+  "total_duration": 11645425531,
+  "load_duration": 928034,
+  "prompt_eval_duration": 1432020000,
+  "eval_duration": 9840985000,
+  "tempo_parede_s": 11.651,
+  "estado_proxima": {
+    "codigo": "def _build_run_config(selections: dict, checkpoint: bool | None) -> dict:\n    \"\"\"Assemble the run config from interactive selections, honoring env precedence.\n\n    Round counts and checkpoint follow \"explicit env/flag wins\": an env-applied\n    value on DEFAULT_CONFIG is preserved unless the user overrode it on the CLI.\n    \"\"\"\n    config = DEFAULT_CONFIG.copy()\n\n    def set_rounds(rounds):\n        for env_var, key in rounds:\n            if not os.environ.get(env_var):\n                config[key] = selections[\"research_depth\"]\n            else:\n                console.print(\n                    f\"[green]✓ {key} from environment:[/green] {config[key]} \"\n                    f\"(set by {env_var}, so the research depth you chose does not apply to it)\"\n                )\n\n    set_rounds([\n        (\"TRADINGAGENTS_MAX_DEBATE_ROUNDS\", \"max_debate_rounds\"),\n        (\"TRADINGAGENTS_MAX_RISK_ROUNDS\", \"max_risk_discuss_rounds\")\n    ])\n\n    config[\"quick_think_llm\"] = selections[\"quick_think_llm\"]\n    config[\"deep_think_llm\"] = selections[\"deep_think_llm\"]\n    config[\"backend_url\"] = selections[\"backend_url\"]\n    config[\"llm_provider\"] = selections[\"llm_provider\"].lower()\n\n    for key in (\"google_thinking_level\", \"openai_reasoning_effort\", \"anthropic_effort\"):\n        if selections.get(key) is not None:\n            config[key] = selections[key]\n\n    config[\"output_language\"] = selections.get(\"output_language\", \"English\")\n\n    if checkpoint is not None:\n        config[\"checkpoint_enabled\"] = checkpoint\n\n    return config\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

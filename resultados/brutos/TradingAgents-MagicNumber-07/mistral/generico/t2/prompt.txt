@@ -1,0 +1,43 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 123)
+- Finding: Magic number 30 used in validate_fred_id.
+- LOC: 2
+- CC: 2
+- PC: 1
+
+Code:
+```python
+from functools import cache
+from re import sub
+
+ALIASES = {
+    'bank_of_japan_rate': 'TBILR019NWDB',
+    # Add more aliases as needed
+}
+
+@cache
+def validate_fred_id(candidate):
+    return not (not candidate or len(candidate) > 30 or any(c.isspace() for c in candidate))
+
+def _resolve_series_id(indicator):
+    indicator = indicator.strip().lower()
+    if indicator in ALIASES:
+        return ALIASES[indicator]
+    candidate = sub(r'\s+', '_', indicator).upper()
+    if not validate_fred_id(candidate):
+        raise ValueError(
+            f"'{indicator}' is not a known macro alias or a valid FRED series ID. "
+            f"Use an alias (e.g. 'cpi', 'unemployment', '10y_treasury') or a raw "
+            f"FRED series ID (e.g. 'CPIAUCSL')."
+        )
+    return candidate
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

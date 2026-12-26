@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-MagicNumber-03",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 3,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "c614084d2c646e35",
+  "tokens_entrada": 1217,
+  "tokens_saida": 984,
+  "total_duration": 16630952840,
+  "load_duration": 793925,
+  "prompt_eval_duration": 795543000,
+  "eval_duration": 15673654000,
+  "tempo_parede_s": 16.635,
+  "estado_proxima": {
+    "codigo": "import os\nimport time\nimport random\nimport requests\nfrom typing import Dict\nfrom exceptions import TimeoutError, TypeSafeError\nfrom enum import Enum\n\nclass RetryStatus(Enum):\n    TIMEOUT = 1\n    TRANSIENT = 2\n    HTTP_ERROR = 3\n\nclass RetryStrategy:\n    ATTEMPTS = 5\n    TIMEOUT = 10\n    DEFAULT_MODEL = \"default_model\"\n    RETRY_STATUSES = [RetryStatus.HTTP_ERROR, RetryStatus.TIMEOUT]\n    TRANSIENT = (Exception, requests.ConnectionError, requests.Timeout, requests.HTTPError)\n\n    RETRY_BACKOFF = 1.0\n    RETRY_MAX_ATTEMPTS = 5\n    RETRY_MAX_BACKOFF = 32\n    RETRY_SLEEP_FACTOR = 0.8\n    RETRY_SLEEP_MULTIPLIER = 1.2\n\n    RETRY_AFTER_429 = 60\n    RETRY_AFTER_503 = 60\n\n    @staticmethod\n    def backoff_factor(attempt: int) -> float:\n        return attempt * RetryStrategy.RETRY_SLEEP_FACTOR * RetryStrategy.RETRY_SLEEP_MULTIPLIER\n\n    @staticmethod\n    def sleep_time(backoff: float) -> float:\n        return backoff * random.uniform(1.0 - RetryStrategy.RETRY_SLEEP_FACTOR, 1.0 + RetryStrategy.RETRY_SLEEP_MULTIPLIER)\n\n    @staticmethod\n    def retry_after(response) -> float:\n        if response.status_code == 429:\n            return RetryStrategy.RETRY_AFTER_429\n        elif response.status_code == 503:\n            return RetryStrategy.RETRY_AFTER_503\n        return None\n\n    @staticmethod\n    def retry_status(exc) -> RetryStatus:\n        if isinstance(exc, TimeoutError):\n            return RetryStrategy.RETRY_STATUSES[RetryStatus.TIMEOUT]\n        return RetryStrategy.RETRY_STATUSES[RetryStrategy.TRANSIENT.index(type(exc))]\n\ndef system_one(state, questions: dict) -> Dict[str, dict]:\n    body = {\n        \"state\": state,\n        \"model\": os.environ.get(\"TYPESAFE_DEFAULT_MODEL\") or RetryStrategy.DEFAULT_MODEL,\n        \"questions\": questions,\n    }\n    headers = {\"Authorization\": f\"Bearer {os.environ.get('TYPESAFE_API_KEY', '')}\"}\n    backoff = RetryStrategy.RETRY_BACKOFF\n    for attempt in range(RetryStrategy.RETRY_MAX_ATTEMPTS):\n        time.sleep(RetryStrategy.sleep_time(backoff))\n        backoff = RetryStrategy.backoff_factor(attempt + 1)\n        try:\n            response = requests.post(_url(), json=body, headers=headers, timeout=RetryStrategy.TIMEOUT)\n        except TimeoutError:\n            raise RetryStrategy.retry_status(RetryStatus.TIMEOUT)\n        except RetryStrategy.TRANSIENT as exc:\n            retry_status = RetryStrategy.retry_status(exc)\n            if retry_status in RetryStrategy.RETRY_STATUSES:\n                retry_after = RetryStrategy.retry_after(response)\n                if retry_after is not None:\n                    continue\n        if response.status_code == 200:\n            return _answers(response, questions)\n        retry_after = RetryStrategy.retry_after(response)\n        if response.status_code not in RetryStrategy.RETRY_STATUSES:\n            break\n    raise TypeSafeError(f\"HTTP {response.status_code}\")\n",
+    "relatorio": "Smell: Magic number (line 140)\n- Finding: Magic number 200 used in system_one.\n- LOC: 27\n- CC: 9\n- PC: 2\n\nSmell: Magic number (line 107)\n- Finding: Magic number 429 used in retry_after.\n- LOC: 6\n- CC: 1\n- PC: 1\n\nSmell: Magic number (line 109)\n- Finding: Magic number 503 used in retry_after.\n- LOC: 6\n- CC: 1\n- PC: 1"
+  },
+  "dpy_modo": "projeto_inteiro"
+}

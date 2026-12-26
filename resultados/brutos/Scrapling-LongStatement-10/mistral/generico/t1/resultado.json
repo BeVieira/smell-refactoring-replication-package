@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-LongStatement-10",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Long parameter list:1",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "586f180060473c3f",
+  "tokens_entrada": 750,
+  "tokens_saida": 914,
+  "total_duration": 17018138610,
+  "load_duration": 729630,
+  "prompt_eval_duration": 619022000,
+  "eval_duration": 16359383000,
+  "tempo_parede_s": 17.022,
+  "estado_proxima": {
+    "codigo": "    from typing import Optional, Union\n    import logging\n    import os\n    import Path\n    from logging.handlers import RotatingFileHandler\n    from logging import StreamHandler, Formatter\n    from logging.handlers import LogCounterHandler\n    from scrapy.utils.log import configure_logging\n\n    class LogCounterHandler(StreamHandler):\n        def __init__(self):\n            super().__init__()\n            self.reset()\n\n        def emit(self, record):\n            super().emit(record)\n            self.log_counter[record.levelname] += 1\n\n        def reset(self):\n            self.log_counter = {level: 0 for level in logging._levelToName.values()}\n\n        def format(self, record):\n            return super().format(record) + f\" ({self.log_counter[record.levelname]})\"\n\n    def configure_logger(name: str, logging_level: int, logging_format: str, logging_date_format: str, log_file: Optional[str] = None, log_file_encoding: str = \"utf-8\"):\n        logger = logging.getLogger(name)\n        logger.setLevel(logging_level)\n        logger.handlers.clear()\n        logger.propagate = False\n\n        formatter = Formatter(\n            fmt=logging_format.format(spider_name=name), datefmt=logging_date_format\n        )\n\n        console_handler = StreamHandler()\n        console_handler.setFormatter(formatter)\n        logger.addHandler(console_handler)\n\n        if log_file:\n            log_dir = Path(os.path.dirname(log_file))\n            log_dir.mkdir(parents=True, exist_ok=True)\n            file_handler = RotatingFileHandler(log_file, maxBytes=10485760, backupCount=10)\n            file_handler.setFormatter(formatter)\n            logger.addHandler(file_handler)\n\n        log_counter_handler = LogCounterHandler()\n        logger.addHandler(log_counter_handler)\n\n        return logger\n\n    class Spider:\n        def __init__(self, name: str, crawldir: Optional[Union[str, Path, Path]] = None, interval: float = 300.0):\n            self.name = name\n            self.logger = configure_logger(f\"scrapling.spiders.{self.name}\", self.logging_level, self.logging_format, self.logging_date_format, self.log_file, self.log_file_encoding)\n            self.crawldir = Path(crawldir) if crawldir else None\n            self._interval = interval\n            self._engine: Optional[CrawlerEngine] = None\n            self._original_sigint_handler: Any = None\n            self._session_manager = SessionManager()\n\n            self.configure_sessions(self._session_manager)\n\n            if len(self._session_manager) == 0:\n                raise SessionConfigurationError(f\"{self.__class__.__name__}.configure_sessions() did not add any sessions\")\n\n            self.logger.info(\"Spider initialized\")\n\n    configure_logging(\n        level=logging.INFO,\n        format=\"%(asctime)s [%(levelname)s] %(name)s: %(message)s\",\n        datefmt=\"%Y-%m-%d %H:%M:%S\",\n        log_file=\"scrapy.log\",\n        log_file_encoding=\"utf-8\"\n    )\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}

@@ -1,0 +1,59 @@
+The Python code below contains a code smell that was automatically detected by a static analysis tool (DPy). Refactor it to eliminate this smell while preserving its behavior.
+
+Detected smell: Deficient encapsulation
+Smell description: The class accesses non-public elements (names starting with an underscore) that belong to other classes or modules, breaking encapsulation. It is usually fixed by exposing an appropriate public interface (public methods or properties) and using it instead of the non-public members.
+
+Metrics reported by the tool:
+- Finding: Class 'PageInfo' accesses non-public code elements __class__ from __eq__
+- LOC: 17
+- WMC: 5
+- NOM: 5
+- NOPM: 3
+- NOF: 3
+- NOPF: 2
+- LCOM: 0.2
+- Fan-In: 1
+- Fan-Out: 0
+- DIT: 0
+
+Code:
+```python
+@dataclass
+class PageInfo(Generic[PageType]):
+    """Information about the page and its current state"""
+
+    __slots__ = ("page", "state", "url")
+    page: PageType
+    state: PageState
+    url: Optional[str]
+
+    def mark_busy(self, url: str = ""):
+        """Mark the page as busy"""
+        self.state = "busy"
+        self.url = url
+
+    def mark_ready(self):
+        """Mark the page as ready to be reused by the next request"""
+        self.state = "ready"
+        self.url = ""
+
+    def mark_error(self):
+        """Mark the page as having an error"""
+        self.state = "error"
+
+    def __repr__(self):
+        return f'Page(URL="{self.url!r}", state={self.state!r})'
+
+    def __eq__(self, other_page):
+        """Comparing this page to another page object."""
+        if other_page.__class__ is not self.__class__:
+            return NotImplemented
+        return self.page == other_page.page
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

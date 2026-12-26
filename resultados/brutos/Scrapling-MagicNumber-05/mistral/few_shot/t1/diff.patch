@@ -1,0 +1,52 @@
+--- a/scrapling/core/ai/server.py
++++ b/scrapling/core/ai/server.py
+@@ -970,6 +970,16 @@
+             )
+         return _translate_response(page, extraction_type, css_selector, main_content_only)
+ 
++    TIMEOUT = 30
++    MAX_REDIRECTS = 30
++    MAX_RETRIES = 3
++    RETRY_DELAY = 1
++
++    def _normalize_credentials(auth):
++        if auth:
++            return {"username": auth["username"], "password": auth["password"]}
++        return None
++
+     async def session_make_request(
+         self,
+         url: Annotated[str, Field(description="URL to fetch.")],
+@@ -987,18 +997,18 @@
+         json: Annotated[Optional[Dict | List], Field(description="JSON body; ignored for GET.")] = None,
+         headers: Annotated[Optional[Mapping[str, Optional[str]]], Field(description="Request headers.")] = None,
+         cookies: Annotated[Optional[Dict[str, str]], Field(description="Request cookies.")] = None,
+-        timeout: Annotated[Optional[int | float], Field(description="Timeout in seconds.")] = 30,
++        timeout: Annotated[Optional[int | float], Field(description="Timeout in seconds.")] = TIMEOUT,
+         follow_redirects: Annotated[
+             FollowRedirects,
+             Field(
+                 description='"safe" blocks redirects to private/internal IPs; True allows all; False disables redirects.'
+             ),
+         ] = "safe",
+-        max_redirects: Annotated[int, Field(description="Redirect limit; -1 means unlimited.")] = 30,
++        max_redirects: Annotated[int, Field(description="Redirect limit; -1 means unlimited.")] = MAX_REDIRECTS,
+         retries: Annotated[
+             Optional[int], Field(description="Maximum attempts, including the first; None or values below 1 send once.")
+-        ] = 3,
+-        retry_delay: Annotated[Optional[int], Field(description="Seconds between retries.")] = 1,
++        ] = MAX_RETRIES,
++        retry_delay: Annotated[Optional[int], Field(description="Seconds between retries.")] = RETRY_DELAY,
+         auth: Annotated[
+             Optional[Dict[str, str]], Field(description='Basic auth: {"username": ..., "password": ...}.')
+         ] = None,
+@@ -1010,8 +1020,7 @@
+             Optional[bool],
+             Field(description="Fill missing browser headers and use a Google referer if none was supplied."),
+         ] = True,
+-    ) -> ResponseModel:
+-        """Make an HTTP request using the session's cookies, connections, impersonation, and proxy. Options apply to this request."""
++    ):
+         entry = self._get_session(session_id, expected_type=["static"])
+ 
+         request_kwargs: Dict[str, Any] = dict(

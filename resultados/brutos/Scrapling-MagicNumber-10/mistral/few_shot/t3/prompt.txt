@@ -1,0 +1,42 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Magic number (line 26)
+- Finding: Magic number 2 used in _decompress.
+- LOC: 15
+- CC: 6
+- PC: 2
+
+Code:
+```python
+GZIP_CONTENT_TYPE = "gzip"
+GZIP_MAGIC = b'\x1f\x8b'
+GUNZIP_MAX_SIZE = int(2 ** 31) - 1
+
+def GZIP_MAX_SIZE_HELPER():
+    return int(2 ** 31) - 1
+
+def _decompress(body: bytes, content_type: Optional[str]) -> bytes:
+    gzip_content_type = GZIP_CONTENT_TYPE.lower()
+    gzip_max_size = GZIP_MAX_SIZE_HELPER()
+
+    if (content_type and gzip_content_type in content_type) or (body[:2] == GZIP_MAGIC):
+        out = bytearray()
+        try:
+            with gzip.GzipFile(fileobj=io.BytesIO(body)) as f:
+                while chunk := f.read(8192):
+                    out.extend(chunk)
+                    if len(out) > gzip_max_size:
+                        raise OSError(f"gzip output exceeds {gzip_max_size} bytes")
+        except (EOFError, zlib.error) as e:
+            raise BadGzipFile(str(e)) from e
+        return bytes(out)
+    return body
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

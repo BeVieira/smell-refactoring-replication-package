@@ -1,0 +1,40 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Complex method (line 32)
+- Finding: Method '_trim_outer_blank_rows' has a cyclomatic complexity of 7, exceeding the max of 6.
+- LOC: 14
+- CC: 7
+- PC: 1
+
+Code:
+```python
+def _trim_outer_blank_rows(rows: list[list[str]]) -> None:
+    """Remove empty rows from the beginning and end, and immediately after the header. This operation is performed in-place."""
+
+    # Trim leading and trailing blank rows
+    start = 0
+    end = len(rows)
+    while start < end and not rows[start]:
+        start += 1
+    while end > start and not rows[end - 1]:
+        end -= 1
+
+    # Remove blank rows between header and data
+    header_index = start
+    start += 1
+    while start < end and not rows[start]:
+        start += 1
+
+    # Remove each blank run at once, rather than shifting the list per row.
+    del rows[end:]
+    del rows[header_index + 1 : start]
+    del rows[:header_index]
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

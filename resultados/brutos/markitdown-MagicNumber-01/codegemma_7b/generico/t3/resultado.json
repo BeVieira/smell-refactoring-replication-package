@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-MagicNumber-01",
+  "modelo": "codegemma:7b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "b6a21fba64dd74e1",
+  "tokens_entrada": 450,
+  "tokens_saida": 220,
+  "total_duration": 5371864539,
+  "load_duration": 795209,
+  "prompt_eval_duration": 400938000,
+  "eval_duration": 4683259000,
+  "tempo_parede_s": 5.384,
+  "estado_proxima": {
+    "codigo": "def _read_charset_sample(file_stream: BinaryIO) -> bytes:\n    \"\"\"Read a 64 KiB sample, completing a trailing split UTF-8 character.\"\"\"\n    sample_size = 64 * 1024\n    sample = file_stream.read(sample_size)\n\n    if len(sample) < sample_size:\n        return sample\n\n    decoder = codecs.getincrementaldecoder(\"utf-8\")(errors=\"strict\")\n    try:\n        decoder.decode(sample, final=False)\n        if not decoder.getstate()[0]:\n            return sample\n\n        suffix = b\"\"\n        while True:\n            chunk = file_stream.read(1)\n            if not chunk:\n                break\n            suffix += chunk\n            decoder.decode(chunk, final=False)\n            if not decoder.getstate()[0]:\n                return sample + suffix\n    except UnicodeDecodeError:\n        pass\n\n    return sample\n",
+    "relatorio": "Smell: Magic number (line 75)\n- Finding: Magic number 64 used in _read_charset_sample.\n- LOC: 23\n- CC: 4\n- PC: 1\n\nSmell: Magic number (line 75)\n- Finding: Magic number 1024 used in _read_charset_sample.\n- LOC: 23\n- CC: 4\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

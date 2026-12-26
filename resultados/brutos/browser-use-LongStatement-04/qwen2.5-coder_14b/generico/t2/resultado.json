@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-LongStatement-04",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "31b86f4c6f613a8c",
+  "tokens_entrada": 1050,
+  "tokens_saida": 817,
+  "total_duration": 53230826430,
+  "load_duration": 939780,
+  "prompt_eval_duration": 1672199000,
+  "eval_duration": 51369288000,
+  "tempo_parede_s": 53.234,
+  "estado_proxima": {
+    "codigo": "\tdef _config(self, max_steps: int, timeout: float) -> dict[str, Any]:\n\t    from browser_use.telemetry.stats import cdp_category, host, is_internal, provider_name\n\n\t    schema = self.output_model_schema\n\t    fields = getattr(schema, 'model_fields', None)\n\t    secrets = scoped_secrets(self.sensitive_data)\n\t    browser = self.browser\n\t    mode = browser.kind  # cloud | chromium | chrome | cdp\n\t    kind = model_kind(self._model)\n\t    system = str(getattr(self._model, 'system', '') or '')\n\t    window = getattr(self._model, 'context_window', None)\n\t    exe = Path(str(browser.executable_path)).name.lower() if browser.executable_path else None\n\n\t    def determine_browser_exe(exe: str) -> str:\n\t        if 'edge' in exe:\n\t            return 'edge'\n\t        elif 'chromium' in exe:\n\t            return 'chromium'\n\t        elif 'chrome' in exe:\n\t            return 'chrome'\n\t        else:\n\t            return 'other'\n\n\t    def determine_model_api(kind: str, system: str) -> str:\n\t        if kind != 'other':\n\t            return kind\n\t        elif system == 'anthropic':\n\t            return 'anthropic'\n\t        elif system.startswith('google'):\n\t            return 'google'\n\t        else:\n\t            return 'other'\n\n\t    config = {\n\t        'model': model_id(self._model_name),\n\t        'model_provider': provider_name(self._provider),\n\t        'reasoning': self.reasoning,\n\t        'mode': self.mode,\n\t        'max_steps': max_steps,\n\t        'timeout_s': timeout,\n\t        'structured_output': schema is not str,\n\t        'output_schema_fields': len(fields) if isinstance(fields, dict) else None,\n\t        'custom_tools': sorted(t.name for t in self.tools.functions)[:50] if self.tools else [],\n\t        'sensitive_data_count': len({n for n, _, _ in secrets}),\n\t        'sensitive_data_domain_scoped': sum(d is not None for _, _, d in secrets),\n\t        'extend_system_message': bool(self.extend_system_message),\n\t        'custom_workspace': self._custom_workspace,\n\t        'task_chars': len(self.task),\n\t        'browser_mode': mode,\n\t        'cdp_url': cdp_category(host(browser.cdp_url)) if mode == 'cdp' else None,\n\t        'keep_alive': browser.keep_alive,\n\t        'cloud_profile': bool(browser.use_cloud and browser.profile),\n\t        'cloud_proxy_country': browser.proxy if browser.use_cloud else None,\n\t        'cloud_timeout_min': browser.timeout if browser.use_cloud else None,\n\t        'live_view': bool(browser.live_view),\n\t        'domain_restrictions': bool(browser.domains),\n\t        'is_internal': is_internal(),\n\t        'web_search': self.web_search,\n\t        'use_vision': self.use_vision,\n\t        'highlight_actions': self.highlight_actions,\n\t        'judge': self.judge,\n\t        'judge_context': self.judge_context is not None,\n\t        'max_context_chars_set': self.max_context_chars is not None,\n\t        'captcha_solver': browser.captcha_solver if browser.use_cloud else None,\n\t        'headless': browser.headless,\n\t        'chrome_profile': bool(browser.chrome_profile),\n\t        'user_data_dir': bool(browser.user_data_dir),\n\t        'browser_exe': determine_browser_exe(exe) if exe else None,\n\t        'allowed_domains_n': len(browser.domains.allowed),\n\t        'prohibited_domains_n': len(browser.domains.prohibited),\n\t        'block_ip_addresses': bool(browser.domains.block_ips),\n\t        'gateway': self._gateway is not None,\n\t        'model_api': determine_model_api(kind, system),\n\t        'compaction_mode': 'server' if kind == 'responses' else 'client',\n\t        'context_window': window if isinstance(window, int) and not isinstance(window, bool) else None,\n\t        'sync': self._sync,\n\t    }\n\n\t    return config\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-06",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "163c7d7d9360d690",
+  "tokens_entrada": 702,
+  "tokens_saida": 755,
+  "total_duration": 14780585569,
+  "load_duration": 1033633,
+  "prompt_eval_duration": 681866000,
+  "eval_duration": 13849517000,
+  "tempo_parede_s": 14.79,
+  "estado_proxima": {
+    "codigo": "    from typing import Dict, Any, Optional\n    import exifread\n\n    class StreamInfo:\n        # Assuming StreamInfo is a class with extension and mimetype attributes\n        pass\n\n    class DocumentConverterResult:\n        def __init__(self, markdown: str):\n            self.markdown = markdown.strip()\n\n    def exiftool_metadata(file_stream: BinaryIO, exiftool_path: Optional[str] = None) -> Dict[str, str]:\n        if exiftool_path is None:\n            exiftool_path = \"exiftool\"\n        metadata = {}\n        with open(exiftool_path, \"r\", encoding=\"utf-8\") as exif_cmd:\n            exif_cmd.write(f\"{file_stream.name} -m -s -P -G0 -j -k -T{'\\n'.join(('%s:', '%s') for _ in metadata.keys())}\\n\")\n            for line in exif_cmd.readlines():\n                key, value = line.strip().split(\":\")\n                metadata[key] = value\n        return metadata\n\n    def convert(\n        self,\n        file_stream: BinaryIO,\n        stream_info: StreamInfo,\n        **kwargs: Dict[str, Any],\n    ) -> DocumentConverterResult:\n        md_content = \"\"\n\n        metadata = exiftool_metadata(file_stream, exiftool_path=kwargs.get(\"exiftool_path\"))\n        if metadata:\n            for f in [\n                \"Title\",\n                \"Artist\",\n                \"Author\",\n                \"Band\",\n                \"Album\",\n                \"Genre\",\n                \"Track\",\n                \"DateTimeOriginal\",\n                \"CreateDate\",\n                \"NumChannels\",\n                \"SampleRate\",\n                \"AvgBytesPerSec\",\n                \"BitsPerSample\",\n            ]:\n                if f in metadata:\n                    md_content += f\"{f}: {metadata[f]}\\n\"\n\n        audio_format = determine_audio_format(stream_info)\n        language = kwargs.get(\"language\", \"en-US\")\n\n        if audio_format:\n            try:\n                transcript = transcribe_audio(\n                    file_stream, audio_format=audio_format, language=language\n                )\n                if transcript:\n                    md_content += \"\\n\\n### Audio Transcript:\\n\" + transcript\n            except MissingDependencyException:\n                pass\n\n        return DocumentConverterResult(markdown=md_content)\n\n    def determine_audio_format(stream_info: StreamInfo) -> Optional[str]:\n        audio_formats = {\n            \".wav\": \"wav\",\n            \".mp3\": \"mp3\",\n            \".mp4\": \"mp4\",\n            \".m4a\": \"mp4\",\n        }\n        return audio_formats.get(stream_info.extension, None)\n",
+    "relatorio": "Smell: Complex method (line 68)\n- Finding: Method 'convert' has a cyclomatic complexity of 7, exceeding the max of 6.\n- LOC: 33\n- CC: 7\n- PC: 2"
+  },
+  "dpy_modo": "projeto_fatiado"
+}

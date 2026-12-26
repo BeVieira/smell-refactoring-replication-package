@@ -1,0 +1,19 @@
+--- a/tradingagents/dataflows/vendors/fred.py
++++ b/tradingagents/dataflows/vendors/fred.py
+@@ -118,13 +118,15 @@
+     "bank of japan rate"). FRED IDs are short and alphanumeric, so this rejects
+     it up front with guidance rather than letting it 400 the API.
+     """
++    MAX_FRED_ID_LENGTH = 30
++
+     key = indicator.strip().lower().replace(" ", "_").replace("-", "_")
+     if key in MACRO_SERIES:
+         return MACRO_SERIES[key]
+     candidate = indicator.strip().upper()
+     # FRED series IDs never contain whitespace and are short; reject anything
+     # else (a descriptive phrase the LLM passed) rather than 400ing the API.
+-    if not candidate or len(candidate) > 30 or any(c.isspace() for c in candidate):
++    if not candidate or len(candidate) > MAX_FRED_ID_LENGTH or any(c.isspace() for c in candidate):
+         raise ValueError(
+             f"'{indicator}' is not a known macro alias or a valid FRED series ID. "
+             f"Use an alias (e.g. 'cpi', 'unemployment', '10y_treasury') or a raw "

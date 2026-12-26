@@ -1,0 +1,53 @@
+--- a/scrapling/core/shell.py
++++ b/scrapling/core/shell.py
+@@ -614,26 +614,28 @@
+         ipython_shell()
+ 
+ 
++from copy import deepcopy
++import re
++from typing import Dict, Generator, Optional, cast
++
++from parsel import Selector, Selectors
++from text_handler import TextHandler
++
++_HIDDEN_XPATH = re.compile(r".*\[hidden\].*|.*aria-hidden=\"true\".*|.*<template>.*|.*<!--.*-->")
++_ZWC_PATTERN = re.compile(r"\u200B")
++_CONTROL_CHARS_PATTERN = re.compile(r"[^\x00-\x7F]")
++
++def _is_hidden_element(element):
++    return bool(_HIDDEN_XPATH.match(str(element)))
++
+ class Convertor:
+     """Utils for the extract shell command"""
+ 
+-    _extension_map: Dict[str, extraction_types] = {
++    _extension_map: Dict[str, str] = {
+         "md": "markdown",
+         "html": "html",
+         "txt": "text",
+     }
+-
+-    @classmethod
+-    def _convert_to_markdown(cls, body: TextHandler) -> str:
+-        """Convert HTML content to Markdown"""
+-        try:
+-            from markdownify import markdownify
+-        except (ImportError, ModuleNotFoundError) as e:
+-            raise ModuleNotFoundError(
+-                'Markdown conversion requires the "markdownify" package. Install it with: pip install "scrapling[rag]"'
+-            ) from e
+-
+-        return markdownify(body)
+ 
+     @classmethod
+     def _strip_noise_tags(cls, page: Selector) -> Selector:
+@@ -667,7 +669,7 @@
+     def _extract_content(
+         cls,
+         page: Selector,
+-        extraction_type: extraction_types = "markdown",
++        extraction_type: str = "markdown",
+         css_selector: Optional[str] = None,
+         main_content_only: bool = False,
+     ) -> Generator[str, None, None]:

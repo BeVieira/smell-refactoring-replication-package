@@ -1,0 +1,1092 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+..............s......................................................... [ 10%]
+........................................................................ [ 15%]
+.....................................uuu................................ [ 20%]
+........................................................................ [ 25%]
+................................................uuuuuuuu................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 45%]
+.uuuu.uuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 45%]
+uuuuuuuuuuuu.uu.uuuu....uu.............................................. [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+..............................................................F......... [ 69%]
+.F........F........FF........F..........F.F......F.........F...F....F... [ 74%]
+.....F.F......F.........F...F......F......F.F...F....F....F.F........... [ 79%]
+..................F........F........F................................... [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_the_endpoint_follows_the_sdk_environment[https://openrouter.ai/api/] ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = []
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x737c4746ef00>
+base = 'https://openrouter.ai/api/'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("base", ["https://openrouter.ai/api", "https://openrouter.ai/api/"])
+    def test_the_endpoint_follows_the_sdk_environment(post, monkeypatch, base):
+        """TypeSafe's SDKs read TYPESAFE_BASE_URL and append /v1/systemone; OpenRouter
+        serves Jev at https://openrouter.ai/api with an OpenRouter key (#1416)."""
+        monkeypatch.setenv("TYPESAFE_BASE_URL", base)
+        post.queue.append(_ok())
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient0] ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = []
+transient = <tests.test_post_screen._Response object at 0x737c479b7710>
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient1] ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = []
+transient = <tests.test_post_screen._Response object at 0x737c479b7410>
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+__________ test_a_response_without_every_answer_is_an_error[payload3] __________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = []
+payload = {'answers': {'is_urgent': {'type': 'choice', 'choice': 'yes'}}}
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("payload", [
+        None, {"model": "jev"}, {"answers": {"other": {}}},
+        {"answers": {"is_urgent": {"type": "choice", "choice": "yes"}}},
+    ])
+    def test_a_response_without_every_answer_is_an_error(post, payload):
+        post.queue.append(_Response(200, payload))
+    
+        with pytest.raises(typesafe.TypeSafeError, match="malformed"):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient2] ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [], transient = ConnectionError()
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient3] ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [], transient = Timeout()
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+__ test_rate_limits_overload_and_dropped_connections_are_retried[transient4] ___
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [], transient = ChunkedEncodingError()
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("transient", [
+        _Response(429), _Response(529), requests.ConnectionError(), requests.Timeout(),
+        requests.exceptions.ChunkedEncodingError(),
+    ])
+    def test_rate_limits_overload_and_dropped_connections_are_retried(post, transient):
+        post.queue.extend([transient, _ok()])
+    
+>       assert typesafe.system_one("s", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+__________ test_each_post_is_its_own_state_under_the_fixed_questions ___________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+jev = {'NVDA to 200': <tests.test_post_screen._Response object at 0x7e1c4d362750>}
+post = []
+
+    @pytest.mark.unit
+    def test_each_post_is_its_own_state_under_the_fixed_questions(jev, post):
+        jev["NVDA to 200"] = _post_answers(0.9)
+    
+>       typesafe.jev_screen("NVDA")(["NVDA to 200"])
+
+tests/test_post_screen.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:153: in screen
+    answers = _ask_each(instrument, posts)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:185: in _ask_each
+    answers[futures[future]] = future.result()
+                               ^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/usr/lib/python3.12/concurrent/futures/thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+___________________ test_a_retry_after_header_sets_the_wait ____________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = []
+
+    @pytest.mark.unit
+    def test_a_retry_after_header_sets_the_wait(post):
+        post.queue.extend([_Response(429, headers={"retry-after": "7"}), _ok()])
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+______________________ test_a_long_retry_after_is_capped _______________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = []
+
+    @pytest.mark.unit
+    def test_a_long_retry_after_is_capped(post):
+        post.queue.extend([_Response(529, headers={"retry-after": "600"}), _ok()])
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+_____ test_screen_drops_clear_off_topic_posts_and_counts_confident_stances _____
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+jev = {'long NVDA': <tests.test_post_screen._Response object at 0x7e1c4d3630e0>, 'NVDA puts': <tests.test_post_screen._Respo..._screen._Response object at 0x7e1c4d3605c0>, 'NVDA?': <tests.test_post_screen._Response object at 0x7e1c4d362f30>, ...}
+
+    @pytest.mark.unit
+    def test_screen_drops_clear_off_topic_posts_and_counts_confident_stances(jev):
+        jev.update({
+            "long NVDA": _post_answers(0.95, "bullish"),
+            "NVDA puts": _post_answers(0.9, "bearish"),
+            "maybe NVDA": _post_answers(0.4, "neutral"),       # uncertain relevance: kept
+            "NVDA?": _post_answers(0.8, "bullish", 0.3),       # uncertain stance: unclear
+            "NVDA!": _post_answers(0.8, "sideways"),           # not an option: unclear
+            "$AAPL $MSFT $NVDA pump": _post_answers(0.1, "bullish"),
+        })
+    
+>       keep, note = typesafe.jev_screen("NVDA")(list(jev))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:153: in screen
+    answers = _ask_each(instrument, posts)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:185: in _ask_each
+    answers[futures[future]] = future.result()
+                               ^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/usr/lib/python3.12/concurrent/futures/thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+___________________________ test_retries_are_bounded ___________________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = []
+
+    @pytest.mark.unit
+    def test_retries_are_bounded(post):
+        post.queue.extend([_Response(529)] * 3)
+    
+        with pytest.raises(typesafe.TypeSafeError, match="HTTP 529"):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+____ test_other_request_errors_are_screening_failures_without_retry[error0] ____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [], error = InvalidHeader()
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("error", [requests.exceptions.InvalidHeader(), requests.exceptions.TooManyRedirects()])
+    def test_other_request_errors_are_screening_failures_without_retry(post, error):
+        post.queue.append(error)
+    
+        with pytest.raises(typesafe.TypeSafeError, match=type(error).__name__):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+_____________ test_one_failed_request_leaves_every_post_unscreened _____________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+jev = {'a': <tests.test_post_screen._Response object at 0x7e1c4d391610>, 'b': <tests.test_post_screen._Response object at 0x7e1c4d5dcf50>}
+
+    @pytest.mark.unit
+    def test_one_failed_request_leaves_every_post_unscreened(jev):
+        jev.update({"a": _post_answers(0.1), "b": _Response(401)})
+    
+>       keep, note = typesafe.jev_screen("NVDA")(["a", "b"])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:153: in screen
+    answers = _ask_each(instrument, posts)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:185: in _ask_each
+    answers[futures[future]] = future.result()
+                               ^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/usr/lib/python3.12/concurrent/futures/thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+____ test_other_request_errors_are_screening_failures_without_retry[error1] ____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [], error = TooManyRedirects()
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("error", [requests.exceptions.InvalidHeader(), requests.exceptions.TooManyRedirects()])
+    def test_other_request_errors_are_screening_failures_without_retry(post, error):
+        post.queue.append(error)
+    
+        with pytest.raises(typesafe.TypeSafeError, match=type(error).__name__):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+_________________ test_other_failures_raise_without_retry[401] _________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [], status = 401
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("status", [401, 422, 500])
+    def test_other_failures_raise_without_retry(post, status):
+        post.queue.append(_Response(status))
+    
+        with pytest.raises(typesafe.TypeSafeError, match=f"HTTP {status}"):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+_____________ test_an_answer_missing_its_fields_reads_as_malformed _____________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+jev = {'a': <tests.test_post_screen._Response object at 0x7e1c4d393c50>}
+
+    @pytest.mark.unit
+    def test_an_answer_missing_its_fields_reads_as_malformed(jev):
+        jev["a"] = _Response(200, {"answers": {"about": {"type": "noul"},
+                                               "stance": {"type": "choice"}}})
+    
+>       keep, note = typesafe.jev_screen("NVDA")(["a"])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:153: in screen
+    answers = _ask_each(instrument, posts)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:185: in _ask_each
+    answers[futures[future]] = future.result()
+                               ^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/usr/lib/python3.12/concurrent/futures/thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+_________________ test_other_failures_raise_without_retry[422] _________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [], status = 422
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("status", [401, 422, 500])
+    def test_other_failures_raise_without_retry(post, status):
+        post.queue.append(_Response(status))
+    
+        with pytest.raises(typesafe.TypeSafeError, match=f"HTTP {status}"):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+_________________ test_other_failures_raise_without_retry[500] _________________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [], status = 500
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("status", [401, 422, 500])
+    def test_other_failures_raise_without_retry(post, status):
+        post.queue.append(_Response(status))
+    
+        with pytest.raises(typesafe.TypeSafeError, match=f"HTTP {status}"):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+___________ test_the_first_failure_cancels_the_requests_not_yet_sent ___________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+jev = {'a': <tests.test_post_screen._Response object at 0x7e1c4d3739b0>, 'p0': <tests.test_post_screen._Response object at 0...ost_screen._Response object at 0x7e1c4d360d40>, 'p2': <tests.test_post_screen._Response object at 0x7e1c4d360470>, ...}
+post = []
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e1c4d390140>
+
+    @pytest.mark.unit
+    def test_the_first_failure_cancels_the_requests_not_yet_sent(jev, post, monkeypatch):
+        monkeypatch.setattr(typesafe, "_WORKERS", 1)
+        jev.update({"a": _Response(401), **{f"p{i}": _post_answers(0.9) for i in range(20)}})
+    
+>       typesafe.jev_screen("NVDA")(list(jev))
+
+tests/test_post_screen.py:256: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:153: in screen
+    answers = _ask_each(instrument, posts)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:185: in _ask_each
+    answers[futures[future]] = future.result()
+                               ^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/usr/lib/python3.12/concurrent/futures/thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+____________ test_a_response_without_every_answer_is_an_error[None] ____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [], payload = None
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("payload", [
+        None, {"model": "jev"}, {"answers": {"other": {}}},
+        {"answers": {"is_urgent": {"type": "choice", "choice": "yes"}}},
+    ])
+    def test_a_response_without_every_answer_is_an_error(post, payload):
+        post.queue.append(_Response(200, payload))
+    
+        with pytest.raises(typesafe.TypeSafeError, match="malformed"):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+__________ test_a_response_without_every_answer_is_an_error[payload1] __________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [], payload = {'model': 'jev'}
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("payload", [
+        None, {"model": "jev"}, {"answers": {"other": {}}},
+        {"answers": {"is_urgent": {"type": "choice", "choice": "yes"}}},
+    ])
+    def test_a_response_without_every_answer_is_an_error(post, payload):
+        post.queue.append(_Response(200, payload))
+    
+        with pytest.raises(typesafe.TypeSafeError, match="malformed"):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+__________ test_a_failure_does_not_wait_for_requests_still_in_flight ___________
+[gw1] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+jev = {'slow': <tests.test_post_screen.test_a_failure_does_not_wait_for_requests_still_in_flight.<locals>._Slow object at 0x7e1c4d5d6cf0>, 'bad': <tests.test_post_screen._Response object at 0x7e1c4d5d50d0>}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e1c4d373dd0>
+
+    @pytest.mark.unit
+    def test_a_failure_does_not_wait_for_requests_still_in_flight(jev, monkeypatch):
+        import threading
+        import time
+    
+        release = threading.Event()
+    
+        class _Slow:
+            status_code = 200
+            headers = {}
+    
+            def json(self):
+                release.wait(5)
+                return _post_answers(0.9).json()
+    
+        jev.update({"slow": _Slow(), "bad": _Response(401)})
+        started = time.monotonic()
+>       keep, note = typesafe.jev_screen("NVDA")(["slow", "bad"])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:153: in screen
+    answers = _ask_each(instrument, posts)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:185: in _ask_each
+    answers[futures[future]] = future.result()
+                               ^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/usr/lib/python3.12/concurrent/futures/thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+__________ test_a_response_without_every_answer_is_an_error[payload2] __________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = [], payload = {'answers': {'other': {}}}
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("payload", [
+        None, {"model": "jev"}, {"answers": {"other": {}}},
+        {"answers": {"is_urgent": {"type": "choice", "choice": "yes"}}},
+    ])
+    def test_a_response_without_every_answer_is_an_error(post, payload):
+        post.queue.append(_Response(200, payload))
+    
+        with pytest.raises(typesafe.TypeSafeError, match="malformed"):
+>           typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+__________ test_sends_the_documented_request_and_returns_the_answers ___________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = []
+
+    @pytest.mark.unit
+    def test_sends_the_documented_request_and_returns_the_answers(post):
+        post.queue.append(_ok())
+    
+>       assert typesafe.system_one("Help! My payouts have been failing.", QUESTIONS) == ANSWERS
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_post_screen.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+__________________ test_the_model_follows_the_sdk_environment __________________
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = []
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70895f190920>
+
+    @pytest.mark.unit
+    def test_the_model_follows_the_sdk_environment(post, monkeypatch):
+        monkeypatch.setenv("TYPESAFE_DEFAULT_MODEL", "jev-1.13.0")
+        post.queue.append(_ok())
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+___ test_the_endpoint_follows_the_sdk_environment[https://openrouter.ai/api] ___
+[gw0] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/TradingAgents/bin/python
+
+post = []
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70895f059f10>
+base = 'https://openrouter.ai/api'
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("base", ["https://openrouter.ai/api", "https://openrouter.ai/api/"])
+    def test_the_endpoint_follows_the_sdk_environment(post, monkeypatch, base):
+        """TypeSafe's SDKs read TYPESAFE_BASE_URL and append /v1/systemone; OpenRouter
+        serves Jev at https://openrouter.ai/api with an OpenRouter key (#1416)."""
+        monkeypatch.setenv("TYPESAFE_BASE_URL", base)
+        post.queue.append(_ok())
+    
+>       typesafe.system_one("s", QUESTIONS)
+
+tests/test_post_screen.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tradingagents/agents/post_screen.py:99: in system_one
+    response = _retry_with_backoff(attempt)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+attempt = 0
+
+    def _retry_with_backoff(attempt):
+        if attempt >= _ATTEMPTS:
+            raise TypeSafeError("Maximum retries reached.")
+>       time.sleep(retry_after if retry_after is not None else backoff * random.uniform(0.8, 1.2))
+                                  ^^^^^^^^^^^
+E       NameError: cannot access free variable 'retry_after' where it is not associated with a value in enclosing scope
+
+tradingagents/agents/post_screen.py:93: NameError
+=============================== warnings summary ===============================
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-haiku-4-7-preview]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-haiku-4-7-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-opus-4-20250514]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-20250514' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unsupported_models_do_not_receive_effort[claude-sonnet-4-5-20250929]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-5-20250929' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-sonnet-4-6]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-4-6' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_current_opus_and_sonnet_receive_effort[claude-opus-4-5-20251101]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-4-5-20251101' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-opus-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-opus-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_future_opus_sonnet_inherit_effort_via_pattern[claude-sonnet-5-0]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-sonnet-5-0' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_claude_5_family_receives_effort[claude-mythos-5]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-5' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_mythos_preview_receives_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-mythos-preview' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_anthropic_effort.py::TestEffortGate::test_unknown_anthropic_model_does_not_receive_effort
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/anthropic_client.py:62: RuntimeWarning: Model 'claude-experimental-x' is not in the known model list for provider 'anthropic'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-flash-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-flash-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_google_thinking_level.py::test_latest_alias_remaps_minimal_to_low[gemini-pro-latest]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/google_client.py:46: RuntimeWarning: Model 'gemini-pro-latest' is not in the known model list for provider 'google'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_openai_reasoning_effort.py::test_non_reasoning_model_drops_effort
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[openai-gpt-4.1]
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_omitted_leaves_provider_default
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'gpt-4.1' is not in the known model list for provider 'openai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'xai'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_ollama_base_url.py::test_resolver_does_not_affect_other_providers
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'm' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+tests/test_temperature_config.py::TestTemperatureForwarding::test_temperature_reaches_client_when_set[deepseek-deepseek-chat]
+  /home/bernardo/tcc_work/proj/TradingAgents/tradingagents/llm_clients/openai_client.py:346: RuntimeWarning: Model 'deepseek-chat' is not in the known model list for provider 'deepseek'. Continuing anyway.
+    self.warn_if_unknown_model()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_bedrock_provider.py:74: could not import 'langchain_aws': No module named 'langchain_aws'
+FAILED tests/test_post_screen.py::test_the_endpoint_follows_the_sdk_environment[https://openrouter.ai/api/]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient0]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient1]
+FAILED tests/test_post_screen.py::test_a_response_without_every_answer_is_an_error[payload3]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient2]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient3]
+FAILED tests/test_post_screen.py::test_rate_limits_overload_and_dropped_connections_are_retried[transient4]
+FAILED tests/test_post_screen.py::test_each_post_is_its_own_state_under_the_fixed_questions
+FAILED tests/test_post_screen.py::test_a_retry_after_header_sets_the_wait - N...
+FAILED tests/test_post_screen.py::test_a_long_retry_after_is_capped - NameErr...
+FAILED tests/test_post_screen.py::test_screen_drops_clear_off_topic_posts_and_counts_confident_stances
+FAILED tests/test_post_screen.py::test_retries_are_bounded - NameError: canno...
+FAILED tests/test_post_screen.py::test_other_request_errors_are_screening_failures_without_retry[error0]
+FAILED tests/test_post_screen.py::test_one_failed_request_leaves_every_post_unscreened
+FAILED tests/test_post_screen.py::test_other_request_errors_are_screening_failures_without_retry[error1]
+FAILED tests/test_post_screen.py::test_other_failures_raise_without_retry[401]
+FAILED tests/test_post_screen.py::test_an_answer_missing_its_fields_reads_as_malformed
+FAILED tests/test_post_screen.py::test_other_failures_raise_without_retry[422]
+FAILED tests/test_post_screen.py::test_other_failures_raise_without_retry[500]
+FAILED tests/test_post_screen.py::test_the_first_failure_cancels_the_requests_not_yet_sent
+FAILED tests/test_post_screen.py::test_a_response_without_every_answer_is_an_error[None]
+FAILED tests/test_post_screen.py::test_a_response_without_every_answer_is_an_error[payload1]
+FAILED tests/test_post_screen.py::test_a_failure_does_not_wait_for_requests_still_in_flight
+FAILED tests/test_post_screen.py::test_a_response_without_every_answer_is_an_error[payload2]
+FAILED tests/test_post_screen.py::test_sends_the_documented_request_and_returns_the_answers
+FAILED tests/test_post_screen.py::test_the_model_follows_the_sdk_environment
+FAILED tests/test_post_screen.py::test_the_endpoint_follows_the_sdk_environment[https://openrouter.ai/api]
+27 failed, 1385 passed, 1 skipped, 24 warnings, 100 subtests passed in 16.90s

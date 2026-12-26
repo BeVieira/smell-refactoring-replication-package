@@ -1,0 +1,45 @@
+ ```python
+async def _start_refactored(self) -> None:
+    on_connect = self._on_connect
+    _start_server = self._start_server
+    _set_env = self._set_env
+
+    async def _on_connect_refactored(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        # ... (keep the original code of on_connect)
+
+    async def _start_server_refactored() -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        server = await _start_server()
+        port = server.sockets[0].getsockname()[1]
+        return server, port
+
+    async def _set_env_refactored(env: dict) -> None:
+        # ... (keep the original code of set_env, but move the common env updates to this new function)
+
+        if self.mode == 'ultrafast':
+            env['BU_MODE'] = 'ultrafast'
+        if self.highlight_actions:
+            env['BU_HIGHLIGHT_ACTIONS'] = '1'
+        env['BH_TELEMETRY'] = '0'
+        env['BU_MODEL_CODE'] = '1'
+        env.update(PYTHONUTF8='1', PYTHONIOENCODING='utf-8')
+
+    check_loop()
+    await self.close()
+    self.state.mkdir(parents=True, exist_ok=True)
+    self.loop = asyncio.get_running_loop()
+    token = secrets.token_hex(32)
+    connected = asyncio.get_running_loop().create_future()
+
+    server, port = await _start_server_refactored()
+    _set_env_refactored(worker_env(self.env))
+    # ... (keep the original code of setting the env variables)
+
+    async def _on_connect_with_server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        # ... (keep the original code of on_connect, but call the refactored version for the server and port setup)
+
+    server.socket.bind(('127.0.0.1', port))
+    server.socket.listen(STREAM_LIMIT)
+    server.serve_forever(on_connect=_on_connect_with_server)
+```
+
+This refactoring separates the server setup and environment setting into separate functions, reducing the complexity of the original `_start` method. The new functions are `_start_server_refactored`, `_set_env_refactored`, and `_on_connect_with_server`. The original `on_connect` function is modified to call the refactored version for the server and port setup.

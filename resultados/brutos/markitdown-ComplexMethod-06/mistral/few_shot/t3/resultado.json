@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-06",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "1db6d9a40825e106",
+  "tokens_entrada": 806,
+  "tokens_saida": 512,
+  "total_duration": 10166926420,
+  "load_duration": 881008,
+  "prompt_eval_duration": 650528000,
+  "eval_duration": 9350860000,
+  "tempo_parede_s": 10.171,
+  "estado_proxima": {
+    "codigo": "    def convert(\n        self,\n        file_stream: BinaryIO,\n        stream_info: StreamInfo,\n        **kwargs: Any,\n    ):\n        md_content = \"\"\n\n        def _get_metadata(file_stream, exiftool_path):\n            metadata = exiftool_metadata(file_stream, exiftool_path)\n            return metadata if metadata else {}\n\n        def _get_audio_format(stream_info):\n            formats = {\n                \".wav\": \"wav\",\n                \".mp3\": \"mp3\",\n                \".mp4\": \"mp4\",\n                \".m4a\": \"mp4\",\n            }\n            return formats.get(stream_info.extension, None) if stream_info.extension else None\n\n        def _get_audio_language(kwargs):\n            return kwargs.get(\"language\", \"en-US\")\n\n        metadata = _get_metadata(file_stream, kwargs.get(\"exiftool_path\"))\n        audio_format = _get_audio_format(stream_info)\n        language = _get_audio_language(kwargs)\n\n        if audio_format:\n            try:\n                transcript = transcribe_audio(\n                    file_stream, audio_format=audio_format, language=language\n                )\n                if transcript:\n                    md_content += \"\\n\\n### Audio Transcript:\\n\" + transcript\n            except MissingDependencyException:\n                pass\n\n        for key in [\n            \"Title\",\n            \"Artist\",\n            \"Author\",\n            \"Band\",\n            \"Album\",\n            \"Genre\",\n            \"Track\",\n            \"DateTimeOriginal\",\n            \"CreateDate\",\n            \"NumChannels\",\n            \"SampleRate\",\n            \"AvgBytesPerSec\",\n            \"BitsPerSample\",\n        ]:\n            if key in metadata:\n                md_content += f\"{key}: {metadata[key]}\\n\"\n\n        return DocumentConverterResult(markdown=md_content.strip())\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

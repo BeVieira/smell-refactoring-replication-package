@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-LongStatement-08",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "ebc2983bad7cb195",
+  "tokens_entrada": 762,
+  "tokens_saida": 461,
+  "total_duration": 27465973073,
+  "load_duration": 690341,
+  "prompt_eval_duration": 1083708000,
+  "eval_duration": 26269339000,
+  "tempo_parede_s": 27.469,
+  "estado_proxima": {
+    "codigo": "import pandas as pd\n\ndef _assert_ohlcv_not_stale(\n    data: pd.DataFrame,\n    as_of_date: str,\n    symbol: str,\n    canonical: str | None = None,\n    *,\n    max_stale_days: int = MAX_OHLCV_STALE_DAYS,\n) -> None:\n    \"\"\"Reject OHLCV whose latest row is far older than as_of_date.\n\n    Raises NoMarketDataError (with a stale-specific detail) so the router treats\n    it like any other \"no usable data from this vendor\" — try the next vendor,\n    then emit one clear unavailable signal. Empty frames are left to the\n    caller's existing no-data handling; this guards only the dangerous case of\n    present-but-stale rows (a vendor returning a year-old frame that would\n    otherwise feed wrong prices to the agent, #1021).\n    \"\"\"\n    if data is None or data.empty:\n        return\n\n    requested_date = _parse_and_normalize_date(as_of_date)\n    if pd.isna(requested_date):\n        return\n\n    dates = _coerce_ohlcv_dates(data)\n    if dates.empty:\n        return\n\n    latest_date = dates.max().normalize()\n    stale_days = (requested_date - latest_date).days\n\n    if stale_days > max_stale_days:\n        error_message = _create_stale_error_message(latest_date, requested_date, stale_days)\n        raise NoMarketDataError(symbol, canonical, error_message)\n\ndef _parse_and_normalize_date(date_str: str) -> pd.Timestamp:\n    return pd.to_datetime(date_str, errors=\"coerce\").normalize()\n\ndef _coerce_ohlcv_dates(data: pd.DataFrame) -> pd.Series:\n    # Assuming the DataFrame has a 'date' column with OHLCV data\n    return pd.to_datetime(data['date'], errors=\"coerce\")\n\ndef _create_stale_error_message(latest_date: pd.Timestamp, requested_date: pd.Timestamp, stale_days: int) -> str:\n    return (\n        f\"latest row is {latest_date.date()}, {stale_days} days before the \"\n        f\"requested {requested_date.date()} (stale) — refusing to use it\"\n    )\n",
+    "relatorio": "Smell: Long statement (line 119)\n- Finding: A line with 519 chars in _assert_ohlcv_not_stale exceeds the maximum length of 120 characters.\n- LOC: 15\n- CC: 4\n- PC: 4\n\nSmell: Long statement (line 154)\n- Finding: A line with 139 chars in _create_stale_error_message exceeds the maximum length of 120 characters.\n- LOC: 5\n- CC: 1\n- PC: 3"
+  },
+  "dpy_modo": "arquivo_unico"
+}

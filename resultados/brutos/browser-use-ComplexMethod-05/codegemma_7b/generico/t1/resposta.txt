@@ -1,0 +1,25 @@
+```python
+import atexit
+import signal
+import threading
+
+_atexit_installed = False
+_signals_installed = False
+
+def _on_signal(sig):
+    _stop_all()
+
+def _stop_all():
+    # Code to stop browser and REPL worker
+
+def _install_cleanup():
+    if not _atexit_installed:
+        _atexit_installed = True
+        atexit.register(_stop_all)
+    if _signals_installed or threading.current_thread() is not threading.main_thread():
+        return
+    _signals_installed = True
+    for sig in (signal.SIGTERM, getattr(signal, 'SIGHUP', None)):
+        if sig is not None and signal.getsignal(sig) is signal.SIG_DFL:
+            signal.signal(sig, _on_signal)
+```

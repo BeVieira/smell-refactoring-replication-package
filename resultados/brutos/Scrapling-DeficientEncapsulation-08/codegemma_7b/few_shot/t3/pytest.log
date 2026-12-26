@@ -1,0 +1,427 @@
+[2026-12-18 22:06:02,159] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:06:02,954] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:06:02,982] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:06:03,045] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:06:03,114] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:06:03,170] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:06:03,224] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:06:03,277] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+[2026-12-18 22:06:03,317] WARNING in core: flasgger is not installed; serving the static landing page at / and skipping the Swagger UI and /spec.json.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/bernardo/tcc_work/proj/Scrapling
+configfile: pytest.ini
+plugins: httpbin-2.1.0, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0, platformdirs-4.15.1, xdist-3.9.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+created: 8/8 workers
+8 workers [2247 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+.............................................................F.F.F.F.F.. [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+.....................................................................FF. [ 96%]
+........................................................................ [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_______________ TestXMLFeedSpider.test_iterates_default_itertag ________________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x746268862270>
+
+    @pytest.mark.asyncio
+    async def test_iterates_default_itertag(self):
+>       items = await _collect(_RSSSpider().parse(_make_response(RSS_XML)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_RSSSpider 'rss'>
+response = <data='<html><body><rss version="2.0" xmlns:med...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+            self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            return
+    
+        for node in self._iter_nodes(root):
+>           async for result in self._parse_node(response, node):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:64: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:06:16]:(rss) INFO: Spider initialized
+[2026-12-18 22:06:16] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:64: RuntimeWarning: coroutine 'XMLFeedSpider._parse_node' was never awaited
+  async for result in self._parse_node(response, node):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_____________ TestXMLFeedSpider.test_nodes_are_namespace_stripped ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x746268861fa0>
+
+    @pytest.mark.asyncio
+    async def test_nodes_are_namespace_stripped(self):
+        class S(XMLFeedSpider):
+            name = "s"
+    
+            async def parse_node(self, response, node):
+                thumbnail = node.find("thumbnail")
+                yield {"thumb": thumbnail.get("url") if thumbnail is not None else None}
+    
+>       items = await _collect(S().parse(_make_response(RSS_XML)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, response = <data='<html><body><rss version="2.0" xmlns:med...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+            self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            return
+    
+        for node in self._iter_nodes(root):
+>           async for result in self._parse_node(response, node):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:64: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:06:16]:(s) INFO: Spider initialized
+[2026-12-18 22:06:16] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:64: RuntimeWarning: coroutine 'XMLFeedSpider._parse_node' was never awaited
+  async for result in self._parse_node(response, node):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+________ TestXMLFeedSpider.test_plain_itertag_matches_namespaced_nodes _________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7462688a3b90>
+
+    @pytest.mark.asyncio
+    async def test_plain_itertag_matches_namespaced_nodes(self):
+        class S(XMLFeedSpider):
+            name = "s"
+            itertag = "entry"
+    
+            async def parse_node(self, response, node):
+                link = node.find("link")
+                yield {"title": node.findtext("title"), "href": link.get("href") if link is not None else None}
+    
+>       items = await _collect(S().parse(_make_response(ATOM_XML)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, response = <data='<html><body><feed xmlns="http://www.w3.o...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+            self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            return
+    
+        for node in self._iter_nodes(root):
+>           async for result in self._parse_node(response, node):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:64: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:06:16]:(s) INFO: Spider initialized
+[2026-12-18 22:06:16] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:64: RuntimeWarning: coroutine 'XMLFeedSpider._parse_node' was never awaited
+  async for result in self._parse_node(response, node):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_________ TestXMLFeedSpider.test_prefixed_itertag_matches_by_namespace _________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7462688a3e90>
+
+    @pytest.mark.asyncio
+    async def test_prefixed_itertag_matches_by_namespace(self):
+        class S(XMLFeedSpider):
+            name = "s"
+            itertag = "media:thumbnail"
+            namespaces = (("media", "http://search.yahoo.com/mrss/"),)
+    
+            async def parse_node(self, response, node):
+                yield {"url": node.get("url")}
+    
+>       items = await _collect(S().parse(_make_response(RSS_XML)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, response = <data='<html><body><rss version="2.0" xmlns:med...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+            self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            return
+    
+        for node in self._iter_nodes(root):
+>           async for result in self._parse_node(response, node):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:64: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:06:16]:(s) INFO: Spider initialized
+[2026-12-18 22:06:16] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:64: RuntimeWarning: coroutine 'XMLFeedSpider._parse_node' was never awaited
+  async for result in self._parse_node(response, node):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_____________ TestXMLFeedSpider.test_gzipped_feed_is_decompressed ______________
+[gw2] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x7462688a3710>
+
+    @pytest.mark.asyncio
+    async def test_gzipped_feed_is_decompressed(self):
+>       items = await _collect(_RSSSpider().parse(_make_response(gzip.compress(RSS_XML))))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_RSSSpider 'rss'>
+response = <data='<html><body>���%k����J�0��}�!g��=��4...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+            self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            return
+    
+        for node in self._iter_nodes(root):
+>           async for result in self._parse_node(response, node):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:64: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:06:16]:(rss) INFO: Spider initialized
+[2026-12-18 22:06:16] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:64: RuntimeWarning: coroutine 'XMLFeedSpider._parse_node' was never awaited
+  async for result in self._parse_node(response, node):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+_____ TestXMLFeedSpider.test_requests_yielded_from_parse_node_flow_through _____
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x79414a264ec0>
+
+    @pytest.mark.asyncio
+    async def test_requests_yielded_from_parse_node_flow_through(self):
+        class S(XMLFeedSpider):
+            name = "s"
+    
+            async def parse_node(self, response, node):
+                yield response.follow(node.findtext("link"), callback=self.parse_post)
+    
+            async def parse_post(self, response):
+                yield {"url": response.url}
+    
+>       results = await _collect(S().parse(_make_response(RSS_XML)))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+spiders/test_feed.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, response = <data='<html><body><rss version="2.0" xmlns:med...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+            self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            return
+    
+        for node in self._iter_nodes(root):
+>           async for result in self._parse_node(response, node):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:64: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:06:16]:(s) INFO: Spider initialized
+[2026-12-18 22:06:16] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:64: RuntimeWarning: coroutine 'XMLFeedSpider._parse_node' was never awaited
+  async for result in self._parse_node(response, node):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+___________ TestXMLFeedSpider.test_parse_node_not_overridden_raises ____________
+[gw5] linux -- Python 3.12.3 /home/bernardo/tcc_work/venvs/Scrapling/bin/python
+
+self = <tests.spiders.test_feed.TestXMLFeedSpider object at 0x79414a265160>
+
+    @pytest.mark.asyncio
+    async def test_parse_node_not_overridden_raises(self):
+        class S(XMLFeedSpider):
+            name = "s"
+    
+        with pytest.raises(NotImplementedError, match="parse_node"):
+>           await _collect(S().parse(_make_response(RSS_XML)))
+
+spiders/test_feed.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+spiders/test_feed.py:71: in _collect
+    return [item async for item in agen]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <S 's'>, response = <data='<html><body><rss version="2.0" xmlns:med...'>
+
+    async def parse(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
+        """Iterate over the feed's `itertag` nodes and dispatch each one to `parse_node`."""
+        content_type = response.headers.get("content-type") if response.headers else None
+        try:
+            body = _decompress(response.body, content_type)
+        except OSError as e:
+            self.logger.warning(f"Failed to decompress feed: {e}")
+            return
+    
+        try:
+            root = etree.fromstring(body)
+        except etree.XMLSyntaxError as e:
+            self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
+            return
+    
+        for node in self._iter_nodes(root):
+>           async for result in self._parse_node(response, node):
+E           TypeError: 'async for' requires an object with __aiter__ method, got coroutine
+
+../scrapling/spiders/templates/feed.py:64: TypeError
+----------------------------- Captured stderr call -----------------------------
+[2026-12-18 22:06:17]:(s) INFO: Spider initialized
+[2026-12-18 22:06:17] INFO: Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+/home/bernardo/tcc_work/proj/Scrapling/scrapling/spiders/templates/feed.py:64: RuntimeWarning: coroutine 'XMLFeedSpider._parse_node' was never awaited
+  async for result in self._parse_node(response, node):
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+------------------------------ Captured log call -------------------------------
+INFO     scrapling:custom.py:79 Fetched (200) <GET https://example.com/feed.xml> (referer: None)
+- generated xml file: /mnt/c/Users/Bernardo/Documents/TCC/coleta/resultados/brutos/Scrapling-DeficientEncapsulation-08/codegemma_7b/few_shot/t3/junit.xml -
+=========================== short test summary info ============================
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_iterates_default_itertag
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_nodes_are_namespace_stripped
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_plain_itertag_matches_namespaced_nodes
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_prefixed_itertag_matches_by_namespace
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_gzipped_feed_is_decompressed
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_requests_yielded_from_parse_node_flow_through
+FAILED spiders/test_feed.py::TestXMLFeedSpider::test_parse_node_not_overridden_raises
+======================= 7 failed, 2240 passed in 16.38s ========================

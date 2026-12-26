@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-04",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "01df19c90724b7b6",
+  "tokens_entrada": 728,
+  "tokens_saida": 703,
+  "total_duration": 54071790563,
+  "load_duration": 711150,
+  "prompt_eval_duration": 1325215000,
+  "eval_duration": 52668594000,
+  "tempo_parede_s": 54.076,
+  "estado_proxima": {
+    "codigo": "\timport time\n\n\tclass SettleHelper:\n\t    def __init__(self, cap_ms: float, quiet_ms: float, since: float):\n\t        self.cap = cap_ms\n\t        self.quiet = quiet_ms\n\t        self.start = now()\n\t        self.session = None\n\t        self.limit = cap_ms\n\t        self.pending = 0\n\t        self.probe = None\n\n\t    def setup_session(self):\n\t        try:\n\t            self.session = self._track_network()\n\t        except Exception:\n\t            self.session = None\n\n\t    def inflight(self) -> int:\n\t        if not self.session:\n\t            return 0\n\t        with self._lock:\n\t            return sum(now() - t < 1500 for t in self.inflight.get(self.session, {}).values())\n\n\t    def net_busy(self) -> bool:\n\t        try:\n\t            self._pump()\n\t        except Exception:\n\t            pass\n\t        self.pending = self.inflight()\n\t        return self.pending > 0 or ((now() - self.last_net.get(self.session, 0)) if self.session else self.quiet) < self.quiet\n\n\t    def wait_for_quiet(self):\n\t        while now() - self.start < self.limit:\n\t            try:\n\t                self.probe = self._probe()\n\t                if self.probe['ready'] == 'loading':\n\t                    self.limit = max(self.cap, 3000)\n\t                self.probe['idle'] = min(self.probe['idle'], now() - (self.since or self.start))\n\t                if self.probe['ready'] != 'loading' and self.probe['idle'] >= self.quiet and not self.net_busy():\n\t                    return {'why': 'quiet', 'pending': self.pending, 'ms': now() - self.start, 'probe': self.probe}\n\t            except Exception as e:\n\t                if not is_context_loss(e):\n\t                    return {'why': 'error', 'pending': self.pending, 'ms': now() - self.start}\n\t                self.probe = None\n\t            time.sleep((max(20, self.quiet - self.probe['idle']) if self.probe and self.probe['ready'] != 'loading' else 40) / 1000)\n\t            while self.probe and self.probe['idle'] >= self.quiet and self.net_busy() and now() - self.start < self.limit:\n\t                time.sleep(0.02)\n\t        return {'why': 'cap', 'pending': self.inflight(), 'ms': now() - self.start}\n\n\tdef now():\n\t    return time.time()\n\n\tdef is_context_loss(e):\n\t    # Placeholder for actual implementation\n\t    return False\n\n\tclass YourClass:\n\t    def __init__(self):\n\t        self.inflight = {}\n\t        self.last_net = {}\n\t        self._lock = None\n\n\t    def _track_network(self):\n\t        # Placeholder for actual implementation\n\t        pass\n\n\t    def _pump(self):\n\t        # Placeholder for actual implementation\n\t        pass\n\n\t    def _probe(self):\n\t        # Placeholder for actual implementation\n\t        return {'ready': 'idle', 'idle': 0}\n\n\t    def settle(self, cap_ms: float = 800, quiet_ms: float = 80, since: float = 0) -> dict:\n\t        helper = SettleHelper(cap_ms, quiet_ms, since)\n\t        helper.setup_session()\n\t        return helper.wait_for_quiet()\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

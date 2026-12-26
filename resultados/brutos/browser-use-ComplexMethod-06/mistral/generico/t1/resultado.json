@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-06",
+  "modelo": "mistral",
+  "estrategia": "generico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "f852b81fc71b2792",
+  "tokens_entrada": 793,
+  "tokens_saida": 570,
+  "total_duration": 10989749656,
+  "load_duration": 913459,
+  "prompt_eval_duration": 711761000,
+  "eval_duration": 10189914000,
+  "tempo_parede_s": 10.994,
+  "estado_proxima": {
+    "codigo": "\tclass Browser:\n\t    # ... (existing code before _start_locked)\n\n\t    async def _start_locked(self, replace_gone_cloud: bool = False) -> dict[str, str]:\n\t        await self._stopped()\n\t        if not self._initialized:\n\t            self._env = await self._start()\n\t            if self.domains:\n\t                if self._user_tabs is None and self._attached():\n\t                    self._user_tabs = await asyncio.to_thread(self._disallowed_tabs)\n\t                self._env['BU_DOMAINS'] = self.domains.to_json()\n\t                if self._attached():\n\t                    if self._tabs_file is None:\n\t                        self._tabs_file = tempfile.mkdtemp(prefix='browser-use-tabs-')\n\t                    self._env['BU_TABS_FILE'] = self._tabs_file\n\t            self._initialized = True\n\t        elif self._local and self._local.proc and self._local.proc.poll() is not None:\n\t            await self._stop()\n\t            await self._start_locked()\n\t        else:\n\t            try:\n\t                await asyncio.to_thread(self._reattach)\n\t            except RuntimeError:\n\t                if not (replace_gone_cloud and self.use_cloud):\n\t                    raise\n\t                logger.warning(f'The cloud browser {(self.id or \"\")[:8]} ended since the last run; starting a new one')\n\t                await self._stop()\n\t                await self._start_locked()\n\t        if self._local and self._downloads_dir:\n\t            await asyncio.to_thread(self._send_downloads, self._downloads_dir)\n\t        return self._env\n\n\t    def _initialized(self) -> bool:\n\t        return self._env is not None and self._initialized_at is not None\n\n\t    def _initialized_at(self) -> float:\n\t        return self._initialized_at\n\n\t    def _set_initialized_at(self, timestamp: float) -> None:\n\t        self._initialized_at = timestamp\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_fatiado"
+}

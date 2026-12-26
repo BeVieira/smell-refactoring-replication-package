@@ -1,0 +1,42 @@
+The Python code below is a previous refactoring attempt. The static analysis tool (DPy) still reports the issues described below. Refactor the code again to resolve them while preserving its behavior.
+
+Tool report:
+Smell: Long statement (line 80)
+- Finding: A line with 183 chars in __init__ exceeds the maximum length of 120 characters.
+- LOC: 11
+- CC: 1
+- PC: 2
+
+Code:
+```python
+    def __init__(self, storage_file: str, url: Optional[str] = None):
+        """
+        :param storage_file: File to be used to store elements' data.
+        :param url: URL of the website we are working on to separate it from other websites data
+
+        """
+        super().__init__(url)
+        self.storage_file = storage_file
+        self.lock = RLock()  # Better than Lock for reentrancy
+        self.connection = self._create_connection()
+        self.cursor = self.connection.cursor()
+        self._setup_database()
+        self._log_initialization()
+
+    def _create_connection(self):
+        # `check_same_thread=False` to allow it to be used across different threads.
+        connection = db_connect(self.storage_file, check_same_thread=False)
+        # WAL (Write-Ahead Logging) allows for better concurrency.
+        connection.execute("PRAGMA journal_mode=WAL")
+        return connection
+
+    def _log_initialization(self):
+        log.debug(f'Storage system loaded with arguments (storage_file="{self.storage_file}", url="{self.url}")')
+
+```
+
+Rules:
+- Return ONLY the refactored unit, in a single ```python code block. Do not write explanations, comments outside the code, or any text before or after the block.
+- Keep the same name and the same signature of the function or method. If the unit is a class, keep the same name and the same public interface.
+- Preserve the external behavior of the code.
+- You may create new helper functions or classes inside the same code block; they will replace the original unit at the same place in the file.

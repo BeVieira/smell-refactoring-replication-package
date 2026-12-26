@@ -1,0 +1,20 @@
+--- a/cli/prompts.py
++++ b/cli/prompts.py
+@@ -307,6 +307,8 @@
+     ``mode`` ("quick"/"deep") labels the prompt so the two consecutive
+     OpenRouter selections are distinguishable, like the other providers (#1000).
+     """
++    TOP_MODEL_COUNT = 5
++
+     models = _fetch_openrouter_models()  # newest first
+     # Prefer the newest from mainstream providers so the shortlist isn't crowded
+     # out by niche/experimental releases; fall back to all if none match.
+@@ -315,7 +317,7 @@
+         if not mid.startswith("~")  # skip variant/alias duplicate routes
+         and mid.split("/", 1)[0] in _OPENROUTER_MAINSTREAM
+     ]
+-    top = (mainstream or models)[:5]
++    top = (mainstream or models)[:TOP_MODEL_COUNT]
+     return _select_listed_model(
+         f"Select Your [{mode.title()}-Thinking] OpenRouter Model (latest available):", top, default,
+         lambda: _require_text("Enter OpenRouter model ID (e.g. google/gemma-4-26b-a4b-it):",

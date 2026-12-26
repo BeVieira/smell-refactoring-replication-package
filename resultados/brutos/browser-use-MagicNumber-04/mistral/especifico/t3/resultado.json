@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-MagicNumber-04",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 2,
+  "n_ocorrencias_alvo_depois": 2,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": true,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "62a4f4b736843b25",
+  "tokens_entrada": 912,
+  "tokens_saida": 950,
+  "total_duration": 17730817934,
+  "load_duration": 912908,
+  "prompt_eval_duration": 586532000,
+  "eval_duration": 16981553000,
+  "tempo_parede_s": 17.735,
+  "estado_proxima": {
+    "codigo": "\tdef settle(self, cap_ms=800, quiet_ms=80, since=0) -> dict:\n\t    cap, quiet, start = cap_ms, quiet_ms, time.time()\n\n\t    def inflight() -> int:\n\t        if not self._session:\n\t            return 0\n\t        with self._lock:\n\t            return sum(time.time() - t < 1500 for t in self.inflight.get(self._session, {}).values())\n\n\t    def net_busy() -> bool:\n\t        nonlocal pending\n\t        try:\n\t            self._pump()\n\t        except Exception:\n\t            pass\n\t        pending = inflight()\n\t        return pending > 0 or ((time.time() - self._last_net.get(self._session, 0)) if self._session else quiet) < quiet\n\n\t    self._session = self._track_network()\n\t    limit, pending, probe = cap, 0, None\n\n\t    while time.time() - start < limit:\n\t        try:\n\t            probe = self._probe()\n\t            if probe['ready'] == 'loading':\n\t                limit = max(cap, 3000)  # navigations need longer than in-page updates\n\t            probe['idle'] = min(probe['idle'], (since or start) if since else time.time() - start)  # quiet must be observed after this action began\n\t            if probe['ready'] != 'loading' and probe['idle'] >= quiet and not net_busy():\n\t                return {'why': 'quiet', 'pending': pending, 'ms': time.time() - start, 'probe': probe}\n\t        except Exception as e:\n\t            # Navigation in progress: wait for the new document. Anything else ends the wait, never the action.\n\t            if not is_context_loss(e):\n\t                return {'why': 'error', 'pending': pending, 'ms': time.time() - start}\n\t            probe = None\n\t        # Probe again once the DOM can have been quiet for quiet_ms; wait out in-flight requests here, not in the page.\n\t        time.sleep((max(20, quiet - probe['idle']) if probe and probe['ready'] != 'loading' else 40) / 1000)\n\t        while probe and probe['idle'] >= quiet and net_busy() and time.time() - start < limit:\n\t            time.sleep(0.02)\n\t    return {'why': 'cap', 'pending': inflight(), 'ms': time.time() - start}\n",
+    "relatorio": "Smell: Magic number (line 408)\n- Finding: Magic number 800 used in settle.\n- LOC: 35\n- CC: 9\n- PC: 3\n\nSmell: Magic number (line 408)\n- Finding: Magic number 80 used in settle.\n- LOC: 35\n- CC: 9\n- PC: 3"
+  },
+  "dpy_modo": "arquivo_unico"
+}

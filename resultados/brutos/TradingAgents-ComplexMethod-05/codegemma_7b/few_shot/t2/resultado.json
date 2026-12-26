@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-ComplexMethod-05",
+  "modelo": "codegemma:7b",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "0c96700aaada572ce9bb6999d1fda9b53e9e6cef5d74fda1e066a1ba811b93f3",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "e4410b5120c76c5f",
+  "tokens_entrada": 519,
+  "tokens_saida": 306,
+  "total_duration": 7472379587,
+  "load_duration": 674025,
+  "prompt_eval_duration": 401038000,
+  "eval_duration": 6571402000,
+  "tempo_parede_s": 7.476,
+  "estado_proxima": {
+    "codigo": "def _check_tier_providers(main_provider: str, backend_url: str | None = None) -> None:\n    \"\"\"Check each provider the model tiers use (#1440) before the run.\"\"\"\n    used = set()\n    for tier in (\"quick\", \"deep\"):\n        provider = (DEFAULT_CONFIG.get(f\"{tier}_think_provider\") or main_provider).lower()\n        if provider not in used:\n            _check_provider(provider, tier, backend_url)\n            used.add(provider)\n\ndef _check_provider(provider: str, tier: str, backend_url: str | None) -> None:\n    on_main = provider == main_provider.lower()\n    variable = f\"TRADINGAGENTS_{tier.upper()}_THINK_LLM\"\n    if not os.environ.get(variable):\n        raise ValueError(f\"The {tier} tier runs on {provider}; set {variable} to one of its models.\")\n    url = DEFAULT_CONFIG.get(f\"{tier}_think_backend_url\") or (backend_url if on_main else None)\n    try:\n        check_endpoint(provider, url)\n    except ValueError as exc:\n        raise exc from None\n    ensure_signed_in(provider)\n    ensure_api_key(provider)\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

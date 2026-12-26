@@ -1,0 +1,31 @@
+{
+  "case_id": "TradingAgents-LongStatement-01",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 3,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "57a81f0a9da995bc",
+  "tokens_entrada": 446,
+  "tokens_saida": 208,
+  "total_duration": 13318220682,
+  "load_duration": 665683,
+  "prompt_eval_duration": 656155000,
+  "eval_duration": 12596722000,
+  "tempo_parede_s": 13.321,
+  "estado_proxima": {
+    "codigo": "def classify_message_type(message) -> tuple[str, str | None]:\n    \"\"\"Classify LangChain message into display type and extract content.\n\n    Returns:\n        (type, str | None) - type is one of: User, Agent, Data, Control\n                            - content is extracted string or None\n    \"\"\"\n    from langchain_core.messages import AIMessage, HumanMessage, ToolMessage\n\n    content = extract_content_string(getattr(message, 'content', None))\n\n    if isinstance(message, HumanMessage):\n        if is_continue_command(content):\n            return (\"Control\", content)\n        return (\"User\", content)\n\n    if isinstance(message, ToolMessage):\n        return (\"Data\", content)\n\n    if isinstance(message, AIMessage):\n        return (\"Agent\", content)\n\n    # Fallback for unknown types\n    return (\"System\", content)\n\ndef extract_content_string(content):\n    return content if content is not None else None\n\ndef is_continue_command(content):\n    return content and content.strip() == \"Continue\"\n",
+    "relatorio": "Smell: Long statement (line 541)\n- Finding: A line with 229 chars in classify_message_type exceeds the maximum length of 120 characters.\n- LOC: 13\n- CC: 1\n- PC: 1"
+  },
+  "dpy_modo": "arquivo_unico"
+}

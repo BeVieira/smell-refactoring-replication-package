@@ -1,0 +1,109 @@
+ ```python
+from typing import Dict, List
+from rich import console, panel, rule, markdown
+from rich.panel import Panel as RichPanel
+from rich.table import Table
+
+class Report:
+    def __init__(self, title: str, content: str):
+        self.title = title
+        self.content = content
+
+    @property
+    def is_analyst(self) -> bool:
+        return self.__class__.__name__ == "AnalystReport"
+
+    @property
+    def is_research(self) -> bool:
+        return self.__class__.__name__ == "ResearchReport"
+
+class AnalystReport(Report):
+    pass
+
+class ResearchReport(Report):
+    pass
+
+def get_analysts(final_state: Dict) -> List[Report]:
+    analysts = []
+    for report_type, report in final_state.get("reports", {}).items():
+        if report:
+            analysts.append(Report(report_type, f"{markdown(report)}"))
+    return analysts
+
+def display_complete_report(final_state: Dict):
+    console.clear()
+    console.print(rule("Complete Analysis Report", style="bold green"))
+
+    analysts = get_analysts(final_state)
+    if analysts:
+        table = Table(show_header=True, header_style="cyan")
+        table.add_column("Title", style="bold", justify="center")
+        table.add_column("Content", style="dim", justify="center")
+        for report in analysts:
+            table.add_row(report.title, report.content)
+        console.print(table)
+
+    if final_state.get("investment_debate_state"):
+        debate = Debate(
+            final_state["investment_debate_state"].get("bull_history", Report("", "")),
+            final_state["investment_debate_state"].get("bear_history", Report("", "")),
+            final_state["investment_debate_state"].get("investment_plan", Report("", "")),
+        )
+        research = [
+            report for report in [
+                ResearchReport(f"Bull Researcher ({debate.bull_history.title if debate.bull_history.is_analyst else ''})", debate.bull_history)
+                if debate.bull_history.is_analyst or debate.bull_history.is_research
+            ] + [
+                report for report in [
+                    ResearchReport(f"Bear Researcher ({debate.bear_history.title if debate.bear_history.is_analyst else ''})", debate.bear_history)
+                    if debate.bear_history.is_analyst or debate.bear_history.is_research
+                ] + [
+                    ResearchReport(f"Research Manager ({debate.investment_plan.title if debate.investment_plan.is_analyst else ''})", debate.investment_plan)
+                    if debate.investment_plan.is_analyst or debate.investment_plan.is_research
+                ]
+        ]
+        if research:
+            table = Table(show_header=True, header_style="magenta")
+            table.add_column("Title", style="bold", justify="center")
+            table.add_column("Content", style="dim", justify="center")
+            for report in research:
+                table.add_row(report.title, report.content)
+            console.print(table)
+
+    if final_state.get("trader_investment_plan"):
+        console.print(RichPanel(Markdown(final_state["trader_investment_plan"]), title="Trader", border_style="blue", padding=(1, 2)))
+
+    if final_state.get("risk_debate_state"):
+        risk = RiskDebate(
+            final_state["risk_debate_state"].get("aggressive_history", Report("", "")),
+            final_state["risk_debate_state"].get("conservative_history", Report("", "")),
+            final_state["risk_debate_state"].get("neutral_history", Report("", "")),
+        )
+        risk_reports = [
+            AnalystReport(f"Aggressive Analyst ({risk.aggressive_history.title})", risk.aggressive_history)
+            if risk.aggressive_history.is_analyst
+            else ResearchReport(f"Aggressive Researcher ({risk.aggressive_history.title})", risk.aggressive_history)
+            for risk in [
+                risk for risk in [
+                    AnalystReport(f"Conservative Analyst ({risk.conservative_history.title})", risk.conservative_history)
+                    if risk.conservative_history.is_analyst
+                    else ResearchReport(f"Conservative Researcher ({risk.conservative_history.title})", risk.conservative_history)
+                ] + [
+                    AnalystReport(f"Neutral Analyst ({risk.neutral_history.title})", risk.neutral_history)
+                    if risk.neutral_history.is_analyst
+                    else ResearchReport(f"Neutral Researcher ({risk.neutral_history.title})", risk.neutral_history)
+                ]
+        ]
+        if risk_reports:
+            table = Table(show_header=True, header_style="red")
+            table.add_column("Title", style="bold", justify="center")
+            table.add_column("Content", style="dim", justify="center")
+            for report in risk_reports:
+                table.add_row(report.title, report.content)
+            console.print(table)
+
+    if final_state.get("final_trade_decision"):
+        console.print(RichPanel(Markdown(final_state["final_trade_decision"]), title="Portfolio Manager", border_style="blue", padding=(1, 2)))
+```
+
+This refactored code reduces the complexity of the `display_complete_report` function by creating helper functions `get_analysts` and a more complex logic for handling the `RiskDebate` section. The new code also separates analysts and researchers, and handles them differently in the `display_complete_report` function.

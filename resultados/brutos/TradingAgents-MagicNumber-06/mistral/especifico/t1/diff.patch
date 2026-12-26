@@ -1,0 +1,24 @@
+--- a/tradingagents/dataflows/vendors/alpha_vantage/stock.py
++++ b/tradingagents/dataflows/vendors/alpha_vantage/stock.py
+@@ -5,6 +5,8 @@
+     _make_api_request,
+ )
+ 
++
++CONST_DAYS_LATEST_100 = 100
+ 
+ def get_stock(
+     symbol: str,
+@@ -26,10 +28,10 @@
+     start_dt = datetime.strptime(start_date, "%Y-%m-%d")
+     today = datetime.now()
+ 
+-    # Choose outputsize based on whether the requested range is within the latest 100 days
++    # Choose outputsize based on whether the requested range is within the latest CONST_DAYS_LATEST_100 days
+     # Compact returns latest 100 data points, so check if start_date is recent enough
+     days_from_today_to_start = (today - start_dt).days
+-    outputsize = "compact" if days_from_today_to_start < 100 else "full"
++    outputsize = "compact" if days_from_today_to_start < CONST_DAYS_LATEST_100 else "full"
+ 
+     params = {
+         "symbol": symbol,

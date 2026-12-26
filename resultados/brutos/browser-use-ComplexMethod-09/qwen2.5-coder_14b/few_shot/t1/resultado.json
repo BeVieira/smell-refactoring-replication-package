@@ -1,0 +1,31 @@
+{
+  "case_id": "browser-use-ComplexMethod-09",
+  "modelo": "qwen2.5-coder:14b",
+  "estrategia": "few_shot",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "db71bc8dd325231c",
+  "tokens_entrada": 1176,
+  "tokens_saida": 224,
+  "total_duration": 16819892100,
+  "load_duration": 706140,
+  "prompt_eval_duration": 1877223000,
+  "eval_duration": 14655687000,
+  "tempo_parede_s": 16.823,
+  "estado_proxima": {
+    "codigo": "\tdef name_download(self, params: dict) -> None:\n\t    guid = str(params.get('guid') or '')\n\t    if not guid or os.environ.get('BU_REMOTE_BROWSER') == '1':\n\t        return\n\t    path = Path(params['filePath']) if params.get('filePath') else STATE.absolute().parent / 'downloads' / guid\n\t    if path.name != guid:\n\t        return\n\t    name = self._get_name_for_guid(guid)\n\t    if name is None:\n\t        return\n\t    with contextlib.suppress(OSError):\n\t        name_download(path, name)\n\n\tdef _get_name_for_guid(self, guid: str) -> str:\n\t    with self.lock:\n\t        name = self.names.get(guid)\n\t    if name is None:\n\t        with contextlib.suppress(OSError):\n\t            for line in (STATE / 'downloads.jsonl').read_text(encoding='utf-8').splitlines():\n\t                with contextlib.suppress(ValueError, AttributeError):\n\t                    if (r := json.loads(line)).get('guid') == guid:\n\t                        name = r.get('name')\n\t    return name\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "arquivo_unico"
+}

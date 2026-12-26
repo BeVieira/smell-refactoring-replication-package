@@ -1,0 +1,71 @@
+--- a/cli/run.py
++++ b/cli/run.py
+@@ -57,42 +57,41 @@
+ 
+ 
+ def _build_run_config(selections: dict, checkpoint: bool | None) -> dict:
+-    """Assemble the run config from interactive selections, honoring env precedence.
+-
+-    Round counts and checkpoint follow "explicit env/flag wins": an env-applied
+-    value on DEFAULT_CONFIG is preserved unless the user overrode it on the CLI.
+-    """
++    """Assemble the run config from interactive selections, honoring env precedence."""
+     config = DEFAULT_CONFIG.copy()
+-    # Research depth sets both round counts, but an explicit env override
+-    # (TRADINGAGENTS_MAX_DEBATE_ROUNDS / _MAX_RISK_ROUNDS) wins over the
+-    # interactive selection — leave the env-applied value in place (#977).
+-    rounds = (("TRADINGAGENTS_MAX_DEBATE_ROUNDS", "max_debate_rounds"),
+-              ("TRADINGAGENTS_MAX_RISK_ROUNDS", "max_risk_discuss_rounds"))
+-    depth_was_asked = not depth_from_env()
+-    for env_var, key in rounds:
++    rounds = (
++        ("TRADINGAGENTS_MAX_DEBATE_ROUNDS", "max_debate_rounds"),
++        ("TRADINGAGENTS_MAX_RISK_ROUNDS", "max_risk_discuss_rounds"),
++    )
++
++    def set_config_value(env_var, key):
+         if not os.environ.get(env_var):
+             config[key] = selections["research_depth"]
+-        elif depth_was_asked:
+-            # The depth question appeared (it is skipped only when both are
+-            # set), so say which half of the answer the environment overrode.
++        else:
+             console.print(
+                 f"[green]✓ {key} from environment:[/green] {config[key]} "
+                 f"(set by {env_var}, so the research depth you chose does not apply to it)"
+             )
+-    config["quick_think_llm"] = selections["quick_think_llm"]
+-    config["deep_think_llm"] = selections["deep_think_llm"]
+-    config["backend_url"] = selections["backend_url"]
+-    config["llm_provider"] = selections["llm_provider"].lower()
+-    # Provider-specific thinking configuration. Only the main provider's is
+-    # asked; a tier on another provider keeps its configured value (#1440).
+-    for key in ("google_thinking_level", "openai_reasoning_effort", "anthropic_effort"):
+-        if selections.get(key) is not None:
+-            config[key] = selections[key]
+-    config["output_language"] = selections.get("output_language", "English")
+-    # --checkpoint/--no-checkpoint overrides only when explicitly given; omitting
+-    # the flag preserves TRADINGAGENTS_CHECKPOINT_ENABLED / the default (#976).
++
++    depth_was_asked = not depth_from_env()
++    for env_var, key in rounds:
++        if depth_was_asked:
++            set_config_value(env_var, key)
++
++    config.update({
++        "quick_think_llm": selections["quick_think_llm"],
++        "deep_think_llm": selections["deep_think_llm"],
++        "backend_url": selections["backend_url"],
++        "llm_provider": selections["llm_provider"].lower(),
++        "google_thinking_level": selections.get("google_thinking_level"),
++        "openai_reasoning_effort": selections.get("openai_reasoning_effort"),
++        "anthropic_effort": selections.get("anthropic_effort"),
++        "output_language": selections.get("output_language", "English"),
++    })
++
+     if checkpoint is not None:
+         config["checkpoint_enabled"] = checkpoint
++
+     return config
+ 
+ 

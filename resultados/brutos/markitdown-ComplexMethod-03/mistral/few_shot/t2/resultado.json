@@ -1,0 +1,31 @@
+{
+  "case_id": "markitdown-ComplexMethod-03",
+  "modelo": "mistral",
+  "estrategia": "few_shot",
+  "tentativa": 2,
+  "status": "ok",
+  "classificacao": "nenhuma",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 1,
+  "novos_smells": "",
+  "assinatura_alterada": true,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "440155e79d57d404",
+  "tokens_entrada": 1036,
+  "tokens_saida": 809,
+  "total_duration": 15300723473,
+  "load_duration": 772017,
+  "prompt_eval_duration": 780331000,
+  "eval_duration": 14298045000,
+  "tempo_parede_s": 15.307,
+  "estado_proxima": {
+    "codigo": "    def _convert(\n        self,\n        file_stream: BinaryIO,\n        stream_info_guesses: List[StreamInfo],\n        **kwargs\n    ) -> DocumentConverterResult:\n        res: Union[None, DocumentConverterResult] = None\n        failed_attempts: List[FailedConversionAttempt] = []\n\n        cur_pos = file_stream.tell()\n\n        stream_info = stream_info_guesses + [StreamInfo()]\n        converter_kwargs = {\n            k: v for k, v in kwargs.items()\n            if k not in {\"llm_client\", \"llm_model\", \"llm_prompt\", \"style_map\", \"exiftool_path\"}\n        }\n\n        if self._llm_client is not None:\n            converter_kwargs[\"llm_client\"] = self._llm_client\n\n        if self._llm_model is not None:\n            converter_kwargs[\"llm_model\"] = self._llm_model\n\n        if self._llm_prompt is not None:\n            converter_kwargs[\"llm_prompt\"] = self._llm_prompt\n\n        if self._style_map is not None:\n            converter_kwargs[\"style_map\"] = self._style_map\n\n        if self._exiftool_path is not None:\n            converter_kwargs[\"exiftool_path\"] = self._exiftool_path\n\n        for stream_info_ in stream_info:\n            if stream_info_ is not None:\n                if stream_info_.extension is not None:\n                    converter_kwargs[\"file_extension\"] = stream_info_.extension\n\n                if stream_info_.url is not None:\n                    converter_kwargs[\"url\"] = stream_info_.url\n\n        for converter_registration in sorted(self._converters, key=lambda x: x.priority):\n            converter = converter_registration.converter\n            _accepts = False\n\n            try:\n                _accepts = converter.accepts(file_stream, stream_info_, **converter_kwargs)\n            except NotImplementedError:\n                pass\n\n            if _accepts:\n                try:\n                    res = converter.convert(file_stream, stream_info_, **converter_kwargs)\n                except Exception:\n                    failed_attempts.append(\n                        FailedConversionAttempt(converter=converter, exc_info=sys.exc_info())\n                    )\n                finally:\n                    file_stream.seek(cur_pos)\n\n        if res is not None:\n            res.text_content = \"\\n\".join(\n                [line.rstrip() for line in re.split(r\"\\r?\\n\", res.text_content)]\n            )\n            res.text_content = re.sub(r\"\\n{3,}\", \"\\n\\n\", res.text_content)\n            return res\n\n        if len(failed_attempts) > 0:\n            raise FileConversionException(attempts=failed_attempts)\n\n        raise UnsupportedFormatException(\n            \"Could not convert stream to Markdown. No converter attempted a conversion, suggesting that the filetype is simply not supported.\"\n        )\n",
+    "relatorio": "Smell: Complex method (line 616)\n- Finding: Method '_convert' has a cyclomatic complexity of 16, exceeding the max of 6.\n- LOC: 55\n- CC: 16\n- PC: 2"
+  },
+  "dpy_modo": "arquivo_unico"
+}

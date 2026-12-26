@@ -1,0 +1,31 @@
+{
+  "case_id": "Scrapling-DeficientEncapsulation-06",
+  "modelo": "mistral",
+  "estrategia": "especifico",
+  "tentativa": 1,
+  "status": "ok",
+  "classificacao": "total",
+  "n_ocorrencias_alvo_antes": 1,
+  "n_ocorrencias_alvo_depois": 0,
+  "novos_smells": "Empty catch block:2",
+  "assinatura_alterada": false,
+  "contexto_truncado": false,
+  "resposta_truncada": false,
+  "retentativa_por_sintaxe": false,
+  "modelo_digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+  "erro": "",
+  "arquivo_valido": true,
+  "hash_prompt": "6260f063eacf493b",
+  "tokens_entrada": 2247,
+  "tokens_saida": 1633,
+  "total_duration": 31125664260,
+  "load_duration": 778500,
+  "prompt_eval_duration": 1500507000,
+  "eval_duration": 29540420000,
+  "tempo_parede_s": 31.133,
+  "estado_proxima": {
+    "codigo": "from typing import Union, Callable, Iterable, Tuple, List, Set\nimport re\nfrom urllib.parse import urlsplit, urljoin, canonicalize, urlencode\nfrom collections import ChainMap\nfrom re import Pattern, PatternInput, error\n\nclass LinkExtractor:\n    def __init__(\n        self,\n        allow: Union[str, Pattern, PatternInput] = (),\n        deny: Union[str, Pattern, PatternInput] = (),\n        allow_domains: Iterable[str] = (),\n        deny_domains: Iterable[str] = (),\n        restrict_css: Iterable[str] = (),\n        restrict_xpath: Iterable[str] = (),\n        tags: Iterable[str] = (\"a\", \"area\"),\n        attrs: Iterable[str] = (\"href\",),\n        canonicalize: bool = True,\n        strip: bool = True,\n        keep_fragment: bool = False,\n        deny_extensions: Optional[Iterable[str]] = None,\n        process: Callable[[str], str] | None = None,\n    ):\n        self.allow_patterns = self._compile_patterns(allow)\n        self.deny_patterns = self._compile_patterns(deny)\n        self.allow_domains = self._to_str_tuple(allow_domains)\n        self.deny_domains = self._to_str_tuple(deny_domains)\n        self.restrict_css = self._to_str_tuple(restrict_css)\n        self.restrict_xpath = self._to_str_tuple(restrict_xpath)\n        self.tags = tuple(tags)\n        self.attrs = tuple(attrs)\n        self.canonicalize = canonicalize\n        self.strip = strip\n        self.keep_fragment = keep_fragment\n        self.deny_extensions = set(\n            (ext.lower().lstrip(\".\") for ext in deny_extensions) if deny_extensions is not None else IGNORED_EXTENSIONS\n        )\n        self.process = process if callable(process) else self._filler\n\n    def _compile_patterns(self, patterns: Union[str, PatternInput]) -> Tuple[Pattern[str], ...]:\n        if isinstance(patterns, str):\n            return (re.compile(patterns),)\n        return tuple(re.compile(p) for p in patterns)\n\n    def _to_str_tuple(self, items: Iterable[Union[str, Iterable[str]]]) -> Tuple[str, ...]:\n        return tuple(chain.from_iterable(items))\n\n    def extract(self, response: \"Response\") -> List[str]:\n        \"\"\"Return absolute, filtered, deduped URLs from `response`.\"\"\"\n        scopes: List[Any] = []\n        if self.restrict_xpath:\n            scopes.extend(response.xpath(self._xpath_search_selector()))\n        if self.restrict_css:\n            scopes.extend(response.css(self._css_search_selector()))\n        scopes = [response] if not self.restrict_xpath and not self.restrict_css else scopes\n\n        out: List[str] = []\n        for scope in scopes:\n            for url in self._extract_links(scope):\n                if url:\n                    out.append(self._process_url(url))\n\n        return list(dict.fromkeys(out))\n\n    def _xpath_search_selector(self) -> str:\n        return \"| \".join([f\"descendant-or-self::{tag}/@{attr}\" for tag in self.tags for attr in self.attrs])\n\n    def _css_search_selector(self) -> str:\n        return \"| \".join([f\"*{tag}[{attr}]\" for tag in self.tags for attr in self.attrs])\n\n    def _extract_links(self, scope: Any) -> Iterable[Any]:\n        for url in scope.xpath(\"//a/@href | //area/@href\"):\n            yield url\n\n    def _process_url(self, url: str) -> str:\n        if self.strip:\n            url = strip_html5_whitespace(url)\n            if not url:\n                return \"\"\n        try:\n            url = urljoin(str(scope.url), url)\n        except error:\n            return \"\"\n        url = self.process(url)\n        if not url:\n            return \"\"\n\n        try:\n            if self.canonicalize:\n                url = canonicalize_url(url, keep_fragments=self.keep_fragment)\n            url = safe_url_string(url, encoding=scope.encoding)\n        except error:\n            return \"\"\n\n        return self._url_passes(url)\n\n    def matches(self, url: str) -> bool:\n        \"\"\"URL-only filter (no response extraction).\n\n        Applies allow/deny/allow_domains/deny_domains/deny_extensions to a single URL.\n        Used by `SitemapSpider` to dispatch sitemap URLs through `CrawlRule`s without\n        needing a `Response`.\n        \"\"\"\n        if self.canonicalize:\n            url = canonicalize_url(url, keep_fragments=self.keep_fragment)\n        return self._url_passes(url)\n\n    def _url_passes(self, url: str) -> bool:\n        if url.split(\"://\", 1)[0] not in valid_schemas:\n            return False\n\n        if self.deny_extensions and any(ext in self.deny_extensions for ext in _url_extensions(url)):\n            return False\n\n        if self.allow and not any(p.search(url) for p in self.allow_patterns):\n            return False\n        if self.deny and any(p.search(url) for p in self.deny_patterns):\n            return False\n\n        if self.allow_domains or self.deny_domains:\n            host = (urlsplit(url).hostname or \"\").lower()\n            if self.allow_domains and not any(host == d or host.endswith(\".\" + d) for d in self.allow_domains):\n                return False\n            if self.deny_domains and any(host == d or host.endswith(\".\" + d) for d in self.deny_domains):\n                return False\n        return True\n",
+    "relatorio": ""
+  },
+  "dpy_modo": "projeto_inteiro"
+}
